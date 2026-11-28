@@ -27,6 +27,41 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.8.3.5 Ju 87B-2: max_speed_mps 95.6, 344 km/h at sea level, the middle of the 338-350 km/h in the Kennblatt and Rechlin summaries;
+#CLAUDE+          engine_power_kW 883, the Jumo 211Da's 1,200 PS for take-off; prop_eta 0.75. Gives C_D0 0.034 and, at full throttle and 225 km/h IAS,
+#CLAUDE+          3,000 m in about 8.3 min against the Kennblatt's 8.8 min, the model having one power rating where the real climb used 1.25 ata.
+#CLAUDE+   0.8.3.4 A6M5: max_speed_mps 131.2, about 293.5 mph at sea level from the Eglin Field TAIC Report No. 38 curve at 2,750 rpm and +300 mmHg,
+#CLAUDE+          and engine_power_kW 843, the Sakae 21's 1,130 hp take-off rating; max_thrust_N is now derived from power.
+#CLAUDE+   0.8.3.3 Bf 109G-14: max_speed_mps 157.8, 568 km/h at sea level with MW-50 at 1.7 ata, and engine_power_kW 1324, the DB 605AM's
+#CLAUDE+          1,800 PS for take-off; max_thrust_N is now derived from power.
+#CLAUDE+   0.8.3.2 Spitfire XVI engine_power_kW 1490, about 2,000 hp at +25 lb, so max_thrust_N is derived from power; the Boscombe Down JL.165
+#CLAUDE+          Mk IX trial is taken as valid for the XVI. The /spitfire Mk IX profile is deleted: the XVI profile covers it.
+#CLAUDE+   0.8.3.1 Spitfire IX and XVI profiles: max_speed_mps 162.7, 364 mph, with max_speed_alt_ft 2800, from the A&AEE Boscombe Down trial of
+#CLAUDE+          Spitfire IX JL.165, Merlin 66 at +25 lb and 3000 rpm in MS gear, 1 Feb 1944. max_thrust_N is unchanged until a power is chosen.
+#CLAUDE+   0.8.3  thrust and top speed from published figures. New optional profile keys: engine_power_kW (take-off power, first choice),
+#CLAUDE+          static_thrust_N (used when no power is given), prop_eta (propeller efficiency at top speed for the power, default 0.8) and
+#CLAUDE+          max_speed_alt_ft (the height the published max_speed_mps belongs to, default 0). derive_profile, run at load before eq. 4,
+#CLAUDE+          solves the sea-level max_speed_mps at which the model flies the published speed at that height and the max_thrust_N from
+#CLAUDE+          power or static thrust, and writes both into perf_profile; a profile with max_thrust_N and no new keys loads as before.
+#CLAUDE+          The load prints the derived values: sea-level speed, max_thrust_N and its source, static thrust, T/W, C_D0 with a plausibility
+#CLAUDE+          flag, and best climb against the published climb_rate; perf_check prints the same line. K_IND and THRUST_LAPSE moved up in the
+#CLAUDE+          aerodynamics block so derive_profile can use them. Profile notes: max_thrust_N is the thrust at top speed, not static thrust;
+#CLAUDE+          researched low-altitude speeds and powers added as comments with blank new keys, for Rob to choose. The monitor shows Roll again.
+#CLAUDE+   0.8.2.9 on the ground test from the take-off log on LFML 31R: 0.8.2.8 counted the aircraft on the ground only while its vertical speed less the
+#CLAUDE+          ground rate was below 0.01 m/s. A rolling aircraft has v_up 0 while a downhill runway falls away under it at about 0.8 m/s, so the test
+#CLAUDE+          flickered off from about 10 m/s, the wheel load dropped out of the load factor, and a flagged-off tick just after rotation began was taken
+#CLAUDE+          as the lift-off, at pitch 0. The test is now v_up <= max(ground_rate_mps, 0) + 0.01: a deck rising into the wheels still counts as contact.
+#CLAUDE+          The touchdown sink is unchanged. test_lineup_mc takes mopts.only, a vector of case numbers to fly, with the same random draws as the full
+#CLAUDE+          run, and mopts.monitor_rows, default 1
+#CLAUDE+   0.8.2.8 touchdown sink rate relative to the ground: state.ground_rate_mps, the rate the ground under the aircraft rises, set by
+#CLAUDE+          runway_follow_ground from the runway slope and later by a moving deck; the touchdown record and the hard landing test use the closure
+#CLAUDE+          rate, and keep the sink through the air as sink_air_mps. On LFML 31R the log showed 1.23 m/s through the air, about 0.4 m/s onto the runway
+#CLAUDE+   0.8.2.7 from the abort tests: the float check counts the flare still to fly, land_float_m, so it goes around when the runway left after the
+#CLAUDE+          touchdown would be short; case 8 landed with 61 m left, having passed the old check by 3 m. start_landing refuses an aim point with less
+#CLAUDE+          than LAND_STOP_FACTOR times the stop distance at the approach speed beyond it. Phase 0 prints FORCED, not REFUSED, when force carries on.
+#CLAUDE+          Test case 8 is now aim_beyond_runway, refused at phase 0; new case 10 float flies the same aim point with force = 1
+#CLAUDE+   0.8.2.6 landing abort tests, test_landing_aborts. The series runner takes an optional manoeuvre name per case and records the last runway
+#CLAUDE+          landing and the flap position in each row. start_land takes opts.timeout_s
 #CLAUDE+   0.8.2.5 chase camera: the root is set CAMERA_ROOT_FRAMES frames after view 101 is selected, was 0.1 s, which showed the UFO briefly, and is
 #CLAUDE+          checked for CAMERA_ROOT_CHECK_FRAMES frames in case the view initialises later. The on_frame hook is also called by the physics tick
 #CLAUDE+          when it writes the model's orientation: in a hard bank the camera kept the extrapolated values for that frame while the model showed
@@ -142,7 +177,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.8.2.5";
+var FSIM_VERSION = "0.8.3.5";
 # Explicitly define fS
 var fS = {
     version: FSIM_VERSION,
@@ -490,6 +525,7 @@ var perf_check = func(opts = nil) {
     var out = {};
     print(sprintf("perf_check %s: mass %.0f kg, wing %.2f m2, max_speed_mps %.1f, published climb %s ft/min",
                   modelName, pp.mass_kg, pp.wing_area_m2, pp.max_speed_mps, (pub == nil) ? "-" : sprintf("%.0f", pub)));
+    perf_derived_line();   #CLAUDE+ 0.8.3: where max_speed_mps and max_thrust_N came from
     out["loaded"] = perf_eval(pp.max_thrust_N, p0);
     perf_line("as loaded", out["loaded"]);
     var p  = opts["p"];                                          # static and power lines: opts, else the profile, else PERF_P_DEFAULT
@@ -794,13 +830,22 @@ var update_force_physics = func(self, dt) {
 #CLAUDE-        self.on_ground = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= 0.01) ? 1 : 0;
         #CLAUDE~ 0.8.2.1: the touchdown is recorded when on_ground goes from 0 to 1. It was recorded only when a step ended below the ground, so a step
         #CLAUDE+ ending inside the GROUND_CONTACT_FT band set on_ground with no record, and the ground block then zeroed the sink rate.
-        var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= 0.01) ? 1 : 0;
+#CLAUDE-        var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= 0.01) ? 1 : 0;
+        #CLAUDE~ 0.8.2.8: vertical speed and sink relative to the ground, which rises at ground_rate_mps; was self.v_up and -vu_td
+        var g_rate = self["ground_rate_mps"] or 0.0;
+#CLAUDE-        var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up - g_rate <= 0.01) ? 1 : 0;
+        #CLAUDE~ 0.8.2.9: on a downhill runway g_rate is negative while a rolling aircraft keeps v_up 0, so v_up - g_rate was positive and the test failed;
+        #CLAUDE+ only a rising ground, a heaving deck, needs its rate here
+        var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= math.max(g_rate, 0.0) + 0.01) ? 1 : 0;
         if (og and !self.on_ground) {
-            var sink = math.max(-vu_td, 0.0);
-            self.touchdown = { sink_mps: sink, speed_mps: spd2, pitch: self.pitch, roll: self.roll, t: self.time or 0.0,
-                               hard: (sink > TOUCHDOWN_HARD_MPS) };
-            print(sprintf("fSim: touchdown at %.1f m/s, sinking %.2f m/s, pitch %.1f, roll %.1f%s",
-                          spd2, sink, self.pitch, self.roll, (sink > TOUCHDOWN_HARD_MPS) ? ": HARD LANDING" : ""));
+#CLAUDE-            var sink = math.max(-vu_td, 0.0);
+            var sink = math.max(g_rate - vu_td, 0.0);
+            self.touchdown = { sink_mps: sink, sink_air_mps: math.max(-vu_td, 0.0), speed_mps: spd2, pitch: self.pitch, roll: self.roll, t: self.time or 0.0,
+                               hard: (sink > TOUCHDOWN_HARD_MPS) };   #CLAUDE~ 0.8.2.8: sink_air_mps added
+#CLAUDE-            print(sprintf("fSim: touchdown at %.1f m/s, sinking %.2f m/s, pitch %.1f, roll %.1f%s",
+#CLAUDE-                          spd2, sink, self.pitch, self.roll, (sink > TOUCHDOWN_HARD_MPS) ? ": HARD LANDING" : ""));
+            print(sprintf("fSim: touchdown at %.1f m/s, sinking %.2f m/s onto the ground (%.2f m/s through the air), pitch %.1f, roll %.1f%s",
+                          spd2, sink, math.max(-vu_td, 0.0), self.pitch, self.roll, (sink > TOUCHDOWN_HARD_MPS) ? ": HARD LANDING" : ""));   #CLAUDE~ 0.8.2.8
         }
         self.on_ground = og;
     } else {
@@ -2206,6 +2251,9 @@ var runway_follow_ground = func(self, rec) {
     var gf = runway_ground_ft(rec, runway_along(self, rec));
     if (self.on_ground) self.alt_ft = gf + (self.perf["model_ground_offset_ft"] or 0.0);
     self.ground_ft = gf;
+    #CLAUDE+ 0.8.2.8: the speed along the runway times its slope, so the touchdown sink is measured onto the runway, not through the air
+    var h = rec.heading * D2R;
+    self.ground_rate_mps = ((self.v_east or 0.0) * math.sin(h) + (self.v_north or 0.0) * math.cos(h)) * runway_slope(rec);
 };
 
 #CLAUDE+ 0.8.1: time and distance of a ground roll from v0 to v1 in m/s at pitch 0: flap fraction f, throttle thr, friction mu, ground height elev_ft.
@@ -2358,6 +2406,7 @@ var climb_out_steer = func(self, hdg, alt_ft, dt, v_ref) {
 #CLAUDE+ path angle starts from the path flown, see 0.8.1.3; then start_climb with schedule sched, or cruise when cruise can fly the change.
 var airborne_handback = func(self, hdg, alt_ft, spd_kt, sched, dt) {
     self.ground_ft = nil;  self.on_ground = 0;
+    self.ground_rate_mps = 0.0;   #CLAUDE+ 0.8.2.8
     self.flaps_cmd = 0.0;  self.wheel_brake = 0.0;
     self.tgt_heading = hdg;  self.tgt_altitude_ft = alt_ft;
     self.tgt_speed = spd_kt;  self.auto_throttle = 1;
@@ -3116,6 +3165,7 @@ var update_lineup_reference = func(self, dt) {   #CLAUDE~ 0.7.4.1: renamed from 
 #CLAUDE+            the touchdown, so the speed does not bleed away towards the stall, and the sink rate is commanded to
 #CLAUDE+            height / LAND_FLARE_TAU_S, an exponential flare, down to LAND_TD_SINK_MPS, held to the touchdown. Bank is limited to LAND_FLARE_BANK_DEG.
 #CLAUDE+            A float that leaves less than LAND_STOP_FACTOR times the braked stop distance of runway ahead: go-around.
+#CLAUDE+            0.8.2.7: the runway ahead is counted from the predicted touchdown, land_float_m beyond the present position.
 #CLAUDE+   rollout  from the touchdown, idle, pitch 0, wheel brakes after LAND_BRAKE_DELAY_S, to a stop. The aircraft is then held on the runway, brakes
 #CLAUDE+            on, flaps up, with state.runway set, so fSim.takeoff({ place: 0 }) can follow. There is no steering on the ground: the roll-out keeps the
 #CLAUDE+            track it touched down on.
@@ -3126,7 +3176,7 @@ var update_lineup_reference = func(self, dt) {   #CLAUDE~ 0.7.4.1: renamed from 
 #CLAUDE+ opts of start_landing: icao, default the airport nearest the aircraft; runway; aim_m; glide_deg; gate_agl_ft; speed_mps or speed_kt, the
 #CLAUDE+   approach speed, default Vref; flaps, default FLAPS_LANDING; on_abort for the line-up, default goaround; speed_after_kt, the speed hold after
 #CLAUDE+   a go-around, default cruise_speed_mps or 0.6 x max speed; force; preview. start_land takes rec, the runway record, or icao and runway, and
-#CLAUDE+   aim_m, glide_deg, speed_mps, flaps, speed_after_kt, force, preview.
+#CLAUDE+   aim_m, glide_deg, speed_mps, flaps, speed_after_kt, force, preview; 0.8.2.6: timeout_s, default LAND_TIMEOUT_S.
 #CLAUDE+ Heights are of the model origin, so the reference height is the ground at the aim point plus perf model_ground_offset_ft.
 #CLAUDE+ Console: fSim.landing({ icao: "LFML", runway: "31R" }); test code fSim.test_landing(opts) places the aircraft on the approach first.
 var LAND_FLARE_TAU_S    = 3.0;     # s    flare time constant: commanded sink rate = height of the wheels / this
@@ -3176,6 +3226,17 @@ var runway_slope = func(rec) {
     return ((rec["elev_far_ft"] or rec.elev_ft) - rec.elev_ft) / (math.max(rec.length_m, 1.0) * 3.28084);
 };
 
+#CLAUDE+ 0.8.2.7: distance the flare still flies from height h m above the runway at v m/s, m. The flare commands a sink rate s = sqrt((h / tau)^2 + td^2)
+#CLAUDE+ relative to the ground, so the distance to the touchdown is the integral of v / s dh from 0 to h = v x tau x asinh(h / (tau x td)).
+#CLAUDE+ From 19 ft at 46.5 m/s this is 198 m; the Spitfire flew 194 m in the abort tests.
+var land_float_m = func(v, h) {
+    var x = math.max(h, 0.0) / (LAND_FLARE_TAU_S * LAND_TD_SINK_MPS);
+    return v * LAND_FLARE_TAU_S * math.ln(x + math.sqrt(x * x + 1.0));
+};
+
+#CLAUDE+ 0.8.2.7: braked stop distance from v m/s, m: v^2 / (2 g mu_brake). The float check and the aim point check need LAND_STOP_FACTOR times this.
+var land_stop_m = func(v) { return v * v / (2.0 * g * GROUND_MU_BRAKE); };
+
 # The final funnel at the present distance to the end of the glide path: { xt_m, dh_ft }.
 var land_funnel = func(nl) {
     var d = math.max(nl.dtg, 0.0);
@@ -3210,12 +3271,23 @@ var start_landing = func(self, opts = nil) {
     var gate_m = gate_h * 0.3048 / nav_tan(glide);
     var need   = landing_distance_m(self, rec.elev_ft);
     var ok     = (rec.avail_m >= need);
+    #CLAUDE+ 0.8.2.7: the runway beyond the aim point must hold LAND_STOP_FACTOR times the stop distance at the approach speed. The check above is of the
+    #CLAUDE+ whole runway; with the aim point 2500 m beyond the threshold of LFML 31R it passed, and the landing stopped with 61 m left.
+    var beyond   = rec.length_m - (rec.displaced_m + aim);
+    var need_aim = LAND_STOP_FACTOR * land_stop_m(v_app);
+    var why0 = !ok ? "runway too short" : ((beyond < need_aim) ? sprintf("%.0f m of runway beyond the aim point, %.0f m needed to stop", beyond, need_aim) : "");
     print(sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",
-                  rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec)), gate_m, gate_h, ok ? "OK" : "REFUSED: runway too short"));   #CLAUDE~ 0.8.2.1: slope
+                  rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec)), gate_m, gate_h,
+                  (why0 == "") ? "OK" : (opts["force"] ? "FORCED: " : "REFUSED: ") ~ why0));   #CLAUDE~ 0.8.2.1: slope; 0.8.2.7: why0 and FORCED
     if (!runway_terrain_known(rec))
         print("Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");
-    if (!ok and !opts["force"]) {
-        self.last_land = { outcome: "refused", why: sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) };
+#CLAUDE-    if (!ok and !opts["force"]) {
+#CLAUDE-        self.last_land = { outcome: "refused", why: sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) };
+#CLAUDE-        return nil;
+#CLAUDE-    }
+    if (why0 != "" and !opts["force"]) {   #CLAUDE~ 0.8.2.7: also the aim point check
+        self.last_land = { outcome: "refused",
+                           why: !ok ? sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) : "aim point: " ~ why0 };
         return nil;
     }
     var shift  = land_flare_shift_m(v_app, glide, runway_slope(rec));   #CLAUDE~ 0.8.2.1: slope
@@ -3255,6 +3327,7 @@ var start_land = func(self, opts = nil) {
         gate: { xt_m: LAND_FUNNEL_XT_M, dh_ft: LAND_FUNNEL_DH_FT }, ref_hdg_f: nil, ref_alt_prev: nil, ref_vs: 0.0, last_geo: nil,
         out_t: 0.0, log_t: -99.0, td: nil, td_along: 0.0, overrun: 0, thr_flare: 0.0, h_flare: 1.0,
         ga_alt_ft: rec.elev_ft + LAND_GA_AGL_FT, ga_stage: "", ga_why: "", spd_after: spd_after,
+        timeout_s: opts["timeout_s"] or LAND_TIMEOUT_S,   #CLAUDE+ 0.8.2.6: opts.timeout_s, for the abort tests
         update: update_land
     };
     var nl = nav_geometry(self, m);
@@ -3268,7 +3341,7 @@ var start_land = func(self, opts = nil) {
     else if (math.abs(dh) > 2.0 * fu.dh_ft)   why = sprintf("height %+.0f ft from the glide path, more than twice the final funnel %.0f ft", dh, fu.dh_ft);
     else if (math.abs(dps) > 30.0)            why = sprintf("heading %+.0f deg from the runway heading", dps);
     print(sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",
-                  rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : "REFUSED: " ~ why ~ "; use landing for a full approach"));
+                  rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : (opts["force"] ? "FORCED: " ~ why : "REFUSED: " ~ why ~ "; use landing for a full approach")));   #CLAUDE~ 0.8.2.7: FORCED
     if (why != "" and !opts["force"]) {
         self.last_land = { outcome: "refused", why: why };
         return nil;
@@ -3387,7 +3460,8 @@ var update_land = func(self, dt) {
         land_rollout(self, m, v, along);
         return;
     }
-    if (m.t_all > LAND_TIMEOUT_S) { land_start_goaround(self, m, sprintf("not on the ground after %.0f s", LAND_TIMEOUT_S));  return; }
+#CLAUDE-    if (m.t_all > LAND_TIMEOUT_S) { land_start_goaround(self, m, sprintf("not on the ground after %.0f s", LAND_TIMEOUT_S));  return; }
+    if (m.t_all > m.timeout_s) { land_start_goaround(self, m, sprintf("not on the ground after %.0f s", m.timeout_s));  return; }   #CLAUDE~ 0.8.2.6: m.timeout_s
 
     if (m.phase == "final") {
         nav_steer(self, nl.psi_deg, nl.alt_cmd_ft, dt);
@@ -3440,10 +3514,16 @@ var update_land = func(self, dt) {
         var ff    = h / (LAND_FLARE_TAU_S * LAND_FLARE_TAU_S * v_h);         # rate at which the flare flattens the path
         var gdot = math.clamp(ff + LAND_K_GAMMA * (gcmd - (self.gamma_deg or 0.0) * D2R), -0.5, 0.5);
         command_path(self, math.max(v, 1.0), gdot, 0, dt, 0);
-        var ahead = rec.length_m - along;
-        var stop  = v * v / (2.0 * g * GROUND_MU_BRAKE);
+#CLAUDE-        var ahead = rec.length_m - along;
+#CLAUDE-        var stop  = v * v / (2.0 * g * GROUND_MU_BRAKE);
+#CLAUDE-        if (ahead < LAND_STOP_FACTOR * stop)
+#CLAUDE-            land_start_goaround(self, m, sprintf("floated: %.0f m of runway ahead, %.0f m needed to stop from %.1f m/s", ahead, LAND_STOP_FACTOR * stop, v));
+        #CLAUDE~ 0.8.2.7: the runway left after the touchdown, not the runway ahead now: at the flare start the Spitfire still had 194 m to float, and the old
+        #CLAUDE+ check passed by 3 m at the touchdown. The flare float is from the flare law, land_float_m; the stop distance is from the present speed.
+        var ahead = rec.length_m - along - land_float_m(v_h, h);
+        var stop  = land_stop_m(v);
         if (ahead < LAND_STOP_FACTOR * stop)
-            land_start_goaround(self, m, sprintf("floated: %.0f m of runway ahead, %.0f m needed to stop from %.1f m/s", ahead, LAND_STOP_FACTOR * stop, v));
+            land_start_goaround(self, m, sprintf("floated: %.0f m of runway left after the touchdown, %.0f m needed to stop from %.1f m/s", ahead, LAND_STOP_FACTOR * stop, v));
         return;
     }
 };
@@ -3705,43 +3785,52 @@ if (modelName == "/F15") {
     };
 }
 
-###########################################################
-# Supermarine Spitfire Mk IX Performance Profile (Clean, Full Internal Fuel)
-###########################################################
+#CLAUDE- ###########################################################
+#CLAUDE- # Supermarine Spitfire Mk IX Performance Profile (Clean, Full Internal Fuel)
+#CLAUDE- ###########################################################
 
-elsif (modelName == "/spitfire") {
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
-    var perf_profile = {
-        climb_rate: 4000.0,            # ft per min (~66.7 ft/sec, ~4,000 ft/min combat climb)
-        descent_rate: 3000.0,          # ft per min (~500.0 ft/sec)
-        max_bank_angle: 90.0,          # deg (Fully aerobatic fighter agility)
-        max_roll_rate: 100.0,          # deg/sec (Brisk manual roll response)
-        max_pitch_angle: 90.0,         # deg (Vertical loop capability)
-        max_pitch_rate: 15.0,          # deg/sec
+#CLAUDE- elsif (modelName == "/spitfire") {
+#CLAUDE-     var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
+#CLAUDE-     var perf_profile = {
+#CLAUDE-         climb_rate: 4000.0,            # ft per min (~66.7 ft/sec, ~4,000 ft/min combat climb)
+#CLAUDE-         descent_rate: 3000.0,          # ft per min (~500.0 ft/sec)
+#CLAUDE-         max_bank_angle: 90.0,          # deg (Fully aerobatic fighter agility)
+#CLAUDE-         max_roll_rate: 100.0,          # deg/sec (Brisk manual roll response)
+#CLAUDE-         max_pitch_angle: 90.0,         # deg (Vertical loop capability)
+#CLAUDE-         max_pitch_rate: 15.0,          # deg/sec
         
-        # Force-Vector Parameters
-        mass_kg: 3450.0,               # kg (Empty ~2,600 kg + ~850 kg internal fuel/ammo)
-        wing_area_m2: 24.2,            # m^2 (Elliptical wing planform area)
-        max_thrust_N: 2800.0 * lbf_to_N,         # Equivalent propeller thrust (~12,000 N at combat speed)
-        max_speed_mps: 300.0 * kts_to_mps, # Maximum low-altitude TAS (~300 kts at sea level / 500 ft ASL)
-        thrust_speed_exp: ,
+#CLAUDE-         # Force-Vector Parameters
+#CLAUDE-         mass_kg: 3450.0,               # kg (Empty ~2,600 kg + ~850 kg internal fuel/ammo)
+#CLAUDE-         wing_area_m2: 24.2,            # m^2 (Elliptical wing planform area)
+#CLAUDE-         #CLAUDE+ 0.8.3 research, Spitfire LF IX, Merlin 66: 336 mph, 150.2 m/s, at sea level at +18 lb on BS.543, and climb 4620 ft/min there; at +25 lb,
+#CLAUDE-         #CLAUDE+   JL.165 trial, 364 mph, 162.7 m/s, at 2,800 ft in MS gear, about 30 mph more than at +18 lb below full-throttle height.
+#CLAUDE-         #CLAUDE+   Power at +18 lb about 1,590 hp, 1,186 kW, rated; at +25 lb about 2,000 hp, 1,490 kW, an estimate. The 300 kts here is 345 mph.
+#CLAUDE-         #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
+#CLAUDE-         max_thrust_N: 2800.0 * lbf_to_N,         # Equivalent propeller thrust (~12,000 N at combat speed)
+#CLAUDE-         #CLAUDE- max_speed_mps: 300.0 * kts_to_mps, # Maximum low-altitude TAS (~300 kts at sea level / 500 ft ASL)
+#CLAUDE-         max_speed_mps: 162.7,          #CLAUDE~ 0.8.3.1: 364 mph at 2,800 ft, JL.165 at +25 lb in MS gear, A&AEE Boscombe Down 1 Feb 1944
+#CLAUDE-         thrust_speed_exp: ,
+#CLAUDE-         engine_power_kW: ,            # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         max_speed_alt_ft: 2800,       # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.1: JL.165 trial height
 
-        max_pitch_rate_aero: 30.0, # 30 deg/s
-        max_roll_rate_aero:  90.0, # deg/s
-        n_max_pos: 6.0, # g factor
-        n_max_neg: 3.5,    
-        loop_entry_speed_mps: ,        # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE+ new optional key
-        loop_n_bottom: ,               # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
-        loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
-        cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
-        flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
-        flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
-        flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
-        max_rpm: 3500,              # Merlin engine            
+#CLAUDE-         max_pitch_rate_aero: 30.0, # 30 deg/s
+#CLAUDE-         max_roll_rate_aero:  90.0, # deg/s
+#CLAUDE-         n_max_pos: 6.0, # g factor
+#CLAUDE-         n_max_neg: 3.5,    
+#CLAUDE-         loop_entry_speed_mps: ,        # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE+ new optional key
+#CLAUDE-         loop_n_bottom: ,               # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
+#CLAUDE-         loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
+#CLAUDE-         cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
+#CLAUDE-         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         max_rpm: 3500,              # Merlin engine            
 
-    };
-}
+#CLAUDE-     };
+#CLAUDE- }
 ###########################################################
 # Supermarine Spitfire Mk XVI Performance Profile (Clean, Full Internal Fuel)
 ###########################################################
@@ -3759,9 +3848,19 @@ elsif (modelName == "/spitfireXVI") {
         # Force-Vector Parameters
         mass_kg: 3400.0,               # kg (Standard operational loaded combat weight)
         wing_area_m2: 21.46,           # m^2 (231 sq ft due to the clipped wing tips, down from the standard 22.48 m²)
+        #CLAUDE+ 0.8.3 research: no clipped-wing XVI low-level trial found; the XVI's Merlin 266 is the Packard Merlin 66, so the LF IX figures apply.
+        #CLAUDE+   At +18 lb: 336 mph, 150.2 m/s, at sea level, about 1,590 hp, 1,186 kW. At +25 lb: 364 mph, 162.7 m/s, at 2,800 ft, about 2,000 hp, 1,490 kW.
+        #CLAUDE+   Worked at prop_eta 0.8, p 0.82: +25 lb gives max_thrust_N about 7,400, C_D0 0.021 and climb about 4,900 ft/min against 4,745 published;
+        #CLAUDE+   +18 lb gives about 6,300, C_D0 0.020 and 3,700 ft/min. As loaded, 12000 N gives C_D0 0.037 and about 7,900 ft/min.
+        #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
         max_thrust_N: 12000.0,         # N (Peak propeller thrust derived from the 1,720 hp Packard Merlin 266 engine)
-        max_speed_mps: 154.2,          # m/s (Maximum level speed at sea level, equal to ~345 mph / 300 knots)
+        #CLAUDE- max_speed_mps: 154.2,          # m/s (Maximum level speed at sea level, equal to ~345 mph / 300 knots)
+        max_speed_mps: 162.7,          #CLAUDE~ 0.8.3.1: 364 mph at 2,800 ft, JL.165 at +25 lb in MS gear, A&AEE Boscombe Down 1 Feb 1944
         thrust_speed_exp: 0.82,        #CLAUDE~ 0.8.2.1: was blank
+        engine_power_kW: 1490,        # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.2: Merlin 66 at +25 lb, about 2,000 hp
+        static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+        prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+        max_speed_alt_ft: 2800,       # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.1: JL.165 trial height
 
         max_pitch_rate_aero: 35.0,     # deg/s (Maximum transient pitch rate before high-speed stall or G-lock limit)
         max_roll_rate_aero:  175.0,    # deg/s (Aerodynamic maximum roll rate achieved under optimal speed/airspeed pressures)
@@ -3794,9 +3893,17 @@ elsif (modelName == "/fkdr1") {
         # Force-Vector Parameters
         mass_kg: 586.0,                # kg (Standard operational gross weight, pilot, fuel, military load)
         wing_area_m2: 17.48,           # m^2 (Combined area across all three wings, ~201 sq ft)
+        #CLAUDE+ 0.8.3 research: Fokker F.I/Dr.I 185 km/h, 51.4 m/s, at sea level and 166 km/h at 4,000 m; other sources give 178 km/h at sea level.
+        #CLAUDE+   Oberursel Ur.II 110 hp, 82 kW, rated at 1,000 m, about 119 hp at sea level for take-off. With 82 kW and prop_eta 0.7, p 0.82:
+        #CLAUDE+   max_thrust_N about 1,100, C_D0 0.036, climb about 1,140 ft/min against 1,078. As loaded, p 0, C_D0 is 0.064.
+        #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
         max_thrust_N: 1900.0,          # N (Climb Thrust ~60–70 mph / 100–110 km/h, full throttle for the 110 hp Oberursel Ur.II rotary engine)
         max_speed_mps: 51.4,           # m/s (Maximum level speed, ~110–115 mph / 97–100 knots)
         thrust_speed_exp: ,
+        engine_power_kW: ,            # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key
+        static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+        prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+        max_speed_alt_ft: ,           # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key
 
         max_pitch_rate_aero: 25.0,     # deg/s (Transient aerodynamic pitch limit)
         max_roll_rate_aero:  90.0,     # deg/s (Maximum aerodynamic roll rate)
@@ -3836,9 +3943,19 @@ elsif (modelName == "/a6m5") {
         # Force-Vector Parameters
         mass_kg: 2730.0,              # kg (Normal combat loaded weight; significantly lighter than Spitfire's 3,400 kg)
         wing_area_m2: 21.30,          # m^2 (Redesigned non-folding clipped wing for the Model 52 series)
+        #CLAUDE+ 0.8.3 research: the 565 km/h is at 6,000 m, too high for the model. No sea-level figure for the A6M5 found. The captured A6M2 flew
+        #CLAUDE+   270 mph at sea level against 326 mph at 16,000 ft, a ratio of 0.83; the same ratio gives about 470 km/h, 130 m/s, an estimate.
+        #CLAUDE+   Sakae 21: 1,130 hp, 843 kW, for take-off, 1,100 hp at 9,350 ft. At 130 m/s, prop_eta 0.8, p 0.85: max_thrust_N about 5,200,
+        #CLAUDE+   C_D0 about 0.021, climb about 3,300 ft/min against 3,100. As loaded, 9500 N at 156.9 m/s gives about 8,300 ft/min.
+        #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
         max_thrust_N: 9500.0,         # N (Peak propeller static thrust from the 1,130 hp Nakajima Sakae 21 engine)
-        max_speed_mps: 156.9,         # m/s (565 km/h / 305 kts max level speed at rated altitude of 6,000 m / 19,680 ft)
+        #CLAUDE- max_speed_mps: 156.9,         # m/s (565 km/h / 305 kts max level speed at rated altitude of 6,000 m / 19,680 ft)
+        max_speed_mps: 131.2,         #CLAUDE~ 0.8.3.4: about 293.5 mph at sea level, Eglin TAIC Report No. 38, captured A6M5 below factory condition
         thrust_speed_exp: 0.85,       # Exponent for propeller thrust decay with forward velocity (typical fixed-pitch/constant-speed prop curve)
+        engine_power_kW: 843,         # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.4: Sakae 21 1,130 hp at 2,750 rpm and +300 mmHg
+        static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+        prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+        max_speed_alt_ft: ,           # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key
 
         max_pitch_rate_aero: 30.0,    # deg/s (Instantaneous pitch rate at low IAS before accelerated stall)
         max_roll_rate_aero: 135.0,    # deg/s (Peak aerodynamic roll rate; note severe aeroelastic/stiffening penalty at VNE)
@@ -3870,9 +3987,18 @@ elsif (modelName == "/ju87") {
         # Force-Vector Parameters
         mass_kg: 4320.0,              # kg (Normal combat loaded weight for Ju 87B-2)
         wing_area_m2: 31.90,          # m^2 (Large inverted gull wing providing low wing loading and stable low-speed handling)
+        #CLAUDE+ 0.8.3 research: the 390 km/h is at 4,400 m. A maximum of 340 km/h, 94.4 m/s, near ground level is quoted for the Ju 87 B.
+        #CLAUDE+   Jumo 211Da: 1,200 PS, 883 kW, for take-off, 1 minute; 1,020 PS for 5 minutes. At 94.4 m/s, 883 kW, prop_eta 0.8, p 0.85: max_thrust_N
+        #CLAUDE+   about 7,500, C_D0 0.038, climb about 1,800 ft/min against 1,450; the 5 minute power brings it nearer. As loaded the climb matches.
+        #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
         max_thrust_N: 5200.0,         # N (Static thrust from the Junkers Jumo 211D liquid-cooled V12 engine, ~1,200 PS)
-        max_speed_mps: 108.3,         # m/s (390 km/h / 210 kts max level speed at rated altitude of 4,400 m / 14,400 ft)
+        #CLAUDE- max_speed_mps: 108.3,         # m/s (390 km/h / 210 kts max level speed at rated altitude of 4,400 m / 14,400 ft)
+        max_speed_mps: 95.6,          #CLAUDE~ 0.8.3.5: 344 km/h at sea level, Kennblatt and Rechlin B-1/B-2 range 338-350 km/h
         thrust_speed_exp: 0.85,       # Exponent for propeller thrust decay with forward velocity
+        engine_power_kW: 883,         # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.5: Jumo 211Da 1,200 PS for take-off at 1.35 ata
+        static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+        prop_eta: 0.75,               #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.5: fits C_D0 0.034 and the Kennblatt 3,000 m in 8.8 min
+        max_speed_alt_ft: ,           # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key
 
         max_pitch_rate_aero: 22.0,    # deg/s (Instantaneous pitch rate before G-limiting during dive recovery)
         max_roll_rate_aero: 75.0,     # deg/s (Aerodynamic roll rate; limited by heavy wing inertia and aileron control forces)
@@ -3905,9 +4031,18 @@ elsif (modelName == "/bf109g14") {
         # Force-Vector Parameters
         mass_kg: 3266.0,               # kg (Standard operational combat weight with full internal fuel and MW-50 system)
         wing_area_m2: 16.10,           # m^2 (Compact, highly loaded wing area yielding ~173 sq ft)
+        #CLAUDE+ 0.8.3 research: the 668 km/h is at about 5,500 m, too high for the model. Bf 109 G-14 with MW-50 at 1.7 ata: 568 km/h, 157.8 m/s,
+        #CLAUDE+   at sea level; G-14/AS 560 km/h. DB 605AM: 1,800 PS, 1,324 kW, for take-off with MW-50. At 157.8 m/s, prop_eta 0.8, p 0.82: max_thrust_N
+        #CLAUDE+   about 6,700, C_D0 0.026, climb about 4,300 ft/min against 3,770. As loaded, 11500 N at 185.5 m/s gives about 9,500 ft/min.
+        #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
         max_thrust_N: 11500.0,         # N (Peak static propeller thrust derived from the 1,800 hp DB 605AM emergency power rating)
-        max_speed_mps: 185.5,          # m/s (Maximum true air speed at altitude, equal to ~668 km/h / 360 knots at ~5,500 m with MW-50)
+        #CLAUDE- max_speed_mps: 185.5,          # m/s (Maximum true air speed at altitude, equal to ~668 km/h / 360 knots at ~5,500 m with MW-50)
+        max_speed_mps: 157.8,          #CLAUDE~ 0.8.3.3: 568 km/h at sea level with MW-50 at 1.7 ata
         thrust_speed_exp: 0.82,        # Exponent for Daimler-Benz constant-speed variable pitch propeller efficiency curve
+        engine_power_kW: 1324,        # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.3: DB 605AM 1,800 PS for take-off
+        static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+        prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+        max_speed_alt_ft: ,           # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key
 
         max_pitch_rate_aero: 28.0,     # deg/s (Transient pitch rate limit before compressibility or high elevator hinge moments)
         max_roll_rate_aero:  120.0,    # deg/s (Aerodynamic maximum roll rate achieved under optimal dynamic pressure windows)
@@ -3932,9 +4067,80 @@ else {
 print(modelName ~ " initialised");
 print("fSim version " ~ FSIM_VERSION ~ " loaded");
 
+#CLAUDE+ 0.8.3 ########################## derive_profile ###########################
+#CLAUDE+ Fills perf_profile.max_thrust_N and a sea-level perf_profile.max_speed_mps, the two values eq. 4 needs, from what the profile publishes:
+#CLAUDE+   engine_power_kW   kW  take-off or low-altitude power; max_thrust_N = prop_eta x power x 1000 / sea-level max speed. First choice.
+#CLAUDE+   static_thrust_N   N   published static thrust; max_thrust_N = static / 2.5^p, the inverse of thrust_at. Used when no power is given.
+#CLAUDE+   max_thrust_N      N   thrust at max_speed_mps, where thrust = drag; used as given when neither of the above is set
+#CLAUDE+   prop_eta              propeller efficiency at top speed, used with engine_power_kW; default PERF_ETA, 0.8
+#CLAUDE+   max_speed_alt_ft  ft  height the published max_speed_mps belongs to, default 0. The sea-level speed is solved so that the model, with
+#CLAUDE+                         its own density law, thrust ~ density^THRUST_LAPSE, flies the published speed at that height. Keep it below the
+#CLAUDE+                         full-throttle height, about 1 km for most WW2 engines in low gear: above it a supercharged engine loses power
+#CLAUDE+                         faster than the model assumes, and below it the model gains less speed with height than a real engine.
+#CLAUDE+ Returns a hash of the published and derived values. Called once at load, after weight_N, K_IND and THRUST_LAPSE are set.
+var DERIVE_STATIC_RATIO = 2.5;   #      1 / 0.4: thrust_at holds the thrust constant below 0.4 x max speed
+var derive_thrust = func(pp, vmax0, p) {
+    if (pp["engine_power_kW"] != nil) return (pp["prop_eta"] or PERF_ETA) * pp["engine_power_kW"] * 1000.0 / vmax0;
+    if (pp["static_thrust_N"] != nil) return pp["static_thrust_N"] / math.pow(DERIVE_STATIC_RATIO, p);
+    return pp["max_thrust_N"];
+};
+#CLAUDE+ Top speed at alt_m of a model built on sea-level top speed vmax0 and max_thrust_N mt: C_D0 from eq. 4, thrust from thrust_at's law.
+var model_top_speed = func(pp, vmax0, mt, p, alt_m) {
+    var S   = pp.wing_area_m2;
+    var CLv = 2.0 * weight_N / (rho0 * vmax0 * vmax0 * S);
+    var cd0 = 2.0 * mt / (rho0 * vmax0 * vmax0 * S) - K_IND * CLv * CLv;
+    var rho = air_density(alt_m);
+    var Tm  = mt * math.pow(rho / rho0, THRUST_LAPSE);
+    var lo  = 0.5 * vmax0;  var hi = 2.0 * vmax0;
+    for (var i = 0; i < 40; i += 1) {
+        var v  = 0.5 * (lo + hi);
+        var T  = (p > 0.0) ? Tm * math.pow(vmax0 / math.max(v, 0.4 * vmax0), p) : Tm;
+        var qS = 0.5 * rho * v * v * S;
+        var CL = weight_N / qS;
+        if (T > qS * (cd0 + K_IND * CL * CL)) lo = v; else hi = v;
+    }
+    return 0.5 * (lo + hi);
+};
+var derive_profile = func(pp) {
+    var p      = pp["thrust_speed_exp"] or 0.0;
+    var vpub   = pp.max_speed_mps;
+    var alt_ft = pp["max_speed_alt_ft"] or 0.0;
+    var src    = (pp["engine_power_kW"] != nil) ? "engine_power_kW" : ((pp["static_thrust_N"] != nil) ? "static_thrust_N" : "max_thrust_N");
+    if (derive_thrust(pp, vpub, p) == nil)
+        die("fSim: profile " ~ modelName ~ " needs engine_power_kW, static_thrust_N or max_thrust_N");
+    var v0 = vpub;
+    if (alt_ft > 0.0) {
+        var lo = 0.6 * vpub;  var hi = 1.2 * vpub;
+        for (var i = 0; i < 40; i += 1) {
+            var mid = 0.5 * (lo + hi);
+            if (model_top_speed(pp, mid, derive_thrust(pp, mid, p), p, alt_ft * 0.3048) < vpub) lo = mid; else hi = mid;
+        }
+        v0 = 0.5 * (lo + hi);
+    }
+    pp.max_speed_mps = v0;
+    pp.max_thrust_N  = derive_thrust(pp, v0, p);
+    return { src: src, vmax_pub: vpub, alt_ft: alt_ft, vmax0: v0, max_thrust_N: pp.max_thrust_N, p: p };
+};
+var perf_derived = nil;
+#CLAUDE+ One line: where max_speed_mps and max_thrust_N came from, then perf_eval at sea level, clean, 1 g. Printed at load and by perf_check.
+var perf_derived_line = func {
+    var d  = perf_derived;
+    var pp = perf_profile;
+    var r  = perf_eval(pp.max_thrust_N, d.p);
+    var flag = (r.cd0 < PERF_CD0_LO or r.cd0 > PERF_CD0_HI) ? sprintf("  <- C_D0 outside %.3f to %.3f", PERF_CD0_LO, PERF_CD0_HI) : "";
+    var pub  = pp["climb_rate"];
+    print(sprintf("%s profile: max_speed_mps %.1f at sea level (published %.1f at %.0f ft), max_thrust_N %.0f from %s, p %.2f, static %.1f kN, T/W %.2f, C_D0 %.4f, best climb %.0f ft/min (published %s)%s",
+                  modelName, d.vmax0, d.vmax_pub, d.alt_ft, r.max_thrust_N, d.src, d.p, r.static_N / 1000.0, r.tw, r.cd0, r.climb_fpm,
+                  (pub == nil) ? "-" : sprintf("%.0f", pub), flag));
+};
+
 ########################## aerodynamics ###########################
 # Derive aerodynamic coefficients from performance limits
 var weight_N = perf_profile.mass_kg * g;
+#CLAUDE+ 0.8.3: K_IND and THRUST_LAPSE moved up from below, unchanged, so derive_profile can use them before C_D is formed
+var K_IND        = 0.09;     # induced drag factor (real Spitfire about 0.07-0.10)
+var THRUST_LAPSE = 0.6;     # thrust ~ density^0.6 (piston engine and propeller - reduced from 0.75)
+perf_derived = derive_profile(perf_profile);   #CLAUDE+ 0.8.3: sets the sea-level max_speed_mps and max_thrust_N used from here on
 var C_D = (2.0 * perf_profile.max_thrust_N) / (rho0 * perf_profile.max_speed_mps * perf_profile.max_speed_mps * perf_profile.wing_area_m2);
 # ---- constants (replace C_L_cruise) ----
 var CL_ALPHA = 5.0;    # lift-curve slope per radian (~0.09 per degree)
@@ -3943,9 +4149,10 @@ var CL_MAX   = 1.6;    # simple stall clamp (symmetric)
 # CL needed for L = W at max speed, sea level.
 # This is the CL at alpha = 0, i.e. at the attitude where theta == gamma at vmax.
 var C_L_vmax = (2.0 * weight_N) / (rho0 * perf_profile.max_speed_mps * perf_profile.max_speed_mps * perf_profile.wing_area_m2);
-var K_IND        = 0.09;     # induced drag factor (real Spitfire about 0.07-0.10)
-var THRUST_LAPSE = 0.6;     # thrust ~ density^0.6 (piston engine and propeller - reduced from 0.75)
+#CLAUDE- var K_IND        = 0.09;     # induced drag factor (real Spitfire about 0.07-0.10)
+#CLAUDE- var THRUST_LAPSE = 0.6;     # thrust ~ density^0.6 (piston engine and propeller - reduced from 0.75)
 var C_D0  = C_D - K_IND * C_L_vmax * C_L_vmax;      # C_D was derived at max speed, where CL is tiny
+perf_derived_line();   #CLAUDE+ 0.8.3: derived values at load
 
 #CLAUDE+ 0.6.0: air-brake drag. A vertical dive at terminal speed has no lift and idle thrust, so drag = weight:
 #CLAUDE+   CD0_brake = W / (0.5 * rho0 * vt^2 * S) - K_IND * C_L_vmax^2, vt = perf terminal_speed_mps (a sea-level value). The last term is the
@@ -4066,6 +4273,7 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
         flaps_cmd: 0.0,    #CLAUDE+ 0.8.0: commanded flap fraction: 0, FLAPS_TAKEOFF or FLAPS_LANDING
         wheel_brake: 0.0,  #CLAUDE+ 0.8.0: wheel brakes 0..1, acting only on the ground
         ground_ft: nil,    #CLAUDE+ 0.8.0: ground height under the aircraft, ft MSL; nil = no ground, the behaviour before 0.8.0
+        ground_rate_mps: 0.0,   #CLAUDE+ 0.8.2.8: rate the ground under the aircraft rises, m/s: a sloping runway passing underneath, later a heaving deck
         on_ground: 0,      #CLAUDE+ 0.8.0: 1 while the wheels are on the ground
         wheel_load_N: 0.0, #CLAUDE+ 0.8.0: normal force on the wheels
         touchdown: nil,    #CLAUDE+ 0.8.0: the last touchdown: sink_mps, speed_mps, pitch, roll, t, hard
@@ -4169,13 +4377,15 @@ var monitorTick = func {
     }
     if (fS.state["manoeuvre"] != nil) var mPhase = fS.state.manoeuvre["phase"] else var mPhase = "";
     # print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f Stalled %d Speed_mps: %.1f Alt_ft: %.1f Heading %.1f Roll %.1f Throttle %.1f Tick_interval %.3f",
-    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.2.1: Flaps added
+    #CLAUDE-    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.2.1: Flaps added
+    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f Roll %.1f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.3: Roll added, for the 1.7 g low-start line-ups
     mPhase,
     fS.state.gamma_deg,
     fS.state.pitch,
     fS.state.alpha_deg,
     fS.state.drag_N,
     fS.state.n_load,
+    fS.state.roll,   #CLAUDE+ 0.8.3
     # fS.state.stalled,
     v_stall_1g(fS.state),
     fS.state.speed * kts_to_mps,
@@ -4553,7 +4763,8 @@ var series_row = func(self, outcome) {
     print(sprintf("SERIES %2d/%d %-18s %-8s %6.1f s | alt %6.0f > min %6.0f > end %6.0f ft | speed max %5.1f end %5.1f m/s | load max %4.1f | %s%s",
                   s.i + 1, size(s.cases), c["label"] or "", outcome, s.t_run, s.alt0, s.min_alt, self.alt_ft, s.max_v, v, s.max_n, s.phases, ap));
     append(s.results, { label: c["label"], outcome: outcome, t: s.t_run, alt0: s.alt0, min_alt: s.min_alt, end_alt: self.alt_ft,
-                        max_v: s.max_v, end_v: v, max_n: s.max_n, phases: s.phases, lineup: la });   #CLAUDE~ 0.7.4.1: key was approach
+                        max_v: s.max_v, end_v: v, max_n: s.max_n, phases: s.phases, lineup: la,   #CLAUDE~ 0.7.4.1: key was approach
+                        land: self["last_land"], flaps: self["flaps"] });                      #CLAUDE+ 0.8.2.6: runway landing result and flap position
     s.i += 1;
     if (s.i >= size(s.cases)) {
         s.running = 0;  s.phase = "idle";
@@ -4574,7 +4785,8 @@ var series_launch = func(self) {
     s.t_run = 0.0;  s.last_phase = nil;  s.phases = "";
     s.alt0 = self.alt_ft;  s.prev_alt = self.alt_ft;  s.prev_v = self.speed * kts_to_mps;
     s.min_alt = self.alt_ft;  s.max_v = s.prev_v;  s.max_n = 0.0;
-    var m = start_manoeuvre(modelName, self, s.name, c["opts"]);
+#CLAUDE-    var m = start_manoeuvre(modelName, self, s.name, c["opts"]);
+    var m = start_manoeuvre(modelName, self, c["name"] or s.name, c["opts"]);   #CLAUDE~ 0.8.2.6: a case may name its own manoeuvre
     if (m == nil) {
         series_row(self, "REFUSED");
         return;
@@ -4761,6 +4973,8 @@ var test_reposition = func(which = nil) {
 #CLAUDE+ The line-up speed is the test speed v, chosen as in test_reposition. The gate is at the start altitude, or on the glide path if glide_deg is set.
 #CLAUDE+ mopts, every key optional: sd_xt_R 0.5, sd_hdg_deg 15, sd_dh_ft 300, sd_v_frac 0.05, t_min_s 60, t_max_s 120, ref_kt_max 0, glide_deg 0,
 #CLAUDE+   gate_R 1 = gate distance in turn radii, on_abort "goaround".
+#CLAUDE+ 0.8.2.9: only, a vector of case numbers to fly, e.g. [11, 30], with the starts they have in the full run of n cases; monitor_rows, default 1.
+#CLAUDE+   Example: fSim.test_lineup_mc(30, 1, { only: [11, 30], monitor_rows: 600 }).
 #CLAUDE+ With ref_kt_max above 0 the reference moves on heading H at a speed uniform between 0 and ref_kt_max, and the line is flown from astern.
 #CLAUDE+ Output: the series rows; one MC line per case, comma separated for a spreadsheet; the count of each outcome; and, over the cases that
 #CLAUDE+ reached the gate, the mean, standard deviation, 95th percentile of the magnitude and largest magnitude of each gate error.
@@ -4806,6 +5020,7 @@ var test_lineup_mc_cases = func(st, n, mo) {
     var glide  = get("glide_deg", 0.0);
     var G      = get("gate_R", 1.0) * R;
     var oa     = get("on_abort", "goaround");
+    var mrows  = get("monitor_rows", 1);   #CLAUDE+ 0.8.2.9
     var low    = alt - 2000.0;
     var out = [];
     for (var i = 0; i < n; i += 1) {
@@ -4818,12 +5033,19 @@ var test_lineup_mc_cases = func(st, n, mo) {
         var D   = G + T * v;
         var ll  = lat_lon_at(pos.lat, pos.lon, D * sH + Y * cH, D * cH - Y * sH);
         var o = { ref: { lat: ll.lat, lon: ll.lon, alt_ft: low, hdg: H, spd_kt: kt },
-                  gate_m: G, speed_mps: v, on_abort: oa, monitor_rows: 1 };
+#CLAUDE-                  gate_m: G, speed_mps: v, on_abort: oa, monitor_rows: 1 };
+                  gate_m: G, speed_mps: v, on_abort: oa, monitor_rows: mrows };   #CLAUDE~ 0.8.2.9: mopts.monitor_rows, default 1
         if (kt > 0.0) { o.course_rel = 1;  o.course_deg = 0.0; } else o.course_deg = H;
         if (glide > 0.0) o.glide_deg = glide; else o.gate_alt_ft = alt;
         append(out, { label: sprintf("MC %d", i + 1), opts: o,
                       start: { hdg: wrap360(H + dps), alt_ft: alt + dh, speed_kt: v * (1.0 + dvf) / kts_to_mps },
-                      mc: { T: T, Y: Y, dpsi: dps, dh: dh, dvf: dvf, kt: kt } });
+                      mc: { T: T, Y: Y, dpsi: dps, dh: dh, dvf: dvf, kt: kt }, num: i + 1 });   #CLAUDE~ 0.8.2.9: num, the case number in the full run
+    }
+    #CLAUDE+ 0.8.2.9: mopts.only keeps the listed case numbers; every case is drawn first, so each keeps the start it has in the full run
+    if (mo["only"] != nil) {
+        var keep = [];
+        foreach (var c; out) foreach (var k; mo["only"]) if (c.num == k) append(keep, c);
+        out = keep;
     }
     print(sprintf("LINEUP MC: %d cases, seed %d, v %.0f m/s, turn radius %.0f m, gate %.0f m before the reference, heading %.0f, %.0f ft",
                   n, test_lineup_mc_run.seed, v, R, G, H, alt));
@@ -4855,7 +5077,7 @@ var test_lineup_mc_report = func(results) {
             append(e.xt, xt);  append(e.dh, dh);  append(e.dv, dv);  append(e.dpsi, dp);  append(e.gam, ga);  append(e.roll, ro);  append(e.t, r.t);
         }
         print(sprintf("MC,%d,%s,%.2f,%.2f,%.3f,%.3f,%.3f,%.2f,%.1f,%d,%.0f,%.1f,%.0f,%.3f,%.1f,%.1f,%s",
-                      i + 1, oc, xt, dh, dv, dp, ga, ro, r.t, rp, mc.Y, mc.dpsi, mc.dh, mc.dvf, mc.kt, mc.T, why));
+                      cases[i].num, oc, xt, dh, dv, dp, ga, ro, r.t, rp, mc.Y, mc.dpsi, mc.dh, mc.dvf, mc.kt, mc.T, why));   #CLAUDE~ 0.8.2.9: was i + 1
     }
     var line = "LINEUP MC outcomes:";
     foreach (var k; sort(keys(count), cmp)) line = line ~ sprintf(" %s %d", k, count[k]);
@@ -5056,6 +5278,125 @@ var test_landing = func(opts = nil) {
     foreach (var k; ["on_abort", "speed_mps", "aim_m", "glide_deg", "gate_agl_ft", "flaps", "force", "monitor_rows"])
         if (opts[k] != nil) lo[k] = opts[k];
     return start_manoeuvre(modelName, st, "landing", lo);
+};
+
+########################## landing abort tests (0.8.2.6) ###########################
+#CLAUDE+ TEST CODE, not part of the flight model. fSim.test_landing_aborts() runs every case, fSim.test_landing_aborts([5, 8]) only those numbers;
+#CLAUDE+ opts { icao, runway } choose the runway, default LFML 31R. Each case is one manoeuvre through the series runner, so speed-up works, and the
+#CLAUDE+ report prints when the series ends. Starts are placed relative to the runway; the landing cases fly start_landing, the final-approach cases
+#CLAUDE+ start the land manoeuvre directly with force = 1, so they begin off the glide path or the speed band, which phase 0 would otherwise refuse.
+#CLAUDE+ A case passes when the line-up outcome, the land outcome, the reason and the number of repositions match.
+#CLAUDE+    1 normal                  8 km out, 1500 ft, 180 kt                                -> stopped on the runway
+#CLAUDE+    2 past_gate_default       1500 m before the threshold, 500 ft: past the gate        -> REFUSED by the line-up, reposition off by default
+#CLAUDE+    3 past_gate_reposition    as 2 with on_abort reposition                            -> 1 reposition, then stopped on the runway
+#CLAUDE+    4 lineup_gate_fail        gate heading tolerance negative, never met               -> line-up abort at the gate, then its go-around
+#CLAUDE+    5 unstable_high           land direct, 1500 m before the glide path end, 150 ft high -> go-around: unstable approach, height
+#CLAUDE+    6 unstable_offset         land direct, 1500 m out, 80 m right of the centreline     -> go-around: unstable approach, cross-track
+#CLAUDE+    7 unstable_fast           land direct, 1500 m out, on the glide path at 1.3 x Vref  -> go-around: unstable approach, speed
+#CLAUDE-    8 float                   landing with the aim point 2500 m beyond the threshold    -> go-around: floated, too little runway to stop
+#CLAUDE+    8 aim_beyond_runway       landing with the aim point 2500 m beyond the threshold    -> REFUSED at phase 0: too little runway beyond the aim point   #CLAUDE~ 0.8.2.7
+#CLAUDE+    9 timeout                 land direct, 2800 m out, timeout_s 20                     -> go-around: not on the ground in time
+#CLAUDE+   10 float                   as 8 with force = 1                                      -> go-around in the flare: floated   #CLAUDE+ 0.8.2.7
+#CLAUDE+ Not covered: a lost reference cannot happen with a runway; a hard landing is not a go-around and is reported by test_touchdown.
+var test_landing_aborts_run = { cases: [] };
+
+#CLAUDE+ Series start { lat, lon, alt_ft, hdg, speed_kt, throttle } at along_m from the runway end on its heading, xt_m right of the centreline,
+#CLAUDE+ agl_ft above the runway end, heading offset hdg_off from the runway heading.
+var landing_test_start = func(st, rec, along_m, agl_ft, xt_m, hdg_off, spd_mps) {
+    var h  = rec.heading * D2R;
+    var ll = lat_lon_at(rec.lat, rec.lon, along_m * math.sin(h) + xt_m * math.cos(h), along_m * math.cos(h) - xt_m * math.sin(h));
+    return { lat: ll.lat, lon: ll.lon, alt_ft: rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + agl_ft,
+             hdg: wrap360(rec.heading + hdg_off), speed_kt: spd_mps / kts_to_mps, throttle: 0.5 };
+};
+
+var test_landing_aborts_cases = func(st, opts) {
+    var icao = opts["icao"] or "LFML";
+    var apt  = airport_of(st, icao);
+    if (apt == nil) return nil;
+    var rec = runway_by_id(apt, opts["runway"] or "31R");
+    if (rec == nil) return nil;
+    var sp    = flight_speeds(st, rec.elev_ft);
+    var vref  = sp.vref;
+    var cruise = st.perf["cruise_speed_mps"] or 0.6 * st.perf.max_speed_mps;
+    var glide = RUNWAY_GLIDE_DEG;
+    var gend  = rec.displaced_m + RUNWAY_AIM_M - land_flare_shift_m(vref, glide, runway_slope(rec));   # glide path end, m from the runway end
+    var g_ft  = runway_ground_ft(rec, gend) - rec.elev_ft;                                              # its ground height above the runway end
+    var path_agl = func(d) { return g_ft + d * nav_tan(glide) * 3.28084; };                             # glide path height d m before its end
+    var ldg  = { icao: rec.icao, runway: rec.id, monitor_rows: 1 };
+    var lnd  = { rec: rec, force: 1, monitor_rows: 1 };
+    var merge = func(base, extra) { var r = {}; foreach (var k; keys(base)) r[k] = base[k]; foreach (var k; keys(extra)) r[k] = extra[k]; return r; };
+    var far  = landing_test_start(st, rec, rec.displaced_m - 8000.0, 1500.0, 0.0, 0.0, cruise);
+    var near = landing_test_start(st, rec, rec.displaced_m - 1500.0, 500.0, 0.0, 0.0, cruise);
+    var c = [
+        { label: "1 normal",               name: "landing", start: far,  opts: ldg,
+          expect: { lineup: "gate", land: "stopped", why: "", repos: 0 } },
+        { label: "2 past_gate_default",    name: "landing", start: near, opts: ldg,
+          expect: { lineup: "REFUSED", land: "", why: "past the gate", repos: 0 } },
+        { label: "3 past_gate_reposition", name: "landing", start: near, opts: merge(ldg, { on_abort: "reposition" }),
+          expect: { lineup: "gate", land: "stopped", why: "", repos: 1 } },
+        { label: "4 lineup_gate_fail",     name: "landing", start: far,  opts: merge(ldg, { gate_hdg_deg: -1.0 }),
+          expect: { lineup: "abort", land: "", why: "gate: heading", repos: 0 } },
+        { label: "5 unstable_high",        name: "land", opts: lnd,
+          start: landing_test_start(st, rec, gend - 1500.0, path_agl(1500.0) + 150.0, 0.0, 0.0, vref),
+          expect: { lineup: "", land: "goaround", why: "unstable approach: height", repos: 0 } },
+        { label: "6 unstable_offset",      name: "land", opts: lnd,
+          start: landing_test_start(st, rec, gend - 1500.0, path_agl(1500.0), 80.0, 0.0, vref),
+          expect: { lineup: "", land: "goaround", why: "unstable approach: cross-track", repos: 0 } },
+        { label: "7 unstable_fast",        name: "land", opts: lnd,
+          start: landing_test_start(st, rec, gend - 1500.0, path_agl(1500.0), 0.0, 0.0, 1.3 * vref),
+          expect: { lineup: "", land: "goaround", why: "unstable approach: speed", repos: 0 } },
+#CLAUDE-        { label: "8 float",                name: "landing", start: far, opts: merge(ldg, { aim_m: 2500.0 }),
+#CLAUDE-          expect: { lineup: "gate", land: "goaround", why: "floated", repos: 0 } },
+        { label: "8 aim_beyond_runway",    name: "landing", start: far, opts: merge(ldg, { aim_m: 2500.0 }),   #CLAUDE~ 0.8.2.7
+          expect: { lineup: "REFUSED", land: "refused", why: "beyond the aim point", repos: 0 } },
+        { label: "9 timeout",              name: "land", opts: merge(lnd, { timeout_s: 20.0 }),
+          start: landing_test_start(st, rec, gend - 2800.0, path_agl(2800.0), 0.0, 0.0, vref),
+          expect: { lineup: "", land: "goaround", why: "not on the ground", repos: 0 } },
+        { label: "10 float",               name: "landing", start: far, opts: merge(ldg, { aim_m: 2500.0, force: 1 }),   #CLAUDE+ 0.8.2.7
+          expect: { lineup: "gate", land: "goaround", why: "floated", repos: 0 } }
+    ];
+    print(sprintf("LANDING ABORT TESTS on %s %s: Vref %.1f m/s, glide path end %.0f m from the runway end, threshold at %.0f m",
+                  rec.icao, rec.id, vref, gend, rec.displaced_m));
+    return c;
+};
+
+var test_landing_aborts_report = func(results) {
+    var cases = test_landing_aborts_run.cases;
+    var npass = 0;
+    print("LANDING ABORT TEST RESULTS");
+    forindex (var i; results) {
+        var r  = results[i];
+        var e  = cases[i].expect;
+        var la = r.lineup;  var ld = r["land"];
+        var lu = (r.outcome == "REFUSED" and cases[i].name == "landing") ? "REFUSED" : ((la == nil) ? "" : la.outcome);
+        var lo = (ld == nil) ? "" : ld.outcome;
+        var why = "";
+        if (ld != nil and ld["why"] != nil and ld.why != "") why = ld.why;
+        else if (la != nil and la["reason"] != nil) why = la.reason;
+        var nrep = (la == nil) ? 0 : (la["repos"] or 0);
+        var ok = (lu == e.lineup and lo == e.land and nrep == e.repos and (e.why == "" or find(e.why, why) >= 0));
+        if (ok) npass += 1;
+        var td = "";
+        if (ld != nil and lo == "stopped")
+            td = sprintf("; touchdown %+.0f m from the aim point, %.2f m/s, %.1f m/s%s; stopped with %.0f m left",
+                         ld.aim_err_m, ld.td_sink, ld.td_speed, ld.hard ? " HARD" : "", ld.left_m);
+        print(sprintf("%s %-24s expected line-up %s, land %s, %d repos%s; got %s, %s, %d repos%s%s; flaps at end %.2f",
+                      ok ? "PASS" : "FAIL", r.label, (e.lineup == "") ? "-" : e.lineup, (e.land == "") ? "-" : e.land, e.repos,
+                      (e.why == "") ? "" : ", reason with '" ~ e.why ~ "'",
+                      (lu == "") ? "-" : lu, (lo == "") ? "-" : lo, nrep, (why == "") ? "" : "; reason: " ~ why, td, r["flaps"] or 0.0));
+    }
+    print(sprintf("LANDING ABORT TESTS: %d of %d passed", npass, size(results)));
+};
+
+var test_landing_aborts = func(which = nil, opts = nil) {
+    var st  = fS.state;
+    var all = test_landing_aborts_cases(st, opts or {});
+    if (all == nil) return nil;
+    var cases = [];
+    if (which == nil) cases = all;
+    else foreach (var n; which) if (n >= 1 and n <= size(all)) append(cases, all[n - 1]);
+    test_landing_aborts_run.cases = cases;
+    return run_series("landing", cases, { max_s: 900, settle: 0.2, on_done: test_landing_aborts_report });
 };
 
 register_manoeuvre_listeners(modelName, fS.state);
