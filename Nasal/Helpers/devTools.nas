@@ -1815,3 +1815,13 @@ no Load 0.0x rows in the roll;
 lift-off after rotation, near 45 m/s at a positive pitch;
 peak load about 1.2 g.
 fSim.test_lineup_mc(30, 1, { only: [11, 30], monitor_rows: 600 }), for the 1.7 g low-start cases.
+
+
+=======================================
+
+# fSim.run_series("dive", fSim.series_cases("dive_angle_deg", [50, 60, 70], {pullout_agl_ft: 2000}));
+# fSim.run_series("dive", fSim.series_cases("pullout_agl_ft", [2000, 2200, 2400], {dive_angle_deg: 70}));
+fSim.run_series("dive", fSim.series_cases("pullout_agl_ft", [2000, 2200, 2400, 2800], {dive_angle_deg: 70, target: "/ai/models/ship[0]"}));
+
+=======================================
+fSim.test_carrier_landing();
