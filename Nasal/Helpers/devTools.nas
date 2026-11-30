@@ -1842,7 +1842,27 @@ fSim.start_lineup(fSim.fS.state, {
 
 =======================================
 fSim.fS.state.monitor = 1;
-# fSim.test_carrier_landing({ai: 1, monitor_rows: 1000,});
+fSim.test_carrier_landing({ai: 1, monitor_rows: 1000,});
 # fSim.landing({ carrier: "clemenceau" });     # the scenario carrier
 
 =======================================
+
+
+# fSim.set_wind(from_deg, kt);
+fSim.set_wind(90, 30);
+
+fSim.wind_compare();
+
+props.dump(props.globals.getNode("/environment/config/presets"));
+=======================================
+print("alt_ft = ", fSim.fS.state.alt_ft);
+props.dump(props.globals.getNode("/environment/config/presets"));
+
+=======================================
+
+BASH FOR Harnesscd ~/Downloads
+cd ~/Downloads && unzip -o fSim_harness.zip
+cd fSim_harness
+./run_all.sh "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/fSim.nas" --quiet
+
+print(fSim.WIND["auto"]);
