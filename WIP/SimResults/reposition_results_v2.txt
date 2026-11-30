@@ -1,0 +1,175 @@
+13.39 /spitfireXVI initialised
+13.39 fSim version 0.7.4.3 loaded
+13.39 fSim.nas: Initialized position from LFML Runway threshold at Lat: 43.44130299999999, Lon: 5.203021999999999
+13.39 fSim.nas: Spawned model from /home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml
+13.39 fSim: Chase camera successfully bound to /spitfireXVI on View Slot 101
+14.36 setWeight() - not supported for ufo
+146.40 REPOSITION TESTS: v 116 m/s, turn radius 2209 m, gate 2209 m before the reference, heading 200, 2074 ft
+146.40 SERIES start: 3 cases of lineup from 43.33858, 5.15175 at 2074 ft, 303 kt, heading 200, settle 3.0 s
+149.45 Lineup phase 0: gate 2209 m from the reference on course 200, 801 m to go, cross-track -3313 m, height error -0 ft, speed 116 m/s; REFUSED: the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 10 s), 7 s to the gate
+149.45 Lineup: bad start, repositioning first: the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 10 s), 7 s to the gate
+149.45 Lineup reposition: to a start point 6626 m before the gate and 4418 m left of the course, at 2074 ft; turn radius 2209 m
+149.45 Starting lineup for /spitfireXVI manoeuvre options ...
+149.45 { monitor_rows: 1, gate_alt_ft: 2074.000001277231, ref: { alt_ft: 74.00000127723115, spd_kt: 0, lat: 43.3202814543762, lon: 5.099002094828632, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'reposition', course_deg: 200, gate_m: 2208.752300229323 }
+149.45 Dumping aircraft performance parameters ...
+149.45 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, max_rpm: 3500, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, n_max_neg: 3.5, cruise_speed_mps: null, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: null, n_max_pos: 6 }
+149.45 Monitoring flight parameters ...
+154.62 Lineup reposition: 6424 m to go outbound to the start point, +1026 m from its line, height -1 ft from it, 116 m/s
+159.62 Lineup reposition: 6957 m to go outbound to the start point, +803 m from its line, height -1 ft from it, 116 m/s
+164.80 Lineup reposition: 7426 m to go outbound to the start point, +435 m from its line, height -0 ft from it, 116 m/s
+169.85 Lineup reposition: 7774 m to go outbound to the start point, -33 m from its line, height -0 ft from it, 116 m/s
+175.02 Lineup reposition: 7990 m to go outbound to the start point, -588 m from its line, height -0 ft from it, 116 m/s
+180.03 Lineup reposition: 8050 m to go outbound to the start point, -1162 m from its line, height -0 ft from it, 116 m/s
+185.05 Lineup reposition: 7960 m to go outbound to the start point, -1734 m from its line, height -0 ft from it, 116 m/s
+190.07 Lineup reposition: 7723 m to go outbound to the start point, -2262 m from its line, height -0 ft from it, 116 m/s
+195.17 Lineup reposition: 7350 m to go outbound to the start point, -2718 m from its line, height -0 ft from it, 116 m/s
+200.19 Lineup reposition: 6879 m to go outbound to the start point, -3055 m from its line, height -0 ft from it, 116 m/s
+205.27 Lineup reposition: 6331 m to go outbound to the start point, -3258 m from its line, height -0 ft from it, 116 m/s
+210.27 Lineup reposition: 5756 m to go outbound to the start point, -3311 m from its line, height -0 ft from it, 116 m/s
+215.27 Lineup reposition: 5188 m to go outbound to the start point, -3214 m from its line, height -0 ft from it, 116 m/s
+220.28 Lineup reposition: 4663 m to go outbound to the start point, -2972 m from its line, height -0 ft from it, 116 m/s
+225.30 Lineup reposition: 4208 m to go outbound to the start point, -2612 m from its line, height +1 ft from it, 116 m/s
+230.30 Lineup reposition: 3789 m to go outbound to the start point, -2214 m from its line, height +1 ft from it, 116 m/s
+235.31 Lineup reposition: 3378 m to go outbound to the start point, -1807 m from its line, height +1 ft from it, 116 m/s
+240.33 Lineup reposition: 2967 m to go outbound to the start point, -1397 m from its line, height +0 ft from it, 116 m/s
+245.33 Lineup reposition: 2557 m to go outbound to the start point, -987 m from its line, height +0 ft from it, 116 m/s
+250.34 Lineup reposition: 2137 m to go outbound to the start point, -590 m from its line, height -0 ft from it, 116 m/s
+255.36 Lineup reposition: 1652 m to go outbound to the start point, -273 m from its line, height -1 ft from it, 116 m/s
+260.36 Lineup reposition: 1106 m to go outbound to the start point, -85 m from its line, height -0 ft from it, 116 m/s
+265.38 Lineup reposition: 531 m to go outbound to the start point, -6 m from its line, height +0 ft from it, 116 m/s
+270.05 Lineup reposition: at the start point after 121 s, turning left onto course 200
+323.26 Lineup reposition complete after 174 s: attempt 2 from the intercept phase, needs 23 s, 64 s to the gate
+325.80 Lineup established (phase 2): 7064 m to the gate, cross-track -37 m, height -0 ft
+328.30 Lineup track: 6778 m to the gate, cross-track +7 m (funnel 380), height +0 ft (funnel 662), 116 m/s
+333.47 Lineup track: 6181 m to the gate, cross-track +31 m (funnel 349), height +1 ft (funnel 611), 116 m/s
+338.48 Lineup track: 5602 m to the gate, cross-track +21 m (funnel 319), height +1 ft (funnel 561), 116 m/s
+343.65 Lineup track: 5005 m to the gate, cross-track +9 m (funnel 287), height +0 ft (funnel 510), 116 m/s
+348.65 Lineup track: 4425 m to the gate, cross-track +3 m (funnel 257), height +0 ft (funnel 460), 116 m/s
+353.82 Lineup track: 3828 m to the gate, cross-track -0 m (funnel 226), height +0 ft (funnel 409), 116 m/s
+358.83 Lineup track: 3249 m to the gate, cross-track -1 m (funnel 195), height +0 ft (funnel 359), 116 m/s
+364.00 Lineup track: 2651 m to the gate, cross-track -0 m (funnel 164), height +0 ft (funnel 308), 116 m/s
+369.00 Lineup track: 2072 m to the gate, cross-track -0 m (funnel 134), height +0 ft (funnel 258), 116 m/s
+374.17 Lineup track: 1474 m to the gate, cross-track -0 m (funnel 102), height +0 ft (funnel 207), 116 m/s
+379.18 Lineup track: 895 m to the gate, cross-track -0 m (funnel 72), height +0 ft (funnel 157), 116 m/s
+384.35 Lineup track: 298 m to the gate, cross-track +0 m (funnel 41), height +0 ft (funnel 106), 116 m/s
+386.87 Lineup: at the gate after 63.6 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading +0.0 deg
+386.87 SERIES  1/3 4 bad_start_late   ended     237.4 s | alt   2074 > min   2073 > end   2074 ft | speed max 119.8 end 115.9 m/s | load max  1.2 | reposition_out 2074 ft 120 m/s 0.0 s > reposition_turn 2075 ft 116 m/s 120.4 s > intercept 2074 ft 116 m/s 173.6 s > track 2074 ft 116 m/s 176.2 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg | after a reposition (the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 10 s), 7 s to the gate)
+390.04 Lineup phase 0: gate 2209 m from the reference on course 200, 1381 m to go, cross-track -4418 m, height error +0 ft, speed 116 m/s; REFUSED: the line cannot be reached in time: needs 94 s (turn and intercept 94 s, height 10 s), 12 s to the gate
+390.04 Starting lineup for /spitfireXVI manoeuvre options ...
+390.04 { monitor_rows: 1, force: 1, gate_alt_ft: 2074.000001277231, ref: { alt_ft: 74.00000127723115, spd_kt: 0, lat: 43.31878737939995, lon: 5.083719542856669, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'reposition', course_deg: 200, gate_m: 2208.752300229323 }
+390.04 Dumping aircraft performance parameters ...
+390.04 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, max_rpm: 3500, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, n_max_neg: 3.5, cruise_speed_mps: null, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: null, n_max_pos: 6 }
+390.04 Monitoring flight parameters ...
+394.89 Lineup ABORT in phase intercept after 4.9 s: not established 817 m from the gate (cross-track -4349 m, height -1 ft); repositioning
+394.89 Lineup reposition: to a start point 6626 m before the gate and 4418 m left of the course, at 2074 ft; turn radius 2209 m
+400.06 Lineup reposition: 6362 m to go outbound to the start point, +293 m from its line, height -1 ft from it, 116 m/s
+405.07 Lineup reposition: 6821 m to go outbound to the start point, +644 m from its line, height -0 ft from it, 116 m/s
+410.24 Lineup reposition: 7182 m to go outbound to the start point, +1117 m from its line, height -0 ft from it, 116 m/s
+415.24 Lineup reposition: 7400 m to go outbound to the start point, +1652 m from its line, height -0 ft from it, 116 m/s
+420.41 Lineup reposition: 7470 m to go outbound to the start point, +2244 m from its line, height -0 ft from it, 116 m/s
+425.42 Lineup reposition: 7386 m to go outbound to the start point, +2815 m from its line, height -0 ft from it, 116 m/s
+430.59 Lineup reposition: 7146 m to go outbound to the start point, +3360 m from its line, height -0 ft from it, 116 m/s
+435.63 Lineup reposition: 6780 m to go outbound to the start point, +3812 m from its line, height -0 ft from it, 116 m/s
+440.80 Lineup reposition: 6296 m to go outbound to the start point, +4159 m from its line, height -0 ft from it, 116 m/s
+445.80 Lineup reposition: 5755 m to go outbound to the start point, +4361 m from its line, height -0 ft from it, 116 m/s
+450.97 Lineup reposition: 5162 m to go outbound to the start point, +4414 m from its line, height -0 ft from it, 116 m/s
+456.01 Lineup reposition: 4589 m to go outbound to the start point, +4311 m from its line, height -0 ft from it, 116 m/s
+461.18 Lineup reposition: 4052 m to go outbound to the start point, +4054 m from its line, height -0 ft from it, 116 m/s
+466.18 Lineup reposition: 3602 m to go outbound to the start point, +3691 m from its line, height +1 ft from it, 116 m/s
+471.36 Lineup reposition: 3170 m to go outbound to the start point, +3278 m from its line, height +1 ft from it, 116 m/s
+476.38 Lineup reposition: 2757 m to go outbound to the start point, +2869 m from its line, height +1 ft from it, 116 m/s
+481.55 Lineup reposition: 2334 m to go outbound to the start point, +2447 m from its line, height +0 ft from it, 116 m/s
+486.55 Lineup reposition: 1925 m to go outbound to the start point, +2037 m from its line, height +0 ft from it, 116 m/s
+491.72 Lineup reposition: 1502 m to go outbound to the start point, +1615 m from its line, height +0 ft from it, 116 m/s
+496.73 Lineup reposition: 1092 m to go outbound to the start point, +1205 m from its line, height +0 ft from it, 116 m/s
+501.90 Lineup reposition: 669 m to go outbound to the start point, +783 m from its line, height -0 ft from it, 116 m/s
+506.90 Lineup reposition: 222 m to go outbound to the start point, +417 m from its line, height -1 ft from it, 116 m/s
+509.24 Lineup reposition: at the start point after 115 s, turning left onto course 200
+571.49 Lineup reposition complete after 177 s: attempt 2 from the intercept phase, needs 22 s, 72 s to the gate
+575.34 Lineup established (phase 2): 7937 m to the gate, cross-track +26 m, height -0 ft
+576.51 Lineup track: 7803 m to the gate, cross-track +41 m (funnel 434), height +0 ft (funnel 750), 116 m/s
+581.68 Lineup track: 7205 m to the gate, cross-track +51 m (funnel 403), height +1 ft (funnel 699), 116 m/s
+586.68 Lineup track: 6627 m to the gate, cross-track +30 m (funnel 372), height +1 ft (funnel 649), 116 m/s
+591.86 Lineup track: 6029 m to the gate, cross-track +11 m (funnel 341), height +0 ft (funnel 598), 116 m/s
+596.88 Lineup track: 5448 m to the gate, cross-track +2 m (funnel 311), height +0 ft (funnel 548), 116 m/s
+602.05 Lineup track: 4851 m to the gate, cross-track -1 m (funnel 279), height +0 ft (funnel 497), 116 m/s
+607.05 Lineup track: 4272 m to the gate, cross-track -1 m (funnel 249), height +0 ft (funnel 447), 116 m/s
+612.07 Lineup track: 3691 m to the gate, cross-track -1 m (funnel 218), height +0 ft (funnel 397), 116 m/s
+617.08 Lineup track: 3112 m to the gate, cross-track -0 m (funnel 188), height +0 ft (funnel 347), 116 m/s
+622.25 Lineup track: 2515 m to the gate, cross-track -0 m (funnel 157), height +0 ft (funnel 296), 116 m/s
+627.27 Lineup track: 1934 m to the gate, cross-track +0 m (funnel 126), height +0 ft (funnel 246), 116 m/s
+632.44 Lineup track: 1336 m to the gate, cross-track +0 m (funnel 95), height +0 ft (funnel 195), 116 m/s
+637.44 Lineup track: 757 m to the gate, cross-track +0 m (funnel 65), height +0 ft (funnel 145), 116 m/s
+642.62 Lineup track: 159 m to the gate, cross-track +0 m (funnel 33), height +0 ft (funnel 94), 116 m/s
+643.95 Lineup: at the gate after 72.5 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+643.95 SERIES  2/3 5 abort_not_established ended     253.9 s | alt   2074 > min   2073 > end   2074 ft | speed max 119.9 end 115.9 m/s | load max  1.2 | intercept 2074 ft 120 m/s 0.0 s > reposition_out 2073 ft 116 m/s 4.7 s > reposition_turn 2073 ft 116 m/s 119.0 s > intercept 2074 ft 116 m/s 181.3 s > track 2074 ft 116 m/s 185.1 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg | after a reposition (not established 817 m from the gate (cross-track -4349 m, height -1 ft))
+647.12 Lineup phase 0: gate 2209 m from the reference on course 200, 6586 m to go, cross-track +0 m, height error +0 ft, speed 116 m/s; reachable (needs 13 s, 57 s available)
+647.12 Starting lineup for /spitfireXVI manoeuvre options ...
+647.12 { monitor_rows: 1, on_abort: 'reposition', gate_alt_ft: 2074.000001277231, ref: { alt_ft: 74.00000127723115, spd_kt: 0, lat: 43.26105423435257, lon: 5.113048280737705, hdg: 200 }, speed_mps: 115.6499999999999, gate_hdg_deg: -1, course_deg: 200, gate_m: 2208.752300229323 }
+647.12 Dumping aircraft performance parameters ...
+647.12 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, max_rpm: 3500, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, n_max_neg: 3.5, cruise_speed_mps: null, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: null, n_max_pos: 6 }
+647.12 Monitoring flight parameters ...
+647.29 Lineup established (phase 2): 6566 m to the gate, cross-track +0 m, height +0 ft
+652.29 Lineup track: 5979 m to the gate, cross-track +0 m (funnel 338), height -0 ft (funnel 594), 116 m/s
+657.31 Lineup track: 5398 m to the gate, cross-track +0 m (funnel 308), height +0 ft (funnel 544), 116 m/s
+662.48 Lineup track: 4801 m to the gate, cross-track -0 m (funnel 277), height +0 ft (funnel 492), 116 m/s
+667.50 Lineup track: 4220 m to the gate, cross-track -0 m (funnel 246), height +0 ft (funnel 443), 116 m/s
+672.67 Lineup track: 3622 m to the gate, cross-track +0 m (funnel 215), height +0 ft (funnel 391), 116 m/s
+677.68 Lineup track: 3043 m to the gate, cross-track +0 m (funnel 184), height +0 ft (funnel 341), 116 m/s
+682.85 Lineup track: 2445 m to the gate, cross-track +0 m (funnel 153), height +0 ft (funnel 290), 116 m/s
+687.85 Lineup track: 1866 m to the gate, cross-track +0 m (funnel 123), height +0 ft (funnel 240), 116 m/s
+693.02 Lineup track: 1269 m to the gate, cross-track +0 m (funnel 91), height +0 ft (funnel 189), 116 m/s
+698.03 Lineup track: 689 m to the gate, cross-track +0 m (funnel 61), height +0 ft (funnel 139), 116 m/s
+703.03 Lineup track: 110 m to the gate, cross-track +0 m (funnel 31), height +0 ft (funnel 89), 116 m/s
+704.03 Lineup ABORT in phase track after 56.9 s: gate: heading +0.0 deg off (limit -1.0); repositioning
+704.03 Lineup reposition: to a start point 6626 m before the gate and 4418 m right of the course, at 2074 ft; turn radius 2209 m
+709.20 Lineup reposition: 7222 m to go outbound to the start point, -4335 m from its line, height -1 ft from it, 116 m/s
+714.23 Lineup reposition: 7754 m to go outbound to the start point, -4106 m from its line, height -1 ft from it, 116 m/s
+719.40 Lineup reposition: 8220 m to go outbound to the start point, -3735 m from its line, height -0 ft from it, 116 m/s
+724.43 Lineup reposition: 8563 m to go outbound to the start point, -3265 m from its line, height -0 ft from it, 116 m/s
+729.61 Lineup reposition: 8774 m to go outbound to the start point, -2709 m from its line, height -0 ft from it, 116 m/s
+734.61 Lineup reposition: 8830 m to go outbound to the start point, -2134 m from its line, height -0 ft from it, 116 m/s
+739.78 Lineup reposition: 8729 m to go outbound to the start point, -1547 m from its line, height -0 ft from it, 116 m/s
+744.78 Lineup reposition: 8485 m to go outbound to the start point, -1023 m from its line, height -0 ft from it, 116 m/s
+749.96 Lineup reposition: 8101 m to go outbound to the start point, -568 m from its line, height -0 ft from it, 116 m/s
+754.98 Lineup reposition: 7624 m to go outbound to the start point, -239 m from its line, height -0 ft from it, 116 m/s
+760.00 Lineup reposition: 7078 m to go outbound to the start point, -46 m from its line, height -0 ft from it, 116 m/s
+765.00 Lineup reposition: 6504 m to go outbound to the start point, +20 m from its line, height +1 ft from it, 116 m/s
+770.17 Lineup reposition: 5906 m to go outbound to the start point, +25 m from its line, height +1 ft from it, 116 m/s
+775.19 Lineup reposition: 5325 m to go outbound to the start point, +14 m from its line, height +1 ft from it, 116 m/s
+780.36 Lineup reposition: 4728 m to go outbound to the start point, +5 m from its line, height +0 ft from it, 116 m/s
+785.37 Lineup reposition: 4148 m to go outbound to the start point, +1 m from its line, height +0 ft from it, 116 m/s
+790.54 Lineup reposition: 3551 m to go outbound to the start point, -0 m from its line, height +0 ft from it, 116 m/s
+795.54 Lineup reposition: 2972 m to go outbound to the start point, -0 m from its line, height +0 ft from it, 116 m/s
+800.72 Lineup reposition: 2374 m to go outbound to the start point, -0 m from its line, height +0 ft from it, 116 m/s
+805.77 Lineup reposition: 1789 m to go outbound to the start point, -0 m from its line, height +0 ft from it, 116 m/s
+810.94 Lineup reposition: 1192 m to go outbound to the start point, -0 m from its line, height +0 ft from it, 116 m/s
+815.95 Lineup reposition: 612 m to go outbound to the start point, +0 m from its line, height +0 ft from it, 116 m/s
+820.95 Lineup reposition: 33 m to go outbound to the start point, +0 m from its line, height +0 ft from it, 116 m/s
+821.28 Lineup reposition: at the start point after 117 s, turning right onto course 200
+874.69 Lineup reposition complete after 171 s: attempt 2 from the intercept phase, needs 24 s, 64 s to the gate
+876.70 Lineup established (phase 2): 7138 m to the gate, cross-track +63 m, height -0 ft
+879.86 Lineup track: 6777 m to the gate, cross-track +3 m (funnel 380), height +1 ft (funnel 662), 116 m/s
+884.87 Lineup track: 6199 m to the gate, cross-track -24 m (funnel 350), height +1 ft (funnel 613), 116 m/s
+890.04 Lineup track: 5601 m to the gate, cross-track -19 m (funnel 319), height +1 ft (funnel 561), 116 m/s
+895.04 Lineup track: 5022 m to the gate, cross-track -9 m (funnel 288), height +0 ft (funnel 511), 116 m/s
+900.22 Lineup track: 4425 m to the gate, cross-track -3 m (funnel 257), height +0 ft (funnel 460), 116 m/s
+905.22 Lineup track: 3846 m to the gate, cross-track -0 m (funnel 227), height +0 ft (funnel 410), 116 m/s
+910.39 Lineup track: 3248 m to the gate, cross-track +0 m (funnel 195), height +0 ft (funnel 359), 116 m/s
+915.39 Lineup track: 2669 m to the gate, cross-track +0 m (funnel 165), height +0 ft (funnel 309), 116 m/s
+920.57 Lineup track: 2071 m to the gate, cross-track +0 m (funnel 134), height +0 ft (funnel 258), 116 m/s
+925.57 Lineup track: 1492 m to the gate, cross-track +0 m (funnel 103), height +0 ft (funnel 208), 116 m/s
+930.74 Lineup track: 895 m to the gate, cross-track +0 m (funnel 72), height +0 ft (funnel 157), 116 m/s
+935.74 Lineup track: 315 m to the gate, cross-track -0 m (funnel 42), height +0 ft (funnel 107), 116 m/s
+938.41 Lineup ABORT in phase track after 63.7 s: gate: heading -0.0 deg off (limit -1.0)
+938.41 Lineup: the one reposition has been used: go-around
+938.41 Lineup go-around: full power, climb to 3074 ft on course 200
+943.25 Lineup go-around complete at 2333 ft: back to cruise
+943.25 SERIES  3/3 6 one_reposition_only ended     296.1 s | alt   2074 > min   2073 > end   2346 ft | speed max 119.9 end 114.9 m/s | load max  2.1 | track 2074 ft 120 m/s 0.0 s > reposition_out 2074 ft 116 m/s 56.7 s > reposition_turn 2074 ft 116 m/s 174.0 s > intercept 2074 ft 116 m/s 227.4 s > track 2074 ft 116 m/s 229.4 s > goaround 2074 ft 116 m/s 291.1 s | lineup abort (gate: heading -0.0 deg off (limit -1.0)): xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg | after a reposition (gate: heading +0.0 deg off (limit -1.0))
+943.25 SERIES done: 3 cases
+943.25 SERIES: aircraft back at the start position
+943.25 REPOSITION TEST RESULTS
+943.25 PASS 4 bad_start_late         expected gate, 1 repos; got gate, 1 repos; reposition after: the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 10 s), 7 s to the gate
+943.25 PASS 5 abort_not_established  expected gate, 1 repos; got gate, 1 repos; reposition after: not established 817 m from the gate (cross-track -4349 m, height -1 ft)
+943.25 PASS 6 one_reposition_only    expected abort, 1 repos; got abort, 1 repos; reason: gate: heading -0.0 deg off (limit -1.0); reposition after: gate: heading +0.0 deg off (limit -1.0)
+943.25 REPOSITION TESTS: 3 of 3 passed

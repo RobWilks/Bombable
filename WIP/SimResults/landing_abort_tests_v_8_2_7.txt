@@ -1,0 +1,77 @@
+    7.44 /spitfireXVI initialised
+    7.44 fSim version 0.8.2.7 loaded
+    7.44 fSim.nas: Initialized position from LFML Runway threshold at Lat: 43.44130299999999, Lon: 5.203021999999999
+    7.44 fSim.nas: Spawned model from /home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml
+    7.44 fSim: Chase camera successfully bound to /spitfireXVI on View Slot 101
+    8.12 setWeight() - not supported for ufo
+   34.83 <nasal-console/#2>: Parse error: parse error at line 2
+   40.80 LANDING ABORT TESTS on LFML 31R: Vref 46.5 m/s, glide path end 888 m from the runway end, threshold at 660 m
+   40.80 SERIES start: 2 cases of landing from 43.39947, 5.18214 at 2074 ft, 302 kt, heading 200, settle 0.2 s
+   42.10 Landing phase 0: LFML 31R heading 314, 2841 m available, 711 m needed; flaps 1.00, approach 46.5 m/s (Vref 46.5); aim 2500 m beyond the threshold, glide path aimed 72 m short of it for the flare; gate 2908 m before that at 500 ft above the runway; REFUSED: 341 m of runway beyond the aim point, 410 m needed to stop
+   42.10 SERIES  1/2 8 aim_beyond_runway REFUSED     0.0 s | alt   1576 > min   1576 > end   1576 ft | speed max  92.8 end  92.8 m/s | load max  0.0 | 
+   42.44 Landing phase 0: LFML 31R heading 314, 2841 m available, 711 m needed; flaps 1.00, approach 46.5 m/s (Vref 46.5); aim 2500 m beyond the threshold, glide path aimed 72 m short of it for the flare; gate 2908 m before that at 500 ft above the runway; FORCED: 341 m of runway beyond the aim point, 410 m needed to stop
+   42.44 Lineup phase 0: gate 2908 m from the reference on course 314, 7505 m to go, cross-track +0 m, height error -229 ft, speed 47 m/s; reachable (needs 39 s, 161 s available)
+   42.44 Starting landing for /spitfireXVI manoeuvre options ...
+   42.44 { monitor_rows: 1, icao: 'LFML', aim_m: 2500, runway: '31R', force: 1 }
+   42.44 Dumping aircraft performance parameters ...
+   42.44 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+   42.44 Monitoring flight parameters ...
+   42.44 Phase: intercept Gamma: 0.01 Pitch 2.30 Alpha: 2.30 Drag: 4947.70 Load: 1.00 v_stall_1g 40.8 Speed_mps: 92.9 Alt_ft: 1576.1 v_up 0.0 best_climb_speed 0.0 Throttle 0.5 Brake 0.0 Flaps 0.00 Tick_interval 0.167
+   42.60 Lineup established (phase 2): 7489 m to the gate, cross-track -0 m, height -226 ft
+   47.61 Lineup track: 7044 m to the gate, cross-track -0 m (funnel 394), height -137 ft (funnel 685), 85 m/s
+   52.63 Lineup track: 6631 m to the gate, cross-track -0 m (funnel 372), height -76 ft (funnel 650), 79 m/s
+   56.40 Lineup track: 6245 m to the gate, cross-track +0 m (funnel 352), height -42 ft (funnel 616), 75 m/s
+   58.92 Lineup track: 5879 m to the gate, cross-track -0 m (funnel 333), height -23 ft (funnel 585), 70 m/s
+   61.44 Lineup track: 5542 m to the gate, cross-track -0 m (funnel 315), height -12 ft (funnel 556), 63 m/s
+   64.02 Lineup track: 5235 m to the gate, cross-track -0 m (funnel 299), height -6 ft (funnel 530), 56 m/s
+   66.61 Lineup track: 4965 m to the gate, cross-track -0 m (funnel 285), height -4 ft (funnel 507), 49 m/s
+   69.19 Lineup track: 4720 m to the gate, cross-track -0 m (funnel 272), height -2 ft (funnel 486), 47 m/s
+   71.71 Lineup track: 4486 m to the gate, cross-track -0 m (funnel 260), height -1 ft (funnel 465), 47 m/s
+   74.30 Lineup track: 4246 m to the gate, cross-track +0 m (funnel 248), height -1 ft (funnel 445), 47 m/s
+   76.86 Lineup track: 4009 m to the gate, cross-track -0 m (funnel 235), height -0 ft (funnel 424), 47 m/s
+   79.36 Lineup track: 3775 m to the gate, cross-track -0 m (funnel 223), height -0 ft (funnel 404), 47 m/s
+   81.94 Lineup track: 3535 m to the gate, cross-track +0 m (funnel 210), height -0 ft (funnel 384), 47 m/s
+   84.53 Lineup track: 3295 m to the gate, cross-track -0 m (funnel 198), height -0 ft (funnel 363), 47 m/s
+   87.06 Lineup track: 3059 m to the gate, cross-track +0 m (funnel 185), height -0 ft (funnel 343), 47 m/s
+   89.65 Lineup track: 2819 m to the gate, cross-track -0 m (funnel 173), height -0 ft (funnel 322), 47 m/s
+   92.23 Lineup track: 2578 m to the gate, cross-track -0 m (funnel 160), height -0 ft (funnel 302), 47 m/s
+   94.82 Lineup track: 2338 m to the gate, cross-track -0 m (funnel 148), height -0 ft (funnel 281), 47 m/s
+   97.32 Lineup track: 2105 m to the gate, cross-track -0 m (funnel 135), height -0 ft (funnel 261), 47 m/s
+   99.91 Lineup track: 1865 m to the gate, cross-track -0 m (funnel 123), height -0 ft (funnel 240), 47 m/s
+  102.49 Lineup track: 1625 m to the gate, cross-track +0 m (funnel 110), height -0 ft (funnel 220), 47 m/s
+  105.08 Lineup track: 1384 m to the gate, cross-track +0 m (funnel 98), height -0 ft (funnel 199), 47 m/s
+  107.58 Lineup track: 1151 m to the gate, cross-track +0 m (funnel 85), height -0 ft (funnel 179), 47 m/s
+  110.17 Lineup track: 911 m to the gate, cross-track +0 m (funnel 73), height -0 ft (funnel 158), 47 m/s
+  112.75 Lineup track: 671 m to the gate, cross-track +0 m (funnel 60), height -0 ft (funnel 138), 47 m/s
+  115.33 Lineup track: 431 m to the gate, cross-track +0 m (funnel 48), height -0 ft (funnel 117), 47 m/s
+  117.84 Lineup track: 198 m to the gate, cross-track +0 m (funnel 35), height -0 ft (funnel 97), 47 m/s
+  120.01 Lineup: at the gate after 142.4 s: cross-track +0.0 m, height -0.7 ft, speed +0.0 m/s, heading -0.0 deg, starting land
+  120.01 Land phase 0: LFML 31R, 2904 m to where the glide path meets the runway, cross-track +0 m, height -0 ft from the glide path, approach 46.5 m/s; OK
+  120.01 Starting land for /spitfireXVI manoeuvre options ...
+  120.01 { flaps: 1, speed_after_kt: null, aim_m: 2500, rec: { id: '31R', retry_t: -99, land_lon: 5.222585964549983, length_m: 3501, icao: 'LFML', elev_ft: 71.04775375434616, elev_far_ft: 0.9692274180603086, far_lon: 5.197312275953777, lat: 43.42727469999999, lon: 5.22845736, elev_src: 'terrain', far_lat: 43.44921289403709, avail_m: 2841, elev_far_src: 'terrain', width_m: 45.11, displaced_m: 660, land_lat: 43.43141043495129, heading: 314.0099999999999 }, speed_mps: 46.53245474079755, glide_deg: 3 }
+  120.01 Dumping aircraft performance parameters ...
+  120.01 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  120.01 Monitoring flight parameters ...
+  120.09 Land final: 2896 m to the glide path end, 440 ft above the runway, cross-track +0.0 m (funnel 61), height -0 ft (funnel 103), 46.5 m/s, flaps 1.00
+  122.67 Land final: 2656 m to the glide path end, 404 ft above the runway, cross-track +0.0 m (funnel 56), height +0 ft (funnel 96), 46.5 m/s, flaps 1.00
+  125.26 Land final: 2416 m to the glide path end, 367 ft above the runway, cross-track +0.0 m (funnel 52), height +0 ft (funnel 89), 46.5 m/s, flaps 1.00
+  127.76 Land final: 2183 m to the glide path end, 332 ft above the runway, cross-track -0.0 m (funnel 48), height +0 ft (funnel 82), 46.5 m/s, flaps 1.00
+  130.35 Land final: 1943 m to the glide path end, 295 ft above the runway, cross-track -0.0 m (funnel 44), height -0 ft (funnel 76), 46.5 m/s, flaps 1.00
+  132.87 Land final: 1709 m to the glide path end, 260 ft above the runway, cross-track -0.0 m (funnel 40), height +0 ft (funnel 69), 46.5 m/s, flaps 1.00
+  135.45 Land final: 1469 m to the glide path end, 223 ft above the runway, cross-track -0.0 m (funnel 36), height -0 ft (funnel 62), 46.5 m/s, flaps 1.00
+  137.95 Land final: 1235 m to the glide path end, 188 ft above the runway, cross-track -0.0 m (funnel 32), height -0 ft (funnel 55), 46.5 m/s, flaps 1.00
+  140.54 Land final: 995 m to the glide path end, 151 ft above the runway, cross-track -0.0 m (funnel 27), height -0 ft (funnel 48), 46.5 m/s, flaps 1.00
+  143.12 Land final: 755 m to the glide path end, 115 ft above the runway, cross-track -0.0 m (funnel 23), height -0 ft (funnel 42), 46.5 m/s, flaps 1.00
+  145.71 Land final: 515 m to the glide path end, 78 ft above the runway, cross-track -0.0 m (funnel 19), height -0 ft (funnel 35), 46.5 m/s, flaps 1.00
+  148.23 Land final: 280 m to the glide path end, 43 ft above the runway, cross-track -0.0 m (funnel 15), height -0 ft (funnel 28), 46.5 m/s, flaps 1.00
+  149.98 Land: flare at 18 ft above the runway, sinking 2.15 m/s, 46.5 m/s, 2311 m beyond the threshold, cross-track -0.0 m
+  150.06 Land GO-AROUND: floated: 342 m of runway left after the touchdown, 410 m needed to stop from 46.5 m/s; full power, climb to 1571 ft on the runway heading 314
+  152.73 Land go-around: 141 ft above the runway at 68.9 m/s; raising the flaps
+  155.32 Land go-around complete at 411 ft, clean, 84 m/s: climbing to 1571 ft, heading 314, 180 kt
+  157.99 SERIES  2/2 10 float           ended     218.4 s | alt   1576 > min     29 > end    799 ft | speed max  93.2 end  93.1 m/s | load max  1.6 | track 1576 ft 93 m/s 0.0 s > final 514 ft 47 m/s 142.3 s > flare 34 ft 47 m/s 202.2 s > goaround 33 ft 47 m/s 202.4 s > climb 411 ft 84 m/s 212.9 s | lineup gate: xt +0 m, dh -1 ft, dv +0.0 m/s, dpsi -0.0 deg
+  157.99 SERIES done: 2 cases
+  157.99 SERIES: aircraft back at the start position
+  157.99 LANDING ABORT TEST RESULTS
+  157.99 PASS 8 aim_beyond_runway      expected line-up REFUSED, land refused, 0 repos, reason with 'beyond the aim point'; got REFUSED, refused, 0 repos; reason: aim point: 341 m of runway beyond the aim point, 410 m needed to stop; flaps at end 0.00
+  157.99 PASS 10 float                 expected line-up gate, land goaround, 0 repos, reason with 'floated'; got gate, goaround, 0 repos; reason: floated: 342 m of runway left after the touchdown, 410 m needed to stop from 46.5 m/s; flaps at end 0.00
+  157.99 LANDING ABORT TESTS: 2 of 2 passed

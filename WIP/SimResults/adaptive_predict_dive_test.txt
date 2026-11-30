@@ -1,0 +1,664 @@
+    7.32 /ju87 initialised
+    7.32 fSim version 0.7.4.4 loaded
+    7.32 fSim.nas: Initialized position from LFML Runway threshold at Lat: 43.44130299999999, Lon: 5.203021999999999
+    7.32 fSim.nas: Spawned model from /home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml
+    7.32 fSim: Chase camera successfully bound to /ju87 on View Slot 101
+    8.31 setWeight() - not supported for ufo
+   52.77 SERIES start: 4 cases of dive from 43.39084, 5.20302 at 5074 ft, 201 kt, heading 180, settle 3.0 s
+   52.77 --- Timestamps of outliers (>5ms) ---
+   52.77 --- Timestamps of outliers (>1ms) ---
+   54.31 Dive prediction: pull-out at 129 m/s on a 50 deg path, loses 129 m, base 480 m AGL at 127 m/s (16.1 s) OK
+   54.31 Dive aim: reference 6588 m away; a dive begun now would land 5119 m short of the reference and 81 m to the left of it; push-over in about 49 s
+   54.31 Starting dive for /ju87 manoeuvre options ...
+   54.31 { dive_angle_deg: 50, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+   54.31 Dumping aircraft performance parameters ...
+   54.31 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+   54.31 Monitoring flight parameters ...
+   56.84 Dive approach: range 6059 m, landing would be -4588 m along, -81 m cross; push-over in about 44 s
+   59.42 Dive approach: range 5520 m, landing would be -4046 m along, -81 m cross; push-over in about 39 s
+   62.01 Dive approach: range 4978 m, landing would be -3502 m along, -81 m cross; push-over in about 33 s
+   64.59 Dive approach: range 4433 m, landing would be -2956 m along, -81 m cross; push-over in about 28 s
+   67.11 Dive approach: range 3903 m, landing would be -2424 m along, -81 m cross; push-over in about 23 s
+   69.68 Dive approach: range 3355 m, landing would be -1874 m along, -81 m cross; push-over in about 18 s
+   72.20 Dive approach: range 2820 m, landing would be -1337 m along, -81 m cross; push-over in about 13 s
+   74.78 Dive approach: range 2269 m, landing would be -785 m along, -81 m cross; push-over in about 7 s
+   77.29 Dive approach: range 1734 m, landing would be -248 m along, -81 m cross; push-over in about 2 s
+   78.45 Dive: push-over at 1484 m from the reference, predicted landing +2 m along, -81 m cross, in 17.8 s
+   84.88 Dive: release, predicted miss 81.1 m (along -6.5, cross -80.8)
+   84.88 Projectile released at 1975 ft, 1978 ft AGL, 129 m/s
+   87.30 Landing after 5.0 s at 43.32866, 5.20302: miss 81.1 m (along -6.5, cross -80.8)
+   87.96 SERIES  1/4 dive_angle_deg=50  ended      67.3 s | alt   5074 > min   1515 > end   1620 ft | speed max 130.8 end 124.8 m/s | load max  6.0 | approach 5074 ft 104 m/s 0.0 s > pushover 5074 ft 107 m/s 48.1 s > dive 4200 ft 111 m/s 53.6 s > pullout 1975 ft 129 m/s 61.0 s > zoom 1517 ft 129 m/s 64.3 s
+   89.55 Dive prediction: pull-out at 132 m/s on a 60 deg path, loses 182 m, base 428 m AGL at 131 m/s (15.6 s) OK
+   89.55 Dive aim: reference 6591 m away; a dive begun now would land 5416 m short of the reference and 81 m to the left of it; push-over in about 52 s
+   89.55 Starting dive for /ju87 manoeuvre options ...
+   89.56 { dive_angle_deg: 60, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+   89.56 Dumping aircraft performance parameters ...
+   89.56 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+   89.56 Monitoring flight parameters ...
+   92.14 Dive approach: range 6054 m, landing would be -4876 m along, -81 m cross; push-over in about 47 s
+   94.72 Dive approach: range 5514 m, landing would be -4333 m along, -81 m cross; push-over in about 41 s
+   97.22 Dive approach: range 4988 m, landing would be -3804 m along, -81 m cross; push-over in about 36 s
+   99.81 Dive approach: range 4444 m, landing would be -3257 m along, -81 m cross; push-over in about 31 s
+  102.39 Dive approach: range 3898 m, landing would be -2709 m along, -81 m cross; push-over in about 26 s
+  104.98 Dive approach: range 3350 m, landing would be -2159 m along, -81 m cross; push-over in about 20 s
+  107.48 Dive approach: range 2816 m, landing would be -1623 m along, -81 m cross; push-over in about 15 s
+  110.06 Dive approach: range 2266 m, landing would be -1071 m along, -81 m cross; push-over in about 10 s
+  112.65 Dive approach: range 1714 m, landing would be -517 m along, -81 m cross; push-over in about 5 s
+  115.07 Dive: push-over at 1197 m from the reference, predicted landing +1 m along, -81 m cross, in 16.4 s
+  120.94 Dive: release, predicted miss 81.7 m (along -11.5, cross -80.8)
+  120.94 Projectile released at 2027 ft, 2030 ft AGL, 132 m/s
+  123.19 Landing after 4.6 s at 43.32867, 5.20302: miss 81.7 m (along -11.5, cross -80.8)
+  124.53 SERIES  2/4 dive_angle_deg=60  ended      69.9 s | alt   5074 > min   1387 > end   1627 ft | speed max 135.3 end 124.9 m/s | load max  6.2 | approach 5074 ft 104 m/s 0.0 s > pushover 5074 ft 107 m/s 50.9 s > dive 3847 ft 115 m/s 57.4 s > pullout 2027 ft 132 m/s 62.6 s > zoom 1388 ft 134 m/s 66.3 s
+  126.05 Dive prediction: pull-out at 133 m/s on a 70 deg path, loses 240 m, base 369 m AGL at 134 m/s (15.6 s) OK
+  126.05 Dive aim: reference 6609 m away; a dive begun now would land 5654 m short of the reference and 81 m to the left of it; push-over in about 55 s
+  126.05 Starting dive for /ju87 manoeuvre options ...
+  126.05 { dive_angle_deg: 70, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  126.05 Dumping aircraft performance parameters ...
+  126.05 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  126.05 Monitoring flight parameters ...
+  128.55 Dive approach: range 6087 m, landing would be -5129 m along, -81 m cross; push-over in about 49 s
+  131.13 Dive approach: range 5548 m, landing would be -4586 m along, -81 m cross; push-over in about 44 s
+  133.72 Dive approach: range 5006 m, landing would be -4041 m along, -81 m cross; push-over in about 38 s
+  136.24 Dive approach: range 4474 m, landing would be -3506 m along, -81 m cross; push-over in about 33 s
+  138.82 Dive approach: range 3928 m, landing would be -2957 m along, -81 m cross; push-over in about 28 s
+  141.41 Dive approach: range 3380 m, landing would be -2407 m along, -81 m cross; push-over in about 23 s
+  143.99 Dive approach: range 2831 m, landing would be -1855 m along, -81 m cross; push-over in about 17 s
+  146.51 Dive approach: range 2292 m, landing would be -1315 m along, -81 m cross; push-over in about 12 s
+  149.10 Dive approach: range 1741 m, landing would be -761 m along, -81 m cross; push-over in about 7 s
+  151.61 Dive approach: range 1206 m, landing would be -224 m along, -81 m cross; push-over in about 2 s
+  152.64 Dive: push-over at 985 m from the reference, predicted landing -2 m along, -81 m cross, in 15.7 s
+  158.31 Dive: release, predicted miss 82.2 m (along -14.8, cross -80.8)
+  158.31 Projectile released at 2019 ft, 2022 ft AGL, 133 m/s
+  160.39 Landing after 4.3 s at 43.32867, 5.20302: miss 82.2 m (along -14.8, cross -80.8)
+  162.39 SERIES  3/4 dive_angle_deg=70  ended      72.7 s | alt   5074 > min   1176 > end   1536 ft | speed max 139.0 end 124.9 m/s | load max  6.3 | approach 5074 ft 104 m/s 0.0 s > pushover 5074 ft 107 m/s 53.0 s > dive 3391 ft 121 m/s 60.9 s > pullout 2019 ft 133 m/s 64.4 s > zoom 1177 ft 137 m/s 68.5 s
+  163.92 Dive prediction: pull-out at 134 m/s on a 79 deg path, loses 302 m, base 306 m AGL at 137 m/s (15.9 s) OK
+  163.92 Dive aim: reference 6613 m away; a dive begun now would land 5822 m short of the reference and 81 m to the left of it; push-over in about 56 s
+  163.92 Starting dive for /ju87 manoeuvre options ...
+  163.92 { dive_angle_deg: 80, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  163.92 Dumping aircraft performance parameters ...
+  163.92 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  163.92 Monitoring flight parameters ...
+  166.45 Dive approach: range 6086 m, landing would be -5291 m along, -81 m cross; push-over in about 51 s
+  168.99 Dive approach: range 5557 m, landing would be -4758 m along, -81 m cross; push-over in about 45 s
+  171.49 Dive approach: range 5032 m, landing would be -4229 m along, -81 m cross; push-over in about 40 s
+  173.99 Dive approach: range 4506 m, landing would be -3699 m along, -81 m cross; push-over in about 35 s
+  176.49 Dive approach: range 3976 m, landing would be -3166 m along, -81 m cross; push-over in about 30 s
+  179.10 Dive approach: range 3441 m, landing would be -2628 m along, -81 m cross; push-over in about 25 s
+  181.60 Dive approach: range 2909 m, landing would be -2094 m along, -81 m cross; push-over in about 20 s
+  184.10 Dive approach: range 2376 m, landing would be -1559 m along, -81 m cross; push-over in about 15 s
+  186.60 Dive approach: range 1841 m, landing would be -1021 m along, -81 m cross; push-over in about 10 s
+  189.11 Dive approach: range 1306 m, landing would be -484 m along, -81 m cross; push-over in about 5 s
+  191.37 Dive: push-over at 825 m from the reference, predicted landing +0 m along, -81 m cross, in 15.3 s
+  196.94 Dive: release, predicted miss 82.0 m (along -13.9, cross -80.8)
+  196.94 Projectile released at 2026 ft, 2029 ft AGL, 134 m/s
+  198.94 Landing after 4.1 s at 43.32862, 5.20302: miss 82.0 m (along -13.9, cross -80.8)
+  201.53 SERIES  4/4 dive_angle_deg=80  ended      75.0 s | alt   5074 > min    970 > end   1432 ft | speed max 141.9 end 124.8 m/s | load max  6.3 | approach 5074 ft 104 m/s 0.0 s > pushover 5074 ft 107 m/s 54.5 s > dive 2805 ft 127 m/s 63.9 s > pullout 2026 ft 134 m/s 65.7 s > zoom 972 ft 140 m/s 70.4 s
+  201.53 SERIES done: 4 cases
+  201.53 SERIES: aircraft back at the start position
+  230.03 SERIES start: 4 cases of dive from 43.36707, 5.20302 at 5074 ft, 206 kt, heading 180, settle 3.0 s
+  231.59 Dive prediction: pull-out at 129 m/s on a 50 deg path, loses 130 m, base 480 m AGL at 127 m/s (16.1 s) OK
+  231.59 Dive aim: reference 3962 m away; a dive begun now would land 2483 m short of the reference and 81 m to the left of it; push-over in about 23 s
+  231.59 Starting dive for /ju87 manoeuvre options ...
+  231.59 { dive_angle_deg: 50, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  231.59 Dumping aircraft performance parameters ...
+  231.59 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  231.59 Monitoring flight parameters ...
+  234.09 Dive approach: range 3432 m, landing would be -1951 m along, -81 m cross; push-over in about 18 s
+  236.59 Dive approach: range 2899 m, landing would be -1416 m along, -81 m cross; push-over in about 13 s
+  239.09 Dive approach: range 2366 m, landing would be -882 m along, -81 m cross; push-over in about 8 s
+  241.59 Dive approach: range 1832 m, landing would be -347 m along, -81 m cross; push-over in about 3 s
+  243.18 Dive: push-over at 1494 m from the reference, predicted landing -7 m along, -81 m cross, in 17.8 s
+  249.55 Dive: release, predicted miss 83.0 m (along -18.6, cross -80.8)
+  249.55 Projectile released at 2001 ft, 2004 ft AGL, 129 m/s
+  252.05 Landing after 5.0 s at 43.32863, 5.20302: miss 83.0 m (along -18.6, cross -80.8)
+  252.63 SERIES  1/4 dive_angle_deg=50  ended      42.1 s | alt   5074 > min   1541 > end   1643 ft | speed max 130.7 end 124.8 m/s | load max  6.0 | approach 5074 ft 106 m/s 0.0 s > pushover 5074 ft 107 m/s 23.0 s > dive 4222 ft 111 m/s 28.4 s > pullout 2001 ft 129 m/s 35.8 s > zoom 1542 ft 129 m/s 39.1 s
+  254.14 Dive prediction: pull-out at 132 m/s on a 60 deg path, loses 183 m, base 427 m AGL at 132 m/s (15.6 s) OK
+  254.14 Dive aim: reference 3982 m away; a dive begun now would land 2793 m short of the reference and 81 m to the left of it; push-over in about 26 s
+  254.14 Starting dive for /ju87 manoeuvre options ...
+  254.14 { dive_angle_deg: 60, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  254.14 Dumping aircraft performance parameters ...
+  254.15 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  254.15 Monitoring flight parameters ...
+  256.64 Dive approach: range 3450 m, landing would be -2260 m along, -81 m cross; push-over in about 21 s
+  259.14 Dive approach: range 2919 m, landing would be -1726 m along, -81 m cross; push-over in about 16 s
+  261.64 Dive approach: range 2386 m, landing would be -1192 m along, -81 m cross; push-over in about 11 s
+  264.14 Dive approach: range 1852 m, landing would be -656 m along, -81 m cross; push-over in about 6 s
+  266.68 Dive approach: range 1309 m, landing would be -111 m along, -81 m cross; push-over in about 1 s
+  267.18 Dive: push-over at 1202 m from the reference, predicted landing -4 m along, -81 m cross, in 16.4 s
+  273.10 Dive: release, predicted miss 82.1 m (along -14.5, cross -80.8)
+  273.10 Projectile released at 1997 ft, 2000 ft AGL, 132 m/s
+  275.29 Landing after 4.5 s at 43.32857, 5.20302: miss 82.1 m (along -14.5, cross -80.8)
+  276.72 SERIES  2/4 dive_angle_deg=60  ended      45.2 s | alt   5074 > min   1356 > end   1605 ft | speed max 135.5 end 124.9 m/s | load max  6.2 | approach 5074 ft 106 m/s 0.0 s > pushover 5074 ft 107 m/s 25.9 s > dive 3875 ft 115 m/s 32.4 s > pullout 1997 ft 132 m/s 37.8 s > zoom 1357 ft 134 m/s 41.4 s
+  278.23 Dive prediction: pull-out at 134 m/s on a 70 deg path, loses 241 m, base 366 m AGL at 135 m/s (15.6 s) OK
+  278.23 Dive aim: reference 3985 m away; a dive begun now would land 3014 m short of the reference and 81 m to the left of it; push-over in about 28 s
+  278.23 Starting dive for /ju87 manoeuvre options ...
+  278.23 { dive_angle_deg: 70, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  278.23 Dumping aircraft performance parameters ...
+  278.23 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  278.23 Monitoring flight parameters ...
+  280.73 Dive approach: range 3455 m, landing would be -2481 m along, -81 m cross; push-over in about 23 s
+  283.23 Dive approach: range 2923 m, landing would be -1948 m along, -81 m cross; push-over in about 18 s
+  285.73 Dive approach: range 2389 m, landing would be -1411 m along, -81 m cross; push-over in about 13 s
+  288.23 Dive approach: range 1855 m, landing would be -875 m along, -81 m cross; push-over in about 8 s
+  290.73 Dive approach: range 1320 m, landing would be -338 m along, -81 m cross; push-over in about 3 s
+  292.32 Dive: push-over at 982 m from the reference, predicted landing +2 m along, -81 m cross, in 15.7 s
+  298.01 Dive: release, predicted miss 81.6 m (along -10.8, cross -80.8)
+  298.01 Projectile released at 2005 ft, 2008 ft AGL, 134 m/s
+  300.09 Landing after 4.3 s at 43.32852, 5.20302: miss 81.6 m (along -10.8, cross -80.8)
+  302.09 SERIES  3/4 dive_angle_deg=70  ended      47.7 s | alt   5074 > min   1162 > end   1523 ft | speed max 139.1 end 125.0 m/s | load max  6.3 | approach 5074 ft 106 m/s 0.0 s > pushover 5074 ft 107 m/s 28.0 s > dive 3379 ft 121 m/s 35.9 s > pullout 2005 ft 134 m/s 39.4 s > zoom 1163 ft 137 m/s 43.6 s
+  303.68 Dive prediction: pull-out at 134 m/s on a 79 deg path, loses 303 m, base 303 m AGL at 138 m/s (15.9 s) OK
+  303.68 Dive aim: reference 3970 m away; a dive begun now would land 3160 m short of the reference and 81 m to the left of it; push-over in about 30 s
+  303.68 Starting dive for /ju87 manoeuvre options ...
+  303.68 { dive_angle_deg: 80, pullout_agl_ft: 2000, reference: '/ai/models/ship[0]' }
+  303.68 Dumping aircraft performance parameters ...
+  303.69 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, cruise_speed_mps: null, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  303.69 Monitoring flight parameters ...
+  306.18 Dive approach: range 3438 m, landing would be -2625 m along, -81 m cross; push-over in about 25 s
+  308.76 Dive approach: range 2888 m, landing would be -2073 m along, -81 m cross; push-over in about 19 s
+  311.28 Dive approach: range 2352 m, landing would be -1534 m along, -81 m cross; push-over in about 14 s
+  313.88 Dive approach: range 1800 m, landing would be -980 m along, -81 m cross; push-over in about 9 s
+  316.37 Dive approach: range 1264 m, landing would be -441 m along, -81 m cross; push-over in about 4 s
+  318.45 Dive: push-over at 819 m from the reference, predicted landing +7 m along, -81 m cross, in 15.3 s
+  324.06 Dive: release, predicted miss 81.2 m (along -7.1, cross -80.8)
+  324.06 Projectile released at 2018 ft, 2021 ft AGL, 134 m/s
+  326.06 Landing after 4.1 s at 43.32846, 5.20302: miss 81.2 m (along -7.1, cross -80.8)
+  328.65 SERIES  4/4 dive_angle_deg=80  ended      49.9 s | alt   5074 > min    962 > end   1426 ft | speed max 142.0 end 124.9 m/s | load max  6.6 | approach 5074 ft 106 m/s 0.0 s > pushover 5074 ft 107 m/s 29.4 s > dive 2791 ft 127 m/s 38.8 s > pullout 2018 ft 134 m/s 40.6 s > zoom 963 ft 140 m/s 45.3 s
+  328.65 SERIES done: 4 cases
+  328.65 SERIES: aircraft back at the start position
+  332.38 anim      n=  6129  mean=   50.1 us  max=  8007.0 us  omax=  8007.0 us  omean=  4974.8 us  >1ms: 2  >5ms: 2
+  332.38 push      n=  1224  mean=   34.2 us  max=  7932.2 us  omax=  7932.2 us  omean=  7932.2 us  >1ms: 0  >5ms: 1
+  332.38 control   n=  1019  mean=  119.5 us  max= 19554.9 us  omax= 19554.9 us  omean=  7599.0 us  >1ms: 9  >5ms: 197
+  332.38 tick      n=  1010  mean=  223.9 us  max= 19678.1 us  omax= 19678.1 us  omean=  8262.8 us  >1ms: 10  >5ms: 205
+  332.38 force     n=  1162  mean=   54.4 us  max= 10937.9 us  omax= 10937.9 us  omean=  2172.9 us  >1ms: 62  >5ms: 1
+  332.38 --- Timestamps of outliers (>5ms) ---
+  332.38 1795776834.03917
+  332.38 1795776834.12078
+  332.38 1795776834.12079
+  332.38 1795776834.37056
+  332.38 1795776834.37057
+  332.38 1795776834.62431
+  332.38 1795776834.62432
+  332.38 1795776834.87197
+  332.38 1795776834.87198
+  332.38 1795776835.37029
+  332.38 1795776835.37030
+  332.38 1795776835.62495
+  332.38 1795776835.62496
+  332.38 1795776835.88301
+  332.38 1795776835.88302
+  332.38 1795776836.12312
+  332.38 1795776836.12313
+  332.38 1795776836.37326
+  332.38 1795776836.37326
+  332.38 1795776836.62297
+  332.38 1795776836.62298
+  332.38 1795776836.87678
+  332.38 1795776836.87678
+  332.38 1795776837.12403
+  332.38 1795776837.12403
+  332.38 1795776837.37368
+  332.38 1795776837.37369
+  332.38 1795776837.62347
+  332.38 1795776837.62348
+  332.38 1795776837.87682
+  332.38 1795776837.87682
+  332.38 1795776838.12451
+  332.38 1795776838.12451
+  332.38 1795776838.38541
+  332.38 1795776838.38544
+  332.38 1795776838.62496
+  332.38 1795776838.62497
+  332.38 1795776838.87483
+  332.38 1795776838.87484
+  332.38 1795776839.12550
+  332.38 1795776839.12550
+  332.38 1795776839.37889
+  332.38 1795776839.37889
+  332.38 1795776839.62640
+  332.38 1795776839.62641
+  332.38 1795776839.87598
+  332.38 1795776839.87599
+  332.38 1795776840.38018
+  332.38 1795776840.38019
+  332.38 1795776840.63749
+  332.38 1795776840.63757
+  332.38 1795776840.87667
+  332.38 1795776840.87667
+  332.38 1795776841.12659
+  332.38 1795776841.12660
+  332.38 1795776841.37686
+  332.38 1795776841.37686
+  332.38 1795776841.63080
+  332.38 1795776841.63081
+  332.38 1795776841.87803
+  332.38 1795776841.87804
+  332.38 1795776842.12741
+  332.38 1795776842.12742
+  332.38 1795776842.37699
+  332.39 1795776842.37699
+  332.39 1795776842.62705
+  332.39 1795776842.62705
+  332.39 1795776842.87834
+  332.39 1795776842.87835
+  332.39 1795776843.13866
+  332.39 1795776843.13867
+  332.39 1795776843.37928
+  332.39 1795776843.37928
+  332.39 1795776843.62839
+  332.39 1795776843.62840
+  332.39 1795776843.87853
+  332.39 1795776843.87854
+  332.39 1795776844.13231
+  332.39 1795776844.13231
+  332.39 1795776844.37935
+  332.39 1795776844.37936
+  332.39 1795776844.62890
+  332.39 1795776844.62892
+  332.39 1795776844.87895
+  332.39 1795776844.87896
+  332.39 1795776845.13293
+  332.39 1795776845.13293
+  332.39 1795776845.39107
+  332.39 1795776845.39107
+  332.39 1795776845.63036
+  332.39 1795776845.63037
+  332.39 1795776852.42070
+  332.39 1795776856.59246
+  332.39 1795776856.67375
+  332.39 1795776856.67375
+  332.39 1795776856.92351
+  332.39 1795776856.92351
+  332.39 1795776857.17334
+  332.39 1795776857.17334
+  332.39 1795776857.43550
+  332.39 1795776857.43551
+  332.39 1795776857.67466
+  332.39 1795776857.67466
+  332.39 1795776857.92429
+  332.39 1795776857.92430
+  332.39 1795776858.17457
+  332.39 1795776858.17458
+  332.39 1795776858.42853
+  332.39 1795776858.42854
+  332.39 1795776858.67554
+  332.39 1795776858.67555
+  332.39 1795776858.92482
+  332.39 1795776858.92483
+  332.39 1795776859.17525
+  332.39 1795776859.17526
+  332.39 1795776859.42890
+  332.39 1795776859.42892
+  332.39 1795776859.68734
+  332.39 1795776859.68735
+  332.39 1795776859.92692
+  332.39 1795776859.92693
+  332.39 1795776860.17645
+  332.39 1795776860.17646
+  332.39 1795776860.42632
+  332.39 1795776860.42633
+  332.39 1795776860.68035
+  332.39 1795776860.68035
+  332.39 1795776860.92749
+  332.39 1795776860.92750
+  332.39 1795776861.17689
+  332.39 1795776861.17690
+  332.39 1795776861.42694
+  332.39 1795776861.42695
+  332.39 1795776861.68006
+  332.39 1795776861.68006
+  332.39 1795776861.93842
+  332.39 1795776861.93844
+  332.39 1795776862.17813
+  332.39 1795776862.17814
+  332.39 1795776862.42801
+  332.39 1795776862.42802
+  332.39 1795776862.67795
+  332.39 1795776862.67796
+  332.39 1795776862.93169
+  332.39 1795776862.93170
+  332.39 1795776863.17890
+  332.39 1795776863.17892
+  332.39 1795776863.42876
+  332.39 1795776863.42877
+  332.39 1795776863.67865
+  332.39 1795776863.67866
+  332.39 1795776863.93285
+  332.39 1795776863.93286
+  332.39 1795776864.18746
+  332.39 1795776864.18750
+  332.39 1795776864.43055
+  332.39 1795776864.43056
+  332.39 1795776864.68094
+  332.39 1795776864.68095
+  332.39 1795776864.93119
+  332.39 1795776864.93120
+  332.39 1795776865.18410
+  332.39 1795776865.18411
+  332.39 1795776865.43210
+  332.39 1795776865.43211
+  332.39 1795776865.68120
+  332.39 1795776865.68120
+  332.39 1795776865.93116
+  332.39 1795776865.93117
+  332.39 1795776866.18475
+  332.39 1795776866.18476
+  332.39 1795776866.44245
+  332.39 1795776866.44247
+  332.39 1795776866.68205
+  332.39 1795776866.68206
+  332.39 1795776866.93240
+  332.39 1795776866.93241
+  332.39 1795776867.18242
+  332.39 1795776867.18242
+  332.39 1795776867.43668
+  332.39 1795776867.43669
+  332.39 1795776867.69988
+  332.39 1795776867.69988
+  332.39 1795776867.94941
+  332.39 1795776867.94942
+  332.39 1795776868.21565
+  332.39 1795776868.21565
+  332.39 1795776868.46982
+  332.39 1795776868.46983
+  332.39 1795776868.72694
+  332.39 1795776868.72694
+  332.39 1795776868.96740
+  332.39 1795776868.96740
+  332.39 1795776869.21661
+  332.39 1795776869.21662
+  332.39 1795776869.46703
+  332.39 1795776869.46704
+  332.39 1795776880.37744
+  332.39 1795776880.67867
+  332.39 1795776880.76098
+  332.39 1795776880.76098
+  332.39 1795776881.01067
+  332.39 1795776881.01068
+  332.39 1795776881.26438
+  332.39 1795776881.26439
+  332.39 1795776881.51185
+  332.39 1795776881.51186
+  332.39 1795776881.76125
+  332.39 1795776881.76126
+  332.39 1795776882.01136
+  332.39 1795776882.01137
+  332.39 1795776882.26469
+  332.39 1795776882.26470
+  332.39 1795776882.51259
+  332.39 1795776882.51260
+  332.39 1795776882.76264
+  332.39 1795776882.76265
+  332.39 1795776883.01272
+  332.39 1795776883.01273
+  332.39 1795776883.26618
+  332.39 1795776883.26619
+  332.39 1795776883.51358
+  332.39 1795776883.51359
+  332.39 1795776883.76300
+  332.39 1795776883.76301
+  332.39 1795776884.01281
+  332.39 1795776884.01282
+  332.39 1795776884.26642
+  332.39 1795776884.26642
+  332.39 1795776884.51425
+  332.39 1795776884.51426
+  332.39 1795776884.76451
+  332.39 1795776884.76452
+  332.39 1795776885.01426
+  332.39 1795776885.01426
+  332.39 1795776885.26440
+  332.39 1795776885.26441
+  332.39 1795776885.51801
+  332.39 1795776885.51802
+  332.39 1795776885.76532
+  332.39 1795776885.76533
+  332.39 1795776886.01476
+  332.39 1795776886.01477
+  332.39 1795776886.26473
+  332.39 1795776886.26474
+  332.39 1795776886.51837
+  332.39 1795776886.51838
+  332.39 1795776886.77708
+  332.39 1795776886.77709
+  332.39 1795776887.01619
+  332.39 1795776887.01620
+  332.39 1795776887.26622
+  332.39 1795776887.26623
+  332.39 1795776887.51619
+  332.39 1795776887.51620
+  332.39 1795776887.76969
+  332.39 1795776887.76969
+  332.39 1795776888.01722
+  332.39 1795776888.01723
+  332.39 1795776888.26662
+  332.39 1795776888.26662
+  332.39 1795776888.51660
+  332.39 1795776888.51661
+  332.39 1795776888.77049
+  332.39 1795776888.77049
+  332.39 1795776889.02756
+  332.39 1795776889.02756
+  332.39 1795776889.26788
+  332.39 1795776889.26789
+  332.39 1795776889.51783
+  332.39 1795776889.51784
+  332.39 1795776889.77199
+  332.39 1795776889.77200
+  332.39 1795776890.01846
+  332.39 1795776890.01847
+  332.39 1795776890.26780
+  332.39 1795776890.26780
+  332.39 1795776890.51771
+  332.39 1795776890.51771
+  332.39 1795776890.77147
+  332.39 1795776890.77147
+  332.39 1795776891.03029
+  332.39 1795776891.03029
+  332.39 1795776891.26964
+  332.39 1795776891.26965
+  332.39 1795776891.51901
+  332.39 1795776891.51902
+  332.39 1795776891.76882
+  332.39 1795776891.76883
+  332.39 1795776892.02250
+  332.39 1795776892.02251
+  332.39 1795776892.26997
+  332.39 1795776892.26998
+  332.39 1795776892.51931
+  332.39 1795776892.51931
+  332.39 1795776892.76927
+  332.39 1795776892.76927
+  332.39 1795776893.02308
+  332.39 1795776893.02308
+  332.39 1795776893.28131
+  332.39 1795776893.28131
+  332.39 1795776893.52110
+  332.39 1795776893.52111
+  332.39 1795776893.77123
+  332.39 1795776893.77123
+  332.39 1795776894.02126
+  332.39 1795776894.02126
+  332.39 1795776894.27542
+  332.39 1795776894.27542
+  332.39 1795776894.52210
+  332.39 1795776894.52210
+  332.39 1795776894.77152
+  332.39 1795776894.77153
+  332.39 1795776904.13397
+  332.39 1795776904.13398
+  332.39 1795776906.13274
+  332.39 1795776906.21463
+  332.39 1795776906.21464
+  332.39 1795776906.55174
+  332.39 1795776906.55174
+  332.39 1795776906.88249
+  332.39 1795776906.88250
+  332.39 1795776907.21553
+  332.39 1795776907.21553
+  332.39 1795776907.56209
+  332.39 1795776907.56210
+  332.39 1795776907.80020
+  332.39 1795776907.80020
+  332.39 1795776908.13327
+  332.39 1795776908.13328
+  332.39 1795776908.46654
+  332.39 1795776908.46654
+  332.39 1795776908.80420
+  332.39 1795776908.80421
+  332.39 1795776909.13437
+  332.39 1795776909.13437
+  332.39 1795776909.46721
+  332.39 1795776909.46721
+  332.39 1795776909.80493
+  332.39 1795776909.80494
+  332.39 1795776910.14568
+  332.39 1795776910.14569
+  332.39 1795776910.46913
+  332.39 1795776910.46914
+  332.39 1795776910.80254
+  332.39 1795776910.80254
+  332.39 1795776911.13561
+  332.39 1795776911.13562
+  332.39 1795776911.46998
+  332.39 1795776911.46999
+  332.39 1795776911.80297
+  332.39 1795776911.80298
+  332.39 1795776912.13654
+  332.39 1795776912.13655
+  332.39 1795776912.47342
+  332.39 1795776912.47343
+  332.39 1795776912.70486
+  332.39 1795776912.72578
+  332.39 1795776912.72579
+  332.39 1795776912.98750
+  332.39 1795776912.98751
+  332.39 1795776913.32075
+  332.39 1795776913.32075
+  332.39 1795776913.65777
+  332.39 1795776913.65777
+  332.39 1795776913.98889
+  332.39 1795776913.98889
+  332.39 1795776914.32170
+  332.39 1795776914.32171
+  332.39 1795776914.65499
+  332.39 1795776914.65500
+  332.39 1795776914.99198
+  332.39 1795776914.99199
+  332.39 1795776915.33463
+  332.39 1795776915.33463
+  332.39 1795776915.65618
+  332.39 1795776915.65619
+  332.39 1795776915.98992
+  332.39 1795776915.98993
+  332.39 1795776916.32838
+  332.39 1795776916.32838
+  332.39 1795776916.98904
+  332.39 1795776916.98905
+  332.39 1795776917.32235
+  332.39 1795776917.32236
+  332.39 1795776917.65587
+  332.39 1795776918.00415
+  332.39 1795776918.00416
+  332.39 1795776918.32534
+  332.39 1795776918.32535
+  332.39 1795776918.65869
+  332.39 1795776918.65870
+  332.39 1795776918.99601
+  332.39 1795776918.99602
+  332.39 1795776919.32670
+  332.39 1795776919.32670
+  332.39 1795776919.65930
+  332.39 1795776919.65931
+  332.39 1795776919.99271
+  332.39 1795776919.99271
+  332.39 1795776920.33003
+  332.39 1795776920.33003
+  332.39 1795776920.67063
+  332.39 1795776920.67064
+  332.39 1795776928.26761
+  332.39 1795776928.26762
+  332.39 --- Timestamps of outliers (>1ms) ---
+  332.39 1795776834.62431
+  332.39 1795776835.11631
+  332.39 1795776835.11632
+  332.39 1795776835.62496
+  332.39 1795776835.88301
+  332.39 1795776836.87678
+  332.39 1795776837.87682
+  332.39 1795776838.38541
+  332.39 1795776839.37889
+  332.39 1795776840.12384
+  332.39 1795776840.12385
+  332.39 1795776840.38018
+  332.39 1795776840.63757
+  332.39 1795776841.63081
+  332.39 1795776843.13867
+  332.39 1795776844.13231
+  332.39 1795776845.13293
+  332.39 1795776845.39107
+  332.39 1795776851.99785
+  332.39 1795776851.99786
+  332.39 1795776857.43550
+  332.39 1795776858.42853
+  332.39 1795776859.42890
+  332.39 1795776859.68734
+  332.39 1795776860.68035
+  332.39 1795776861.68006
+  332.39 1795776861.93842
+  332.39 1795776862.93170
+  332.39 1795776863.93285
+  332.39 1795776864.18746
+  332.39 1795776865.18411
+  332.39 1795776866.18475
+  332.39 1795776866.44246
+  332.39 1795776867.43669
+  332.39 1795776868.46982
+  332.39 1795776868.72694
+  332.39 1795776873.64303
+  332.39 1795776873.64304
+  332.39 1795776875.55108
+  332.39 1795776875.55108
+  332.39 1795776877.95265
+  332.39 1795776881.26438
+  332.39 1795776882.26469
+  332.39 1795776883.26619
+  332.39 1795776884.26642
+  332.39 1795776885.51801
+  332.39 1795776886.51837
+  332.39 1795776886.77708
+  332.39 1795776887.76969
+  332.39 1795776888.77049
+  332.39 1795776889.02756
+  332.39 1795776889.77199
+  332.39 1795776890.77147
+  332.39 1795776891.03029
+  332.39 1795776892.02251
+  332.39 1795776893.02308
+  332.39 1795776893.28131
+  332.39 1795776894.27542
+  332.39 1795776896.35349
+  332.39 1795776896.35349
+  332.39 1795776896.35350
+  332.39 1795776900.45493
+  332.39 1795776900.45493
+  332.39 1795776906.55174
+  332.39 1795776907.56209
+  332.39 1795776908.80420
+  332.39 1795776909.80494
+  332.39 1795776910.14568
+  332.39 1795776912.47342
+  332.39 1795776913.65777
+  332.39 1795776914.99198
+  332.39 1795776916.32838
+  332.39 1795776916.65236
+  332.39 1795776916.65236
+  332.39 1795776917.65586
+  332.39 1795776918.99602
+  332.39 1795776920.33003
+  332.39 1795776920.67063
+  332.39 1795776925.22656
+  332.39 1795776926.51015
+  332.39 1795776926.51015
+  332.39 1795776933.51783
+  332.39 1795776933.51783
+  383.00 Immelmann refused: predicted top speed 74 kt is below 1.1 x the 79 kt stall speed there

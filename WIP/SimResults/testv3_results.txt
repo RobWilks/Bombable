@@ -1,0 +1,79 @@
+ 1754.26 TEST ===== v3: the ship, impossible gate tolerance, on_abort = a function that starts a climb =====
+ 1754.26 Approach phase 0: gate 1000 m from the reference on course 200, 19467 m to go, cross-track -939 m, height error -1343 ft, speed 95 m/s; reachable (needs 105 s, 236 s available)
+ 1754.26 Starting approach for /ju87 manoeuvre options ...
+ 1754.26 { course_rel: 1, gate_dh_ft: 500, gate_xt_m: -1, gate_m: 1000, ref: '/ai/models/ship[0]', course_deg: 0, glide_deg: 3, then_opts: { alt_ft: 2000, schedule: 'max_rate' }, on_abort: '<func>', ga_margin_ft: 1000, then: 'climb' }
+ 1754.26 Dumping aircraft performance parameters ...
+ 1754.26 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+ 1754.26 Monitoring flight parameters ...
+ 1756.78 Approach intercept: 20005 m to the gate, cross-track -907 m (funnel 1047), height -1352 ft (funnel 1799), 94 m/s
+ 1759.36 Approach intercept: 20517 m to the gate, cross-track -746 m (funnel 1074), height -1317 ft (funnel 1843), 91 m/s
+ 1761.95 Approach intercept: 20962 m to the gate, cross-track -477 m (funnel 1098), height -1269 ft (funnel 1881), 89 m/s
+ 1764.53 Approach intercept: 21313 m to the gate, cross-track -127 m (funnel 1116), height -1205 ft (funnel 1911), 87 m/s
+ 1767.13 Approach intercept: 21557 m to the gate, cross-track +279 m (funnel 1129), height -1123 ft (funnel 1932), 85 m/s
+ 1769.72 Approach intercept: 21684 m to the gate, cross-track +706 m (funnel 1135), height -1021 ft (funnel 1943), 83 m/s
+ 1772.22 Approach intercept: 21697 m to the gate, cross-track +1111 m (funnel 1136), height -903 ft (funnel 1944), 81 m/s
+ 1774.81 Approach intercept: 21606 m to the gate, cross-track +1492 m (funnel 1131), height -763 ft (funnel 1936), 79 m/s
+ 1777.39 Approach intercept: 21425 m to the gate, cross-track +1810 m (funnel 1122), height -608 ft (funnel 1921), 78 m/s
+ 1779.98 Approach intercept: 21174 m to the gate, cross-track +2046 m (funnel 1109), height -441 ft (funnel 1899), 76 m/s
+ 1782.48 Approach intercept: 20889 m to the gate, cross-track +2183 m (funnel 1094), height -273 ft (funnel 1875), 75 m/s
+ 1785.07 Approach intercept: 20572 m to the gate, cross-track +2231 m (funnel 1077), height -147 ft (funnel 1847), 76 m/s
+ 1787.65 Approach intercept: 20246 m to the gate, cross-track +2181 m (funnel 1060), height -78 ft (funnel 1819), 78 m/s
+ 1790.23 Approach intercept: 19929 m to the gate, cross-track +2025 m (funnel 1043), height -42 ft (funnel 1792), 82 m/s
+ 1792.76 Approach intercept: 19643 m to the gate, cross-track +1787 m (funnel 1028), height -24 ft (funnel 1768), 86 m/s
+ 1795.27 Approach intercept: 19360 m to the gate, cross-track +1516 m (funnel 1014), height -13 ft (funnel 1743), 89 m/s
+ 1797.86 Approach intercept: 19060 m to the gate, cross-track +1221 m (funnel 998), height -7 ft (funnel 1717), 93 m/s
+ 1800.44 Approach intercept: 18749 m to the gate, cross-track +912 m (funnel 982), height -3 ft (funnel 1691), 95 m/s
+ 1801.61 Approach established (phase 2): 18608 m to the gate, cross-track +771 m, height -3 ft
+ 1802.98 Approach track: 18439 m to the gate, cross-track +606 m (funnel 965), height -2 ft (funnel 1664), 95 m/s
+ 1805.50 Approach track: 18104 m to the gate, cross-track +342 m (funnel 948), height +1 ft (funnel 1635), 95 m/s
+ 1808.09 Approach track: 17716 m to the gate, cross-track +154 m (funnel 927), height +2 ft (funnel 1602), 95 m/s
+ 1810.67 Approach track: 17301 m to the gate, cross-track +53 m (funnel 906), height +3 ft (funnel 1566), 95 m/s
+ 1813.17 Approach track: 16889 m to the gate, cross-track +11 m (funnel 884), height +2 ft (funnel 1531), 95 m/s
+ 1815.76 Approach track: 16463 m to the gate, cross-track -3 m (funnel 862), height +1 ft (funnel 1494), 95 m/s
+ 1818.34 Approach track: 16037 m to the gate, cross-track -4 m (funnel 839), height +1 ft (funnel 1458), 95 m/s
+ 1820.93 Approach track: 15611 m to the gate, cross-track -3 m (funnel 817), height +0 ft (funnel 1421), 95 m/s
+ 1823.46 Approach track: 15192 m to the gate, cross-track -1 m (funnel 795), height +0 ft (funnel 1385), 95 m/s
+ 1825.98 Approach track: 14777 m to the gate, cross-track -0 m (funnel 773), height +0 ft (funnel 1350), 95 m/s
+ 1828.57 Approach track: 14351 m to the gate, cross-track -0 m (funnel 751), height +0 ft (funnel 1313), 95 m/s
+ 1831.15 Approach track: 13925 m to the gate, cross-track +0 m (funnel 729), height +0 ft (funnel 1276), 95 m/s
+ 1833.69 Approach track: 13506 m to the gate, cross-track +0 m (funnel 707), height +0 ft (funnel 1240), 95 m/s
+ 1836.28 Approach track: 13080 m to the gate, cross-track +0 m (funnel 684), height +0 ft (funnel 1204), 95 m/s
+ 1838.86 Approach track: 12654 m to the gate, cross-track +0 m (funnel 662), height +0 ft (funnel 1167), 95 m/s
+ 1841.38 Approach track: 12237 m to the gate, cross-track +0 m (funnel 640), height +0 ft (funnel 1131), 95 m/s
+ 1843.90 Approach track: 11822 m to the gate, cross-track +0 m (funnel 619), height +0 ft (funnel 1096), 95 m/s
+ 1846.48 Approach track: 11396 m to the gate, cross-track +0 m (funnel 596), height +0 ft (funnel 1059), 95 m/s
+ 1849.07 Approach track: 10970 m to the gate, cross-track +0 m (funnel 574), height +0 ft (funnel 1022), 95 m/s
+ 1851.65 Approach track: 10544 m to the gate, cross-track +0 m (funnel 552), height +0 ft (funnel 986), 95 m/s
+ 1854.17 Approach track: 10128 m to the gate, cross-track +0 m (funnel 530), height -0 ft (funnel 950), 95 m/s
+ 1856.69 Approach track: 9713 m to the gate, cross-track +0 m (funnel 508), height -0 ft (funnel 914), 95 m/s
+ 1859.28 Approach track: 9286 m to the gate, cross-track +0 m (funnel 486), height +0 ft (funnel 878), 95 m/s
+ 1861.86 Approach track: 8860 m to the gate, cross-track +0 m (funnel 463), height +0 ft (funnel 841), 95 m/s
+ 1864.38 Approach track: 8444 m to the gate, cross-track +0 m (funnel 442), height +0 ft (funnel 805), 95 m/s
+ 1866.97 Approach track: 8018 m to the gate, cross-track +0 m (funnel 419), height +0 ft (funnel 769), 95 m/s
+ 1869.56 Approach track: 7592 m to the gate, cross-track +0 m (funnel 397), height +0 ft (funnel 732), 95 m/s
+ 1872.07 Approach track: 7177 m to the gate, cross-track +0 m (funnel 375), height +0 ft (funnel 697), 95 m/s
+ 1874.59 Approach track: 6760 m to the gate, cross-track +0 m (funnel 353), height +0 ft (funnel 661), 95 m/s
+ 1877.17 Approach track: 6334 m to the gate, cross-track +0 m (funnel 331), height +0 ft (funnel 624), 95 m/s
+ 1879.76 Approach track: 5908 m to the gate, cross-track +0 m (funnel 309), height +0 ft (funnel 588), 95 m/s
+ 1882.28 Approach track: 5493 m to the gate, cross-track +0 m (funnel 287), height +0 ft (funnel 552), 95 m/s
+ 1884.81 Approach track: 5074 m to the gate, cross-track +0 m (funnel 265), height +0 ft (funnel 516), 95 m/s
+ 1887.40 Approach track: 4648 m to the gate, cross-track +0 m (funnel 243), height +0 ft (funnel 479), 95 m/s
+ 1889.94 Approach track: 4229 m to the gate, cross-track +0 m (funnel 221), height +0 ft (funnel 443), 95 m/s
+ 1892.45 Approach track: 3815 m to the gate, cross-track +0 m (funnel 199), height +0 ft (funnel 408), 95 m/s
+ 1895.04 Approach track: 3389 m to the gate, cross-track +0 m (funnel 177), height +0 ft (funnel 371), 95 m/s
+ 1897.56 Approach track: 2973 m to the gate, cross-track +0 m (funnel 155), height +0 ft (funnel 335), 95 m/s
+ 1900.14 Approach track: 2547 m to the gate, cross-track +0 m (funnel 132), height +0 ft (funnel 299), 95 m/s
+ 1902.72 Approach track: 2121 m to the gate, cross-track +0 m (funnel 110), height +0 ft (funnel 262), 95 m/s
+ 1905.31 Approach track: 1694 m to the gate, cross-track +0 m (funnel 88), height +0 ft (funnel 226), 95 m/s
+ 1907.85 Approach track: 1275 m to the gate, cross-track +0 m (funnel 66), height +0 ft (funnel 190), 95 m/s
+ 1910.43 Approach track: 849 m to the gate, cross-track +0 m (funnel 44), height +0 ft (funnel 153), 95 m/s
+ 1913.02 Approach track: 423 m to the gate, cross-track +0 m (funnel 21), height +0 ft (funnel 116), 95 m/s
+ 1915.52 Approach track: 9 m to the gate, cross-track +0 m (funnel -1), height +0 ft (funnel 81), 95 m/s
+ 1915.60 Approach ABORT in phase track after 322.8 s: gate: cross-track +0 m (limit -1)
+ 1915.60 TEST handler called: gate: cross-track +0 m (limit -1)
+ 1915.60 Starting climb for /ju87 manoeuvre options ...
+ 1915.60 { alt_ft: 1996.317734342727, schedule: 'max_rate' }
+ 1915.60 Dumping aircraft performance parameters ...
+ 1915.61 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+ 1915.61 Monitoring flight parameters ...
+ 1915.75 TEST RESULT abort [gate: cross-track +0 m (limit -1)] after 323 s (phase track): cross-track +0.1 m, height -1 ft, speed -0.0 m/s, heading +0.0 deg; now climb, 492 ft

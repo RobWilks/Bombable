@@ -1,0 +1,359 @@
+ 1)
+ 2052.69 110876.8779712629 80846.92065693471
+ 2)
+ 2144.63 { alt_ft: -3, spd_kt: 25, lat: 43.31966910645227, lon: 5.203021999999977, hdg: 180 }
+ 2144.63 { ok: 1, state: { alt_ft: -3, spd_kt: 25, lat: 43.31966910645227, lon: 5.203021999999977, hdg: 180 }, why: '', stationary: 0 }
+ 3)
+ 2230.96 Dive prediction: pull-out at 157 m/s on a 70 deg path, loses 305 m, base 298 m AGL at 157 m/s (26.9 s) OK
+ 2230.96 Dive aim: target 5929 m away; a dive begun now would land 4815 m short of the target and 0 m to the left of it; push-over in about 60 s
+
+
+  280.36 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 300 m AGL at 156 m/s (27.0 s) OK
+  280.36 Dive aim: target 5000 m away; a dive begun now would land 6426 m beyond the target and 0 m to the right of it; push-over in about 0 s
+  280.36 Dive refused: a dive begun now would land 6426 m beyond the target (the target is too close for this dive)
+  288.45 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 301 m AGL at 156 m/s (27.0 s) OK
+  288.45 Dive aim: target 5000 m away; a dive begun now would land 6425 m beyond the target and 0 m to the right of it; push-over in about 0 s
+  288.45 Dive refused: a dive begun now would land 6425 m beyond the target (the target is too close for this dive)
+  324.08 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 302 m AGL at 156 m/s (27.0 s) OK
+  324.08 Dive aim: target 5000 m away; a dive begun now would land 3575 m short of the target and 0 m to the left of it; push-over in about 40 s
+  324.08 Starting dive for /ju87 manoeuvre options ...
+  324.08 { target: { alt_ft: 0, spd_kt: 0, lat: 43.37427910337295, lon: 5.203021999999999, hdg: 0 } }
+  324.08 Dumping aircraft performance parameters ...
+  324.08 { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  324.08 Monitoring flight parameters ...
+  329.09 Dive approach: range 4552 m, impact would be -3128 m along, -0 m cross; push-over in about 35 s
+  334.09 Dive approach: range 4105 m, impact would be -2682 m along, -0 m cross; push-over in about 30 s
+  339.27 Dive approach: range 3645 m, impact would be -2222 m along, -0 m cross; push-over in about 25 s
+  344.27 Dive approach: range 3199 m, impact would be -1777 m along, -0 m cross; push-over in about 20 s
+  349.44 Dive approach: range 2740 m, impact would be -1318 m along, -0 m cross; push-over in about 15 s
+  354.46 Dive approach: range 2293 m, impact would be -872 m along, -0 m cross; push-over in about 10 s
+  359.63 Dive approach: range 1835 m, impact would be -414 m along, -0 m cross; push-over in about 5 s
+  364.32 Dive: push-over at 1418 m from the target, predicted impact +2 m along, -0 m cross, in 26.3 s
+  387.00 Dive: release, predicted miss 0.4 m (along +0.4, cross -0.0)
+  387.00 Bomb released at 1990 ft, 1990 ft AGL, 156 m/s
+  388.37 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:586: FGTileMgr: at lon = 5.20302deg, lat = 43.375deg, elev = 413.593m, scheduling needed for:5:0, 43:2, visibility=27680.7
+  388.37 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:350: scheduling needed tiles for 5:0, 43:2, tile-width-m:20228.8, tile-height-m:13914.9
+  390.69 Impact after 3.7 s at 43.37428, 5.20302: miss 0.4 m (along +0.4, cross -0.0)
+#   5.1)
+  212.74 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 301 m AGL at 156 m/s (27.0 s) OK
+  212.74 Dive aim: target 11301 m away; a dive begun now would land 10212 m short of the target and 0 m to the left of it; push-over in about 133 s
+  217.65 Dive approach: range 10924 m, impact would be -9836 m along, -0 m cross; push-over in about 128 s
+  222.67 Dive approach: range 10540 m, impact would be -9453 m along, -0 m cross; push-over in about 124 s
+  227.83 Dive approach: range 10145 m, impact would be -9059 m along, -0 m cross; push-over in about 119 s
+  232.85 Dive approach: range 9761 m, impact would be -8676 m along, -0 m cross; push-over in about 114 s
+  238.02 Dive approach: range 9367 m, impact would be -8282 m along, -0 m cross; push-over in about 109 s
+  307.80 Dive cancelled: target lost
+# 5.2)
+  403.68 Dive refused: target missing or not valid
+# 5.3)
+   88.53 Dive refused: target speed 50 kt is above the 40 kt limit
+# 6)
+x1
+  405.85 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 299 m AGL at 156 m/s (27.0 s) OK
+  405.86 Dive aim: target 6930 m away; a dive begun now would land 5848 m short of the target and 0 m to the left of it; push-over in about 77 s
+  423.51 Dive approach: range 6540 m, impact would be -5459 m along, -0 m cross; push-over in about 72 s
+  426.71 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:586: FGTileMgr: at lon = 5.20302deg, lat = 43.375deg, elev = 3070.56m, scheduling needed for:5:0, 43:2, visibility=27680.7
+  426.71 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:350: scheduling needed tiles for 5:0, 43:2, tile-width-m:20228.8, tile-height-m:13914.9
+  428.51 Dive approach: range 6161 m, impact would be -5080 m along, -0 m cross; push-over in about 67 s
+  433.69 Dive approach: range 5770 m, impact would be -4689 m along, -0 m cross; push-over in about 62 s
+  438.86 Dive approach: range 5380 m, impact would be -4299 m along, -0 m cross; push-over in about 57 s
+  443.86 Dive approach: range 5001 m, impact would be -3921 m along, -0 m cross; push-over in about 52 s
+  449.03 Dive approach: range 4611 m, impact would be -3532 m along, -0 m cross; push-over in about 47 s
+  477.11 Dive approach: range 4222 m, impact would be -3142 m along, -0 m cross; push-over in about 42 s
+  482.13 Dive approach: range 3843 m, impact would be -2764 m along, -0 m cross; push-over in about 37 s
+  487.13 Dive approach: range 3466 m, impact would be -2387 m along, -0 m cross; push-over in about 32 s
+  492.30 Dive approach: range 3077 m, impact would be -1998 m along, -0 m cross; push-over in about 27 s
+  497.32 Dive approach: range 2699 m, impact would be -1620 m along, -0 m cross; push-over in about 22 s
+  502.49 Dive approach: range 2321 m, impact would be -1243 m along, -0 m cross; push-over in about 17 s
+  507.55 Dive approach: range 1940 m, impact would be -862 m along, -0 m cross; push-over in about 11 s
+  512.55 Dive approach: range 1564 m, impact would be -487 m along, -0 m cross; push-over in about 6 s
+  517.55 Dive approach: range 1188 m, impact would be -110 m along, -0 m cross; push-over in about 1 s
+  519.06 Dive: push-over at 1075 m from the target, predicted impact +2 m along, -0 m cross, in 26.3 s
+  541.79 Dive: release, predicted miss 0.6 m (along +0.6, cross -0.0)
+  541.79 Bomb released at 1979 ft, 1982 ft AGL, 156 m/s
+  545.48 Impact after 3.7 s at 43.30708, 5.20302: miss 1.1 m (along +1.1, cross -0.0)
+# 6)
+x2
+   48.64 Dive prediction: pull-out at 156 m/s on a 70 deg path, loses 304 m, base 305 m AGL at 156 m/s (27.0 s) OK
+   48.65 Dive aim: target 8316 m away; a dive begun now would land 7233 m short of the target and 0 m to the left of it; push-over in about 95 s
+   51.17 Dive approach: range 7931 m, impact would be -6849 m along, -0 m cross; push-over in about 90 s
+   53.76 Dive approach: range 7539 m, impact would be -6457 m along, -0 m cross; push-over in about 85 s
+   56.28 Dive approach: range 7159 m, impact would be -6077 m along, -0 m cross; push-over in about 80 s
+   58.84 Dive approach: range 6767 m, impact would be -5686 m along, -0 m cross; push-over in about 75 s
+   61.43 Dive approach: range 6376 m, impact would be -5295 m along, -0 m cross; push-over in about 70 s
+   62.50 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:586: FGTileMgr: at lon = 5.20302deg, lat = 43.375deg, elev = 3070.56m, scheduling needed for:5:0, 43:2, visibility=27680.7
+   62.50 [INFO]:terrain   /builds/flightgear/fgmeta/flightgear/src/Scenery/tilemgr.cxx:350: scheduling needed tiles for 5:0, 43:2, tile-width-m:20228.8, tile-height-m:13914.9
+   76.52 Dive approach: range 5997 m, impact would be -4916 m along, -0 m cross; push-over in about 65 s
+   79.09 Dive approach: range 5606 m, impact would be -4525 m along, -0 m cross; push-over in about 60 s
+   81.68 Dive approach: range 5216 m, impact would be -4135 m along, -0 m cross; push-over in about 55 s
+   84.27 Dive approach: range 4826 m, impact would be -3746 m along, -0 m cross; push-over in about 50 s
+   86.78 Dive approach: range 4447 m, impact would be -3367 m along, -0 m cross; push-over in about 45 s
+   89.35 Dive approach: range 4057 m, impact would be -2978 m along, -0 m cross; push-over in about 40 s
+   91.94 Dive approach: range 3668 m, impact would be -2589 m along, -0 m cross; push-over in about 34 s
+   94.52 Dive approach: range 3279 m, impact would be -2200 m along, -0 m cross; push-over in about 29 s
+   97.05 Dive approach: range 2898 m, impact would be -1820 m along, -0 m cross; push-over in about 24 s
+   99.65 Dive approach: range 2509 m, impact would be -1431 m along, -0 m cross; push-over in about 19 s
+  102.21 Dive approach: range 2121 m, impact would be -1043 m along, -0 m cross; push-over in about 14 s
+  104.80 Dive approach: range 1732 m, impact would be -654 m along, -0 m cross; push-over in about 9 s
+  107.33 Dive approach: range 1350 m, impact would be -272 m along, -0 m cross; push-over in about 4 s
+  109.17 Dive: push-over at 1074 m from the target, predicted impact +3 m along, -0 m cross, in 26.3 s
+  120.53 Dive: release, predicted miss 1.4 m (along +1.4, cross -0.0)
+  120.53 Bomb released at 1987 ft, 1990 ft AGL, 156 m/s
+  122.36 Impact after 3.7 s at 43.30793, 5.20302: miss 2.5 m (along +2.5, cross -0.0)
+
+
+
+
+profiler_during_approach_before_pushover
+
+
+
+ 1488.09 anim      n=  5020  mean=   24.4 us  max=    52.0 us  >1ms: 2  >5ms: 2
+ 1488.09 push      n=   504  mean=   16.9 us  max=   338.1 us  >1ms: 0  >5ms: 0
+ 1488.09 control   n=   392  mean=  131.7 us  max=   176.2 us  >1ms: 2  >5ms: 110
+ 1488.09 tick      n=   390  mean=  205.2 us  max=   275.1 us  >1ms: 4  >5ms: 110
+ 1488.09 force     n=   492  mean=   52.4 us  max=    86.1 us  >1ms: 12  >5ms: 0
+ 1488.09 --- Timestamps of outliers (>5ms) ---
+ 1488.09 1795432031.81265
+ 1488.09 1795432032.96432
+ 1488.09 1795432032.96433
+ 1488.09 1795432033.63121
+ 1488.09 1795432033.63121
+ 1488.09 1795432034.30283
+ 1488.09 1795432034.30284
+ 1488.09 1795432034.96686
+ 1488.09 1795432034.96687
+ 1488.09 1795432035.63302
+ 1488.09 1795432035.63303
+ 1488.09 1795432036.30481
+ 1488.09 1795432036.30481
+ 1488.09 1795432036.98113
+ 1488.09 1795432036.98113
+ 1488.09 1795432037.63467
+ 1488.09 1795432037.63468
+ 1488.09 1795432038.13502
+ 1488.09 1795432038.13503
+ 1488.09 1795432038.80208
+ 1488.09 1795432038.80208
+ 1488.09 1795432039.47079
+ 1488.09 1795432039.47079
+ 1488.09 1795432040.13682
+ 1488.09 1795432040.13683
+ 1488.09 1795432040.80390
+ 1488.09 1795432040.80391
+ 1488.09 1795432041.47633
+ 1488.09 1795432041.47634
+ 1488.09 1795432042.15313
+ 1488.09 1795432042.15313
+ 1488.09 1795432042.80599
+ 1488.09 1795432042.80599
+ 1488.09 1795432043.47297
+ 1488.09 1795432043.47298
+ 1488.09 1795432044.13993
+ 1488.09 1795432044.13993
+ 1488.09 1795432044.81224
+ 1488.09 1795432044.81224
+ 1488.09 1795432045.47523
+ 1488.09 1795432045.47524
+ 1488.09 1795432046.14156
+ 1488.09 1795432046.14156
+ 1488.09 1795432046.80885
+ 1488.09 1795432046.80885
+ 1488.09 1795432047.48135
+ 1488.09 1795432047.48135
+ 1488.09 1795432048.14467
+ 1488.09 1795432048.14468
+ 1488.09 1795432048.81098
+ 1488.09 1795432048.81099
+ 1488.09 1795432049.47803
+ 1488.09 1795432049.47803
+ 1488.09 1795432050.14513
+ 1488.09 1795432050.14514
+ 1488.09 1795432050.81399
+ 1488.09 1795432050.81400
+ 1488.09 1795432051.47961
+ 1488.09 1795432051.47961
+ 1488.09 1795432052.14682
+ 1488.09 1795432052.14682
+ 1488.09 1795432052.81848
+ 1488.09 1795432052.81849
+ 1488.09 1795432053.48231
+ 1488.09 1795432053.48232
+ 1488.09 1795432054.14915
+ 1488.09 1795432054.14915
+ 1488.09 1795432054.81568
+ 1488.09 1795432054.81569
+ 1488.09 1795432055.48304
+ 1488.09 1795432055.48304
+ 1488.09 1795432056.15553
+ 1488.09 1795432056.15553
+ 1488.09 1795432056.81823
+ 1488.09 1795432056.81824
+ 1488.09 1795432057.48451
+ 1488.09 1795432057.48452
+ 1488.09 1795432058.15156
+ 1488.09 1795432058.15156
+ 1488.09 1795432058.82490
+ 1488.09 1795432058.82491
+ 1488.09 1795432058.99271
+ 1488.09 1795432058.99271
+ 1488.09 1795432059.48785
+ 1488.09 1795432059.48786
+ 1488.09 1795432060.15436
+ 1488.09 1795432060.15436
+ 1488.09 1795432060.82140
+ 1488.09 1795432060.82140
+ 1488.09 1795432061.49395
+ 1488.09 1795432061.49396
+ 1488.09 1795432062.15683
+ 1488.09 1795432062.15684
+ 1488.09 1795432062.82301
+ 1488.09 1795432062.82301
+ 1488.09 1795432063.49042
+ 1488.09 1795432063.49042
+ 1488.09 1795432064.17174
+ 1488.09 1795432064.17196
+ 1488.09 1795432064.82453
+ 1488.09 1795432064.82454
+ 1488.09 1795432065.49112
+ 1488.09 1795432065.49113
+ 1488.09 1795432066.15860
+ 1488.09 1795432066.15860
+ 1488.09 1795432066.82456
+ 1488.09 1795432066.82456
+ 1488.09 1795432067.32738
+ 1488.09 1795432067.32738
+ 1488.09 1795432067.99378
+ 1488.09 1795432067.99379
+ 1488.09 1795432068.66025
+ 1488.09 1795432068.66026
+ 1488.09 1795432069.34379
+ 1488.09 1795432069.34380
+ 1488.09 1795432069.99583
+ 1488.09 1795432069.99584
+ 1488.09 1795432070.66270
+ 1488.09 1795432070.66271
+ 1488.09 1795432071.99294
+ 1488.09 1795432071.99294
+ 1488.09 1795432072.66446
+ 1488.09 1795432072.66447
+ 1488.09 1795432073.33145
+ 1488.09 1795432073.33146
+ 1488.09 1795432073.99710
+ 1488.09 1795432073.99711
+ 1488.09 1795432074.66437
+ 1488.09 1795432074.66438
+ 1488.09 1795432075.33312
+ 1488.09 1795432075.33312
+ 1488.09 1795432075.99998
+ 1488.09 1795432075.99998
+ 1488.09 1795432076.67205
+ 1488.09 1795432076.67206
+ 1488.09 1795432077.33524
+ 1488.09 1795432077.33525
+ 1488.09 1795432078.00130
+ 1488.09 1795432078.00130
+ 1488.09 1795432078.66837
+ 1488.09 1795432078.66838
+ 1488.09 1795432079.34066
+ 1488.09 1795432079.34067
+ 1488.09 1795432080.02112
+ 1488.09 1795432080.02113
+ 1488.09 1795432080.67049
+ 1488.09 1795432080.67050
+ 1488.09 1795432081.33789
+ 1488.09 1795432081.33790
+ 1488.09 1795432082.67850
+ 1488.09 1795432082.67851
+ 1488.09 1795432083.34057
+ 1488.09 1795432083.34058
+ 1488.09 1795432084.00707
+ 1488.09 1795432084.00708
+ 1488.09 1795432084.67443
+ 1488.09 1795432084.67443
+ 1488.09 1795432085.35824
+ 1488.09 1795432085.35825
+ 1488.09 1795432086.00958
+ 1488.09 1795432086.00958
+ 1488.09 1795432086.67588
+ 1488.09 1795432086.67589
+ 1488.09 1795432087.17663
+ 1488.09 1795432087.17663
+ 1488.09 1795432087.84950
+ 1488.09 1795432087.84950
+ 1488.09 1795432088.51162
+ 1488.09 1795432088.51163
+ 1488.09 1795432089.17775
+ 1488.09 1795432089.17775
+ 1488.09 1795432089.84484
+ 1488.09 1795432089.84484
+ 1488.09 1795432090.37774
+ 1488.09 1795432090.37775
+ 1488.09 1795432091.03007
+ 1488.09 1795432091.03008
+ 1488.09 1795432091.69664
+ 1488.09 1795432091.69665
+ 1488.09 1795432092.36356
+ 1488.09 1795432092.36356
+ 1488.09 1795432093.03637
+ 1488.09 1795432093.03637
+ 1488.09 1795432093.69906
+ 1488.09 1795432093.69907
+ 1488.09 1795432094.36543
+ 1488.09 1795432094.36543
+ 1488.09 1795432095.03249
+ 1488.09 1795432095.03250
+ 1488.09 1795432095.71549
+ 1488.09 1795432095.71550
+ 1488.09 1795432096.36782
+ 1488.09 1795432096.36783
+ 1488.09 1795432097.03472
+ 1488.09 1795432097.03473
+ 1488.09 1795432097.55143
+ 1488.09 1795432097.55143
+ 1488.09 1795432098.22426
+ 1488.09 1795432098.22426
+ 1488.09 1795432098.88681
+ 1488.09 1795432098.88682
+ 1488.09 1795432099.55305
+ 1488.09 1795432099.55305
+ 1488.09 1795432100.21994
+ 1488.09 1795432100.21994
+ 1488.09 1795432100.89316
+ 1488.09 1795432100.89316
+ 1488.09 1795432101.22323
+ 1488.09 1795432101.55560
+ 1488.09 1795432101.55561
+ 1488.09 1795432102.22223
+ 1488.09 1795432102.22223
+ 1488.09 1795432102.88929
+ 1488.09 1795432102.88929
+ 1488.09 1795432103.56124
+ 1488.09 1795432103.56124
+ 1488.09 1795432104.22503
+ 1488.09 1795432104.22504
+ 1488.09 1795432104.88951
+ 1488.09 1795432104.88952
+ 1488.09 1795432105.55773
+ 1488.09 1795432105.55773
+ 1488.09 --- Timestamps of outliers (>1ms) ---
+ 1488.09 1795432036.30481
+ 1488.09 1795432041.47633
+ 1488.09 1795432050.37229
+ 1488.09 1795432052.81849
+ 1488.09 1795432058.99271
+ 1488.09 1795432064.17196
+ 1488.09 1795432071.32490
+ 1488.09 1795432071.32490
+ 1488.09 1795432074.50341
+ 1488.09 1795432074.50358
+ 1488.09 1795432076.67205
+ 1488.09 1795432079.34066
+ 1488.09 1795432081.99967
+ 1488.09 1795432081.99967
+ 1488.09 1795432090.37774
+ 1488.09 1795432095.47664
+ 1488.09 1795432095.71549
+ 1488.09 1795432101.22823
+ 1488.09 1795432101.22824
+ 1488.09 1795432103.56124

@@ -1,0 +1,799 @@
+ 1462.20 LINEUP MC: 30 cases, seed 1, v 116 m/s, turn radius 2209 m, gate 2209 m before the reference, heading 200, 2074 ft
+ 1462.20 LINEUP MC: dispersions sd cross 1104 m, heading 15.0 deg, height 300 ft, speed 5.0 %; gate 60 to 120 s ahead; reference 0 to 0 kt; glide 0.0 deg; on_abort goaround
+ 1462.20 SERIES start: 30 cases of lineup from 43.34540, 5.15515 at 2074 ft, 302 kt, heading 200, settle 3.0 s
+ 1463.77 Lineup phase 0: gate 2209 m from the reference on course 200, 6598 m to go, cross-track +1834 m, height error +320 ft, speed 116 m/s; REFUSED: the line cannot be reached in time: needs 64 s (turn and intercept 64 s, height 18 s), 57 s to the gate
+ 1463.77 SERIES  1/30 MC 1               REFUSED     0.0 s | alt   2394 > min   2394 > end   2394 ft | speed max 117.9 end 117.9 m/s | load max  0.0 |  | lineup refused (the line cannot be reached in time: needs 64 s (turn and intercept 64 s, height 18 s), 57 s to the gate): xt +1834 m, dh +320 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 1465.35 Lineup phase 0: gate 2209 m from the reference on course 200, 11939 m to go, cross-track +1645 m, height error -391 ft, speed 116 m/s; reachable (needs 69 s, 103 s available)
+ 1465.35 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1465.35 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21819760931108, lon: 5.111128824832657, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1465.35 Dumping aircraft performance parameters ...
+ 1465.35 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1465.35 Monitoring flight parameters ...
+ 1467.85 Lineup intercept: 11375 m to the gate, cross-track +1830 m (funnel 621), height -296 ft (funnel 1057), 116 m/s
+ 1470.44 Lineup intercept: 10779 m to the gate, cross-track +1852 m (funnel 590), height -163 ft (funnel 1006), 116 m/s
+ 1473.03 Lineup intercept: 10197 m to the gate, cross-track +1725 m (funnel 559), height -87 ft (funnel 956), 116 m/s
+ 1475.61 Lineup intercept: 9667 m to the gate, cross-track +1453 m (funnel 532), height -46 ft (funnel 911), 116 m/s
+ 1478.13 Lineup intercept: 9219 m to the gate, cross-track +1080 m (funnel 508), height -23 ft (funnel 872), 116 m/s
+ 1480.71 Lineup intercept: 8783 m to the gate, cross-track +671 m (funnel 485), height -12 ft (funnel 835), 116 m/s
+ 1482.97 Lineup established (phase 2): 8365 m to the gate, cross-track +362 m, height -8 ft
+ 1483.30 Lineup track: 8298 m to the gate, cross-track +324 m (funnel 460), height -7 ft (funnel 793), 116 m/s
+ 1485.89 Lineup track: 7743 m to the gate, cross-track +107 m (funnel 431), height -4 ft (funnel 745), 116 m/s
+ 1488.39 Lineup track: 7171 m to the gate, cross-track +13 m (funnel 401), height -1 ft (funnel 696), 116 m/s
+ 1490.97 Lineup track: 6574 m to the gate, cross-track -13 m (funnel 370), height -0 ft (funnel 645), 116 m/s
+ 1493.56 Lineup track: 5977 m to the gate, cross-track -12 m (funnel 338), height -0 ft (funnel 593), 116 m/s
+ 1496.09 Lineup track: 5393 m to the gate, cross-track -6 m (funnel 308), height -0 ft (funnel 543), 116 m/s
+ 1498.61 Lineup track: 4809 m to the gate, cross-track -2 m (funnel 277), height -0 ft (funnel 493), 116 m/s
+ 1501.11 Lineup track: 4228 m to the gate, cross-track -0 m (funnel 247), height -0 ft (funnel 443), 116 m/s
+ 1503.70 Lineup track: 3631 m to the gate, cross-track +0 m (funnel 215), height -0 ft (funnel 392), 116 m/s
+ 1506.28 Lineup track: 3033 m to the gate, cross-track +0 m (funnel 184), height -0 ft (funnel 341), 116 m/s
+ 1508.87 Lineup track: 2436 m to the gate, cross-track +0 m (funnel 153), height -0 ft (funnel 289), 116 m/s
+ 1511.40 Lineup track: 1848 m to the gate, cross-track +0 m (funnel 122), height -0 ft (funnel 239), 116 m/s
+ 1513.99 Lineup track: 1250 m to the gate, cross-track +0 m (funnel 91), height -0 ft (funnel 187), 116 m/s
+ 1516.58 Lineup track: 653 m to the gate, cross-track -0 m (funnel 59), height -0 ft (funnel 136), 116 m/s
+ 1519.09 Lineup track: 71 m to the gate, cross-track -0 m (funnel 29), height -0 ft (funnel 86), 116 m/s
+ 1519.44 Lineup: at the gate after 108.2 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading -0.0 deg
+ 1519.44 SERIES  2/30 MC 2               ended     108.2 s | alt   1683 > min   1683 > end   2074 ft | speed max 123.8 end 116.1 m/s | load max  1.6 | intercept 1683 ft 124 m/s 0.0 s > track 2066 ft 116 m/s 35.1 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 1520.95 Lineup phase 0: gate 2209 m from the reference on course 200, 12385 m to go, cross-track -696 m, height error +292 ft, speed 116 m/s; reachable (needs 45 s, 107 s available)
+ 1520.95 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1520.95 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.22085497718878, lon: 5.084059542862742, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1520.95 Dumping aircraft performance parameters ...
+ 1520.95 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1520.95 Monitoring flight parameters ...
+ 1523.53 Lineup intercept: 11764 m to the gate, cross-track -657 m (funnel 642), height +240 ft (funnel 1091), 117 m/s
+ 1525.95 Lineup established (phase 2): 11231 m to the gate, cross-track -489 m, height +142 ft
+ 1526.12 Lineup track: 11196 m to the gate, cross-track -473 m (funnel 612), height +136 ft (funnel 1042), 116 m/s
+ 1528.70 Lineup track: 10647 m to the gate, cross-track -237 m (funnel 583), height +73 ft (funnel 995), 116 m/s
+ 1531.24 Lineup track: 10081 m to the gate, cross-track -83 m (funnel 553), height +38 ft (funnel 946), 116 m/s
+ 1533.82 Lineup track: 9488 m to the gate, cross-track -12 m (funnel 522), height +20 ft (funnel 895), 116 m/s
+ 1536.41 Lineup track: 8891 m to the gate, cross-track +8 m (funnel 491), height +11 ft (funnel 844), 116 m/s
+ 1538.93 Lineup track: 8307 m to the gate, cross-track +8 m (funnel 460), height +6 ft (funnel 794), 116 m/s
+ 1541.51 Lineup track: 7709 m to the gate, cross-track +4 m (funnel 429), height +3 ft (funnel 742), 116 m/s
+ 1544.10 Lineup track: 7112 m to the gate, cross-track +2 m (funnel 398), height +2 ft (funnel 691), 116 m/s
+ 1546.62 Lineup track: 6530 m to the gate, cross-track +0 m (funnel 367), height +1 ft (funnel 641), 116 m/s
+ 1549.20 Lineup track: 5932 m to the gate, cross-track -0 m (funnel 336), height +0 ft (funnel 590), 116 m/s
+ 1551.71 Lineup track: 5352 m to the gate, cross-track -0 m (funnel 305), height +0 ft (funnel 540), 116 m/s
+ 1554.22 Lineup track: 4770 m to the gate, cross-track -0 m (funnel 275), height +0 ft (funnel 490), 116 m/s
+ 1556.81 Lineup track: 4172 m to the gate, cross-track -0 m (funnel 244), height +0 ft (funnel 438), 116 m/s
+ 1559.34 Lineup track: 3584 m to the gate, cross-track -0 m (funnel 213), height +0 ft (funnel 388), 116 m/s
+ 1561.86 Lineup track: 3004 m to the gate, cross-track +0 m (funnel 182), height +0 ft (funnel 338), 116 m/s
+ 1564.37 Lineup track: 2424 m to the gate, cross-track +0 m (funnel 152), height +0 ft (funnel 288), 116 m/s
+ 1566.95 Lineup track: 1827 m to the gate, cross-track +0 m (funnel 121), height +0 ft (funnel 237), 116 m/s
+ 1569.47 Lineup track: 1244 m to the gate, cross-track +0 m (funnel 90), height +0 ft (funnel 187), 116 m/s
+ 1571.99 Lineup track: 660 m to the gate, cross-track +0 m (funnel 60), height +0 ft (funnel 137), 116 m/s
+ 1574.57 Lineup track: 63 m to the gate, cross-track -0 m (funnel 28), height +0 ft (funnel 85), 116 m/s
+ 1574.82 Lineup: at the gate after 107.7 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 1574.82 SERIES  3/30 MC 3               ended     107.7 s | alt   2366 > min   2074 > end   2074 ft | speed max 125.7 end 116.0 m/s | load max  1.3 | intercept 2366 ft 126 m/s 0.0 s > track 2216 ft 116 m/s 9.8 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 1576.41 Lineup phase 0: gate 2209 m from the reference on course 200, 12315 m to go, cross-track +1040 m, height error -26 ft, speed 116 m/s; reachable (needs 42 s, 106 s available)
+ 1576.41 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1576.41 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21578327213743, lon: 5.106765900592945, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1576.41 Dumping aircraft performance parameters ...
+ 1576.41 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1576.41 Monitoring flight parameters ...
+ 1578.96 Lineup intercept: 11814 m to the gate, cross-track +666 m (funnel 644), height -18 ft (funnel 1095), 118 m/s
+ 1580.13 Lineup established (phase 2): 11595 m to the gate, cross-track +504 m, height -14 ft
+ 1581.55 Lineup track: 11316 m to the gate, cross-track +332 m (funnel 618), height -11 ft (funnel 1052), 116 m/s
+ 1584.09 Lineup track: 10771 m to the gate, cross-track +118 m (funnel 590), height -6 ft (funnel 1005), 116 m/s
+ 1586.64 Lineup track: 10189 m to the gate, cross-track +18 m (funnel 559), height -3 ft (funnel 955), 116 m/s
+ 1589.22 Lineup track: 9592 m to the gate, cross-track -11 m (funnel 528), height -1 ft (funnel 904), 116 m/s
+ 1591.81 Lineup track: 8995 m to the gate, cross-track -12 m (funnel 496), height -0 ft (funnel 853), 116 m/s
+ 1594.33 Lineup track: 8413 m to the gate, cross-track -7 m (funnel 466), height -0 ft (funnel 803), 116 m/s
+ 1596.88 Lineup track: 7821 m to the gate, cross-track -2 m (funnel 435), height -0 ft (funnel 752), 116 m/s
+ 1599.39 Lineup track: 7241 m to the gate, cross-track -0 m (funnel 404), height -0 ft (funnel 702), 116 m/s
+ 1601.91 Lineup track: 6657 m to the gate, cross-track +0 m (funnel 374), height -0 ft (funnel 652), 116 m/s
+ 1604.50 Lineup track: 6059 m to the gate, cross-track +0 m (funnel 343), height -0 ft (funnel 601), 116 m/s
+ 1607.08 Lineup track: 5462 m to the gate, cross-track +0 m (funnel 311), height -0 ft (funnel 549), 116 m/s
+ 1609.60 Lineup track: 4878 m to the gate, cross-track +0 m (funnel 281), height -0 ft (funnel 499), 116 m/s
+ 1612.19 Lineup track: 4280 m to the gate, cross-track +0 m (funnel 249), height -0 ft (funnel 448), 116 m/s
+ 1614.77 Lineup track: 3683 m to the gate, cross-track -0 m (funnel 218), height -0 ft (funnel 396), 116 m/s
+ 1617.31 Lineup track: 3097 m to the gate, cross-track -0 m (funnel 187), height -0 ft (funnel 346), 116 m/s
+ 1619.88 Lineup track: 2501 m to the gate, cross-track -0 m (funnel 156), height -0 ft (funnel 295), 116 m/s
+ 1622.41 Lineup track: 1915 m to the gate, cross-track -0 m (funnel 125), height -0 ft (funnel 245), 116 m/s
+ 1625.00 Lineup track: 1318 m to the gate, cross-track -0 m (funnel 94), height -0 ft (funnel 193), 116 m/s
+ 1627.52 Lineup track: 735 m to the gate, cross-track +0 m (funnel 64), height -0 ft (funnel 143), 116 m/s
+ 1630.05 Lineup track: 148 m to the gate, cross-track +0 m (funnel 33), height -0 ft (funnel 93), 116 m/s
+ 1630.72 Lineup: at the gate after 108.6 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 1630.72 SERIES  4/30 MC 4               ended     108.6 s | alt   2048 > min   2047 > end   2074 ft | speed max 127.9 end 116.0 m/s | load max  1.3 | intercept 2048 ft 128 m/s 0.0 s > track 2060 ft 116 m/s 7.3 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 1632.31 Lineup phase 0: gate 2209 m from the reference on course 200, 10023 m to go, cross-track +243 m, height error -49 ft, speed 116 m/s; reachable (needs 26 s, 87 s available)
+ 1632.31 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1632.31 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23795655308368, lon: 5.105167009009001, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1632.31 Dumping aircraft performance parameters ...
+ 1632.31 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1632.31 Monitoring flight parameters ...
+ 1632.39 Lineup established (phase 2): 10003 m to the gate, cross-track +241 m, height -49 ft
+ 1634.89 Lineup track: 9427 m to the gate, cross-track +147 m (funnel 519), height -33 ft (funnel 890), 116 m/s
+ 1637.48 Lineup track: 8836 m to the gate, cross-track +58 m (funnel 488), height -18 ft (funnel 839), 116 m/s
+ 1640.03 Lineup track: 8246 m to the gate, cross-track +13 m (funnel 457), height -9 ft (funnel 788), 116 m/s
+ 1642.62 Lineup track: 7648 m to the gate, cross-track -3 m (funnel 426), height -5 ft (funnel 737), 116 m/s
+ 1645.20 Lineup track: 7051 m to the gate, cross-track -5 m (funnel 395), height -3 ft (funnel 686), 116 m/s
+ 1647.79 Lineup track: 6453 m to the gate, cross-track -3 m (funnel 363), height -1 ft (funnel 634), 116 m/s
+ 1650.32 Lineup track: 5865 m to the gate, cross-track -1 m (funnel 332), height -1 ft (funnel 584), 116 m/s
+ 1652.84 Lineup track: 5283 m to the gate, cross-track -0 m (funnel 302), height -0 ft (funnel 534), 116 m/s
+ 1655.42 Lineup track: 4686 m to the gate, cross-track +0 m (funnel 271), height -0 ft (funnel 483), 116 m/s
+ 1657.94 Lineup track: 4104 m to the gate, cross-track +0 m (funnel 240), height -0 ft (funnel 433), 116 m/s
+ 1660.44 Lineup track: 3523 m to the gate, cross-track +0 m (funnel 210), height -0 ft (funnel 383), 116 m/s
+ 1663.03 Lineup track: 2926 m to the gate, cross-track +0 m (funnel 178), height -0 ft (funnel 331), 116 m/s
+ 1665.62 Lineup track: 2328 m to the gate, cross-track +0 m (funnel 147), height -0 ft (funnel 280), 116 m/s
+ 1668.20 Lineup track: 1731 m to the gate, cross-track -0 m (funnel 116), height -0 ft (funnel 229), 116 m/s
+ 1670.72 Lineup track: 1147 m to the gate, cross-track -0 m (funnel 85), height -0 ft (funnel 179), 116 m/s
+ 1673.24 Lineup track: 565 m to the gate, cross-track -0 m (funnel 55), height -0 ft (funnel 129), 116 m/s
+ 1675.66 Lineup: at the gate after 86.7 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 1675.66 SERIES  5/30 MC 5               ended      86.7 s | alt   2025 > min   2025 > end   2074 ft | speed max 119.0 end 116.0 m/s | load max  1.3 | track 2025 ft 119 m/s 0.0 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 1677.24 Lineup phase 0: gate 2209 m from the reference on course 200, 10276 m to go, cross-track +309 m, height error +439 ft, speed 116 m/s; reachable (needs 29 s, 89 s available)
+ 1677.24 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1677.24 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23550695298052, lon: 5.10463232888273, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1677.24 Dumping aircraft performance parameters ...
+ 1677.24 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1677.24 Monitoring flight parameters ...
+ 1678.08 Lineup established (phase 2): 10072 m to the gate, cross-track +290 m, height +435 ft
+ 1679.76 Lineup track: 9681 m to the gate, cross-track +220 m (funnel 532), height +390 ft (funnel 912), 117 m/s
+ 1682.35 Lineup track: 9096 m to the gate, cross-track +104 m (funnel 502), height +236 ft (funnel 861), 116 m/s
+ 1684.93 Lineup track: 8504 m to the gate, cross-track +33 m (funnel 471), height +125 ft (funnel 811), 116 m/s
+ 1687.52 Lineup track: 7907 m to the gate, cross-track +4 m (funnel 439), height +66 ft (funnel 759), 116 m/s
+ 1690.02 Lineup track: 7327 m to the gate, cross-track -4 m (funnel 409), height +35 ft (funnel 709), 116 m/s
+ 1692.61 Lineup track: 6730 m to the gate, cross-track -3 m (funnel 378), height +18 ft (funnel 658), 116 m/s
+ 1695.19 Lineup track: 6132 m to the gate, cross-track -2 m (funnel 346), height +10 ft (funnel 607), 116 m/s
+ 1697.78 Lineup track: 5535 m to the gate, cross-track -1 m (funnel 315), height +5 ft (funnel 555), 116 m/s
+ 1700.30 Lineup track: 4951 m to the gate, cross-track -0 m (funnel 284), height +3 ft (funnel 505), 116 m/s
+ 1702.88 Lineup track: 4353 m to the gate, cross-track +0 m (funnel 253), height +1 ft (funnel 454), 116 m/s
+ 1705.47 Lineup track: 3756 m to the gate, cross-track +0 m (funnel 222), height +1 ft (funnel 403), 116 m/s
+ 1708.05 Lineup track: 3158 m to the gate, cross-track +0 m (funnel 191), height +0 ft (funnel 351), 116 m/s
+ 1710.56 Lineup track: 2578 m to the gate, cross-track +0 m (funnel 160), height +0 ft (funnel 301), 116 m/s
+ 1713.14 Lineup track: 1980 m to the gate, cross-track +0 m (funnel 129), height +0 ft (funnel 250), 116 m/s
+ 1715.73 Lineup track: 1383 m to the gate, cross-track -0 m (funnel 97), height +0 ft (funnel 199), 116 m/s
+ 1718.23 Lineup track: 803 m to the gate, cross-track -0 m (funnel 67), height +0 ft (funnel 149), 116 m/s
+ 1720.81 Lineup track: 205 m to the gate, cross-track -0 m (funnel 36), height +0 ft (funnel 98), 116 m/s
+ 1721.73 Lineup: at the gate after 89.0 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading +0.0 deg
+ 1721.73 SERIES  6/30 MC 6               ended      89.0 s | alt   2513 > min   2074 > end   2074 ft | speed max 123.7 end 116.0 m/s | load max  1.2 | intercept 2513 ft 124 m/s 0.0 s > track 2509 ft 120 m/s 1.5 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 1723.32 Lineup phase 0: gate 2209 m from the reference on course 200, 12186 m to go, cross-track -3225 m, height error -46 ft, speed 116 m/s; reachable (needs 75 s, 105 s available)
+ 1723.32 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1723.32 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23050573667431, lon: 5.05413616113056, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1723.32 Dumping aircraft performance parameters ...
+ 1723.33 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1723.33 Monitoring flight parameters ...
+ 1725.90 Lineup intercept: 11595 m to the gate, cross-track -2991 m (funnel 633), height -33 ft (funnel 1076), 118 m/s
+ 1728.42 Lineup intercept: 11123 m to the gate, cross-track -2642 m (funnel 608), height -17 ft (funnel 1036), 116 m/s
+ 1731.01 Lineup intercept: 10686 m to the gate, cross-track -2233 m (funnel 585), height -8 ft (funnel 998), 116 m/s
+ 1733.59 Lineup intercept: 10261 m to the gate, cross-track -1814 m (funnel 563), height -4 ft (funnel 962), 116 m/s
+ 1736.18 Lineup intercept: 9838 m to the gate, cross-track -1392 m (funnel 541), height -2 ft (funnel 925), 116 m/s
+ 1738.69 Lineup intercept: 9425 m to the gate, cross-track -979 m (funnel 519), height -1 ft (funnel 890), 116 m/s
+ 1741.28 Lineup intercept: 8989 m to the gate, cross-track -570 m (funnel 496), height -1 ft (funnel 852), 116 m/s
+ 1742.70 Lineup established (phase 2): 8723 m to the gate, cross-track -380 m, height -2 ft
+ 1743.87 Lineup track: 8485 m to the gate, cross-track -253 m (funnel 470), height -1 ft (funnel 809), 116 m/s
+ 1746.45 Lineup track: 7917 m to the gate, cross-track -71 m (funnel 440), height -0 ft (funnel 760), 116 m/s
+ 1748.99 Lineup track: 7334 m to the gate, cross-track -1 m (funnel 409), height +0 ft (funnel 710), 116 m/s
+ 1751.58 Lineup track: 6737 m to the gate, cross-track +14 m (funnel 378), height +1 ft (funnel 659), 116 m/s
+ 1754.09 Lineup track: 6155 m to the gate, cross-track +11 m (funnel 348), height +0 ft (funnel 609), 116 m/s
+ 1756.68 Lineup track: 5557 m to the gate, cross-track +5 m (funnel 316), height +0 ft (funnel 557), 116 m/s
+ 1759.19 Lineup track: 4973 m to the gate, cross-track +1 m (funnel 286), height +0 ft (funnel 507), 116 m/s
+ 1761.78 Lineup track: 4375 m to the gate, cross-track +0 m (funnel 254), height +0 ft (funnel 456), 116 m/s
+ 1764.37 Lineup track: 3778 m to the gate, cross-track -0 m (funnel 223), height +0 ft (funnel 405), 116 m/s
+ 1766.88 Lineup track: 3196 m to the gate, cross-track -0 m (funnel 192), height +0 ft (funnel 355), 116 m/s
+ 1769.39 Lineup track: 2616 m to the gate, cross-track -0 m (funnel 162), height +0 ft (funnel 305), 116 m/s
+ 1771.97 Lineup track: 2018 m to the gate, cross-track -0 m (funnel 131), height +0 ft (funnel 253), 116 m/s
+ 1774.56 Lineup track: 1421 m to the gate, cross-track -0 m (funnel 99), height +0 ft (funnel 202), 116 m/s
+ 1777.14 Lineup track: 823 m to the gate, cross-track +0 m (funnel 68), height +0 ft (funnel 151), 116 m/s
+ 1779.64 Lineup track: 243 m to the gate, cross-track +0 m (funnel 38), height +0 ft (funnel 101), 116 m/s
+ 1780.73 Lineup: at the gate after 114.8 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 1780.73 SERIES  7/30 MC 7               ended     114.8 s | alt   2028 > min   2028 > end   2074 ft | speed max 129.4 end 116.0 m/s | load max  1.3 | intercept 2028 ft 129 m/s 0.0 s > track 2072 ft 116 m/s 38.6 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 1782.31 Lineup phase 0: gate 2209 m from the reference on course 200, 6629 m to go, cross-track +804 m, height error +85 ft, speed 116 m/s; reachable (needs 51 s, 59 s available)
+ 1782.31 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1782.32 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.26545278919601, lon: 5.125193379725641, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1782.32 Dumping aircraft performance parameters ...
+ 1782.32 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1782.32 Monitoring flight parameters ...
+ 1784.90 Lineup intercept: 6040 m to the gate, cross-track +820 m (funnel 342), height +59 ft (funnel 599), 115 m/s
+ 1787.42 Lineup intercept: 5476 m to the gate, cross-track +683 m (funnel 312), height +32 ft (funnel 550), 116 m/s
+ 1789.99 Lineup intercept: 4943 m to the gate, cross-track +418 m (funnel 284), height +18 ft (funnel 505), 116 m/s
+ 1792.24 Lineup established (phase 2): 4468 m to the gate, cross-track +207 m, height +10 ft
+ 1792.57 Lineup track: 4395 m to the gate, cross-track +182 m (funnel 255), height +9 ft (funnel 458), 116 m/s
+ 1795.16 Lineup track: 3813 m to the gate, cross-track +49 m (funnel 225), height +5 ft (funnel 408), 116 m/s
+ 1797.68 Lineup track: 3234 m to the gate, cross-track -1 m (funnel 194), height +3 ft (funnel 358), 116 m/s
+ 1800.21 Lineup track: 2646 m to the gate, cross-track -11 m (funnel 164), height +2 ft (funnel 307), 116 m/s
+ 1802.81 Lineup track: 2048 m to the gate, cross-track -8 m (funnel 132), height +1 ft (funnel 256), 116 m/s
+ 1805.38 Lineup track: 1451 m to the gate, cross-track -4 m (funnel 101), height +1 ft (funnel 205), 116 m/s
+ 1807.92 Lineup track: 863 m to the gate, cross-track -1 m (funnel 70), height +0 ft (funnel 154), 116 m/s
+ 1810.51 Lineup track: 266 m to the gate, cross-track -0 m (funnel 39), height +0 ft (funnel 103), 116 m/s
+ 1811.67 Lineup: at the gate after 58.7 s: cross-track +0.1 m, height +0.1 ft, speed -0.0 m/s, heading +0.0 deg
+ 1811.67 SERIES  8/30 MC 8               ended      58.7 s | alt   2159 > min   2074 > end   2074 ft | speed max 116.0 end 116.0 m/s | load max  1.2 | intercept 2159 ft 112 m/s 0.0 s > track 2084 ft 116 m/s 19.7 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 1813.26 Lineup phase 0: gate 2209 m from the reference on course 200, 11111 m to go, cross-track -1812 m, height error -486 ft, speed 116 m/s; reachable (needs 63 s, 96 s available)
+ 1813.26 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1813.26 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23486475876273, lon: 5.07627473521857, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1813.26 Dumping aircraft performance parameters ...
+ 1813.26 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1813.26 Monitoring flight parameters ...
+ 1815.78 Lineup intercept: 10506 m to the gate, cross-track -1733 m (funnel 576), height -375 ft (funnel 983), 117 m/s
+ 1818.30 Lineup intercept: 9973 m to the gate, cross-track -1497 m (funnel 548), height -212 ft (funnel 937), 116 m/s
+ 1820.88 Lineup intercept: 9497 m to the gate, cross-track -1138 m (funnel 523), height -112 ft (funnel 896), 116 m/s
+ 1823.47 Lineup intercept: 9059 m to the gate, cross-track -732 m (funnel 500), height -58 ft (funnel 858), 116 m/s
+ 1825.97 Lineup established (phase 2): 8602 m to the gate, cross-track -379 m, height -32 ft
+ 1826.05 Lineup track: 8585 m to the gate, cross-track -369 m (funnel 475), height -32 ft (funnel 818), 116 m/s
+ 1828.60 Lineup track: 8045 m to the gate, cross-track -132 m (funnel 447), height -17 ft (funnel 771), 116 m/s
+ 1831.19 Lineup track: 7459 m to the gate, cross-track -20 m (funnel 416), height -8 ft (funnel 721), 116 m/s
+ 1833.77 Lineup track: 6862 m to the gate, cross-track +12 m (funnel 385), height -4 ft (funnel 670), 116 m/s
+ 1836.36 Lineup track: 6265 m to the gate, cross-track +13 m (funnel 353), height -2 ft (funnel 618), 116 m/s
+ 1838.91 Lineup track: 5673 m to the gate, cross-track +7 m (funnel 322), height -1 ft (funnel 567), 116 m/s
+ 1841.50 Lineup track: 5075 m to the gate, cross-track +3 m (funnel 291), height -1 ft (funnel 516), 116 m/s
+ 1844.08 Lineup track: 4478 m to the gate, cross-track +0 m (funnel 260), height -0 ft (funnel 465), 116 m/s
+ 1846.60 Lineup track: 3896 m to the gate, cross-track -0 m (funnel 229), height -0 ft (funnel 415), 116 m/s
+ 1849.14 Lineup track: 3308 m to the gate, cross-track -0 m (funnel 198), height -0 ft (funnel 364), 116 m/s
+ 1851.72 Lineup track: 2710 m to the gate, cross-track -0 m (funnel 167), height -0 ft (funnel 313), 116 m/s
+ 1854.31 Lineup track: 2113 m to the gate, cross-track -0 m (funnel 136), height -0 ft (funnel 262), 116 m/s
+ 1856.83 Lineup track: 1531 m to the gate, cross-track -0 m (funnel 105), height -0 ft (funnel 212), 116 m/s
+ 1859.36 Lineup track: 943 m to the gate, cross-track +0 m (funnel 74), height -0 ft (funnel 161), 116 m/s
+ 1861.95 Lineup track: 345 m to the gate, cross-track +0 m (funnel 43), height -0 ft (funnel 110), 116 m/s
+ 1863.45 Lineup: at the gate after 100.4 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 1863.45 SERIES  9/30 MC 9               ended     100.4 s | alt   1588 > min   1588 > end   2074 ft | speed max 128.4 end 116.0 m/s | load max  1.7 | intercept 1588 ft 128 m/s 0.0 s > track 2042 ft 116 m/s 25.2 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 1865.04 Lineup phase 0: gate 2209 m from the reference on course 200, 9846 m to go, cross-track +423 m, height error +116 ft, speed 116 m/s; reachable (needs 41 s, 85 s available)
+ 1865.04 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1865.04 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23943870919544, lon: 5.106530454740237, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1865.04 Dumping aircraft performance parameters ...
+ 1865.04 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1865.04 Monitoring flight parameters ...
+ 1867.54 Lineup intercept: 9271 m to the gate, cross-track +525 m (funnel 511), height +84 ft (funnel 877), 116 m/s
+ 1870.12 Lineup intercept: 8678 m to the gate, cross-track +472 m (funnel 480), height +46 ft (funnel 826), 116 m/s
+ 1871.71 Lineup established (phase 2): 8328 m to the gate, cross-track +364 m, height +32 ft
+ 1872.71 Lineup track: 8111 m to the gate, cross-track +285 m (funnel 450), height +26 ft (funnel 777), 116 m/s
+ 1875.23 Lineup track: 7552 m to the gate, cross-track +121 m (funnel 421), height +13 ft (funnel 729), 116 m/s
+ 1877.73 Lineup track: 6980 m to the gate, cross-track +32 m (funnel 391), height +7 ft (funnel 680), 116 m/s
+ 1880.24 Lineup track: 6400 m to the gate, cross-track -2 m (funnel 360), height +4 ft (funnel 630), 116 m/s
+ 1882.75 Lineup track: 5820 m to the gate, cross-track -8 m (funnel 330), height +2 ft (funnel 580), 116 m/s
+ 1885.33 Lineup track: 5223 m to the gate, cross-track -6 m (funnel 299), height +1 ft (funnel 529), 116 m/s
+ 1887.84 Lineup track: 4643 m to the gate, cross-track -3 m (funnel 268), height +1 ft (funnel 479), 116 m/s
+ 1890.42 Lineup track: 4045 m to the gate, cross-track -1 m (funnel 237), height +0 ft (funnel 428), 116 m/s
+ 1893.01 Lineup track: 3448 m to the gate, cross-track +0 m (funnel 206), height +0 ft (funnel 376), 116 m/s
+ 1895.59 Lineup track: 2850 m to the gate, cross-track +0 m (funnel 174), height +0 ft (funnel 325), 116 m/s
+ 1898.13 Lineup track: 2262 m to the gate, cross-track +0 m (funnel 144), height +0 ft (funnel 274), 116 m/s
+ 1900.71 Lineup track: 1665 m to the gate, cross-track +0 m (funnel 112), height +0 ft (funnel 223), 116 m/s
+ 1903.30 Lineup track: 1067 m to the gate, cross-track +0 m (funnel 81), height +0 ft (funnel 172), 116 m/s
+ 1905.88 Lineup track: 470 m to the gate, cross-track -0 m (funnel 50), height +0 ft (funnel 120), 116 m/s
+ 1907.92 Lineup: at the gate after 85.8 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 1907.92 SERIES 10/30 MC 10              ended      85.8 s | alt   2190 > min   2074 > end   2074 ft | speed max 118.3 end 116.0 m/s | load max  1.2 | intercept 2190 ft 118 m/s 0.0 s > track 2106 ft 116 m/s 13.2 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 1909.51 Lineup phase 0: gate 2209 m from the reference on course 200, 7069 m to go, cross-track +307 m, height error -468 ft, speed 116 m/s; reachable (needs 27 s, 61 s available)
+ 1909.51 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1909.51 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.26237253050384, lon: 5.11843207165794, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1909.51 Dumping aircraft performance parameters ...
+ 1909.51 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1909.51 Monitoring flight parameters ...
+ 1909.59 Lineup established (phase 2): 7047 m to the gate, cross-track +304 m, height -468 ft
+ 1912.02 Lineup track: 6451 m to the gate, cross-track +183 m (funnel 363), height -361 ft (funnel 634), 119 m/s
+ 1914.61 Lineup track: 5859 m to the gate, cross-track +74 m (funnel 332), height -202 ft (funnel 583), 116 m/s
+ 1917.13 Lineup track: 5281 m to the gate, cross-track +16 m (funnel 302), height -109 ft (funnel 534), 116 m/s
+ 1919.63 Lineup track: 4701 m to the gate, cross-track -4 m (funnel 271), height -58 ft (funnel 484), 116 m/s
+ 1922.21 Lineup track: 4103 m to the gate, cross-track -7 m (funnel 240), height -30 ft (funnel 433), 116 m/s
+ 1924.80 Lineup track: 3506 m to the gate, cross-track -4 m (funnel 209), height -16 ft (funnel 381), 116 m/s
+ 1927.32 Lineup track: 2922 m to the gate, cross-track -2 m (funnel 178), height -8 ft (funnel 331), 116 m/s
+ 1929.90 Lineup track: 2324 m to the gate, cross-track -0 m (funnel 147), height -4 ft (funnel 280), 116 m/s
+ 1932.49 Lineup track: 1727 m to the gate, cross-track +0 m (funnel 116), height -2 ft (funnel 228), 116 m/s
+ 1935.08 Lineup track: 1129 m to the gate, cross-track +0 m (funnel 84), height -1 ft (funnel 177), 116 m/s
+ 1937.63 Lineup track: 538 m to the gate, cross-track +0 m (funnel 53), height -1 ft (funnel 126), 116 m/s
+ 1939.98 Lineup: at the gate after 60.9 s: cross-track +0.0 m, height -0.3 ft, speed +0.0 m/s, heading -0.0 deg
+ 1939.98 SERIES 11/30 MC 11              ended      60.9 s | alt   1606 > min   1606 > end   2074 ft | speed max 132.5 end 116.0 m/s | load max  1.7 | track 1606 ft 133 m/s 0.0 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 1941.57 Lineup phase 0: gate 2209 m from the reference on course 200, 12920 m to go, cross-track -1011 m, height error -111 ft, speed 116 m/s; reachable (needs 52 s, 112 s available)
+ 1941.57 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1941.57 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21742841077747, lon: 5.077961752226193, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1941.57 Dumping aircraft performance parameters ...
+ 1941.57 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1941.57 Monitoring flight parameters ...
+ 1944.15 Lineup intercept: 12328 m to the gate, cross-track -927 m (funnel 671), height -77 ft (funnel 1139), 116 m/s
+ 1946.68 Lineup intercept: 11792 m to the gate, cross-track -694 m (funnel 643), height -42 ft (funnel 1093), 116 m/s
+ 1948.29 Lineup established (phase 2): 11476 m to the gate, cross-track -498 m, height -27 ft
+ 1949.20 Lineup track: 11293 m to the gate, cross-track -391 m (funnel 617), height -22 ft (funnel 1050), 116 m/s
+ 1951.79 Lineup track: 10745 m to the gate, cross-track -156 m (funnel 588), height -12 ft (funnel 1003), 116 m/s
+ 1954.36 Lineup track: 10163 m to the gate, cross-track -35 m (funnel 558), height -6 ft (funnel 953), 116 m/s
+ 1956.95 Lineup track: 9567 m to the gate, cross-track +7 m (funnel 526), height -3 ft (funnel 902), 116 m/s
+ 1959.53 Lineup track: 8970 m to the gate, cross-track +12 m (funnel 495), height -1 ft (funnel 851), 116 m/s
+ 1962.12 Lineup track: 8372 m to the gate, cross-track +7 m (funnel 464), height -1 ft (funnel 799), 116 m/s
+ 1964.62 Lineup track: 7792 m to the gate, cross-track +3 m (funnel 433), height -0 ft (funnel 749), 116 m/s
+ 1967.21 Lineup track: 7194 m to the gate, cross-track +1 m (funnel 402), height -0 ft (funnel 698), 116 m/s
+ 1969.79 Lineup track: 6597 m to the gate, cross-track -0 m (funnel 371), height -0 ft (funnel 647), 116 m/s
+ 1972.31 Lineup track: 6015 m to the gate, cross-track -0 m (funnel 340), height -0 ft (funnel 597), 116 m/s
+ 1974.81 Lineup track: 5435 m to the gate, cross-track -0 m (funnel 310), height -0 ft (funnel 547), 116 m/s
+ 1977.40 Lineup track: 4837 m to the gate, cross-track -0 m (funnel 278), height -0 ft (funnel 496), 116 m/s
+ 1979.93 Lineup track: 4251 m to the gate, cross-track -0 m (funnel 248), height -0 ft (funnel 445), 116 m/s
+ 1982.47 Lineup track: 3665 m to the gate, cross-track +0 m (funnel 217), height -0 ft (funnel 395), 116 m/s
+ 1985.00 Lineup track: 3079 m to the gate, cross-track +0 m (funnel 186), height -0 ft (funnel 345), 116 m/s
+ 1987.52 Lineup track: 2495 m to the gate, cross-track +0 m (funnel 156), height -0 ft (funnel 294), 116 m/s
+ 1990.11 Lineup track: 1898 m to the gate, cross-track +0 m (funnel 124), height -0 ft (funnel 243), 116 m/s
+ 1992.69 Lineup track: 1300 m to the gate, cross-track +0 m (funnel 93), height -0 ft (funnel 192), 116 m/s
+ 1995.28 Lineup track: 703 m to the gate, cross-track -0 m (funnel 62), height -0 ft (funnel 140), 116 m/s
+ 1997.78 Lineup track: 122 m to the gate, cross-track -0 m (funnel 31), height -0 ft (funnel 91), 116 m/s
+ 1998.28 Lineup: at the gate after 113.4 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading -0.0 deg
+ 1998.28 SERIES 12/30 MC 12              ended     113.4 s | alt   1963 > min   1963 > end   2074 ft | speed max 116.7 end 116.0 m/s | load max  1.4 | intercept 1963 ft 117 m/s 0.0 s > track 2047 ft 116 m/s 13.3 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 1999.86 Lineup phase 0: gate 2209 m from the reference on course 200, 7861 m to go, cross-track -1156 m, height error +281 ft, speed 116 m/s; reachable (needs 51 s, 68 s available)
+ 1999.86 Starting lineup for /spitfireXVI manoeuvre options ...
+ 1999.86 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.26089262816202, lon: 5.097063508600755, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 1999.86 Dumping aircraft performance parameters ...
+ 1999.87 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 1999.87 Monitoring flight parameters ...
+ 2002.45 Lineup intercept: 7280 m to the gate, cross-track -999 m (funnel 407), height +228 ft (funnel 705), 116 m/s
+ 2005.04 Lineup intercept: 6762 m to the gate, cross-track -705 m (funnel 379), height +129 ft (funnel 661), 116 m/s
+ 2007.54 Lineup intercept: 6280 m to the gate, cross-track -384 m (funnel 354), height +69 ft (funnel 620), 116 m/s
+ 2008.62 Lineup established (phase 2): 6057 m to the gate, cross-track -270 m, height +53 ft
+ 2010.12 Lineup track: 5732 m to the gate, cross-track -148 m (funnel 325), height +36 ft (funnel 572), 116 m/s
+ 2012.71 Lineup track: 5147 m to the gate, cross-track -31 m (funnel 295), height +20 ft (funnel 522), 116 m/s
+ 2015.29 Lineup track: 4551 m to the gate, cross-track +7 m (funnel 264), height +11 ft (funnel 471), 116 m/s
+ 2017.80 Lineup track: 3971 m to the gate, cross-track +12 m (funnel 233), height +6 ft (funnel 421), 116 m/s
+ 2020.38 Lineup track: 3374 m to the gate, cross-track +7 m (funnel 202), height +3 ft (funnel 370), 116 m/s
+ 2022.97 Lineup track: 2776 m to the gate, cross-track +3 m (funnel 170), height +2 ft (funnel 318), 116 m/s
+ 2025.55 Lineup track: 2178 m to the gate, cross-track +1 m (funnel 139), height +1 ft (funnel 267), 116 m/s
+ 2028.05 Lineup track: 1598 m to the gate, cross-track -0 m (funnel 109), height +0 ft (funnel 217), 116 m/s
+ 2030.64 Lineup track: 1001 m to the gate, cross-track -0 m (funnel 77), height +0 ft (funnel 166), 116 m/s
+ 2033.22 Lineup track: 403 m to the gate, cross-track -0 m (funnel 46), height +0 ft (funnel 115), 116 m/s
+ 2034.98 Lineup: at the gate after 70.2 s: cross-track -0.1 m, height +0.1 ft, speed -0.0 m/s, heading +0.0 deg
+ 2034.98 SERIES 13/30 MC 13              ended      70.2 s | alt   2355 > min   2074 > end   2074 ft | speed max 118.6 end 116.0 m/s | load max  1.2 | intercept 2355 ft 119 m/s 0.0 s > track 2127 ft 116 m/s 17.3 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 2036.51 Lineup phase 0: gate 2209 m from the reference on course 200, 11952 m to go, cross-track +551 m, height error +214 ft, speed 116 m/s; reachable (needs 40 s, 103 s available)
+ 2036.51 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2036.51 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.2207054306172, lon: 5.099928439428389, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2036.51 Dumping aircraft performance parameters ...
+ 2036.52 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2036.52 Monitoring flight parameters ...
+ 2039.10 Lineup intercept: 11332 m to the gate, cross-track +512 m (funnel 619), height +167 ft (funnel 1054), 117 m/s
+ 2040.10 Lineup established (phase 2): 11106 m to the gate, cross-track +457 m, height +134 ft
+ 2041.68 Lineup track: 10760 m to the gate, cross-track +334 m (funnel 589), height +93 ft (funnel 1004), 116 m/s
+ 2044.20 Lineup track: 10207 m to the gate, cross-track +152 m (funnel 560), height +50 ft (funnel 957), 116 m/s
+ 2046.70 Lineup track: 9638 m to the gate, cross-track +46 m (funnel 530), height +27 ft (funnel 908), 116 m/s
+ 2049.29 Lineup track: 9042 m to the gate, cross-track +2 m (funnel 499), height +14 ft (funnel 857), 116 m/s
+ 2051.87 Lineup track: 8445 m to the gate, cross-track -8 m (funnel 468), height +8 ft (funnel 805), 116 m/s
+ 2054.46 Lineup track: 7847 m to the gate, cross-track -6 m (funnel 436), height +4 ft (funnel 754), 116 m/s
+ 2057.03 Lineup track: 7251 m to the gate, cross-track -3 m (funnel 405), height +2 ft (funnel 703), 116 m/s
+ 2059.61 Lineup track: 6654 m to the gate, cross-track -1 m (funnel 374), height +1 ft (funnel 652), 116 m/s
+ 2062.20 Lineup track: 6056 m to the gate, cross-track -0 m (funnel 342), height +1 ft (funnel 600), 116 m/s
+ 2064.78 Lineup track: 5459 m to the gate, cross-track +0 m (funnel 311), height +0 ft (funnel 549), 116 m/s
+ 2067.29 Lineup track: 4879 m to the gate, cross-track +0 m (funnel 281), height +0 ft (funnel 499), 116 m/s
+ 2069.80 Lineup track: 4297 m to the gate, cross-track +0 m (funnel 250), height +0 ft (funnel 449), 116 m/s
+ 2072.39 Lineup track: 3699 m to the gate, cross-track +0 m (funnel 219), height +0 ft (funnel 398), 116 m/s
+ 2074.98 Lineup track: 3102 m to the gate, cross-track +0 m (funnel 188), height +0 ft (funnel 346), 116 m/s
+ 2077.48 Lineup track: 2521 m to the gate, cross-track -0 m (funnel 157), height +0 ft (funnel 297), 116 m/s
+ 2080.06 Lineup track: 1924 m to the gate, cross-track -0 m (funnel 126), height +0 ft (funnel 245), 116 m/s
+ 2082.65 Lineup track: 1326 m to the gate, cross-track -0 m (funnel 95), height +0 ft (funnel 194), 116 m/s
+ 2085.17 Lineup track: 744 m to the gate, cross-track -0 m (funnel 64), height +0 ft (funnel 144), 116 m/s
+ 2087.67 Lineup track: 164 m to the gate, cross-track -0 m (funnel 34), height +0 ft (funnel 94), 116 m/s
+ 2088.42 Lineup: at the gate after 103.8 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading +0.0 deg
+ 2088.42 SERIES 14/30 MC 14              ended     103.8 s | alt   2288 > min   2074 > end   2074 ft | speed max 125.6 end 116.0 m/s | load max  1.2 | intercept 2288 ft 126 m/s 0.0 s > track 2208 ft 116 m/s 7.0 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 2090.01 Lineup phase 0: gate 2209 m from the reference on course 200, 7890 m to go, cross-track -237 m, height error -40 ft, speed 116 m/s; reachable (needs 26 s, 70 s available)
+ 2090.01 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2090.01 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.25839016967559, lon: 5.106935321327644, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2090.01 Dumping aircraft performance parameters ...
+ 2090.02 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2090.02 Monitoring flight parameters ...
+ 2090.09 Lineup established (phase 2): 7872 m to the gate, cross-track -230 m, height -40 ft
+ 2092.59 Lineup track: 7323 m to the gate, cross-track -69 m (funnel 409), height -28 ft (funnel 709), 115 m/s
+ 2095.18 Lineup track: 6730 m to the gate, cross-track -1 m (funnel 378), height -14 ft (funnel 658), 116 m/s
+ 2097.68 Lineup track: 6151 m to the gate, cross-track +13 m (funnel 347), height -7 ft (funnel 608), 116 m/s
+ 2100.26 Lineup track: 5553 m to the gate, cross-track +10 m (funnel 316), height -4 ft (funnel 557), 116 m/s
+ 2102.85 Lineup track: 4955 m to the gate, cross-track +5 m (funnel 285), height -2 ft (funnel 506), 116 m/s
+ 2105.44 Lineup track: 4358 m to the gate, cross-track +1 m (funnel 253), height -1 ft (funnel 454), 116 m/s
+ 2107.95 Lineup track: 3774 m to the gate, cross-track +0 m (funnel 223), height -1 ft (funnel 404), 116 m/s
+ 2110.54 Lineup track: 3176 m to the gate, cross-track -0 m (funnel 191), height -0 ft (funnel 353), 116 m/s
+ 2113.06 Lineup track: 2594 m to the gate, cross-track -0 m (funnel 161), height -0 ft (funnel 303), 116 m/s
+ 2115.59 Lineup track: 2006 m to the gate, cross-track -0 m (funnel 130), height -0 ft (funnel 252), 116 m/s
+ 2118.11 Lineup track: 1424 m to the gate, cross-track -0 m (funnel 100), height -0 ft (funnel 202), 116 m/s
+ 2120.70 Lineup track: 827 m to the gate, cross-track -0 m (funnel 68), height -0 ft (funnel 151), 116 m/s
+ 2123.28 Lineup track: 229 m to the gate, cross-track +0 m (funnel 37), height -0 ft (funnel 100), 116 m/s
+ 2124.30 Lineup: at the gate after 68.6 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 2124.30 SERIES 15/30 MC 15              ended      68.6 s | alt   2034 > min   2034 > end   2074 ft | speed max 116.0 end 116.0 m/s | load max  1.2 | track 2034 ft 113 m/s 0.0 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2125.80 Lineup phase 0: gate 2209 m from the reference on course 200, 13048 m to go, cross-track -71 m, height error -11 ft, speed 116 m/s; reachable (needs 23 s, 113 s available)
+ 2125.80 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2125.80 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21327175163199, lon: 5.089272768697882, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2125.80 Dumping aircraft performance parameters ...
+ 2125.80 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2125.80 Monitoring flight parameters ...
+ 2127.80 Lineup established (phase 2): 12577 m to the gate, cross-track -132 m, height -10 ft
+ 2128.39 Lineup track: 12441 m to the gate, cross-track -132 m (funnel 677), height -8 ft (funnel 1149), 116 m/s
+ 2130.97 Lineup track: 11844 m to the gate, cross-track -86 m (funnel 646), height -3 ft (funnel 1098), 116 m/s
+ 2133.56 Lineup track: 11249 m to the gate, cross-track -36 m (funnel 615), height -2 ft (funnel 1046), 116 m/s
+ 2136.08 Lineup track: 10666 m to the gate, cross-track -9 m (funnel 584), height -1 ft (funnel 996), 116 m/s
+ 2138.66 Lineup track: 10068 m to the gate, cross-track +1 m (funnel 553), height -0 ft (funnel 945), 116 m/s
+ 2141.25 Lineup track: 9471 m to the gate, cross-track +2 m (funnel 521), height -0 ft (funnel 894), 116 m/s
+ 2143.84 Lineup track: 8873 m to the gate, cross-track +2 m (funnel 490), height -0 ft (funnel 842), 116 m/s
+ 2146.34 Lineup track: 8293 m to the gate, cross-track +1 m (funnel 460), height -0 ft (funnel 792), 116 m/s
+ 2148.86 Lineup track: 7711 m to the gate, cross-track +0 m (funnel 429), height -0 ft (funnel 742), 116 m/s
+ 2151.44 Lineup track: 7113 m to the gate, cross-track -0 m (funnel 398), height -0 ft (funnel 691), 116 m/s
+ 2154.03 Lineup track: 6516 m to the gate, cross-track -0 m (funnel 366), height -0 ft (funnel 640), 116 m/s
+ 2156.55 Lineup track: 5932 m to the gate, cross-track -0 m (funnel 336), height -0 ft (funnel 590), 116 m/s
+ 2159.13 Lineup track: 5334 m to the gate, cross-track -0 m (funnel 305), height -0 ft (funnel 538), 116 m/s
+ 2161.72 Lineup track: 4737 m to the gate, cross-track -0 m (funnel 273), height -0 ft (funnel 487), 116 m/s
+ 2164.30 Lineup track: 4139 m to the gate, cross-track +0 m (funnel 242), height -0 ft (funnel 436), 116 m/s
+ 2166.82 Lineup track: 3555 m to the gate, cross-track +0 m (funnel 211), height -0 ft (funnel 385), 116 m/s
+ 2169.41 Lineup track: 2958 m to the gate, cross-track +0 m (funnel 180), height -0 ft (funnel 334), 116 m/s
+ 2171.99 Lineup track: 2360 m to the gate, cross-track +0 m (funnel 149), height -0 ft (funnel 283), 116 m/s
+ 2174.58 Lineup track: 1763 m to the gate, cross-track +0 m (funnel 117), height -0 ft (funnel 231), 116 m/s
+ 2177.11 Lineup track: 1175 m to the gate, cross-track -0 m (funnel 87), height -0 ft (funnel 181), 116 m/s
+ 2179.70 Lineup track: 577 m to the gate, cross-track -0 m (funnel 55), height -0 ft (funnel 130), 116 m/s
+ 2182.20 Lineup: at the gate after 112.8 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading -0.0 deg
+ 2182.20 SERIES 16/30 MC 16              ended     112.8 s | alt   2063 > min   2063 > end   2074 ft | speed max 122.4 end 116.0 m/s | load max  1.2 | intercept 2063 ft 122 m/s 0.0 s > track 2064 ft 117 m/s 3.8 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 2183.78 Lineup phase 0: gate 2209 m from the reference on course 200, 10022 m to go, cross-track +61 m, height error +120 ft, speed 116 m/s; reachable (needs 24 s, 87 s available)
+ 2183.78 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2183.78 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23890647899882, lon: 5.101184725308067, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2183.78 Dumping aircraft performance parameters ...
+ 2183.78 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2183.78 Monitoring flight parameters ...
+ 2186.29 Lineup intercept: 9420 m to the gate, cross-track +192 m (funnel 519), height +88 ft (funnel 889), 118 m/s
+ 2187.54 Lineup established (phase 2): 9128 m to the gate, cross-track +198 m, height +66 ft
+ 2188.87 Lineup track: 8820 m to the gate, cross-track +168 m (funnel 487), height +49 ft (funnel 838), 116 m/s
+ 2191.39 Lineup track: 8243 m to the gate, cross-track +87 m (funnel 457), height +27 ft (funnel 788), 116 m/s
+ 2193.98 Lineup track: 7648 m to the gate, cross-track +29 m (funnel 426), height +14 ft (funnel 737), 116 m/s
+ 2196.48 Lineup track: 7069 m to the gate, cross-track +4 m (funnel 395), height +8 ft (funnel 687), 116 m/s
+ 2199.06 Lineup track: 6471 m to the gate, cross-track -3 m (funnel 364), height +4 ft (funnel 636), 116 m/s
+ 2201.65 Lineup track: 5874 m to the gate, cross-track -3 m (funnel 333), height +2 ft (funnel 585), 116 m/s
+ 2204.23 Lineup track: 5276 m to the gate, cross-track -2 m (funnel 302), height +1 ft (funnel 533), 116 m/s
+ 2206.79 Lineup track: 4685 m to the gate, cross-track -1 m (funnel 271), height +1 ft (funnel 482), 116 m/s
+ 2209.37 Lineup track: 4087 m to the gate, cross-track -0 m (funnel 239), height +0 ft (funnel 431), 116 m/s
+ 2211.96 Lineup track: 3490 m to the gate, cross-track +0 m (funnel 208), height +0 ft (funnel 380), 116 m/s
+ 2214.54 Lineup track: 2892 m to the gate, cross-track +0 m (funnel 177), height +0 ft (funnel 328), 116 m/s
+ 2217.06 Lineup track: 2308 m to the gate, cross-track +0 m (funnel 146), height +0 ft (funnel 278), 116 m/s
+ 2219.65 Lineup track: 1710 m to the gate, cross-track +0 m (funnel 115), height +0 ft (funnel 227), 116 m/s
+ 2222.23 Lineup track: 1113 m to the gate, cross-track +0 m (funnel 83), height +0 ft (funnel 176), 116 m/s
+ 2224.77 Lineup track: 527 m to the gate, cross-track -0 m (funnel 53), height +0 ft (funnel 125), 116 m/s
+ 2227.02 Lineup: at the gate after 86.5 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 2227.02 SERIES 17/30 MC 17              ended      86.5 s | alt   2194 > min   2074 > end   2074 ft | speed max 128.4 end 116.0 m/s | load max  1.2 | intercept 2194 ft 128 m/s 0.0 s > track 2140 ft 116 m/s 7.3 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 2228.61 Lineup phase 0: gate 2209 m from the reference on course 200, 8436 m to go, cross-track -238 m, height error -237 ft, speed 116 m/s; reachable (needs 23 s, 73 s available)
+ 2228.61 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2228.61 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.25342179341724, lon: 5.105038442715058, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2228.61 Dumping aircraft performance parameters ...
+ 2228.61 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2228.61 Monitoring flight parameters ...
+ 2228.69 Lineup established (phase 2): 8417 m to the gate, cross-track -233 m, height -237 ft
+ 2231.19 Lineup track: 7854 m to the gate, cross-track -107 m (funnel 437), height -170 ft (funnel 755), 116 m/s
+ 2233.78 Lineup track: 7262 m to the gate, cross-track -30 m (funnel 406), height -92 ft (funnel 704), 116 m/s
+ 2236.31 Lineup track: 6675 m to the gate, cross-track +1 m (funnel 375), height -49 ft (funnel 653), 116 m/s
+ 2238.90 Lineup track: 6078 m to the gate, cross-track +7 m (funnel 344), height -25 ft (funnel 602), 116 m/s
+ 2241.48 Lineup track: 5480 m to the gate, cross-track +5 m (funnel 312), height -13 ft (funnel 551), 116 m/s
+ 2244.07 Lineup track: 4883 m to the gate, cross-track +2 m (funnel 281), height -7 ft (funnel 499), 116 m/s
+ 2246.59 Lineup track: 4299 m to the gate, cross-track +1 m (funnel 250), height -4 ft (funnel 449), 116 m/s
+ 2249.17 Lineup track: 3701 m to the gate, cross-track -0 m (funnel 219), height -2 ft (funnel 398), 116 m/s
+ 2251.76 Lineup track: 3104 m to the gate, cross-track -0 m (funnel 188), height -1 ft (funnel 347), 116 m/s
+ 2254.28 Lineup track: 2522 m to the gate, cross-track -0 m (funnel 157), height -1 ft (funnel 297), 116 m/s
+ 2256.80 Lineup track: 1938 m to the gate, cross-track -0 m (funnel 127), height -0 ft (funnel 246), 116 m/s
+ 2259.38 Lineup track: 1340 m to the gate, cross-track -0 m (funnel 95), height -0 ft (funnel 195), 116 m/s
+ 2261.97 Lineup track: 743 m to the gate, cross-track -0 m (funnel 64), height -0 ft (funnel 144), 116 m/s
+ 2264.55 Lineup track: 145 m to the gate, cross-track +0 m (funnel 33), height -0 ft (funnel 92), 116 m/s
+ 2265.14 Lineup: at the gate after 73.1 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 2265.14 SERIES 18/30 MC 18              ended      73.1 s | alt   1837 > min   1837 > end   2074 ft | speed max 116.0 end 116.0 m/s | load max  1.2 | track 1837 ft 115 m/s 0.0 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2266.72 Lineup phase 0: gate 2209 m from the reference on course 200, 11443 m to go, cross-track +349 m, height error -247 ft, speed 116 m/s; reachable (needs 31 s, 99 s available)
+ 2266.72 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2266.72 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.22563166988671, lon: 5.100170545903251, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2266.72 Dumping aircraft performance parameters ...
+ 2266.72 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2266.72 Monitoring flight parameters ...
+ 2267.72 Lineup established (phase 2): 11208 m to the gate, cross-track +324 m, height -235 ft
+ 2269.31 Lineup track: 10850 m to the gate, cross-track +243 m (funnel 594), height -176 ft (funnel 1012), 116 m/s
+ 2271.89 Lineup track: 10267 m to the gate, cross-track +109 m (funnel 563), height -95 ft (funnel 962), 116 m/s
+ 2274.43 Lineup track: 9685 m to the gate, cross-track +30 m (funnel 533), height -51 ft (funnel 912), 116 m/s
+ 2276.95 Lineup track: 9104 m to the gate, cross-track -1 m (funnel 502), height -27 ft (funnel 862), 116 m/s
+ 2279.53 Lineup track: 8507 m to the gate, cross-track -7 m (funnel 471), height -14 ft (funnel 811), 116 m/s
+ 2282.12 Lineup track: 7909 m to the gate, cross-track -5 m (funnel 439), height -7 ft (funnel 759), 116 m/s
+ 2284.63 Lineup track: 7327 m to the gate, cross-track -2 m (funnel 409), height -4 ft (funnel 709), 116 m/s
+ 2287.15 Lineup track: 6743 m to the gate, cross-track -1 m (funnel 378), height -2 ft (funnel 659), 116 m/s
+ 2289.69 Lineup track: 6157 m to the gate, cross-track -0 m (funnel 348), height -1 ft (funnel 609), 116 m/s
+ 2292.28 Lineup track: 5559 m to the gate, cross-track +0 m (funnel 316), height -1 ft (funnel 558), 116 m/s
+ 2294.81 Lineup track: 4971 m to the gate, cross-track +0 m (funnel 286), height -0 ft (funnel 507), 116 m/s
+ 2297.41 Lineup track: 4374 m to the gate, cross-track +0 m (funnel 254), height -0 ft (funnel 456), 116 m/s
+ 2299.91 Lineup track: 3792 m to the gate, cross-track +0 m (funnel 224), height -0 ft (funnel 406), 116 m/s
+ 2302.50 Lineup track: 3194 m to the gate, cross-track +0 m (funnel 192), height -0 ft (funnel 354), 116 m/s
+ 2305.04 Lineup track: 2606 m to the gate, cross-track -0 m (funnel 162), height -0 ft (funnel 304), 116 m/s
+ 2307.62 Lineup track: 2009 m to the gate, cross-track -0 m (funnel 130), height -0 ft (funnel 253), 116 m/s
+ 2310.21 Lineup track: 1411 m to the gate, cross-track -0 m (funnel 99), height -0 ft (funnel 201), 116 m/s
+ 2312.79 Lineup track: 814 m to the gate, cross-track -0 m (funnel 68), height -0 ft (funnel 150), 116 m/s
+ 2315.31 Lineup track: 230 m to the gate, cross-track -0 m (funnel 37), height -0 ft (funnel 100), 116 m/s
+ 2316.31 Lineup: at the gate after 99.2 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 2316.31 SERIES 19/30 MC 19              ended      99.2 s | alt   1827 > min   1827 > end   2074 ft | speed max 119.3 end 116.0 m/s | load max  1.5 | intercept 1827 ft 119 m/s 0.0 s > track 1839 ft 117 m/s 1.8 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2317.90 Lineup phase 0: gate 2209 m from the reference on course 200, 13115 m to go, cross-track -1093 m, height error +97 ft, speed 116 m/s; reachable (needs 58 s, 113 s available)
+ 2317.90 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2317.90 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21552473248246, lon: 5.077153927755154, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2317.90 Dumping aircraft performance parameters ...
+ 2317.90 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2317.90 Monitoring flight parameters ...
+ 2320.42 Lineup intercept: 12504 m to the gate, cross-track -1174 m (funnel 680), height +70 ft (funnel 1154), 118 m/s
+ 2322.93 Lineup intercept: 11925 m to the gate, cross-track -1097 m (funnel 650), height +39 ft (funnel 1105), 116 m/s
+ 2325.45 Lineup intercept: 11389 m to the gate, cross-track -870 m (funnel 622), height +21 ft (funnel 1058), 116 m/s
+ 2328.04 Lineup intercept: 10897 m to the gate, cross-track -531 m (funnel 596), height +12 ft (funnel 1016), 116 m/s
+ 2328.54 Lineup established (phase 2): 10801 m to the gate, cross-track -467 m, height +11 ft
+ 2330.62 Lineup track: 10376 m to the gate, cross-track -240 m (funnel 569), height +6 ft (funnel 971), 116 m/s
+ 2333.21 Lineup track: 9804 m to the gate, cross-track -70 m (funnel 539), height +3 ft (funnel 922), 116 m/s
+ 2335.73 Lineup track: 9225 m to the gate, cross-track -3 m (funnel 508), height +2 ft (funnel 873), 116 m/s
+ 2338.32 Lineup track: 8627 m to the gate, cross-track +13 m (funnel 477), height +1 ft (funnel 821), 116 m/s
+ 2340.90 Lineup track: 8030 m to the gate, cross-track +10 m (funnel 446), height +1 ft (funnel 770), 116 m/s
+ 2343.49 Lineup track: 7432 m to the gate, cross-track +5 m (funnel 415), height +0 ft (funnel 719), 116 m/s
+ 2346.00 Lineup track: 6848 m to the gate, cross-track +1 m (funnel 384), height +0 ft (funnel 668), 116 m/s
+ 2348.59 Lineup track: 6251 m to the gate, cross-track +0 m (funnel 353), height +0 ft (funnel 617), 116 m/s
+ 2351.18 Lineup track: 5653 m to the gate, cross-track -0 m (funnel 321), height +0 ft (funnel 566), 116 m/s
+ 2353.76 Lineup track: 5056 m to the gate, cross-track -0 m (funnel 290), height +0 ft (funnel 514), 116 m/s
+ 2356.26 Lineup track: 4476 m to the gate, cross-track -0 m (funnel 260), height +0 ft (funnel 465), 116 m/s
+ 2358.85 Lineup track: 3878 m to the gate, cross-track -0 m (funnel 228), height +0 ft (funnel 413), 116 m/s
+ 2361.37 Lineup track: 3296 m to the gate, cross-track -0 m (funnel 198), height +0 ft (funnel 363), 116 m/s
+ 2363.87 Lineup track: 2716 m to the gate, cross-track +0 m (funnel 167), height +0 ft (funnel 313), 116 m/s
+ 2366.45 Lineup track: 2118 m to the gate, cross-track +0 m (funnel 136), height +0 ft (funnel 262), 116 m/s
+ 2369.04 Lineup track: 1521 m to the gate, cross-track +0 m (funnel 105), height +0 ft (funnel 211), 116 m/s
+ 2371.57 Lineup track: 935 m to the gate, cross-track +0 m (funnel 74), height +0 ft (funnel 160), 116 m/s
+ 2374.09 Lineup track: 351 m to the gate, cross-track +0 m (funnel 43), height +0 ft (funnel 110), 116 m/s
+ 2375.60 Lineup: at the gate after 115.4 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 2375.60 SERIES 20/30 MC 20              ended     115.4 s | alt   2171 > min   2074 > end   2074 ft | speed max 128.0 end 116.0 m/s | load max  1.2 | intercept 2171 ft 128 m/s 0.0 s > track 2085 ft 116 m/s 21.1 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 2377.18 Lineup phase 0: gate 2209 m from the reference on course 200, 9193 m to go, cross-track -1479 m, height error +280 ft, speed 116 m/s; reachable (needs 59 s, 79 s available)
+ 2377.18 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2377.19 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.25016445348929, lon: 5.088306490234775, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2377.19 Dumping aircraft performance parameters ...
+ 2377.19 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2377.19 Monitoring flight parameters ...
+ 2379.77 Lineup intercept: 8573 m to the gate, cross-track -1430 m (funnel 474), height +228 ft (funnel 817), 117 m/s
+ 2382.35 Lineup intercept: 8009 m to the gate, cross-track -1233 m (funnel 445), height +128 ft (funnel 768), 116 m/s
+ 2384.85 Lineup intercept: 7534 m to the gate, cross-track -903 m (funnel 420), height +70 ft (funnel 727), 116 m/s
+ 2387.44 Lineup intercept: 7076 m to the gate, cross-track -520 m (funnel 396), height +37 ft (funnel 688), 116 m/s
+ 2389.28 Lineup established (phase 2): 6716 m to the gate, cross-track -297 m, height +23 ft
+ 2390.03 Lineup track: 6558 m to the gate, cross-track -225 m (funnel 369), height +19 ft (funnel 643), 116 m/s
+ 2392.61 Lineup track: 5985 m to the gate, cross-track -61 m (funnel 339), height +10 ft (funnel 594), 116 m/s
+ 2395.14 Lineup track: 5400 m to the gate, cross-track +1 m (funnel 308), height +6 ft (funnel 544), 116 m/s
+ 2397.73 Lineup track: 4803 m to the gate, cross-track +13 m (funnel 277), height +3 ft (funnel 493), 116 m/s
+ 2400.32 Lineup track: 4206 m to the gate, cross-track +10 m (funnel 245), height +2 ft (funnel 441), 116 m/s
+ 2402.90 Lineup track: 3608 m to the gate, cross-track +4 m (funnel 214), height +1 ft (funnel 390), 116 m/s
+ 2405.40 Lineup track: 3028 m to the gate, cross-track +1 m (funnel 184), height +1 ft (funnel 340), 116 m/s
+ 2407.99 Lineup track: 2430 m to the gate, cross-track +0 m (funnel 152), height +0 ft (funnel 289), 116 m/s
+ 2410.57 Lineup track: 1833 m to the gate, cross-track -0 m (funnel 121), height +0 ft (funnel 237), 116 m/s
+ 2413.16 Lineup track: 1235 m to the gate, cross-track -0 m (funnel 90), height +0 ft (funnel 186), 116 m/s
+ 2415.66 Lineup track: 655 m to the gate, cross-track -0 m (funnel 59), height +0 ft (funnel 136), 116 m/s
+ 2418.25 Lineup track: 58 m to the gate, cross-track -0 m (funnel 28), height +0 ft (funnel 85), 116 m/s
+ 2418.50 Lineup: at the gate after 82.6 s: cross-track -0.0 m, height +0.0 ft, speed -0.0 m/s, heading +0.0 deg
+ 2418.50 SERIES 21/30 MC 21              ended      82.6 s | alt   2354 > min   2074 > end   2074 ft | speed max 125.8 end 116.0 m/s | load max  1.2 | intercept 2354 ft 126 m/s 0.0 s > track 2097 ft 116 m/s 24.0 s | lineup gate: xt -0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 2420.08 Lineup phase 0: gate 2209 m from the reference on course 200, 7667 m to go, cross-track -614 m, height error -313 ft, speed 116 m/s; reachable (needs 42 s, 66 s available)
+ 2420.08 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2420.08 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.26071522539361, lon: 5.104895841412874, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2420.08 Dumping aircraft performance parameters ...
+ 2420.09 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2420.09 Monitoring flight parameters ...
+ 2422.67 Lineup intercept: 7078 m to the gate, cross-track -535 m (funnel 396), height -227 ft (funnel 688), 116 m/s
+ 2425.19 Lineup intercept: 6533 m to the gate, cross-track -328 m (funnel 367), height -124 ft (funnel 641), 116 m/s
+ 2425.69 Lineup established (phase 2): 6425 m to the gate, cross-track -286 m, height -110 ft
+ 2427.77 Lineup track: 5967 m to the gate, cross-track -137 m (funnel 338), height -66 ft (funnel 593), 116 m/s
+ 2430.36 Lineup track: 5380 m to the gate, cross-track -32 m (funnel 307), height -34 ft (funnel 542), 116 m/s
+ 2432.94 Lineup track: 4783 m to the gate, cross-track +5 m (funnel 276), height -18 ft (funnel 491), 116 m/s
+ 2435.45 Lineup track: 4203 m to the gate, cross-track +10 m (funnel 245), height -9 ft (funnel 441), 116 m/s
+ 2438.03 Lineup track: 3606 m to the gate, cross-track +7 m (funnel 214), height -5 ft (funnel 390), 116 m/s
+ 2440.62 Lineup track: 3008 m to the gate, cross-track +3 m (funnel 183), height -3 ft (funnel 338), 116 m/s
+ 2443.20 Lineup track: 2411 m to the gate, cross-track +1 m (funnel 151), height -1 ft (funnel 287), 116 m/s
+ 2445.70 Lineup track: 1831 m to the gate, cross-track -0 m (funnel 121), height -1 ft (funnel 237), 116 m/s
+ 2448.29 Lineup track: 1233 m to the gate, cross-track -0 m (funnel 90), height -0 ft (funnel 186), 116 m/s
+ 2450.88 Lineup track: 636 m to the gate, cross-track -0 m (funnel 58), height -0 ft (funnel 135), 116 m/s
+ 2453.46 Lineup track: 38 m to the gate, cross-track -0 m (funnel 27), height -0 ft (funnel 83), 116 m/s
+ 2453.63 Lineup: at the gate after 67.1 s: cross-track -0.0 m, height -0.1 ft, speed +0.0 m/s, heading +0.0 deg
+ 2453.63 SERIES 22/30 MC 22              ended      67.1 s | alt   1761 > min   1761 > end   2074 ft | speed max 116.1 end 116.1 m/s | load max  1.5 | intercept 1761 ft 116 m/s 0.0 s > track 1964 ft 116 m/s 11.0 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2455.21 Lineup phase 0: gate 2209 m from the reference on course 200, 11994 m to go, cross-track -2576 m, height error -32 ft, speed 116 m/s; reachable (needs 81 s, 104 s available)
+ 2455.21 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2455.21 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.22993273828541, lon: 5.065641474123495, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2455.21 Dumping aircraft performance parameters ...
+ 2455.21 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2455.21 Monitoring flight parameters ...
+ 2457.80 Lineup intercept: 11431 m to the gate, cross-track -2776 m (funnel 624), height -23 ft (funnel 1062), 116 m/s
+ 2460.38 Lineup intercept: 10836 m to the gate, cross-track -2817 m (funnel 593), height -13 ft (funnel 1011), 116 m/s
+ 2462.90 Lineup intercept: 10267 m to the gate, cross-track -2704 m (funnel 563), height -7 ft (funnel 962), 116 m/s
+ 2465.42 Lineup intercept: 9745 m to the gate, cross-track -2445 m (funnel 536), height -4 ft (funnel 917), 116 m/s
+ 2468.01 Lineup intercept: 9284 m to the gate, cross-track -2066 m (funnel 512), height -1 ft (funnel 878), 116 m/s
+ 2470.52 Lineup intercept: 8865 m to the gate, cross-track -1665 m (funnel 490), height -0 ft (funnel 842), 116 m/s
+ 2473.03 Lineup intercept: 8453 m to the gate, cross-track -1256 m (funnel 468), height -0 ft (funnel 806), 116 m/s
+ 2475.56 Lineup intercept: 8037 m to the gate, cross-track -841 m (funnel 446), height -0 ft (funnel 770), 116 m/s
+ 2478.15 Lineup intercept: 7584 m to the gate, cross-track -453 m (funnel 422), height -1 ft (funnel 732), 116 m/s
+ 2479.23 Lineup established (phase 2): 7371 m to the gate, cross-track -321 m, height -1 ft
+ 2480.67 Lineup track: 7069 m to the gate, cross-track -184 m (funnel 395), height -1 ft (funnel 687), 116 m/s
+ 2483.20 Lineup track: 6502 m to the gate, cross-track -43 m (funnel 366), height +0 ft (funnel 639), 116 m/s
+ 2485.70 Lineup track: 5924 m to the gate, cross-track +7 m (funnel 335), height +1 ft (funnel 589), 116 m/s
+ 2488.29 Lineup track: 5327 m to the gate, cross-track +14 m (funnel 304), height +1 ft (funnel 538), 116 m/s
+ 2490.88 Lineup track: 4729 m to the gate, cross-track +9 m (funnel 273), height +0 ft (funnel 486), 116 m/s
+ 2493.41 Lineup track: 4141 m to the gate, cross-track +4 m (funnel 242), height +0 ft (funnel 436), 116 m/s
+ 2495.96 Lineup track: 3551 m to the gate, cross-track +1 m (funnel 211), height +0 ft (funnel 385), 116 m/s
+ 2498.55 Lineup track: 2954 m to the gate, cross-track -0 m (funnel 180), height +0 ft (funnel 334), 116 m/s
+ 2501.13 Lineup track: 2356 m to the gate, cross-track -0 m (funnel 148), height +0 ft (funnel 282), 116 m/s
+ 2503.72 Lineup track: 1759 m to the gate, cross-track -0 m (funnel 117), height +0 ft (funnel 231), 116 m/s
+ 2506.29 Lineup track: 1163 m to the gate, cross-track -0 m (funnel 86), height +0 ft (funnel 180), 116 m/s
+ 2508.87 Lineup track: 566 m to the gate, cross-track -0 m (funnel 55), height +0 ft (funnel 129), 116 m/s
+ 2511.29 Lineup: at the gate after 112.1 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading +0.0 deg
+ 2511.29 SERIES 23/30 MC 23              ended     112.1 s | alt   2042 > min   2041 > end   2074 ft | speed max 116.9 end 116.0 m/s | load max  1.3 | intercept 2042 ft 117 m/s 0.0 s > track 2073 ft 116 m/s 47.9 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi +0.0 deg
+ 2512.81 Lineup phase 0: gate 2209 m from the reference on course 200, 11702 m to go, cross-track -551 m, height error -56 ft, speed 116 m/s; reachable (needs 33 s, 101 s available)
+ 2512.81 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2512.81 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.22687764824531, lon: 5.087265451646637, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2512.81 Dumping aircraft performance parameters ...
+ 2512.81 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2512.81 Monitoring flight parameters ...
+ 2513.39 Lineup established (phase 2): 11569 m to the gate, cross-track -501 m, height -56 ft
+ 2515.35 Lineup track: 11151 m to the gate, cross-track -320 m (funnel 609), height -39 ft (funnel 1038), 116 m/s
+ 2517.93 Lineup track: 10585 m to the gate, cross-track -129 m (funnel 580), height -21 ft (funnel 989), 116 m/s
+ 2520.52 Lineup track: 9996 m to the gate, cross-track -29 m (funnel 549), height -11 ft (funnel 939), 116 m/s
+ 2523.10 Lineup track: 9400 m to the gate, cross-track +5 m (funnel 518), height -6 ft (funnel 888), 116 m/s
+ 2525.61 Lineup track: 8820 m to the gate, cross-track +10 m (funnel 487), height -3 ft (funnel 838), 116 m/s
+ 2528.12 Lineup track: 8238 m to the gate, cross-track +6 m (funnel 457), height -1 ft (funnel 788), 116 m/s
+ 2530.71 Lineup track: 7640 m to the gate, cross-track +3 m (funnel 425), height -1 ft (funnel 736), 116 m/s
+ 2533.23 Lineup track: 7058 m to the gate, cross-track +1 m (funnel 395), height -0 ft (funnel 686), 116 m/s
+ 2535.73 Lineup track: 6478 m to the gate, cross-track -0 m (funnel 364), height -0 ft (funnel 637), 116 m/s
+ 2538.32 Lineup track: 5880 m to the gate, cross-track -0 m (funnel 333), height -0 ft (funnel 585), 116 m/s
+ 2540.83 Lineup track: 5298 m to the gate, cross-track -0 m (funnel 303), height -0 ft (funnel 535), 116 m/s
+ 2543.34 Lineup track: 4718 m to the gate, cross-track -0 m (funnel 272), height -0 ft (funnel 485), 116 m/s
+ 2545.92 Lineup track: 4121 m to the gate, cross-track -0 m (funnel 241), height -0 ft (funnel 434), 116 m/s
+ 2548.51 Lineup track: 3523 m to the gate, cross-track +0 m (funnel 210), height -0 ft (funnel 383), 116 m/s
+ 2551.09 Lineup track: 2926 m to the gate, cross-track +0 m (funnel 178), height -0 ft (funnel 331), 116 m/s
+ 2553.60 Lineup track: 2345 m to the gate, cross-track +0 m (funnel 148), height -0 ft (funnel 281), 116 m/s
+ 2556.11 Lineup track: 1763 m to the gate, cross-track +0 m (funnel 117), height -0 ft (funnel 231), 116 m/s
+ 2558.70 Lineup track: 1166 m to the gate, cross-track +0 m (funnel 86), height -0 ft (funnel 180), 116 m/s
+ 2561.28 Lineup track: 568 m to the gate, cross-track -0 m (funnel 55), height -0 ft (funnel 129), 116 m/s
+ 2563.74 Lineup: at the gate after 101.9 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading -0.0 deg
+ 2563.74 SERIES 24/30 MC 24              ended     101.9 s | alt   2018 > min   2017 > end   2074 ft | speed max 120.5 end 116.0 m/s | load max  1.3 | intercept 2018 ft 121 m/s 0.0 s > track 2018 ft 119 m/s 1.0 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 2565.32 Lineup phase 0: gate 2209 m from the reference on course 200, 11878 m to go, cross-track -525 m, height error +394 ft, speed 116 m/s; reachable (needs 39 s, 103 s available)
+ 2565.32 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2565.32 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.22458103715003, lon: 5.088078790343597, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2565.32 Dumping aircraft performance parameters ...
+ 2565.32 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2565.32 Monitoring flight parameters ...
+ 2567.84 Lineup intercept: 11287 m to the gate, cross-track -479 m (funnel 617), height +343 ft (funnel 1050), 116 m/s
+ 2568.76 Lineup established (phase 2): 11080 m to the gate, cross-track -431 m, height +292 ft
+ 2570.43 Lineup track: 10715 m to the gate, cross-track -309 m (funnel 587), height +202 ft (funnel 1001), 116 m/s
+ 2572.93 Lineup track: 10161 m to the gate, cross-track -140 m (funnel 558), height +109 ft (funnel 953), 116 m/s
+ 2575.51 Lineup track: 9573 m to the gate, cross-track -40 m (funnel 527), height +57 ft (funnel 902), 116 m/s
+ 2578.10 Lineup track: 8977 m to the gate, cross-track -2 m (funnel 495), height +30 ft (funnel 851), 116 m/s
+ 2580.68 Lineup track: 8379 m to the gate, cross-track +7 m (funnel 464), height +16 ft (funnel 800), 116 m/s
+ 2583.24 Lineup track: 7788 m to the gate, cross-track +5 m (funnel 433), height +8 ft (funnel 749), 116 m/s
+ 2585.82 Lineup track: 7190 m to the gate, cross-track +3 m (funnel 402), height +4 ft (funnel 698), 116 m/s
+ 2588.41 Lineup track: 6593 m to the gate, cross-track +1 m (funnel 371), height +2 ft (funnel 646), 116 m/s
+ 2590.99 Lineup track: 5995 m to the gate, cross-track +0 m (funnel 339), height +1 ft (funnel 595), 116 m/s
+ 2593.51 Lineup track: 5411 m to the gate, cross-track -0 m (funnel 309), height +1 ft (funnel 545), 116 m/s
+ 2596.10 Lineup track: 4814 m to the gate, cross-track -0 m (funnel 277), height +0 ft (funnel 494), 116 m/s
+ 2598.68 Lineup track: 4216 m to the gate, cross-track -0 m (funnel 246), height +0 ft (funnel 442), 116 m/s
+ 2601.27 Lineup track: 3618 m to the gate, cross-track -0 m (funnel 215), height +0 ft (funnel 391), 116 m/s
+ 2603.77 Lineup track: 3038 m to the gate, cross-track -0 m (funnel 184), height +0 ft (funnel 341), 116 m/s
+ 2606.36 Lineup track: 2441 m to the gate, cross-track +0 m (funnel 153), height +0 ft (funnel 290), 116 m/s
+ 2608.87 Lineup track: 1859 m to the gate, cross-track +0 m (funnel 122), height +0 ft (funnel 240), 116 m/s
+ 2611.46 Lineup track: 1261 m to the gate, cross-track +0 m (funnel 91), height +0 ft (funnel 188), 116 m/s
+ 2613.98 Lineup track: 677 m to the gate, cross-track +0 m (funnel 60), height +0 ft (funnel 138), 116 m/s
+ 2616.56 Lineup track: 80 m to the gate, cross-track +0 m (funnel 29), height +0 ft (funnel 87), 116 m/s
+ 2616.90 Lineup: at the gate after 103.1 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 2616.90 SERIES 25/30 MC 25              ended     103.1 s | alt   2468 > min   2074 > end   2074 ft | speed max 121.8 end 116.0 m/s | load max  1.2 | intercept 2468 ft 122 m/s 0.0 s > track 2366 ft 116 m/s 6.7 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 2618.48 Lineup phase 0: gate 2209 m from the reference on course 200, 6617 m to go, cross-track +3694 m, height error -119 ft, speed 116 m/s; REFUSED: the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 13 s), 57 s to the gate
+ 2618.48 SERIES 26/30 MC 26              REFUSED     0.0 s | alt   1955 > min   1955 > end   1955 ft | speed max 116.6 end 116.6 m/s | load max  0.0 |  | lineup refused (the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 13 s), 57 s to the gate): xt +3694 m, dh -119 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2619.98 Lineup phase 0: gate 2209 m from the reference on course 200, 9532 m to go, cross-track -541 m, height error -443 ft, speed 116 m/s; reachable (needs 48 s, 82 s available)
+ 2619.98 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2619.98 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.24445992488217, lon: 5.099793582768529, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2619.98 Dumping aircraft performance parameters ...
+ 2619.99 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2619.99 Monitoring flight parameters ...
+ 2622.54 Lineup intercept: 8955 m to the gate, cross-track -738 m (funnel 494), height -337 ft (funnel 849), 117 m/s
+ 2625.04 Lineup intercept: 8379 m to the gate, cross-track -765 m (funnel 464), height -190 ft (funnel 800), 116 m/s
+ 2627.54 Lineup intercept: 7813 m to the gate, cross-track -653 m (funnel 434), height -103 ft (funnel 751), 116 m/s
+ 2630.04 Lineup intercept: 7285 m to the gate, cross-track -420 m (funnel 407), height -54 ft (funnel 706), 116 m/s
+ 2631.13 Lineup established (phase 2): 7058 m to the gate, cross-track -313 m, height -41 ft
+ 2632.56 Lineup track: 6749 m to the gate, cross-track -193 m (funnel 379), height -29 ft (funnel 660), 116 m/s
+ 2635.06 Lineup track: 6186 m to the gate, cross-track -58 m (funnel 349), height -16 ft (funnel 611), 116 m/s
+ 2637.57 Lineup track: 5611 m to the gate, cross-track -2 m (funnel 319), height -8 ft (funnel 562), 116 m/s
+ 2640.07 Lineup track: 5033 m to the gate, cross-track +11 m (funnel 289), height -4 ft (funnel 512), 116 m/s
+ 2642.59 Lineup track: 4449 m to the gate, cross-track +9 m (funnel 258), height -2 ft (funnel 462), 116 m/s
+ 2645.09 Lineup track: 3870 m to the gate, cross-track +4 m (funnel 228), height -1 ft (funnel 413), 116 m/s
+ 2647.59 Lineup track: 3292 m to the gate, cross-track +1 m (funnel 198), height -1 ft (funnel 363), 116 m/s
+ 2650.09 Lineup track: 2714 m to the gate, cross-track +0 m (funnel 167), height -0 ft (funnel 313), 116 m/s
+ 2652.61 Lineup track: 2130 m to the gate, cross-track -0 m (funnel 137), height -0 ft (funnel 263), 116 m/s
+ 2655.11 Lineup track: 1552 m to the gate, cross-track -0 m (funnel 106), height -0 ft (funnel 213), 116 m/s
+ 2657.62 Lineup track: 973 m to the gate, cross-track -0 m (funnel 76), height -0 ft (funnel 164), 116 m/s
+ 2660.12 Lineup track: 395 m to the gate, cross-track -0 m (funnel 46), height -0 ft (funnel 114), 116 m/s
+ 2661.78 Lineup: at the gate after 83.6 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 2661.78 SERIES 27/30 MC 27              ended      83.6 s | alt   1631 > min   1631 > end   2074 ft | speed max 125.4 end 116.0 m/s | load max  1.7 | intercept 1631 ft 125 m/s 0.0 s > track 2033 ft 116 m/s 22.1 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2663.29 Lineup phase 0: gate 2209 m from the reference on course 200, 12874 m to go, cross-track -172 m, height error -301 ft, speed 116 m/s; reachable (needs 29 s, 111 s available)
+ 2663.29 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2663.29 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.21498337166057, lon: 5.088781283024297, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2663.29 Dumping aircraft performance parameters ...
+ 2663.29 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2663.29 Monitoring flight parameters ...
+ 2665.62 Lineup established (phase 2): 12318 m to the gate, cross-track -215 m, height -232 ft
+ 2665.79 Lineup track: 12280 m to the gate, cross-track -212 m (funnel 669), height -224 ft (funnel 1135), 117 m/s
+ 2668.29 Lineup track: 11706 m to the gate, cross-track -134 m (funnel 638), height -124 ft (funnel 1086), 116 m/s
+ 2670.79 Lineup track: 11133 m to the gate, cross-track -57 m (funnel 608), height -66 ft (funnel 1036), 116 m/s
+ 2673.30 Lineup track: 10554 m to the gate, cross-track -14 m (funnel 578), height -35 ft (funnel 987), 116 m/s
+ 2675.80 Lineup track: 9976 m to the gate, cross-track +2 m (funnel 548), height -19 ft (funnel 937), 116 m/s
+ 2678.30 Lineup track: 9398 m to the gate, cross-track +4 m (funnel 518), height -10 ft (funnel 887), 116 m/s
+ 2680.80 Lineup track: 8820 m to the gate, cross-track +3 m (funnel 487), height -5 ft (funnel 838), 116 m/s
+ 2683.30 Lineup track: 8240 m to the gate, cross-track +1 m (funnel 457), height -3 ft (funnel 788), 116 m/s
+ 2685.82 Lineup track: 7658 m to the gate, cross-track +0 m (funnel 426), height -2 ft (funnel 738), 116 m/s
+ 2688.32 Lineup track: 7079 m to the gate, cross-track -0 m (funnel 396), height -1 ft (funnel 688), 116 m/s
+ 2690.84 Lineup track: 6501 m to the gate, cross-track -0 m (funnel 366), height -0 ft (funnel 639), 116 m/s
+ 2693.33 Lineup track: 5921 m to the gate, cross-track -0 m (funnel 335), height -0 ft (funnel 589), 116 m/s
+ 2695.83 Lineup track: 5343 m to the gate, cross-track -0 m (funnel 305), height -0 ft (funnel 539), 116 m/s
+ 2698.33 Lineup track: 4764 m to the gate, cross-track -0 m (funnel 275), height -0 ft (funnel 489), 116 m/s
+ 2700.84 Lineup track: 4186 m to the gate, cross-track -0 m (funnel 244), height -0 ft (funnel 440), 116 m/s
+ 2703.34 Lineup track: 3606 m to the gate, cross-track +0 m (funnel 214), height -0 ft (funnel 390), 116 m/s
+ 2705.84 Lineup track: 3028 m to the gate, cross-track +0 m (funnel 184), height -0 ft (funnel 340), 116 m/s
+ 2708.34 Lineup track: 2450 m to the gate, cross-track +0 m (funnel 153), height -0 ft (funnel 290), 116 m/s
+ 2710.86 Lineup track: 1867 m to the gate, cross-track +0 m (funnel 123), height -0 ft (funnel 240), 116 m/s
+ 2713.36 Lineup track: 1287 m to the gate, cross-track +0 m (funnel 92), height -0 ft (funnel 191), 116 m/s
+ 2715.86 Lineup track: 709 m to the gate, cross-track -0 m (funnel 62), height -0 ft (funnel 141), 116 m/s
+ 2718.36 Lineup track: 131 m to the gate, cross-track -0 m (funnel 32), height -0 ft (funnel 91), 116 m/s
+ 2718.95 Lineup: at the gate after 111.3 s: cross-track -0.0 m, height -0.0 ft, speed +0.0 m/s, heading -0.0 deg
+ 2718.95 SERIES 28/30 MC 28              ended     111.3 s | alt   1773 > min   1773 > end   2074 ft | speed max 125.0 end 116.0 m/s | load max  1.6 | intercept 1773 ft 125 m/s 0.0 s > track 1842 ft 117 m/s 4.5 s | lineup gate: xt -0 m, dh -0 ft, dv +0.0 m/s, dpsi -0.0 deg
+ 2720.45 Lineup phase 0: gate 2209 m from the reference on course 200, 9292 m to go, cross-track +2240 m, height error -41 ft, speed 116 m/s; reachable (needs 66 s, 80 s available)
+ 2720.45 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2720.45 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23807270867841, lon: 5.131365539930106, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2720.45 Dumping aircraft performance parameters ...
+ 2720.45 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2720.45 Monitoring flight parameters ...
+ 2722.95 Lineup intercept: 8709 m to the gate, cross-track +2123 m (funnel 481), height -30 ft (funnel 828), 116 m/s
+ 2725.46 Lineup intercept: 8192 m to the gate, cross-track +1866 m (funnel 454), height -16 ft (funnel 784), 116 m/s
+ 2727.96 Lineup intercept: 7745 m to the gate, cross-track +1500 m (funnel 431), height -8 ft (funnel 745), 116 m/s
+ 2730.46 Lineup intercept: 7328 m to the gate, cross-track +1100 m (funnel 409), height -4 ft (funnel 710), 116 m/s
+ 2732.98 Lineup intercept: 6909 m to the gate, cross-track +693 m (funnel 387), height -2 ft (funnel 674), 116 m/s
+ 2735.48 Lineup intercept: 6446 m to the gate, cross-track +348 m (funnel 363), height -2 ft (funnel 634), 116 m/s
+ 2736.07 Lineup established (phase 2): 6327 m to the gate, cross-track +284 m, height -2 ft
+ 2737.98 Lineup track: 5914 m to the gate, cross-track +125 m (funnel 335), height -1 ft (funnel 588), 116 m/s
+ 2740.49 Lineup track: 5346 m to the gate, cross-track +20 m (funnel 305), height -0 ft (funnel 539), 116 m/s
+ 2743.00 Lineup track: 4763 m to the gate, cross-track -12 m (funnel 275), height +0 ft (funnel 489), 116 m/s
+ 2745.50 Lineup track: 4185 m to the gate, cross-track -13 m (funnel 244), height +0 ft (funnel 440), 116 m/s
+ 2748.01 Lineup track: 3607 m to the gate, cross-track -7 m (funnel 214), height +0 ft (funnel 390), 116 m/s
+ 2750.51 Lineup track: 3028 m to the gate, cross-track -3 m (funnel 184), height +0 ft (funnel 340), 116 m/s
+ 2753.01 Lineup track: 2448 m to the gate, cross-track -1 m (funnel 153), height +0 ft (funnel 290), 116 m/s
+ 2755.55 Lineup track: 1862 m to the gate, cross-track +0 m (funnel 123), height +0 ft (funnel 240), 116 m/s
+ 2758.05 Lineup track: 1284 m to the gate, cross-track +0 m (funnel 92), height +0 ft (funnel 190), 116 m/s
+ 2760.55 Lineup track: 706 m to the gate, cross-track +0 m (funnel 62), height +0 ft (funnel 141), 116 m/s
+ 2763.07 Lineup track: 124 m to the gate, cross-track +0 m (funnel 31), height +0 ft (funnel 91), 116 m/s
+ 2763.57 Lineup: at the gate after 86.2 s: cross-track +0.0 m, height +0.0 ft, speed -0.0 m/s, heading -0.0 deg
+ 2763.57 SERIES 29/30 MC 29              ended      86.2 s | alt   2033 > min   2033 > end   2074 ft | speed max 123.0 end 116.0 m/s | load max  1.3 | intercept 2033 ft 123 m/s 0.0 s > track 2072 ft 116 m/s 31.1 s | lineup gate: xt +0 m, dh +0 ft, dv -0.0 m/s, dpsi -0.0 deg
+ 2765.09 Lineup phase 0: gate 2209 m from the reference on course 200, 11188 m to go, cross-track -1752 m, height error -496 ft, speed 116 m/s; reachable (needs 67 s, 97 s available)
+ 2765.09 Starting lineup for /spitfireXVI manoeuvre options ...
+ 2765.09 { monitor_rows: 1, gate_alt_ft: 2073.999998473164, ref: { alt_ft: 73.99999847316439, spd_kt: 0, lat: 43.23436279524911, lon: 5.077896410838449, hdg: 200 }, speed_mps: 115.6499999999999, on_abort: 'goaround', course_deg: 200, gate_m: 2208.752300229323 }
+ 2765.09 Dumping aircraft performance parameters ...
+ 2765.09 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+ 2765.09 Monitoring flight parameters ...
+ 2767.59 Lineup intercept: 10618 m to the gate, cross-track -1828 m (funnel 581), height -380 ft (funnel 992), 116 m/s
+ 2770.11 Lineup intercept: 10045 m to the gate, cross-track -1744 m (funnel 551), height -214 ft (funnel 943), 116 m/s
+ 2772.63 Lineup intercept: 9508 m to the gate, cross-track -1526 m (funnel 523), height -115 ft (funnel 897), 116 m/s
+ 2775.15 Lineup intercept: 9035 m to the gate, cross-track -1185 m (funnel 499), height -61 ft (funnel 856), 116 m/s
+ 2777.65 Lineup intercept: 8611 m to the gate, cross-track -793 m (funnel 476), height -32 ft (funnel 820), 116 m/s
+ 2780.15 Lineup intercept: 8163 m to the gate, cross-track -428 m (funnel 453), height -18 ft (funnel 781), 116 m/s
+ 2780.74 Lineup established (phase 2): 8049 m to the gate, cross-track -356 m, height -16 ft
+ 2782.67 Lineup track: 7644 m to the gate, cross-track -169 m (funnel 426), height -10 ft (funnel 737), 116 m/s
+ 2785.19 Lineup track: 7076 m to the gate, cross-track -37 m (funnel 396), height -5 ft (funnel 688), 116 m/s
+ 2787.69 Lineup track: 6499 m to the gate, cross-track +8 m (funnel 366), height -2 ft (funnel 638), 116 m/s
+ 2790.19 Lineup track: 5921 m to the gate, cross-track +14 m (funnel 335), height -1 ft (funnel 589), 116 m/s
+ 2792.71 Lineup track: 5337 m to the gate, cross-track +9 m (funnel 305), height -0 ft (funnel 539), 116 m/s
+ 2795.21 Lineup track: 4759 m to the gate, cross-track +4 m (funnel 274), height -0 ft (funnel 489), 116 m/s
+ 2797.72 Lineup track: 4181 m to the gate, cross-track +1 m (funnel 244), height -0 ft (funnel 439), 116 m/s
+ 2800.22 Lineup track: 3603 m to the gate, cross-track -0 m (funnel 214), height -0 ft (funnel 390), 116 m/s
+ 2802.77 Lineup track: 3011 m to the gate, cross-track -0 m (funnel 183), height -0 ft (funnel 339), 116 m/s
+ 2805.27 Lineup track: 2433 m to the gate, cross-track -0 m (funnel 152), height -0 ft (funnel 289), 116 m/s
+ 2807.77 Lineup track: 1854 m to the gate, cross-track -0 m (funnel 122), height -0 ft (funnel 239), 116 m/s
+ 2810.28 Lineup track: 1276 m to the gate, cross-track -0 m (funnel 92), height -0 ft (funnel 190), 116 m/s
+ 2812.78 Lineup track: 698 m to the gate, cross-track +0 m (funnel 62), height -0 ft (funnel 140), 116 m/s
+ 2815.28 Lineup track: 118 m to the gate, cross-track +0 m (funnel 31), height -0 ft (funnel 90), 116 m/s
+ 2815.78 Lineup: at the gate after 101.4 s: cross-track +0.0 m, height -0.0 ft, speed +0.0 m/s, heading +0.0 deg
+ 2815.78 SERIES 30/30 MC 30              ended     101.4 s | alt   1578 > min   1578 > end   2074 ft | speed max 116.1 end 116.0 m/s | load max  1.7 | intercept 1578 ft 116 m/s 0.0 s > track 2058 ft 116 m/s 31.1 s | lineup gate: xt +0 m, dh -0 ft, dv +0.0 m/s, dpsi +0.0 deg
+ 2815.78 SERIES done: 30 cases
+ 2815.78 SERIES: aircraft back at the start position
+ 2815.78 MC,case,outcome,xt_m,dh_ft,dv_mps,dpsi_deg,gamma_err_deg,roll_deg,t_s,repos,start_cross_m,start_dhdg_deg,start_dh_ft,start_dv_frac,ref_kt,gate_ahead_s,reason
+ 2815.78 MC,1,REFUSED,1834.41,320.12,0.000,0.000,-0.000,0.00,0.0,0,-1800,5.7,320,-0.045,0.0,60.0,the line cannot be reached in time: needs 64 s (turn and intercept 64 s, height 18 s), 57 s to the gate
+ 2815.78 MC,2,gate,-0.00,-0.00,0.000,-0.000,0.000,0.00,108.2,0,-1479,27.1,-391,0.015,0.0,106.0,
+ 2815.78 MC,3,gate,-0.00,0.00,-0.000,-0.000,-0.000,0.00,107.7,0,678,-2.9,292,0.038,0.0,110.1,
+ 2815.78 MC,4,gate,0.00,-0.00,0.000,0.000,0.000,-0.00,108.6,0,-1239,-32.1,-26,0.057,0.0,109.2,
+ 2815.78 MC,5,gate,-0.00,-0.00,0.000,0.000,0.000,-0.00,86.7,0,-277,-5.7,-49,-0.035,0.0,89.6,
+ 2815.78 MC,6,gate,-0.00,0.01,-0.000,0.000,-0.000,-0.00,89.0,0,-329,-3.2,439,0.014,0.0,92.0,
+ 2815.78 MC,7,gate,0.00,0.00,-0.000,-0.000,-0.000,0.00,114.8,0,3317,14.0,-46,0.073,0.0,108.6,
+ 2815.78 MC,8,gate,0.15,0.10,-0.000,0.030,-0.002,-0.11,58.7,0,-756,8.6,85,-0.106,0.0,60.1,
+ 2815.78 MC,9,gate,0.00,-0.00,0.000,0.000,0.000,-0.00,100.4,0,1801,-1.8,-486,0.063,0.0,99.3,
+ 2815.78 MC,10,gate,-0.00,0.00,-0.000,-0.000,-0.000,0.00,85.8,0,-325,16.7,116,-0.042,0.0,88.0,
+ 2815.78 MC,11,gate,0.04,-0.35,0.000,-0.002,0.007,0.01,60.9,0,-359,-7.6,-468,0.106,0.0,64.5,
+ 2815.78 MC,12,gate,-0.00,-0.00,0.000,-0.000,0.000,0.00,113.4,0,1011,0.0,-111,-0.059,0.0,114.6,
+ 2815.78 MC,13,gate,-0.08,0.08,-0.000,0.003,-0.002,-0.01,70.2,0,1208,8.7,281,-0.039,0.0,70.9,
+ 2815.78 MC,14,gate,0.00,0.00,-0.000,0.000,-0.000,-0.00,103.8,0,-533,2.9,214,0.036,0.0,106.4,
+ 2815.78 MC,15,gate,0.00,-0.01,0.000,0.000,0.000,-0.00,68.6,0,363,22.9,-40,-0.101,0.0,70.8,
+ 2815.78 MC,16,gate,-0.00,-0.00,0.000,-0.000,0.000,0.00,112.8,0,-6,-13.1,-11,0.003,0.0,115.7,
+ 2815.78 MC,17,gate,-0.00,0.00,-0.000,-0.000,-0.000,0.00,86.5,0,61,18.9,120,0.063,0.0,89.7,
+ 2815.78 MC,18,gate,0.00,-0.03,0.000,0.000,0.001,-0.00,73.1,0,319,14.1,-237,-0.074,0.0,75.7,
+ 2815.78 MC,19,gate,0.00,-0.00,0.000,0.000,0.000,-0.00,99.2,0,-365,-2.7,-247,-0.032,0.0,101.9,
+ 2815.78 MC,20,gate,-0.00,0.00,-0.000,-0.000,-0.000,0.00,115.4,0,1000,-14.3,97,0.059,0.0,116.6,
+ 2815.78 MC,21,gate,-0.02,0.02,-0.000,0.002,-0.000,-0.01,82.6,0,1467,-1.9,280,0.036,0.0,82.7,
+ 2815.78 MC,22,gate,-0.05,-0.10,0.000,0.002,0.002,-0.01,67.1,0,606,-1.3,-313,-0.066,0.0,69.2,
+ 2815.78 MC,23,gate,0.00,0.00,-0.000,0.001,-0.000,-0.00,112.1,0,2421,-27.1,-32,-0.057,0.0,106.3,
+ 2815.78 MC,24,gate,-0.00,-0.00,0.000,-0.000,0.000,0.00,101.9,0,663,19.5,-56,-0.016,0.0,103.9,
+ 2815.78 MC,25,gate,0.00,0.00,-0.000,-0.000,-0.000,0.00,103.1,0,514,-1.8,393,-0.005,0.0,105.8,
+ 2815.78 MC,26,REFUSED,3694.30,-118.93,0.000,0.000,-0.000,0.00,0.0,0,-3766,-12.2,-119,-0.060,0.0,60.1,the line cannot be reached in time: needs 81 s (turn and intercept 81 s, height 13 s), 57 s to the gate
+ 2815.78 MC,27,gate,-0.01,-0.02,0.000,0.002,0.000,-0.01,83.6,0,378,-28.1,-443,0.034,0.0,85.1,
+ 2815.78 MC,28,gate,-0.00,-0.00,0.000,-0.000,0.000,0.00,111.3,0,96,-12.5,-301,0.030,0.0,114.3,
+ 2815.78 MC,29,gate,0.05,0.00,-0.000,-0.003,-0.000,0.01,86.2,0,-2263,-3.9,-41,0.010,0.0,83.3,
+ 2815.78 MC,30,gate,0.01,-0.00,0.000,0.000,0.000,-0.00,101.4,0,1658,-16.9,-496,-0.063,0.0,99.4,
+ 2815.78 LINEUP MC outcomes: REFUSED 2 gate 28; cases with a reposition 0 of 30
+ 2815.79 LINEUP MC gate cross-track m   n  28  mean    +0.003  sd    0.036  p95 |x|    0.077  max |x|    0.148
+ 2815.79 LINEUP MC gate height ft       n  28  mean    -0.010  sd    0.073  p95 |x|    0.104  max |x|    0.345
+ 2815.79 LINEUP MC gate speed m/s       n  28  mean    +0.000  sd    0.000  p95 |x|    0.000  max |x|    0.000
+ 2815.79 LINEUP MC gate heading deg     n  28  mean    +0.001  sd    0.006  p95 |x|    0.003  max |x|    0.030
+ 2815.79 LINEUP MC gate path angle deg  n  28  mean    +0.000  sd    0.001  p95 |x|    0.002  max |x|    0.007
+ 2815.79 LINEUP MC gate roll deg        n  28  mean    -0.005  sd    0.021  p95 |x|    0.011  max |x|    0.110
+ 2815.79 LINEUP MC gate time to gate s  n  28  mean   +93.333  sd   17.658  p95 |x|  114.833  max |x|  115.400

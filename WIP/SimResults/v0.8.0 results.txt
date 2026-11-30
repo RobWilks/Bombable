@@ -1,0 +1,23 @@
+  206.51 RUNWAYS LFML Marseille Provence, elevation 74 ft
+  206.51   13L  heading 134.0  length  3501 m  width  45 m  displaced  340 m  ground      1 ft
+  206.51   13R  heading 134.9  length  2434 m  width  45 m  displaced    0 m  ground      4 ft
+  206.51   31L  heading 314.9  length  2434 m  width  45 m  displaced  105 m  ground     61 ft
+  206.51   31R  heading 314.0  length  3501 m  width  45 m  displaced  660 m  ground     71 ft
+  206.51   speeds: Vs clean 39.9, Vs take-off flap 37.7, Vs landing flap 35.8, Vr 41.4, V2 45.2, Vref 46.5, Vfe 72.0 m/s; landing distance needed 711 m
+  206.52   landing 13R  about 313 s to the approach
+  206.52   landing 31R  about 276 s to the approach
+  206.52   landing 13L  about 316 s to the approach
+  206.52   landing 31L  about 274 s to the approach
+  206.52   best for landing from here: 31L
+  226.01 fSim: placed on runway LFML 31R, heading 314.0, 0 m from its end, 0 ft above it (76 ft MSL), 0 m/s
+  226.01 TEST accel_stop on LFML 31R, ground 71 ft: flaps 0.50, accelerate to 41.4 m/s (Vr 41.4), then brake
+  240.09 TEST accel_stop: 41.8 m/s after 13.7 s and 294 m; braking
+  252.79 TEST accel_stop results: accelerate 13.7 s, 294 m (expected 13.4 s, 284 m); brake from 41.8 m/s 12.3 s, 263 m (expected 12.0 s, 249 m); total 557 m of 3501 m
+  267.87 fSim: placed on runway LFML 31R, heading 314.0, 300 m from its end, 50 ft above it (126 ft MSL), 47 m/s
+  267.87 TEST touchdown on LFML 31R: from 50 ft at Vref 46.5 m/s, sinking 2.0 m/s, no flare
+  275.34 fSim: touchdown at 46.5 m/s, sinking 2.00 m/s, pitch 7.2, roll 0.0
+  288.85 TEST touchdown results: touchdown 650 m from the runway end at 46.5 m/s sinking 2.00 m/s; stopped 302 m later after 13.3 s, 952 m from the end
+  306.30 fSim: placed on runway LFML 31R, heading 314.0, 300 m from its end, 50 ft above it (126 ft MSL), 47 m/s
+  306.30 TEST touchdown on LFML 31R: from 50 ft at Vref 46.5 m/s, sinking 4.0 m/s, no flare
+  310.07 fSim: touchdown at 46.6 m/s, sinking 4.01 m/s, pitch 4.8, roll 0.0: HARD LANDING
+  323.58 TEST touchdown results: touchdown 478 m from the runway end at 46.6 m/s sinking 4.01 m/s HARD; stopped 299 m later after 13.3 s, 777 m from the end

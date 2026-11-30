@@ -1,0 +1,19 @@
+  anim      n=  5037  mean=   23.5 us  max=  6333.1 us  omax=  6333.1 us  omean=  3839.0 us  >1ms: 4  >5ms: 4
+  push      n=   505  mean=   15.5 us  max=    31.9 us  omax=     0.0 us  omean=     0.0 us  >1ms: 0  >5ms: 0
+  control   n=   505  mean=   90.0 us  max=   134.0 us  omax=     0.0 us  omean=     0.0 us  >1ms: 0  >5ms: 0
+  tick      n=   503  mean=  161.3 us  max=  2260.0 us  omax=  2260.0 us  omean=  2203.9 us  >1ms: 2  >5ms: 0
+  force     n=   503  mean=   50.3 us  max=  2153.9 us  omax=  2153.9 us  omean=  2097.8 us  >1ms: 2  >5ms: 0
+  --- Timestamps of outliers (>5ms) ---
+  1795510837.89364
+  1795510857.74348
+  1795510868.76884
+  1795510877.52686
+  --- Timestamps of outliers (>1ms) ---
+  1795510823.14335
+  1795510834.01794
+  1795510846.83607
+  1795510846.83608
+  1795510853.85109
+  1795510877.52916
+  1795510877.52916
+  1795510882.97569

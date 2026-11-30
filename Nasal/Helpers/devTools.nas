@@ -1825,3 +1825,24 @@ fSim.run_series("dive", fSim.series_cases("pullout_agl_ft", [2000, 2200, 2400, 2
 
 =======================================
 fSim.test_carrier_landing();
+=======================================
+fSim.start_lineup(fSim.fS.state, {
+    ref: "/ai/models/carrier[0]", 
+    course_deg: 180,
+    course_rel: 1, # relative to the reference heading
+    glide_deg: 3.0,
+    gate_m: 1000,
+    gate_dh_ft: 500,
+    speed_mps: 200,
+    then: "climb",
+    then_opts: {alt_ft: 2000, schedule: "max_rate"},
+    on_abort: "goaround",
+    ga_margin_ft: 1000,
+});
+
+=======================================
+fSim.fS.state.monitor = 1;
+# fSim.test_carrier_landing({ai: 1, monitor_rows: 1000,});
+# fSim.landing({ carrier: "clemenceau" });     # the scenario carrier
+
+=======================================

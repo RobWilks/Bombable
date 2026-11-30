@@ -1,0 +1,865 @@
+    7.77 /spitfireXVI initialised
+    7.77 fSim version 0.8.2 loaded
+    7.77 fSim.nas: Initialized position from LFML Runway threshold at Lat: 43.44130299999999, Lon: 5.203021999999999
+    7.77 fSim.nas: Spawned model from /home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml
+    7.78 fSim: Chase camera successfully bound to /spitfireXVI on View Slot 101
+    8.83 setWeight() - not supported for ufo
+  129.34 TEST landing on LFML 31R: placed 8000 m before the threshold, +0 m from the centreline, 1500 ft above the runway, heading 314, 180 kt
+  129.34 Landing phase 0: LFML 31R heading 314, 2841 m available, 711 m needed; flaps 1.00, approach 46.5 m/s (Vref 46.5); aim 300 m beyond the threshold, glide path aimed 124 m short of it for the flare; gate 2908 m before that at 500 ft above the runway; OK
+  129.34 Lineup phase 0: gate 2908 m from the reference on course 314, 5268 m to go, cross-track -0 m, height error +111 ft, speed 47 m/s; reachable (needs 13 s, 113 s available)
+  129.34 Starting landing for /spitfireXVI manoeuvre options ...
+  129.34 { icao: 'LFML', runway: '31R' }
+  129.34 Dumping aircraft performance parameters ...
+  129.34 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  129.34 Monitoring flight parameters ...
+  130.10 Lineup established (phase 2): 5268 m to the gate, cross-track -0 m, height +111 ft
+  134.94 Lineup track: 4831 m to the gate, cross-track -0 m (funnel 278), height +88 ft (funnel 495), 89 m/s
+  139.94 Lineup track: 4395 m to the gate, cross-track -0 m (funnel 255), height +50 ft (funnel 458), 86 m/s
+  144.95 Lineup track: 3974 m to the gate, cross-track +0 m (funnel 233), height +27 ft (funnel 421), 83 m/s
+  149.95 Lineup track: 3570 m to the gate, cross-track +0 m (funnel 212), height +15 ft (funnel 387), 79 m/s
+  154.97 Lineup track: 3180 m to the gate, cross-track +0 m (funnel 192), height +8 ft (funnel 353), 76 m/s
+  159.98 Lineup track: 2809 m to the gate, cross-track -0 m (funnel 172), height +4 ft (funnel 321), 73 m/s
+  164.98 Lineup track: 2456 m to the gate, cross-track +0 m (funnel 154), height +3 ft (funnel 291), 68 m/s
+  169.99 Lineup track: 2133 m to the gate, cross-track -0 m (funnel 137), height +2 ft (funnel 263), 61 m/s
+  174.99 Lineup track: 1847 m to the gate, cross-track +0 m (funnel 122), height +1 ft (funnel 239), 54 m/s
+  180.00 Lineup track: 1593 m to the gate, cross-track +0 m (funnel 108), height +1 ft (funnel 217), 48 m/s
+  185.00 Lineup track: 1358 m to the gate, cross-track +0 m (funnel 96), height +0 ft (funnel 197), 47 m/s
+  190.00 Lineup track: 1125 m to the gate, cross-track -0 m (funnel 84), height +0 ft (funnel 177), 47 m/s
+  195.01 Lineup track: 892 m to the gate, cross-track -0 m (funnel 72), height +0 ft (funnel 157), 47 m/s
+  200.03 Lineup track: 659 m to the gate, cross-track -0 m (funnel 60), height +0 ft (funnel 137), 47 m/s
+  205.03 Lineup track: 426 m to the gate, cross-track +0 m (funnel 47), height +0 ft (funnel 117), 47 m/s
+  210.05 Lineup track: 193 m to the gate, cross-track +0 m (funnel 35), height +0 ft (funnel 97), 47 m/s
+  214.22 Lineup: at the gate after 84.4 s: cross-track +0.0 m, height -0.1 ft, speed +0.0 m/s, heading +0.0 deg, starting land
+  214.22 Land phase 0: LFML 31R, 2907 m to where the glide path meets the runway, cross-track +0 m, height +0 ft from the glide path, approach 46.5 m/s; OK
+  214.22 Starting land for /spitfireXVI manoeuvre options ...
+  214.22 { flaps: 1, speed_after_kt: null, aim_m: 300, rec: { id: '31R', retry_t: -99, land_lon: 5.222585964549983, length_m: 3501, icao: 'LFML', elev_ft: 71.04775375434616, elev_far_ft: 0.9692274180603086, far_lon: 5.197312275953777, lat: 43.42727469999999, lon: 5.22845736, elev_src: 'terrain', far_lat: 43.44921289403709, avail_m: 2841, elev_far_src: 'terrain', width_m: 45.11, displaced_m: 660, land_lat: 43.43141043495129, heading: 314.0099999999999 }, speed_mps: 46.53245474079755, glide_deg: 3 }
+  214.22 Dumping aircraft performance parameters ...
+  214.23 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  214.23 Monitoring flight parameters ...
+  214.39 Land final: 2899 m to the glide path end, 482 ft above the runway, cross-track +0.0 m (funnel 61), height +0 ft (funnel 103), 47.5 m/s, flaps 1.00
+  219.40 Land final: 2665 m to the glide path end, 443 ft above the runway, cross-track +0.0 m (funnel 57), height +1 ft (funnel 96), 46.6 m/s, flaps 1.00
+  224.42 Land final: 2431 m to the glide path end, 402 ft above the runway, cross-track +0.0 m (funnel 52), height +1 ft (funnel 90), 46.6 m/s, flaps 1.00
+  229.44 Land final: 2198 m to the glide path end, 361 ft above the runway, cross-track -0.0 m (funnel 48), height +0 ft (funnel 83), 46.5 m/s, flaps 1.00
+  234.44 Land final: 1965 m to the glide path end, 321 ft above the runway, cross-track +0.0 m (funnel 44), height +0 ft (funnel 76), 46.5 m/s, flaps 1.00
+  239.48 Land final: 1731 m to the glide path end, 281 ft above the runway, cross-track +0.0 m (funnel 40), height +0 ft (funnel 70), 46.5 m/s, flaps 1.00
+  244.50 Land final: 1498 m to the glide path end, 241 ft above the runway, cross-track -0.0 m (funnel 36), height +0 ft (funnel 63), 46.5 m/s, flaps 1.00
+  249.52 Land final: 1264 m to the glide path end, 201 ft above the runway, cross-track -0.0 m (funnel 32), height +0 ft (funnel 56), 46.5 m/s, flaps 1.00
+  254.53 Land final: 1032 m to the glide path end, 161 ft above the runway, cross-track +0.0 m (funnel 28), height +0 ft (funnel 50), 46.5 m/s, flaps 1.00
+  259.53 Land final: 799 m to the glide path end, 121 ft above the runway, cross-track +0.0 m (funnel 24), height +0 ft (funnel 43), 46.5 m/s, flaps 1.00
+  264.53 Land final: 567 m to the glide path end, 86 ft above the runway, cross-track -0.0 m (funnel 20), height +0 ft (funnel 36), 46.5 m/s, flaps 1.00
+  269.54 Land final: 334 m to the glide path end, 51 ft above the runway, cross-track -0.0 m (funnel 16), height +0 ft (funnel 30), 46.5 m/s, flaps 1.00
+  273.37 Land: flare at 24 ft above the runway, sinking 2.44 m/s, 46.5 m/s, 20 m beyond the threshold, cross-track -0.0 m
+  280.91 fSim: touchdown at 37.8 m/s, sinking 1.05 m/s, pitch 13.8, roll 0.0
+  281.08 Land: touchdown 352 m beyond the threshold, +52 m from the aim point, cross-track -0.0 m, 37.8 m/s, sinking 1.05 m/s; braking
+  292.76 Land: stopped after a roll of 231 m in 11.7 s, 582 m beyond the threshold, 2259 m of runway left
+  302.08 Takeoff phase 0: LFML 31R heading 314, 2259 m ahead; flaps 0.50, Vr 41.4, V2 45.2 m/s; ground roll about 123 m in 6 s, accelerate-stop 367 m; OK
+  302.08 Starting takeoff for /spitfireXVI manoeuvre options ...
+  302.08 { place: 0 }
+  302.08 Dumping aircraft performance parameters ...
+  302.09 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  302.09 Monitoring flight parameters ...
+  308.12 Takeoff: Vr 42.4 m/s after 6.2 s and 132 m; rotating
+  309.95 Takeoff: lift-off at 54.2 m/s, 1464 m along the runway, pitch 8.4
+  312.62 Takeoff: 17 ft above the runway at 68.8 m/s, near the flap limit speed 72.0 m/s; accelerating to raise the flaps
+  321.30 Takeoff airborne after 19.4 s: ground roll 132 m in 6.2 s, lift-off at 54.2 m/s 1464 m along the runway, clean at 439 ft; climbing to 1571 ft, heading 314, 180 kt
+  506.20 TEST landing on LFML 31R: placed 8000 m before the threshold, +0 m from the centreline, 1500 ft above the runway, heading 314, 180 kt
+  506.20 Landing phase 0: LFML 31R heading 314, 2841 m available, 711 m needed; flaps 1.00, approach 46.5 m/s (Vref 46.5); aim 300 m beyond the threshold, glide path aimed 124 m short of it for the flare; gate 2908 m before that at 500 ft above the runway; OK
+  506.20 Lineup phase 0: gate 2908 m from the reference on course 314, 5268 m to go, cross-track -0 m, height error +111 ft, speed 47 m/s; reachable (needs 13 s, 113 s available)
+  506.20 Starting landing for /spitfireXVI manoeuvre options ...
+  506.20 { icao: 'LFML', runway: '31R' }
+  506.20 Dumping aircraft performance parameters ...
+  506.20 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  506.20 Monitoring flight parameters ...
+  506.20 Phase: intercept Gamma: nil Pitch 0.00 Alpha: nil Drag: nil Load: nil v_stall_1g 40.8 Speed_mps: 92.5 Alt_ft: 1576.0 v_up 0.0 best_climb_speed 0.0 Throttle 0.5 Brake 0.0 Tick_interval 0.100
+  506.37 Lineup established (phase 2): 5268 m to the gate, cross-track -0 m, height +111 ft
+  506.42 Phase: track Gamma: 0.00 Pitch -0.05 Alpha: -0.05 Drag: 4115.79 Load: 0.33 v_stall_1g 40.8 Speed_mps: 92.3 Alt_ft: 1575.4 v_up -1.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  506.64 Phase: track Gamma: -0.71 Pitch -0.05 Alpha: 0.67 Drag: 4257.24 Load: 0.53 v_stall_1g 40.8 Speed_mps: 92.1 Alt_ft: 1574.2 v_up -2.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.183
+  506.85 Phase: track Gamma: -1.24 Pitch -0.42 Alpha: 0.82 Drag: 4282.74 Load: 0.57 v_stall_1g 40.7 Speed_mps: 91.9 Alt_ft: 1572.6 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  507.07 Phase: track Gamma: -1.70 Pitch -0.70 Alpha: 1.00 Drag: 4322.40 Load: 0.62 v_stall_1g 40.7 Speed_mps: 91.8 Alt_ft: 1570.8 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  507.29 Phase: track Gamma: -2.45 Pitch -1.15 Alpha: 1.30 Drag: 4394.39 Load: 0.69 v_stall_1g 40.7 Speed_mps: 91.5 Alt_ft: 1566.2 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  507.50 Phase: track Gamma: -2.77 Pitch -1.34 Alpha: 1.43 Drag: 4429.71 Load: 0.73 v_stall_1g 40.7 Speed_mps: 91.3 Alt_ft: 1563.6 v_up -4.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  507.70 Phase: track Gamma: -3.05 Pitch -1.50 Alpha: 1.55 Drag: 4463.27 Load: 0.76 v_stall_1g 40.7 Speed_mps: 91.2 Alt_ft: 1560.7 v_up -5.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  507.92 Phase: track Gamma: -3.53 Pitch -1.76 Alpha: 1.77 Drag: 4528.35 Load: 0.81 v_stall_1g 40.7 Speed_mps: 90.9 Alt_ft: 1554.3 v_up -5.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  508.14 Phase: track Gamma: -3.72 Pitch -1.87 Alpha: 1.85 Drag: 4551.88 Load: 0.83 v_stall_1g 40.7 Speed_mps: 90.8 Alt_ft: 1550.9 v_up -6.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  508.35 Phase: track Gamma: -3.89 Pitch -1.96 Alpha: 1.93 Drag: 4577.40 Load: 0.85 v_stall_1g 40.7 Speed_mps: 90.7 Alt_ft: 1547.4 v_up -6.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  508.57 Phase: track Gamma: -4.04 Pitch -2.04 Alpha: 2.01 Drag: 4600.12 Load: 0.87 v_stall_1g 40.7 Speed_mps: 90.6 Alt_ft: 1543.8 v_up -6.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  508.79 Phase: track Gamma: -4.29 Pitch -2.16 Alpha: 2.14 Drag: 4639.63 Load: 0.90 v_stall_1g 40.7 Speed_mps: 90.4 Alt_ft: 1536.3 v_up -6.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  509.00 Phase: track Gamma: -4.40 Pitch -2.20 Alpha: 2.19 Drag: 4656.50 Load: 0.91 v_stall_1g 40.7 Speed_mps: 90.3 Alt_ft: 1532.4 v_up -7.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  509.22 Phase: track Gamma: -4.48 Pitch -2.24 Alpha: 2.25 Drag: 4671.57 Load: 0.92 v_stall_1g 40.7 Speed_mps: 90.2 Alt_ft: 1528.5 v_up -7.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  509.44 Phase: track Gamma: -4.62 Pitch -2.28 Alpha: 2.34 Drag: 4696.74 Load: 0.94 v_stall_1g 40.7 Speed_mps: 90.0 Alt_ft: 1520.5 v_up -7.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  509.65 Phase: track Gamma: -4.68 Pitch -2.30 Alpha: 2.38 Drag: 4707.04 Load: 0.95 v_stall_1g 40.7 Speed_mps: 89.9 Alt_ft: 1516.5 v_up -7.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  509.87 Phase: track Gamma: -4.72 Pitch -2.31 Alpha: 2.41 Drag: 4715.96 Load: 0.96 v_stall_1g 40.7 Speed_mps: 89.8 Alt_ft: 1512.4 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  510.09 Phase: track Gamma: -4.79 Pitch -2.31 Alpha: 2.48 Drag: 4730.04 Load: 0.97 v_stall_1g 40.7 Speed_mps: 89.6 Alt_ft: 1504.2 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  510.31 Phase: track Gamma: -4.81 Pitch -2.30 Alpha: 2.51 Drag: 4735.37 Load: 0.98 v_stall_1g 40.7 Speed_mps: 89.5 Alt_ft: 1500.1 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  510.52 Phase: track Gamma: -4.83 Pitch -2.30 Alpha: 2.54 Drag: 4739.69 Load: 0.98 v_stall_1g 40.7 Speed_mps: 89.4 Alt_ft: 1496.0 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  510.74 Phase: track Gamma: -4.84 Pitch -2.28 Alpha: 2.56 Drag: 4743.06 Load: 0.99 v_stall_1g 40.7 Speed_mps: 89.3 Alt_ft: 1491.8 v_up -7.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  510.96 Phase: track Gamma: -4.86 Pitch -2.25 Alpha: 2.60 Drag: 4747.29 Load: 1.00 v_stall_1g 40.7 Speed_mps: 89.1 Alt_ft: 1483.6 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  511.17 Phase: track Gamma: -4.86 Pitch -2.23 Alpha: 2.62 Drag: 4748.27 Load: 1.00 v_stall_1g 40.7 Speed_mps: 89.0 Alt_ft: 1479.5 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  511.24 Lineup track: 4828 m to the gate, cross-track -0 m (funnel 278), height +90 ft (funnel 495), 89 m/s
+  511.39 Phase: track Gamma: -4.85 Pitch -2.21 Alpha: 2.64 Drag: 4748.59 Load: 1.00 v_stall_1g 40.7 Speed_mps: 88.9 Alt_ft: 1475.4 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  511.61 Phase: track Gamma: -4.84 Pitch -2.16 Alpha: 2.68 Drag: 4747.43 Load: 1.01 v_stall_1g 40.7 Speed_mps: 88.7 Alt_ft: 1467.2 v_up -7.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  511.82 Phase: track Gamma: -4.83 Pitch -2.13 Alpha: 2.69 Drag: 4746.06 Load: 1.01 v_stall_1g 40.7 Speed_mps: 88.6 Alt_ft: 1463.1 v_up -7.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  512.04 Phase: track Gamma: -4.81 Pitch -2.11 Alpha: 2.71 Drag: 4744.21 Load: 1.01 v_stall_1g 40.7 Speed_mps: 88.6 Alt_ft: 1459.1 v_up -7.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  512.26 Phase: track Gamma: -4.78 Pitch -2.05 Alpha: 2.73 Drag: 4739.29 Load: 1.01 v_stall_1g 40.7 Speed_mps: 88.4 Alt_ft: 1451.0 v_up -7.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  512.47 Phase: track Gamma: -4.76 Pitch -2.02 Alpha: 2.75 Drag: 4736.27 Load: 1.01 v_stall_1g 40.7 Speed_mps: 88.3 Alt_ft: 1447.0 v_up -7.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  512.69 Phase: track Gamma: -4.74 Pitch -1.99 Alpha: 2.76 Drag: 4732.93 Load: 1.02 v_stall_1g 40.7 Speed_mps: 88.2 Alt_ft: 1443.0 v_up -7.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  512.91 Phase: track Gamma: -4.72 Pitch -1.96 Alpha: 2.77 Drag: 4729.30 Load: 1.02 v_stall_1g 40.7 Speed_mps: 88.1 Alt_ft: 1439.1 v_up -7.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  513.12 Phase: track Gamma: -4.68 Pitch -1.89 Alpha: 2.79 Drag: 4721.25 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.9 Alt_ft: 1431.3 v_up -7.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  513.34 Phase: track Gamma: -4.66 Pitch -1.86 Alpha: 2.80 Drag: 4716.88 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.8 Alt_ft: 1427.4 v_up -7.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  513.56 Phase: track Gamma: -4.64 Pitch -1.83 Alpha: 2.81 Drag: 4712.32 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.7 Alt_ft: 1423.5 v_up -7.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  513.77 Phase: track Gamma: -4.59 Pitch -1.76 Alpha: 2.83 Drag: 4702.65 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.5 Alt_ft: 1415.9 v_up -7.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  513.99 Phase: track Gamma: -4.57 Pitch -1.73 Alpha: 2.84 Drag: 4697.59 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.4 Alt_ft: 1412.1 v_up -6.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  514.21 Phase: track Gamma: -4.54 Pitch -1.69 Alpha: 2.85 Drag: 4692.40 Load: 1.02 v_stall_1g 40.7 Speed_mps: 87.3 Alt_ft: 1408.3 v_up -6.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  514.43 Phase: track Gamma: -4.50 Pitch -1.63 Alpha: 2.87 Drag: 4681.66 Load: 1.02 v_stall_1g 40.6 Speed_mps: 87.1 Alt_ft: 1400.9 v_up -6.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  514.64 Phase: track Gamma: -4.47 Pitch -1.59 Alpha: 2.88 Drag: 4676.13 Load: 1.02 v_stall_1g 40.6 Speed_mps: 87.0 Alt_ft: 1397.2 v_up -6.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  514.86 Phase: track Gamma: -4.45 Pitch -1.56 Alpha: 2.89 Drag: 4670.52 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.9 Alt_ft: 1393.5 v_up -6.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  515.08 Phase: track Gamma: -4.42 Pitch -1.53 Alpha: 2.89 Drag: 4664.83 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.8 Alt_ft: 1389.9 v_up -6.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  515.29 Phase: track Gamma: -4.38 Pitch -1.46 Alpha: 2.91 Drag: 4653.26 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.6 Alt_ft: 1382.7 v_up -6.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  515.51 Phase: track Gamma: -4.35 Pitch -1.43 Alpha: 2.92 Drag: 4647.38 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.5 Alt_ft: 1379.1 v_up -6.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  515.73 Phase: track Gamma: -4.33 Pitch -1.40 Alpha: 2.93 Drag: 4641.46 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.4 Alt_ft: 1375.6 v_up -6.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  515.94 Phase: track Gamma: -4.28 Pitch -1.34 Alpha: 2.95 Drag: 4629.49 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.2 Alt_ft: 1368.6 v_up -6.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  516.16 Phase: track Gamma: -4.26 Pitch -1.31 Alpha: 2.96 Drag: 4623.46 Load: 1.02 v_stall_1g 40.6 Speed_mps: 86.0 Alt_ft: 1365.1 v_up -6.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  516.38 Phase: track Gamma: -4.24 Pitch -1.27 Alpha: 2.96 Drag: 4617.40 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.9 Alt_ft: 1361.6 v_up -6.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  516.41 Lineup track: 4378 m to the gate, cross-track -0 m (funnel 254), height +50 ft (funnel 456), 86 m/s
+  516.59 Phase: track Gamma: -4.20 Pitch -1.21 Alpha: 2.98 Drag: 4605.21 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.7 Alt_ft: 1354.8 v_up -6.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  516.81 Phase: track Gamma: -4.17 Pitch -1.18 Alpha: 2.99 Drag: 4599.09 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.6 Alt_ft: 1351.4 v_up -6.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  517.01 Phase: track Gamma: -4.15 Pitch -1.15 Alpha: 3.00 Drag: 4592.85 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.5 Alt_ft: 1347.9 v_up -6.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  517.23 Phase: track Gamma: -4.13 Pitch -1.12 Alpha: 3.01 Drag: 4586.05 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.4 Alt_ft: 1344.5 v_up -6.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  517.45 Phase: track Gamma: -4.09 Pitch -1.06 Alpha: 3.03 Drag: 4574.23 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.2 Alt_ft: 1337.9 v_up -6.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  517.66 Phase: track Gamma: -4.07 Pitch -1.03 Alpha: 3.04 Drag: 4567.83 Load: 1.02 v_stall_1g 40.6 Speed_mps: 85.1 Alt_ft: 1334.3 v_up -6.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.183
+  517.88 Phase: track Gamma: -4.05 Pitch -1.00 Alpha: 3.05 Drag: 4560.47 Load: 1.01 v_stall_1g 40.6 Speed_mps: 85.0 Alt_ft: 1331.0 v_up -6.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  518.10 Phase: track Gamma: -4.03 Pitch -0.97 Alpha: 3.06 Drag: 4555.23 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.9 Alt_ft: 1327.7 v_up -5.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  518.31 Phase: track Gamma: -3.99 Pitch -0.92 Alpha: 3.08 Drag: 4543.01 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.6 Alt_ft: 1321.3 v_up -5.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  518.53 Phase: track Gamma: -3.97 Pitch -0.89 Alpha: 3.09 Drag: 4536.90 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.5 Alt_ft: 1318.1 v_up -5.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  518.75 Phase: track Gamma: -3.96 Pitch -0.86 Alpha: 3.09 Drag: 4530.79 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.4 Alt_ft: 1314.9 v_up -5.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  518.96 Phase: track Gamma: -3.92 Pitch -0.81 Alpha: 3.11 Drag: 4518.59 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.2 Alt_ft: 1308.7 v_up -5.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  519.18 Phase: track Gamma: -3.90 Pitch -0.78 Alpha: 3.12 Drag: 4512.50 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.1 Alt_ft: 1305.5 v_up -5.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  519.40 Phase: track Gamma: -3.89 Pitch -0.75 Alpha: 3.13 Drag: 4506.43 Load: 1.01 v_stall_1g 40.6 Speed_mps: 84.0 Alt_ft: 1302.4 v_up -5.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  519.61 Phase: track Gamma: -3.86 Pitch -0.70 Alpha: 3.15 Drag: 4494.34 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.8 Alt_ft: 1296.3 v_up -5.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  519.83 Phase: track Gamma: -3.84 Pitch -0.68 Alpha: 3.16 Drag: 4488.32 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.7 Alt_ft: 1293.2 v_up -5.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  520.05 Phase: track Gamma: -3.82 Pitch -0.65 Alpha: 3.17 Drag: 4482.31 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.5 Alt_ft: 1290.2 v_up -5.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  520.26 Phase: track Gamma: -3.81 Pitch -0.62 Alpha: 3.18 Drag: 4476.33 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.4 Alt_ft: 1287.2 v_up -5.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  520.48 Phase: track Gamma: -3.78 Pitch -0.57 Alpha: 3.20 Drag: 4464.43 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.2 Alt_ft: 1281.2 v_up -5.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  520.70 Phase: track Gamma: -3.76 Pitch -0.55 Alpha: 3.21 Drag: 4458.52 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.1 Alt_ft: 1278.2 v_up -5.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  520.91 Phase: track Gamma: -3.75 Pitch -0.52 Alpha: 3.23 Drag: 4452.62 Load: 1.01 v_stall_1g 40.6 Speed_mps: 83.0 Alt_ft: 1275.3 v_up -5.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  521.13 Phase: track Gamma: -3.72 Pitch -0.48 Alpha: 3.25 Drag: 4440.90 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.8 Alt_ft: 1269.4 v_up -5.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  521.35 Phase: track Gamma: -3.71 Pitch -0.45 Alpha: 3.26 Drag: 4435.08 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.7 Alt_ft: 1266.5 v_up -5.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  521.43 Lineup track: 3955 m to the gate, cross-track -0 m (funnel 232), height +27 ft (funnel 420), 83 m/s
+  521.57 Phase: track Gamma: -3.70 Pitch -0.43 Alpha: 3.27 Drag: 4429.28 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.5 Alt_ft: 1263.6 v_up -5.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  521.78 Phase: track Gamma: -3.67 Pitch -0.38 Alpha: 3.29 Drag: 4417.75 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.3 Alt_ft: 1257.8 v_up -5.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  522.00 Phase: track Gamma: -3.66 Pitch -0.36 Alpha: 3.30 Drag: 4412.03 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.2 Alt_ft: 1255.0 v_up -5.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  522.22 Phase: track Gamma: -3.65 Pitch -0.33 Alpha: 3.31 Drag: 4406.33 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.1 Alt_ft: 1252.1 v_up -5.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  522.43 Phase: track Gamma: -3.63 Pitch -0.31 Alpha: 3.32 Drag: 4400.66 Load: 1.01 v_stall_1g 40.6 Speed_mps: 82.0 Alt_ft: 1249.3 v_up -5.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  522.65 Phase: track Gamma: -3.61 Pitch -0.26 Alpha: 3.35 Drag: 4389.39 Load: 1.01 v_stall_1g 40.6 Speed_mps: 81.8 Alt_ft: 1243.7 v_up -5.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  522.87 Phase: track Gamma: -3.60 Pitch -0.24 Alpha: 3.36 Drag: 4383.80 Load: 1.01 v_stall_1g 40.5 Speed_mps: 81.7 Alt_ft: 1240.9 v_up -5.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  523.08 Phase: track Gamma: -3.59 Pitch -0.22 Alpha: 3.37 Drag: 4378.24 Load: 1.01 v_stall_1g 40.5 Speed_mps: 81.5 Alt_ft: 1238.1 v_up -5.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  523.30 Phase: track Gamma: -3.57 Pitch -0.17 Alpha: 3.39 Drag: 4367.20 Load: 1.01 v_stall_1g 40.5 Speed_mps: 81.3 Alt_ft: 1232.6 v_up -5.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  523.52 Phase: track Gamma: -3.55 Pitch -0.15 Alpha: 3.40 Drag: 4361.72 Load: 1.01 v_stall_1g 40.5 Speed_mps: 81.2 Alt_ft: 1229.8 v_up -5.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  523.73 Phase: track Gamma: -3.54 Pitch -0.13 Alpha: 3.41 Drag: 4356.27 Load: 1.01 v_stall_1g 40.5 Speed_mps: 81.1 Alt_ft: 1227.1 v_up -5.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  523.95 Phase: track Gamma: -3.52 Pitch -0.09 Alpha: 3.44 Drag: 4345.46 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.9 Alt_ft: 1221.7 v_up -5.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  524.17 Phase: track Gamma: -3.51 Pitch -0.06 Alpha: 3.45 Drag: 4340.09 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.8 Alt_ft: 1219.0 v_up -4.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  524.38 Phase: track Gamma: -3.51 Pitch -0.04 Alpha: 3.46 Drag: 4334.76 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.6 Alt_ft: 1216.3 v_up -4.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  524.60 Phase: track Gamma: -3.50 Pitch -0.02 Alpha: 3.47 Drag: 4329.45 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.5 Alt_ft: 1213.6 v_up -4.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  524.82 Phase: track Gamma: -3.48 Pitch 0.02 Alpha: 3.50 Drag: 4318.94 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.3 Alt_ft: 1208.3 v_up -4.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  525.03 Phase: track Gamma: -3.47 Pitch 0.04 Alpha: 3.51 Drag: 4313.72 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.2 Alt_ft: 1205.6 v_up -4.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  525.25 Phase: track Gamma: -3.46 Pitch 0.06 Alpha: 3.52 Drag: 4308.54 Load: 1.01 v_stall_1g 40.5 Speed_mps: 80.1 Alt_ft: 1203.0 v_up -4.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  525.47 Phase: track Gamma: -3.44 Pitch 0.11 Alpha: 3.55 Drag: 4298.26 Load: 1.01 v_stall_1g 40.5 Speed_mps: 79.9 Alt_ft: 1197.7 v_up -4.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  525.68 Phase: track Gamma: -3.43 Pitch 0.13 Alpha: 3.56 Drag: 4293.17 Load: 1.01 v_stall_1g 40.5 Speed_mps: 79.7 Alt_ft: 1195.1 v_up -4.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  525.90 Phase: track Gamma: -3.43 Pitch 0.15 Alpha: 3.57 Drag: 4288.11 Load: 1.00 v_stall_1g 40.5 Speed_mps: 79.6 Alt_ft: 1192.5 v_up -4.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  526.12 Phase: track Gamma: -3.41 Pitch 0.19 Alpha: 3.60 Drag: 4278.08 Load: 1.00 v_stall_1g 40.5 Speed_mps: 79.4 Alt_ft: 1187.4 v_up -4.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  526.34 Phase: track Gamma: -3.40 Pitch 0.21 Alpha: 3.61 Drag: 4273.11 Load: 1.00 v_stall_1g 40.5 Speed_mps: 79.3 Alt_ft: 1184.8 v_up -4.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  526.55 Phase: track Gamma: -3.40 Pitch 0.23 Alpha: 3.62 Drag: 4268.18 Load: 1.00 v_stall_1g 40.5 Speed_mps: 79.2 Alt_ft: 1182.2 v_up -4.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  526.60 Lineup track: 3538 m to the gate, cross-track -0 m (funnel 210), height +15 ft (funnel 384), 79 m/s
+  526.77 Phase: track Gamma: -3.39 Pitch 0.25 Alpha: 3.64 Drag: 4263.27 Load: 1.00 v_stall_1g 40.5 Speed_mps: 79.1 Alt_ft: 1179.7 v_up -4.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  526.99 Phase: track Gamma: -3.37 Pitch 0.29 Alpha: 3.66 Drag: 4253.56 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.8 Alt_ft: 1174.6 v_up -4.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  527.20 Phase: track Gamma: -3.37 Pitch 0.31 Alpha: 3.68 Drag: 4248.75 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.7 Alt_ft: 1172.1 v_up -4.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  527.42 Phase: track Gamma: -3.36 Pitch 0.33 Alpha: 3.69 Drag: 4243.97 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.6 Alt_ft: 1169.6 v_up -4.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  527.64 Phase: track Gamma: -3.35 Pitch 0.37 Alpha: 3.72 Drag: 4234.51 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.4 Alt_ft: 1164.6 v_up -4.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  527.85 Phase: track Gamma: -3.34 Pitch 0.39 Alpha: 3.73 Drag: 4229.83 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.3 Alt_ft: 1162.1 v_up -4.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  528.07 Phase: track Gamma: -3.33 Pitch 0.41 Alpha: 3.74 Drag: 4224.92 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.2 Alt_ft: 1159.5 v_up -4.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  528.29 Phase: track Gamma: -3.32 Pitch 0.45 Alpha: 3.77 Drag: 4215.73 Load: 1.00 v_stall_1g 40.5 Speed_mps: 78.0 Alt_ft: 1154.5 v_up -4.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  528.50 Phase: track Gamma: -3.32 Pitch 0.47 Alpha: 3.78 Drag: 4211.21 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.8 Alt_ft: 1152.1 v_up -4.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  528.72 Phase: track Gamma: -3.31 Pitch 0.49 Alpha: 3.80 Drag: 4206.72 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.7 Alt_ft: 1149.6 v_up -4.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  528.94 Phase: track Gamma: -3.30 Pitch 0.51 Alpha: 3.81 Drag: 4202.24 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.6 Alt_ft: 1147.2 v_up -4.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  529.15 Phase: track Gamma: -3.29 Pitch 0.54 Alpha: 3.84 Drag: 4193.37 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.4 Alt_ft: 1142.3 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  529.37 Phase: track Gamma: -3.29 Pitch 0.56 Alpha: 3.85 Drag: 4188.99 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.3 Alt_ft: 1139.9 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  529.59 Phase: track Gamma: -3.28 Pitch 0.58 Alpha: 3.87 Drag: 4184.63 Load: 1.00 v_stall_1g 40.5 Speed_mps: 77.2 Alt_ft: 1137.5 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  529.81 Phase: track Gamma: -3.27 Pitch 0.62 Alpha: 3.89 Drag: 4176.01 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.9 Alt_ft: 1132.7 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  530.02 Phase: track Gamma: -3.27 Pitch 0.64 Alpha: 3.91 Drag: 4171.75 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.8 Alt_ft: 1130.3 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  530.24 Phase: track Gamma: -3.26 Pitch 0.66 Alpha: 3.92 Drag: 4167.53 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.7 Alt_ft: 1127.9 v_up -4.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  530.46 Phase: track Gamma: -3.25 Pitch 0.70 Alpha: 3.95 Drag: 4159.18 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.5 Alt_ft: 1123.2 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  530.67 Phase: track Gamma: -3.25 Pitch 0.72 Alpha: 3.97 Drag: 4155.05 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.4 Alt_ft: 1120.8 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  530.89 Phase: track Gamma: -3.24 Pitch 0.74 Alpha: 3.98 Drag: 4150.96 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.3 Alt_ft: 1118.5 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  531.11 Phase: track Gamma: -3.24 Pitch 0.76 Alpha: 3.99 Drag: 4146.90 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.2 Alt_ft: 1116.1 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  531.32 Phase: track Gamma: -3.23 Pitch 0.79 Alpha: 4.02 Drag: 4138.88 Load: 1.00 v_stall_1g 40.5 Speed_mps: 76.0 Alt_ft: 1111.4 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  531.54 Phase: track Gamma: -3.23 Pitch 0.81 Alpha: 4.04 Drag: 4134.92 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.8 Alt_ft: 1109.1 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  531.61 Lineup track: 3151 m to the gate, cross-track -0 m (funnel 190), height +8 ft (funnel 351), 76 m/s
+  531.76 Phase: track Gamma: -3.22 Pitch 0.83 Alpha: 4.05 Drag: 4131.00 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.7 Alt_ft: 1106.8 v_up -4.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  531.97 Phase: track Gamma: -3.21 Pitch 0.87 Alpha: 4.08 Drag: 4123.25 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.5 Alt_ft: 1102.1 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  532.19 Phase: track Gamma: -3.21 Pitch 0.89 Alpha: 4.10 Drag: 4119.42 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.4 Alt_ft: 1099.8 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  532.41 Phase: track Gamma: -3.21 Pitch 0.91 Alpha: 4.11 Drag: 4115.63 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.3 Alt_ft: 1097.5 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  532.62 Phase: track Gamma: -3.20 Pitch 0.94 Alpha: 4.14 Drag: 4108.15 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.1 Alt_ft: 1093.0 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  532.84 Phase: track Gamma: -3.19 Pitch 0.96 Alpha: 4.16 Drag: 4104.46 Load: 1.00 v_stall_1g 40.5 Speed_mps: 75.0 Alt_ft: 1090.7 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  533.06 Phase: track Gamma: -3.19 Pitch 0.98 Alpha: 4.17 Drag: 4100.80 Load: 1.00 v_stall_1g 40.5 Speed_mps: 74.9 Alt_ft: 1088.4 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  533.27 Phase: track Gamma: -3.19 Pitch 1.00 Alpha: 4.19 Drag: 4097.18 Load: 1.00 v_stall_1g 40.5 Speed_mps: 74.7 Alt_ft: 1086.1 v_up -4.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  533.49 Phase: track Gamma: -3.18 Pitch 1.04 Alpha: 4.22 Drag: 4090.04 Load: 1.00 v_stall_1g 40.5 Speed_mps: 74.5 Alt_ft: 1081.6 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  533.71 Phase: track Gamma: -3.18 Pitch 1.06 Alpha: 4.23 Drag: 4086.52 Load: 1.00 v_stall_1g 40.5 Speed_mps: 74.4 Alt_ft: 1079.3 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  533.93 Phase: track Gamma: -3.17 Pitch 1.08 Alpha: 4.25 Drag: 4083.03 Load: 1.00 v_stall_1g 40.5 Speed_mps: 74.3 Alt_ft: 1077.1 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  534.14 Phase: track Gamma: -3.17 Pitch 1.11 Alpha: 4.28 Drag: 4076.15 Load: 1.00 v_stall_1g 40.4 Speed_mps: 74.1 Alt_ft: 1072.6 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  534.36 Phase: track Gamma: -3.16 Pitch 1.13 Alpha: 4.30 Drag: 4072.77 Load: 1.00 v_stall_1g 40.4 Speed_mps: 74.0 Alt_ft: 1070.4 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  534.57 Phase: track Gamma: -3.16 Pitch 1.15 Alpha: 4.31 Drag: 4069.41 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.9 Alt_ft: 1068.2 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  534.79 Phase: track Gamma: -3.16 Pitch 1.19 Alpha: 4.34 Drag: 4062.81 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.7 Alt_ft: 1063.7 v_up -4.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  535.01 Phase: track Gamma: -3.15 Pitch 1.21 Alpha: 4.36 Drag: 4059.56 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.5 Alt_ft: 1061.5 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  535.23 Phase: track Gamma: -3.15 Pitch 1.23 Alpha: 4.38 Drag: 4056.34 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.4 Alt_ft: 1059.3 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  535.44 Phase: track Gamma: -3.15 Pitch 1.25 Alpha: 4.39 Drag: 4053.16 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.3 Alt_ft: 1057.1 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  535.66 Phase: track Gamma: -3.14 Pitch 1.28 Alpha: 4.42 Drag: 4046.89 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.1 Alt_ft: 1052.7 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  535.88 Phase: track Gamma: -3.14 Pitch 1.30 Alpha: 4.44 Drag: 4043.81 Load: 1.00 v_stall_1g 40.4 Speed_mps: 73.0 Alt_ft: 1050.5 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  536.09 Phase: track Gamma: -3.14 Pitch 1.32 Alpha: 4.46 Drag: 4040.76 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.9 Alt_ft: 1048.4 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  536.31 Phase: track Gamma: -3.13 Pitch 1.36 Alpha: 4.49 Drag: 4034.77 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.7 Alt_ft: 1044.0 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  536.53 Phase: track Gamma: -3.13 Pitch 1.38 Alpha: 4.51 Drag: 4031.82 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.6 Alt_ft: 1041.9 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  536.74 Phase: track Gamma: -3.13 Pitch 1.40 Alpha: 4.52 Drag: 4028.91 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.5 Alt_ft: 1039.7 v_up -4.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  536.78 Lineup track: 2769 m to the gate, cross-track -0 m (funnel 170), height +4 ft (funnel 318), 72 m/s
+  536.96 Phase: track Gamma: -3.12 Pitch 1.43 Alpha: 4.56 Drag: 4023.19 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.3 Alt_ft: 1035.4 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  537.18 Phase: track Gamma: -3.12 Pitch 1.45 Alpha: 4.57 Drag: 4020.39 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.1 Alt_ft: 1033.2 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  537.38 Phase: track Gamma: -3.12 Pitch 1.47 Alpha: 4.59 Drag: 4017.61 Load: 1.00 v_stall_1g 40.4 Speed_mps: 72.0 Alt_ft: 1031.1 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  537.59 Phase: track Gamma: -3.12 Pitch 1.49 Alpha: 4.61 Drag: 4014.55 Load: 1.00 v_stall_1g 40.4 Speed_mps: 71.9 Alt_ft: 1028.9 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  537.81 Phase: track Gamma: -3.10 Pitch 1.49 Alpha: 4.60 Drag: 4235.34 Load: 1.00 v_stall_1g 40.1 Speed_mps: 71.7 Alt_ft: 1024.5 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  538.03 Phase: track Gamma: -3.09 Pitch 1.48 Alpha: 4.58 Drag: 4332.84 Load: 1.00 v_stall_1g 40.0 Speed_mps: 71.6 Alt_ft: 1022.4 v_up -3.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  538.25 Phase: track Gamma: -3.09 Pitch 1.47 Alpha: 4.55 Drag: 4429.25 Load: 1.00 v_stall_1g 39.9 Speed_mps: 71.4 Alt_ft: 1020.3 v_up -3.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  538.46 Phase: track Gamma: -3.08 Pitch 1.46 Alpha: 4.53 Drag: 4530.77 Load: 1.00 v_stall_1g 39.7 Speed_mps: 71.3 Alt_ft: 1018.1 v_up -3.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  538.68 Phase: track Gamma: -3.07 Pitch 1.43 Alpha: 4.50 Drag: 4718.92 Load: 1.00 v_stall_1g 39.5 Speed_mps: 71.0 Alt_ft: 1014.0 v_up -3.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  538.89 Phase: track Gamma: -3.06 Pitch 1.42 Alpha: 4.49 Drag: 4812.43 Load: 1.00 v_stall_1g 39.4 Speed_mps: 70.9 Alt_ft: 1011.9 v_up -3.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  539.11 Phase: track Gamma: -3.06 Pitch 1.41 Alpha: 4.47 Drag: 4905.09 Load: 1.00 v_stall_1g 39.2 Speed_mps: 70.7 Alt_ft: 1009.8 v_up -3.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  539.33 Phase: track Gamma: -3.05 Pitch 1.40 Alpha: 4.45 Drag: 5087.70 Load: 1.00 v_stall_1g 39.0 Speed_mps: 70.4 Alt_ft: 1005.7 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  539.55 Phase: track Gamma: -3.05 Pitch 1.39 Alpha: 4.44 Drag: 5177.59 Load: 1.00 v_stall_1g 38.9 Speed_mps: 70.2 Alt_ft: 1003.7 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  539.76 Phase: track Gamma: -3.04 Pitch 1.39 Alpha: 4.43 Drag: 5266.50 Load: 1.00 v_stall_1g 38.8 Speed_mps: 70.1 Alt_ft: 1001.7 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  539.98 Phase: track Gamma: -3.04 Pitch 1.38 Alpha: 4.42 Drag: 5441.26 Load: 1.00 v_stall_1g 38.5 Speed_mps: 69.7 Alt_ft: 997.6 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  540.20 Phase: track Gamma: -3.04 Pitch 1.37 Alpha: 4.41 Drag: 5527.05 Load: 1.00 v_stall_1g 38.4 Speed_mps: 69.5 Alt_ft: 995.6 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  540.41 Phase: track Gamma: -3.04 Pitch 1.37 Alpha: 4.41 Drag: 5611.75 Load: 1.00 v_stall_1g 38.3 Speed_mps: 69.3 Alt_ft: 993.6 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  540.63 Phase: track Gamma: -3.03 Pitch 1.37 Alpha: 4.40 Drag: 5695.34 Load: 1.00 v_stall_1g 38.2 Speed_mps: 69.1 Alt_ft: 991.6 v_up -3.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  540.85 Phase: track Gamma: -3.03 Pitch 1.37 Alpha: 4.40 Drag: 5859.08 Load: 1.00 v_stall_1g 37.9 Speed_mps: 68.7 Alt_ft: 987.6 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  541.07 Phase: track Gamma: -3.03 Pitch 1.37 Alpha: 4.40 Drag: 5939.20 Load: 1.00 v_stall_1g 37.8 Speed_mps: 68.5 Alt_ft: 985.6 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  541.28 Phase: track Gamma: -3.03 Pitch 1.37 Alpha: 4.40 Drag: 6018.13 Load: 1.00 v_stall_1g 37.7 Speed_mps: 68.3 Alt_ft: 983.7 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  541.50 Phase: track Gamma: -3.03 Pitch 1.38 Alpha: 4.41 Drag: 6172.37 Load: 1.00 v_stall_1g 37.5 Speed_mps: 67.9 Alt_ft: 979.7 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  541.72 Phase: track Gamma: -3.03 Pitch 1.38 Alpha: 4.41 Drag: 6247.65 Load: 1.00 v_stall_1g 37.4 Speed_mps: 67.7 Alt_ft: 977.8 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  541.80 Lineup track: 2416 m to the gate, cross-track +0 m (funnel 152), height +3 ft (funnel 288), 68 m/s
+  541.93 Phase: track Gamma: -3.03 Pitch 1.39 Alpha: 4.42 Drag: 6321.69 Load: 1.00 v_stall_1g 37.3 Speed_mps: 67.5 Alt_ft: 975.8 v_up -3.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  542.15 Phase: track Gamma: -3.02 Pitch 1.40 Alpha: 4.43 Drag: 6466.02 Load: 1.00 v_stall_1g 37.1 Speed_mps: 67.0 Alt_ft: 972.0 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  542.37 Phase: track Gamma: -3.02 Pitch 1.41 Alpha: 4.43 Drag: 6536.30 Load: 1.00 v_stall_1g 37.0 Speed_mps: 66.8 Alt_ft: 970.0 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  542.58 Phase: track Gamma: -3.02 Pitch 1.42 Alpha: 4.44 Drag: 6605.31 Load: 1.00 v_stall_1g 36.9 Speed_mps: 66.5 Alt_ft: 968.1 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  542.80 Phase: track Gamma: -3.02 Pitch 1.43 Alpha: 4.45 Drag: 6673.05 Load: 1.00 v_stall_1g 36.8 Speed_mps: 66.3 Alt_ft: 966.2 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  543.02 Phase: track Gamma: -3.02 Pitch 1.45 Alpha: 4.47 Drag: 6804.71 Load: 1.00 v_stall_1g 36.6 Speed_mps: 65.8 Alt_ft: 962.4 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  543.23 Phase: track Gamma: -3.02 Pitch 1.46 Alpha: 4.49 Drag: 6868.63 Load: 1.00 v_stall_1g 36.5 Speed_mps: 65.6 Alt_ft: 960.5 v_up -3.5 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  543.45 Phase: track Gamma: -3.02 Pitch 1.48 Alpha: 4.50 Drag: 6931.28 Load: 1.00 v_stall_1g 36.4 Speed_mps: 65.3 Alt_ft: 958.6 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  543.67 Phase: track Gamma: -3.02 Pitch 1.51 Alpha: 4.53 Drag: 6940.27 Load: 0.99 v_stall_1g 36.3 Speed_mps: 64.8 Alt_ft: 954.9 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  543.88 Phase: track Gamma: -3.03 Pitch 1.55 Alpha: 4.58 Drag: 6920.52 Load: 0.99 v_stall_1g 36.3 Speed_mps: 64.5 Alt_ft: 953.0 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  544.10 Phase: track Gamma: -3.04 Pitch 1.60 Alpha: 4.63 Drag: 6898.82 Load: 1.00 v_stall_1g 36.3 Speed_mps: 64.3 Alt_ft: 951.1 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  544.32 Phase: track Gamma: -3.04 Pitch 1.68 Alpha: 4.73 Drag: 6856.68 Load: 1.00 v_stall_1g 36.3 Speed_mps: 63.8 Alt_ft: 947.4 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  544.53 Phase: track Gamma: -3.05 Pitch 1.73 Alpha: 4.78 Drag: 6836.04 Load: 1.00 v_stall_1g 36.3 Speed_mps: 63.6 Alt_ft: 945.6 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  544.75 Phase: track Gamma: -3.05 Pitch 1.78 Alpha: 4.83 Drag: 6815.71 Load: 1.00 v_stall_1g 36.3 Speed_mps: 63.3 Alt_ft: 943.7 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  544.97 Phase: track Gamma: -3.05 Pitch 1.82 Alpha: 4.88 Drag: 6795.70 Load: 1.00 v_stall_1g 36.3 Speed_mps: 63.1 Alt_ft: 941.9 v_up -3.4 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  545.18 Phase: track Gamma: -3.06 Pitch 1.92 Alpha: 4.98 Drag: 6756.65 Load: 1.00 v_stall_1g 36.3 Speed_mps: 62.6 Alt_ft: 938.2 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  545.40 Phase: track Gamma: -3.06 Pitch 1.96 Alpha: 5.03 Drag: 6737.62 Load: 1.00 v_stall_1g 36.3 Speed_mps: 62.3 Alt_ft: 936.4 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  545.62 Phase: track Gamma: -3.06 Pitch 2.01 Alpha: 5.08 Drag: 6718.94 Load: 1.00 v_stall_1g 36.3 Speed_mps: 62.1 Alt_ft: 934.6 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  545.84 Phase: track Gamma: -3.07 Pitch 2.11 Alpha: 5.18 Drag: 6682.60 Load: 1.00 v_stall_1g 36.2 Speed_mps: 61.6 Alt_ft: 931.0 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.05 Phase: track Gamma: -3.07 Pitch 2.16 Alpha: 5.23 Drag: 6664.96 Load: 1.00 v_stall_1g 36.2 Speed_mps: 61.4 Alt_ft: 929.2 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.27 Phase: track Gamma: -3.07 Pitch 2.21 Alpha: 5.28 Drag: 6647.67 Load: 1.00 v_stall_1g 36.2 Speed_mps: 61.1 Alt_ft: 927.4 v_up -3.3 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.49 Phase: track Gamma: -3.07 Pitch 2.32 Alpha: 5.38 Drag: 6614.18 Load: 1.00 v_stall_1g 36.2 Speed_mps: 60.7 Alt_ft: 923.8 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.70 Phase: track Gamma: -3.07 Pitch 2.37 Alpha: 5.44 Drag: 6597.97 Load: 1.00 v_stall_1g 36.2 Speed_mps: 60.4 Alt_ft: 922.1 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.92 Phase: track Gamma: -3.07 Pitch 2.42 Alpha: 5.49 Drag: 6582.13 Load: 1.00 v_stall_1g 36.2 Speed_mps: 60.2 Alt_ft: 920.3 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  546.97 Lineup track: 2087 m to the gate, cross-track -0 m (funnel 134), height +2 ft (funnel 259), 60 m/s
+  547.14 Phase: track Gamma: -3.07 Pitch 2.47 Alpha: 5.54 Drag: 6566.66 Load: 1.00 v_stall_1g 36.2 Speed_mps: 60.0 Alt_ft: 918.6 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  547.35 Phase: track Gamma: -3.07 Pitch 2.58 Alpha: 5.65 Drag: 6536.82 Load: 1.00 v_stall_1g 36.2 Speed_mps: 59.5 Alt_ft: 915.1 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  547.55 Phase: track Gamma: -3.07 Pitch 2.64 Alpha: 5.70 Drag: 6522.05 Load: 1.00 v_stall_1g 36.2 Speed_mps: 59.3 Alt_ft: 913.3 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  547.77 Phase: track Gamma: -3.07 Pitch 2.69 Alpha: 5.76 Drag: 6507.58 Load: 1.00 v_stall_1g 36.2 Speed_mps: 59.0 Alt_ft: 911.5 v_up -3.2 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  547.99 Phase: track Gamma: -3.07 Pitch 2.81 Alpha: 5.87 Drag: 6480.98 Load: 1.00 v_stall_1g 36.2 Speed_mps: 58.6 Alt_ft: 908.1 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  548.20 Phase: track Gamma: -3.07 Pitch 2.86 Alpha: 5.93 Drag: 6468.18 Load: 1.00 v_stall_1g 36.2 Speed_mps: 58.3 Alt_ft: 906.4 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  548.42 Phase: track Gamma: -3.06 Pitch 2.92 Alpha: 5.99 Drag: 6455.73 Load: 1.00 v_stall_1g 36.2 Speed_mps: 58.1 Alt_ft: 904.7 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  548.64 Phase: track Gamma: -3.06 Pitch 2.98 Alpha: 6.04 Drag: 6443.66 Load: 1.00 v_stall_1g 36.2 Speed_mps: 57.9 Alt_ft: 903.0 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  548.86 Phase: track Gamma: -3.06 Pitch 3.10 Alpha: 6.16 Drag: 6420.65 Load: 1.00 v_stall_1g 36.2 Speed_mps: 57.4 Alt_ft: 899.6 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  549.07 Phase: track Gamma: -3.06 Pitch 3.16 Alpha: 6.22 Drag: 6409.73 Load: 1.00 v_stall_1g 36.2 Speed_mps: 57.2 Alt_ft: 898.0 v_up -3.1 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  549.29 Phase: track Gamma: -3.06 Pitch 3.22 Alpha: 6.28 Drag: 6399.19 Load: 1.00 v_stall_1g 36.2 Speed_mps: 57.0 Alt_ft: 896.3 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  549.50 Phase: track Gamma: -3.06 Pitch 3.34 Alpha: 6.40 Drag: 6379.28 Load: 1.00 v_stall_1g 36.2 Speed_mps: 56.5 Alt_ft: 893.0 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  549.72 Phase: track Gamma: -3.06 Pitch 3.40 Alpha: 6.46 Drag: 6369.91 Load: 1.00 v_stall_1g 36.2 Speed_mps: 56.3 Alt_ft: 891.4 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  549.94 Phase: track Gamma: -3.06 Pitch 3.46 Alpha: 6.52 Drag: 6360.94 Load: 1.00 v_stall_1g 36.2 Speed_mps: 56.1 Alt_ft: 889.7 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  550.15 Phase: track Gamma: -3.06 Pitch 3.59 Alpha: 6.65 Drag: 6344.20 Load: 1.00 v_stall_1g 36.2 Speed_mps: 55.7 Alt_ft: 886.5 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  550.37 Phase: track Gamma: -3.06 Pitch 3.65 Alpha: 6.71 Drag: 6336.43 Load: 1.00 v_stall_1g 36.2 Speed_mps: 55.4 Alt_ft: 884.9 v_up -3.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  550.59 Phase: track Gamma: -3.06 Pitch 3.72 Alpha: 6.78 Drag: 6329.07 Load: 1.00 v_stall_1g 36.2 Speed_mps: 55.2 Alt_ft: 883.2 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  550.81 Phase: track Gamma: -3.05 Pitch 3.79 Alpha: 6.84 Drag: 6322.11 Load: 1.00 v_stall_1g 36.2 Speed_mps: 55.0 Alt_ft: 881.6 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.02 Phase: track Gamma: -3.05 Pitch 3.92 Alpha: 6.97 Drag: 6309.45 Load: 1.00 v_stall_1g 36.2 Speed_mps: 54.5 Alt_ft: 878.5 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.24 Phase: track Gamma: -3.05 Pitch 3.99 Alpha: 7.04 Drag: 6303.74 Load: 1.00 v_stall_1g 36.2 Speed_mps: 54.3 Alt_ft: 876.9 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.46 Phase: track Gamma: -3.05 Pitch 4.06 Alpha: 7.11 Drag: 6298.45 Load: 1.00 v_stall_1g 36.2 Speed_mps: 54.1 Alt_ft: 875.3 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.67 Phase: track Gamma: -3.05 Pitch 4.20 Alpha: 7.25 Drag: 6289.16 Load: 1.00 v_stall_1g 36.2 Speed_mps: 53.7 Alt_ft: 872.2 v_up -2.9 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.89 Phase: track Gamma: -3.05 Pitch 4.27 Alpha: 7.32 Drag: 6285.16 Load: 1.00 v_stall_1g 36.2 Speed_mps: 53.5 Alt_ft: 870.6 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  551.97 Lineup track: 1803 m to the gate, cross-track -0 m (funnel 120), height +1 ft (funnel 235), 53 m/s
+  552.11 Phase: track Gamma: -3.05 Pitch 4.34 Alpha: 7.39 Drag: 6281.60 Load: 1.00 v_stall_1g 36.2 Speed_mps: 53.2 Alt_ft: 869.1 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  552.32 Phase: track Gamma: -3.05 Pitch 4.49 Alpha: 7.54 Drag: 6275.81 Load: 1.00 v_stall_1g 36.2 Speed_mps: 52.8 Alt_ft: 866.0 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  552.54 Phase: track Gamma: -3.05 Pitch 4.56 Alpha: 7.61 Drag: 6273.60 Load: 1.00 v_stall_1g 36.2 Speed_mps: 52.6 Alt_ft: 864.5 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  552.76 Phase: track Gamma: -3.05 Pitch 4.64 Alpha: 7.68 Drag: 6271.85 Load: 1.00 v_stall_1g 36.2 Speed_mps: 52.4 Alt_ft: 862.9 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  552.98 Phase: track Gamma: -3.05 Pitch 4.71 Alpha: 7.76 Drag: 6270.56 Load: 1.00 v_stall_1g 36.2 Speed_mps: 52.1 Alt_ft: 861.4 v_up -2.8 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  553.19 Phase: track Gamma: -3.04 Pitch 4.87 Alpha: 7.91 Drag: 6269.40 Load: 1.00 v_stall_1g 36.2 Speed_mps: 51.7 Alt_ft: 858.4 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  553.41 Phase: track Gamma: -3.04 Pitch 4.95 Alpha: 7.99 Drag: 6269.55 Load: 1.00 v_stall_1g 36.2 Speed_mps: 51.5 Alt_ft: 856.9 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  553.62 Phase: track Gamma: -3.04 Pitch 5.03 Alpha: 8.07 Drag: 6270.19 Load: 1.00 v_stall_1g 36.2 Speed_mps: 51.3 Alt_ft: 855.4 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  553.84 Phase: track Gamma: -3.04 Pitch 5.19 Alpha: 8.24 Drag: 6272.98 Load: 1.00 v_stall_1g 36.2 Speed_mps: 50.8 Alt_ft: 852.5 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  554.06 Phase: track Gamma: -3.04 Pitch 5.28 Alpha: 8.32 Drag: 6275.15 Load: 1.00 v_stall_1g 36.2 Speed_mps: 50.6 Alt_ft: 851.0 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  554.28 Phase: track Gamma: -3.04 Pitch 5.36 Alpha: 8.40 Drag: 6277.84 Load: 1.00 v_stall_1g 36.2 Speed_mps: 50.4 Alt_ft: 849.5 v_up -2.7 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  554.49 Phase: track Gamma: -3.04 Pitch 5.54 Alpha: 8.58 Drag: 6284.85 Load: 1.00 v_stall_1g 36.2 Speed_mps: 50.0 Alt_ft: 846.6 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  554.71 Phase: track Gamma: -3.04 Pitch 5.63 Alpha: 8.67 Drag: 6289.18 Load: 1.00 v_stall_1g 36.2 Speed_mps: 49.7 Alt_ft: 845.2 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  554.93 Phase: track Gamma: -3.04 Pitch 5.72 Alpha: 8.75 Drag: 6294.08 Load: 1.00 v_stall_1g 36.2 Speed_mps: 49.5 Alt_ft: 843.8 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  555.14 Phase: track Gamma: -3.04 Pitch 5.81 Alpha: 8.85 Drag: 6299.57 Load: 1.00 v_stall_1g 36.2 Speed_mps: 49.3 Alt_ft: 842.3 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  555.36 Phase: track Gamma: -3.04 Pitch 5.99 Alpha: 9.03 Drag: 6312.33 Load: 1.00 v_stall_1g 36.2 Speed_mps: 48.9 Alt_ft: 839.5 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  555.58 Phase: track Gamma: -3.04 Pitch 6.08 Alpha: 9.11 Drag: 6312.50 Load: 1.00 v_stall_1g 36.2 Speed_mps: 48.7 Alt_ft: 838.1 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  555.79 Phase: track Gamma: -3.03 Pitch 6.14 Alpha: 9.18 Drag: 6305.58 Load: 1.00 v_stall_1g 36.2 Speed_mps: 48.5 Alt_ft: 836.7 v_up -2.6 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  556.01 Phase: track Gamma: -3.03 Pitch 6.26 Alpha: 9.29 Drag: 6294.48 Load: 1.00 v_stall_1g 36.2 Speed_mps: 48.2 Alt_ft: 833.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  556.23 Phase: track Gamma: -3.02 Pitch 6.32 Alpha: 9.34 Drag: 6289.98 Load: 1.00 v_stall_1g 36.2 Speed_mps: 48.1 Alt_ft: 832.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  556.45 Phase: track Gamma: -3.02 Pitch 6.37 Alpha: 9.39 Drag: 6285.96 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.9 Alt_ft: 831.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  556.66 Phase: track Gamma: -3.02 Pitch 6.41 Alpha: 9.43 Drag: 6280.75 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.8 Alt_ft: 829.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.192
+  556.88 Phase: track Gamma: -3.02 Pitch 6.50 Alpha: 9.52 Drag: 6275.65 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.6 Alt_ft: 826.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  557.01 Lineup track: 1551 m to the gate, cross-track -0 m (funnel 106), height +1 ft (funnel 213), 48 m/s
+  557.10 Phase: track Gamma: -3.02 Pitch 6.53 Alpha: 9.55 Drag: 6273.27 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.5 Alt_ft: 825.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  557.29 Phase: track Gamma: -3.02 Pitch 6.56 Alpha: 9.58 Drag: 6271.34 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.4 Alt_ft: 824.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  557.51 Phase: track Gamma: -3.02 Pitch 6.59 Alpha: 9.61 Drag: 6269.53 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.4 Alt_ft: 822.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  557.73 Phase: track Gamma: -3.02 Pitch 6.65 Alpha: 9.66 Drag: 6266.23 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.2 Alt_ft: 819.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  557.95 Phase: track Gamma: -3.02 Pitch 6.67 Alpha: 9.69 Drag: 6264.82 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.2 Alt_ft: 818.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  558.16 Phase: track Gamma: -3.02 Pitch 6.69 Alpha: 9.71 Drag: 6263.68 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.1 Alt_ft: 817.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  558.38 Phase: track Gamma: -3.02 Pitch 6.72 Alpha: 9.74 Drag: 6261.68 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.0 Alt_ft: 814.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  558.60 Phase: track Gamma: -3.02 Pitch 6.74 Alpha: 9.76 Drag: 6260.81 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.0 Alt_ft: 813.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  558.81 Phase: track Gamma: -3.02 Pitch 6.76 Alpha: 9.77 Drag: 6260.03 Load: 1.00 v_stall_1g 36.2 Speed_mps: 47.0 Alt_ft: 811.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  559.03 Phase: track Gamma: -3.02 Pitch 6.78 Alpha: 9.80 Drag: 6258.70 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.9 Alt_ft: 809.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  559.25 Phase: track Gamma: -3.02 Pitch 6.79 Alpha: 9.81 Drag: 6258.13 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.9 Alt_ft: 807.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  559.46 Phase: track Gamma: -3.02 Pitch 6.80 Alpha: 9.82 Drag: 6257.62 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.8 Alt_ft: 806.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  559.68 Phase: track Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6257.16 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.8 Alt_ft: 805.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  559.90 Phase: track Gamma: -3.02 Pitch 6.83 Alpha: 9.85 Drag: 6256.38 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.8 Alt_ft: 802.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  560.11 Phase: track Gamma: -3.02 Pitch 6.84 Alpha: 9.85 Drag: 6256.04 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.8 Alt_ft: 800.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  560.33 Phase: track Gamma: -3.02 Pitch 6.84 Alpha: 9.86 Drag: 6255.74 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 799.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  560.55 Phase: track Gamma: -3.02 Pitch 6.85 Alpha: 9.87 Drag: 6255.20 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 796.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  560.76 Phase: track Gamma: -3.02 Pitch 6.86 Alpha: 9.88 Drag: 6254.97 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 795.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  560.98 Phase: track Gamma: -3.02 Pitch 6.86 Alpha: 9.88 Drag: 6254.76 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 794.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  561.20 Phase: track Gamma: -3.02 Pitch 6.87 Alpha: 9.89 Drag: 6254.39 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 791.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  561.41 Phase: track Gamma: -3.02 Pitch 6.88 Alpha: 9.89 Drag: 6254.22 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.7 Alt_ft: 790.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  561.63 Phase: track Gamma: -3.02 Pitch 6.88 Alpha: 9.90 Drag: 6254.06 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 788.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  561.85 Phase: track Gamma: -3.02 Pitch 6.88 Alpha: 9.90 Drag: 6253.92 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 787.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  562.02 Lineup track: 1317 m to the gate, cross-track +0 m (funnel 94), height +0 ft (funnel 193), 47 m/s
+  562.07 Phase: track Gamma: -3.02 Pitch 6.89 Alpha: 9.91 Drag: 6253.66 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 784.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  562.28 Phase: track Gamma: -3.02 Pitch 6.89 Alpha: 9.91 Drag: 6253.54 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 783.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  562.50 Phase: track Gamma: -3.02 Pitch 6.89 Alpha: 9.91 Drag: 6253.42 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 782.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  562.72 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.91 Drag: 6253.21 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 779.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  562.93 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.91 Drag: 6253.11 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 778.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  563.15 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.92 Drag: 6253.02 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 776.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  563.37 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.92 Drag: 6252.84 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 774.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  563.58 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.92 Drag: 6252.75 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 772.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  563.80 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.92 Drag: 6252.67 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 771.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  564.02 Phase: track Gamma: -3.02 Pitch 6.90 Alpha: 9.92 Drag: 6252.59 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 770.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  564.23 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.43 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 767.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  564.45 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.36 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 766.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  564.67 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.28 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 764.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  564.88 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.14 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 762.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  565.10 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.07 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 760.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  565.32 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6252.00 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 759.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  565.53 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.86 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 756.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  565.75 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.79 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 755.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  565.97 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.72 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 754.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  566.18 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.65 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 752.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  566.40 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.52 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 750.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  566.62 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.46 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 748.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  566.84 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.39 Load: 1.00 v_stall_1g 36.2 Speed_mps: 46.6 Alt_ft: 747.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  567.05 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.27 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 744.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  567.19 Lineup track: 1076 m to the gate, cross-track +0 m (funnel 81), height +0 ft (funnel 172), 47 m/s
+  567.27 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.68 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 743.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  567.49 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.90 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 741.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  567.70 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6251.04 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 739.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  567.92 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.49 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 737.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  568.14 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.73 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 736.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  568.35 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.86 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 735.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  568.57 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.84 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 732.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  568.77 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.26 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 731.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  568.99 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.49 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 729.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  569.20 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.61 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.6 Alt_ft: 728.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  569.42 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.58 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 725.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  569.64 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.52 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 724.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  569.86 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.92 Drag: 6250.46 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 723.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  570.07 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.91 Drag: 6250.32 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 720.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  570.29 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.91 Drag: 6250.24 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 719.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  570.50 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.91 Drag: 6250.17 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 717.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  570.72 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.91 Drag: 6250.03 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 715.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  570.94 Phase: track Gamma: -3.01 Pitch 6.91 Alpha: 9.91 Drag: 6249.97 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 713.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  571.15 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.90 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 712.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  571.37 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.84 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 711.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  571.59 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.71 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 708.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  571.81 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.65 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 707.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  572.02 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.59 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 705.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  572.21 Lineup track: 843 m to the gate, cross-track +0 m (funnel 69), height +0 ft (funnel 152), 47 m/s
+  572.24 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.47 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 703.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  572.46 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.41 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 701.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  572.67 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.35 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 700.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  572.89 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.24 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 697.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  573.11 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.18 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 696.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  573.32 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.13 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 695.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  573.54 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.91 Drag: 6249.07 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 693.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  573.76 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.90 Drag: 6248.96 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 691.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  573.98 Phase: track Gamma: -3.01 Pitch 6.90 Alpha: 9.90 Drag: 6248.91 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 689.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  574.19 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.86 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 688.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  574.41 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.75 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 685.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  574.62 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.70 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 684.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  574.84 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.64 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 683.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  575.06 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.54 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 680.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  575.28 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.49 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 679.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  575.49 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.44 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 677.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  575.71 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.39 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 676.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  575.93 Phase: track Gamma: -3.00 Pitch 6.90 Alpha: 9.90 Drag: 6248.28 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 673.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  576.14 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6248.23 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 672.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  576.36 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6248.18 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 671.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  576.58 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6248.08 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 668.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  576.79 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6248.03 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 667.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  577.01 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6247.98 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 665.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  577.23 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.90 Drag: 6247.89 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 663.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  577.38 Lineup track: 602 m to the gate, cross-track +0 m (funnel 57), height +0 ft (funnel 132), 47 m/s
+  577.45 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.31 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 661.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  577.66 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.55 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 660.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  577.88 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.69 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 658.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  578.10 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.70 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 656.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  578.31 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.67 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 654.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  578.53 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.62 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 653.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  578.75 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.52 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 650.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  578.96 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.47 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 649.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  579.18 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.41 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 648.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  579.40 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.30 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 645.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  579.62 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.25 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 644.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  579.83 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.20 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 642.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  580.05 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.15 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 641.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  580.26 Phase: track Gamma: -3.00 Pitch 6.89 Alpha: 9.89 Drag: 6247.04 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 638.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  580.48 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.89 Drag: 6246.99 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 637.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  580.70 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.89 Drag: 6246.94 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 636.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  580.91 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.89 Drag: 6246.84 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 633.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  581.13 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.89 Drag: 6246.79 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 632.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  581.35 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.75 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 630.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  581.57 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.65 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 628.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  581.78 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.60 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 626.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  582.00 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.55 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 625.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  582.22 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.51 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 624.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  582.43 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.41 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 621.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  582.55 Lineup track: 362 m to the gate, cross-track -0 m (funnel 44), height +0 ft (funnel 111), 47 m/s
+  582.65 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.37 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 620.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  582.87 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.32 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 618.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  583.08 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.23 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 616.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  583.30 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.18 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 614.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  583.52 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.13 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 613.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  583.73 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.04 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 610.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  583.95 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6246.00 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 609.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  584.17 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6245.95 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 608.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  584.38 Phase: track Gamma: -3.00 Pitch 6.88 Alpha: 9.88 Drag: 6245.91 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 606.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  584.60 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.88 Drag: 6245.81 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 604.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  584.82 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.88 Drag: 6245.77 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 602.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  585.02 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.88 Drag: 6245.72 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 601.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  585.23 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.63 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 598.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  585.45 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.59 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 597.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  585.67 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.54 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 596.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  585.88 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.50 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 594.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  586.10 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.41 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 592.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  586.32 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.36 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 591.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  586.53 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.32 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 589.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  586.75 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.23 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 587.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  586.97 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.19 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 585.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  587.19 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.14 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 584.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  587.40 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.05 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 581.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  587.62 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6245.01 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 580.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  587.72 Lineup track: 122 m to the gate, cross-track -0 m (funnel 31), height +0 ft (funnel 90), 47 m/s
+  587.84 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6244.97 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 579.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  588.05 Phase: track Gamma: -3.00 Pitch 6.87 Alpha: 9.87 Drag: 6244.92 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 577.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  588.27 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.87 Drag: 6244.60 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 574.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  588.49 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.87 Drag: 6244.74 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 573.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  588.70 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.87 Drag: 6244.77 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 572.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  588.92 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.73 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 569.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  589.14 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.69 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 568.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  589.35 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.65 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 566.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  589.57 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.55 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 564.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  589.79 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.50 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 562.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  590.00 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.45 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 561.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  590.22 Phase: track Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.40 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 560.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  590.39 Lineup: at the gate after 84.2 s: cross-track -0.0 m, height -0.4 ft, speed +0.0 m/s, heading -0.0 deg, starting land
+  590.39 Land phase 0: LFML 31R, 2905 m to where the glide path meets the runway, cross-track -0 m, height +0 ft from the glide path, approach 46.5 m/s; OK
+  590.39 Starting land for /spitfireXVI manoeuvre options ...
+  590.39 { flaps: 1, speed_after_kt: null, aim_m: 300, rec: { id: '31R', retry_t: -99, land_lon: 5.222585964549983, length_m: 3501, icao: 'LFML', elev_ft: 71.04775375434616, elev_far_ft: 0.9692274180603086, far_lon: 5.197312275953777, lat: 43.42727469999999, lon: 5.22845736, elev_src: 'terrain', far_lat: 43.44921289403709, avail_m: 2841, elev_far_src: 'terrain', width_m: 45.11, displaced_m: 660, land_lat: 43.43141043495129, heading: 314.0099999999999 }, speed_mps: 46.53245474079755, glide_deg: 3 }
+  590.39 Dumping aircraft performance parameters ...
+  590.39 { climb_rate: 4745, loop_n_bottom: null, max_speed_mps: 154.1999999999999, max_thrust_N: 12000, mass_kg: 3400, max_bank_angle: 180, flap_cl_mult: 1.239999999999999, max_roll_rate_aero: 175, max_roll_rate: 175, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 35, descent_rate: 5000, wing_area_m2: 21.45999999999999, model_ground_offset_ft: 5, n_max_neg: 3.5, cruise_speed_mps: null, flap_cd0_mult: 2.5, max_pitch_rate: 28, loop_min_top_ratio: null, thrust_speed_exp: 0.8199999999999999, n_max_pos: 6, max_rpm: 3500, flap_max_speed_mps: 72 }
+  590.39 Monitoring flight parameters ...
+  590.39 Phase: final Gamma: -3.00 Pitch 6.86 Alpha: 9.86 Drag: 6244.35 Load: 1.00 v_stall_1g 36.1 Speed_mps: 46.5 Alt_ft: 558.9 v_up -2.4 best_climb_speed 0.0 Throttle 1.0 Brake 0.0 Tick_interval 0.167
+  590.55 Land final: 2898 m to the glide path end, 482 ft above the runway, cross-track -0.0 m (funnel 61), height +0 ft (funnel 103), 47.5 m/s, flaps 1.00
+  590.61 Phase: final Gamma: -2.61 Pitch 5.76 Alpha: 8.37 Drag: 5557.95 Load: 0.90 v_stall_1g 36.0 Speed_mps: 47.5 Alt_ft: 556.4 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  590.82 Phase: final Gamma: -2.81 Pitch 6.84 Alpha: 9.65 Drag: 6354.82 Load: 1.01 v_stall_1g 36.0 Speed_mps: 47.4 Alt_ft: 555.2 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  591.04 Phase: final Gamma: -2.79 Pitch 6.81 Alpha: 9.60 Drag: 6294.89 Load: 1.00 v_stall_1g 36.0 Speed_mps: 47.3 Alt_ft: 553.9 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  591.26 Phase: final Gamma: -2.79 Pitch 6.70 Alpha: 9.48 Drag: 6185.94 Load: 0.99 v_stall_1g 36.0 Speed_mps: 47.2 Alt_ft: 551.4 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  591.47 Phase: final Gamma: -2.81 Pitch 6.69 Alpha: 9.49 Drag: 6178.51 Load: 0.99 v_stall_1g 36.0 Speed_mps: 47.1 Alt_ft: 550.1 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  591.69 Phase: final Gamma: -2.83 Pitch 6.69 Alpha: 9.51 Drag: 6177.15 Load: 0.99 v_stall_1g 36.0 Speed_mps: 47.1 Alt_ft: 548.9 v_up -2.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  591.91 Phase: final Gamma: -2.87 Pitch 6.69 Alpha: 9.56 Drag: 6183.89 Load: 0.99 v_stall_1g 36.0 Speed_mps: 47.0 Alt_ft: 546.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  592.12 Phase: final Gamma: -2.89 Pitch 6.70 Alpha: 9.58 Drag: 6188.99 Load: 0.99 v_stall_1g 36.0 Speed_mps: 47.0 Alt_ft: 545.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  592.34 Phase: final Gamma: -2.90 Pitch 6.70 Alpha: 9.61 Drag: 6194.24 Load: 0.99 v_stall_1g 36.0 Speed_mps: 46.9 Alt_ft: 543.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  592.56 Phase: final Gamma: -2.92 Pitch 6.71 Alpha: 9.63 Drag: 6199.33 Load: 0.99 v_stall_1g 36.0 Speed_mps: 46.9 Alt_ft: 542.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  592.77 Phase: final Gamma: -2.95 Pitch 6.72 Alpha: 9.67 Drag: 6208.52 Load: 0.99 v_stall_1g 36.0 Speed_mps: 46.8 Alt_ft: 539.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  592.99 Phase: final Gamma: -2.96 Pitch 6.73 Alpha: 9.68 Drag: 6212.52 Load: 0.99 v_stall_1g 36.0 Speed_mps: 46.8 Alt_ft: 538.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  593.21 Phase: final Gamma: -2.97 Pitch 6.73 Alpha: 9.70 Drag: 6216.15 Load: 0.99 v_stall_1g 36.0 Speed_mps: 46.8 Alt_ft: 537.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  593.42 Phase: final Gamma: -2.98 Pitch 6.74 Alpha: 9.73 Drag: 6222.32 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.8 Alt_ft: 534.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  593.64 Phase: final Gamma: -2.99 Pitch 6.75 Alpha: 9.74 Drag: 6224.94 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 533.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  593.86 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6227.27 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 531.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  594.08 Phase: final Gamma: -3.01 Pitch 6.76 Alpha: 9.76 Drag: 6231.20 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 529.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  594.29 Phase: final Gamma: -3.01 Pitch 6.76 Alpha: 9.77 Drag: 6232.84 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 527.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  594.51 Phase: final Gamma: -3.01 Pitch 6.77 Alpha: 9.78 Drag: 6234.31 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 526.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  594.73 Phase: final Gamma: -3.02 Pitch 6.77 Alpha: 9.79 Drag: 6235.61 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.7 Alt_ft: 525.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  594.94 Phase: final Gamma: -3.02 Pitch 6.77 Alpha: 9.80 Drag: 6237.78 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 522.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  595.16 Phase: final Gamma: -3.02 Pitch 6.78 Alpha: 9.80 Drag: 6238.68 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 521.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  595.38 Phase: final Gamma: -3.03 Pitch 6.78 Alpha: 9.81 Drag: 6239.48 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 519.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  595.59 Phase: final Gamma: -3.03 Pitch 6.78 Alpha: 9.81 Drag: 6240.80 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 516.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  595.73 Land final: 2656 m to the glide path end, 441 ft above the runway, cross-track +0.0 m (funnel 56), height +1 ft (funnel 96), 46.6 m/s, flaps 1.00
+  595.81 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.82 Drag: 6241.34 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 515.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  596.03 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.82 Drag: 6241.81 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 514.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  596.24 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.82 Drag: 6242.58 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 511.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  596.46 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.82 Drag: 6242.89 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 510.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  596.68 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.83 Drag: 6243.16 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 508.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  596.89 Phase: final Gamma: -3.03 Pitch 6.79 Alpha: 9.83 Drag: 6243.39 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 507.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  597.11 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.75 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 504.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  597.33 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.88 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 503.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  597.54 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.48 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 502.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  597.76 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.05 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 499.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.183
+  597.98 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.28 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 497.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  598.20 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.99 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 496.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  598.40 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.83 Drag: 6243.85 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 495.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  598.61 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.84 Drag: 6244.52 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 492.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  598.83 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.84 Drag: 6244.60 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 491.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  599.05 Phase: final Gamma: -3.03 Pitch 6.80 Alpha: 9.84 Drag: 6244.62 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 489.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  599.26 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.59 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 488.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  599.48 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.47 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 485.6 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  599.70 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.40 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 484.3 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  599.91 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.32 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 482.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  600.13 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.16 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 480.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  600.35 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.08 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 478.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  600.56 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.84 Drag: 6244.00 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 477.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  600.76 Land final: 2421 m to the glide path end, 400 ft above the runway, cross-track +0.0 m (funnel 52), height +1 ft (funnel 89), 46.6 m/s, flaps 1.00
+  600.78 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.83 Drag: 6243.83 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 474.9 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  601.00 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.83 Drag: 6243.75 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 473.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  601.22 Phase: final Gamma: -3.03 Pitch 6.81 Alpha: 9.83 Drag: 6243.67 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 472.2 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  601.43 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.59 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 470.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  601.65 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.43 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 468.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  601.87 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.35 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 466.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  602.08 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.27 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 465.5 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  602.30 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.11 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.6 Alt_ft: 462.8 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  602.52 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6243.03 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 461.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  602.73 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.96 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 460.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  602.95 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.80 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 457.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  603.17 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.73 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 456.1 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  603.38 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.65 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 454.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  603.60 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.58 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 453.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  603.82 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.43 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 450.7 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  604.03 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.36 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 449.4 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  604.25 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.29 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 448.0 v_up -2.5 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  604.46 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.14 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 445.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  604.67 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.83 Drag: 6242.07 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 444.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  604.89 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.82 Drag: 6242.00 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 442.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  605.10 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.82 Drag: 6241.93 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 441.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  605.32 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.82 Drag: 6241.80 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 438.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  605.54 Phase: final Gamma: -3.02 Pitch 6.81 Alpha: 9.82 Drag: 6241.73 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 437.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  605.75 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.66 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 436.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  605.94 Land final: 2181 m to the glide path end, 359 ft above the runway, cross-track -0.0 m (funnel 48), height +0 ft (funnel 82), 46.5 m/s, flaps 1.00
+  605.97 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.53 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 433.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  606.19 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.46 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 432.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  606.40 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.40 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 430.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  606.62 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.27 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 427.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  606.84 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.20 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 426.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  607.05 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.14 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 425.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  607.27 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6241.08 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 423.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  607.49 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6240.95 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 421.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  607.69 Phase: final Gamma: -3.01 Pitch 6.81 Alpha: 9.82 Drag: 6240.89 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 419.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  607.90 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.82 Drag: 6240.31 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 418.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  608.12 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.82 Drag: 6240.65 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 415.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  608.34 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.67 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 414.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  608.55 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.64 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 413.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  608.77 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.60 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 411.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  608.99 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.48 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 409.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  609.21 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.42 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 407.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  609.42 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.36 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 406.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  609.64 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.23 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 403.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  609.86 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.16 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 402.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.07 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6240.10 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 401.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.29 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.98 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 398.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.51 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.92 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 397.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.72 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.86 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 395.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.94 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.80 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 394.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  610.94 Land final: 1948 m to the glide path end, 318 ft above the runway, cross-track -0.0 m (funnel 44), height +0 ft (funnel 76), 46.5 m/s, flaps 1.00
+  611.16 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.69 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 391.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  611.37 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.63 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 390.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  611.59 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.57 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 389.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  611.81 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.81 Drag: 6239.46 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 386.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  612.02 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.41 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 385.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  612.24 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.35 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 383.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  612.46 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.25 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 381.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  612.67 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.19 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 379.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  612.89 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.14 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 378.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  613.11 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6239.09 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 377.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  613.33 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6238.98 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 374.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  613.54 Phase: final Gamma: -3.01 Pitch 6.80 Alpha: 9.80 Drag: 6238.93 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 373.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  613.76 Phase: final Gamma: -3.01 Pitch 6.79 Alpha: 9.80 Drag: 6238.88 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 371.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  613.98 Phase: final Gamma: -3.01 Pitch 6.79 Alpha: 9.80 Drag: 6238.78 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 369.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  614.19 Phase: final Gamma: -3.01 Pitch 6.79 Alpha: 9.80 Drag: 6238.73 Load: 1.00 v_stall_1g 36.0 Speed_mps: 46.5 Alt_ft: 367.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  614.42 Phase: final Gamma: -3.01 Pitch 6.79 Alpha: 9.80 Drag: 6238.68 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 366.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  614.63 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.80 Drag: 6238.58 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 363.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  614.84 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.80 Drag: 6238.53 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 362.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  615.06 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.80 Drag: 6238.48 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 361.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  615.28 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.80 Drag: 6238.43 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 359.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  615.50 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.80 Drag: 6238.33 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 357.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  615.71 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.76 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 355.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  615.91 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6238.00 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 354.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  615.95 Land final: 1715 m to the glide path end, 278 ft above the runway, cross-track +0.0 m (funnel 40), height +0 ft (funnel 69), 46.5 m/s, flaps 1.00
+  616.13 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6238.16 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 351.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  616.35 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6238.14 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 350.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  616.56 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6238.11 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 349.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  616.76 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.55 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 347.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  616.98 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.40 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 344.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  617.20 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.71 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 343.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  617.41 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.87 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 342.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  617.63 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.90 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 340.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  617.85 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.85 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 338.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  618.06 Phase: final Gamma: -3.00 Pitch 6.79 Alpha: 9.79 Drag: 6237.80 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 336.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  618.28 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.74 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 335.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  618.50 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.62 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 332.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  618.71 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.56 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 331.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  618.93 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.50 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 330.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  619.15 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.38 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 327.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  619.36 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.79 Drag: 6237.32 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 326.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  619.58 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6237.27 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 324.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  619.80 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6237.21 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 323.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.01 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6237.11 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 320.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.23 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6237.06 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 319.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.45 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6237.00 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 318.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.67 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.91 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 315.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.88 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.86 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 314.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  620.97 Land final: 1482 m to the glide path end, 238 ft above the runway, cross-track +0.0 m (funnel 36), height +0 ft (funnel 62), 46.5 m/s, flaps 1.00
+  621.10 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.81 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 312.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  621.32 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.71 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 310.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  621.53 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.67 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 308.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  621.75 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.62 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 307.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  621.97 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.57 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 306.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  622.18 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.48 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 303.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  622.40 Phase: final Gamma: -3.00 Pitch 6.78 Alpha: 9.78 Drag: 6236.44 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 302.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  622.62 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.78 Drag: 6236.39 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 300.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  622.83 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.78 Drag: 6236.30 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 298.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  623.05 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.78 Drag: 6236.26 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 296.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  623.27 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6236.21 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 295.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  623.48 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6236.13 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 292.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  623.70 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6236.08 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 291.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  623.92 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6236.04 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 290.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  624.13 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6236.00 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 288.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  624.36 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.91 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 286.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  624.57 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.87 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 284.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  624.78 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.82 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 283.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  625.00 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.74 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 280.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  625.22 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.69 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 279.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  625.43 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.65 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 278.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  625.65 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.57 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 275.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  625.87 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.52 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 274.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  626.09 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.48 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 272.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  626.13 Land final: 1242 m to the glide path end, 197 ft above the runway, cross-track +0.0 m (funnel 32), height +0 ft (funnel 56), 46.5 m/s, flaps 1.00
+  626.30 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.44 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 271.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  626.52 Phase: final Gamma: -3.00 Pitch 6.77 Alpha: 9.77 Drag: 6235.35 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 268.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  626.74 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.77 Drag: 6235.31 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 267.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  626.95 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.77 Drag: 6235.27 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 266.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  627.17 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6235.19 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 263.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  627.39 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6235.14 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 262.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  627.60 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.58 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 260.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  627.82 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.97 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 258.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  628.04 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6235.00 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 256.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  628.25 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.99 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 255.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  628.47 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.97 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 254.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  628.69 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.89 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 251.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  628.90 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.84 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 250.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  629.12 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.79 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 248.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  629.34 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.70 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 246.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  629.56 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.65 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 244.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  629.77 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.60 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 243.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  629.99 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.51 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 240.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  630.21 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.47 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 239.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  630.42 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.42 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 238.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  630.64 Phase: final Gamma: -3.00 Pitch 6.76 Alpha: 9.76 Drag: 6234.38 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 236.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  630.86 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.29 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 234.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  631.07 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.25 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 232.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  631.14 Land final: 1009 m to the glide path end, 157 ft above the runway, cross-track +0.0 m (funnel 28), height +0 ft (funnel 49), 46.5 m/s, flaps 1.00
+  631.29 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.20 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 231.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  631.51 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.12 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 228.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  631.72 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.07 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 227.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  631.94 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6234.03 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 226.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  632.16 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.95 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 223.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  632.37 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.91 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 222.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  632.59 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.87 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 220.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  632.81 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.82 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 219.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  633.02 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.74 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 216.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  633.24 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.70 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 215.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  633.46 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.66 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 214.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  633.67 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.58 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 211.5 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  633.89 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.54 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 210.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  634.11 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.50 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 208.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  634.33 Phase: final Gamma: -3.00 Pitch 6.75 Alpha: 9.75 Drag: 6233.41 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 206.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  634.54 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.85 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 204.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  634.76 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.59 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 203.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  634.98 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.02 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 202.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  635.19 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.29 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 199.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  635.41 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.30 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 198.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  635.63 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.28 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 196.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  635.84 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.20 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 194.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  636.06 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.15 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 192.8 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  636.16 Land final: 776 m to the glide path end, 118 ft above the runway, cross-track +0.0 m (funnel 24), height +0 ft (funnel 42), 46.5 m/s, flaps 1.00
+  636.28 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.09 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 191.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  636.48 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6233.04 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 190.1 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  636.70 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.42 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 187.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.175
+  636.91 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.66 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 186.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  637.13 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.79 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 184.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  637.35 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.80 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 182.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  637.56 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.77 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 180.7 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  637.78 Phase: final Gamma: -3.00 Pitch 6.74 Alpha: 9.74 Drag: 6232.73 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 179.4 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  638.00 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.74 Drag: 6231.60 Load: 1.00 v_stall_1g 35.9 Speed_mps: 46.5 Alt_ft: 177.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.183
+  638.21 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.74 Drag: 6232.48 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 175.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  638.43 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.74 Drag: 6232.58 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 173.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  638.65 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.74 Drag: 6232.60 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 172.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  638.86 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.55 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 169.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  639.08 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.50 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 168.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  639.30 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.44 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 167.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  639.51 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.38 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 165.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  639.73 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.27 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 163.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  639.95 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.21 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 161.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  640.16 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.15 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 160.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  640.38 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.05 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 157.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  640.60 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6232.00 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 156.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  640.82 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.95 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 155.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  641.03 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.85 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 152.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  641.18 Land final: 542 m to the glide path end, 82 ft above the runway, cross-track -0.0 m (funnel 19), height -0 ft (funnel 36), 46.5 m/s, flaps 1.00
+  641.25 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.81 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 151.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  641.47 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.76 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 149.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  641.68 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.72 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 148.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  641.90 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.63 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 145.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  642.12 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.58 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 144.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  642.33 Phase: final Gamma: -3.00 Pitch 6.73 Alpha: 9.73 Drag: 6231.54 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 143.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  642.55 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.46 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 140.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  642.77 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.41 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 139.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  642.98 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.37 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 137.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  643.20 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.29 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 135.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  643.42 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.25 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 133.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  643.63 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.21 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 132.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  643.85 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.17 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 131.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  644.07 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.09 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 128.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  644.28 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.05 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 127.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  644.50 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6231.01 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 125.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  644.72 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.93 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 123.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  644.93 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.89 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 122.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  645.15 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.85 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 120.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  645.37 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.77 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 118.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  645.59 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.73 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 116.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  645.80 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.69 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 115.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  646.00 Phase: final Gamma: -3.00 Pitch 6.72 Alpha: 9.72 Drag: 6230.65 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 114.0 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  646.19 Land final: 310 m to the glide path end, 47 ft above the runway, cross-track -0.0 m (funnel 15), height -0 ft (funnel 29), 46.5 m/s, flaps 1.00
+  646.22 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.35 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 111.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  646.44 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.48 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 109.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  646.65 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.52 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 108.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  646.85 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.51 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 107.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  647.07 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.46 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 104.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  647.29 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.42 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 103.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  647.50 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.37 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 101.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  647.72 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.28 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 99.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  647.94 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.24 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 97.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  648.15 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.19 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 96.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  648.37 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.10 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 93.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  648.59 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.06 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 92.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  648.80 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6230.02 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 91.2 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  649.02 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6229.98 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 89.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  649.24 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6229.89 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 87.3 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  649.46 Phase: final Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6229.85 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 85.9 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  649.52 Land: flare at 24 ft above the runway, sinking 2.44 m/s, 46.5 m/s, 21 m beyond the threshold, cross-track -0.0 m
+  649.67 Phase: flare Gamma: -3.00 Pitch 6.71 Alpha: 9.71 Drag: 6229.81 Load: 1.00 v_stall_1g 35.8 Speed_mps: 46.5 Alt_ft: 84.6 v_up -2.4 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  649.89 Phase: flare Gamma: -2.80 Pitch 8.07 Alpha: 10.87 Drag: 7020.89 Load: 1.10 v_stall_1g 35.8 Speed_mps: 46.4 Alt_ft: 82.2 v_up -2.1 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  650.11 Phase: flare Gamma: -2.61 Pitch 8.18 Alpha: 10.78 Drag: 6937.23 Load: 1.08 v_stall_1g 35.8 Speed_mps: 46.4 Alt_ft: 81.1 v_up -2.0 best_climb_speed 0.0 Throttle 0.2 Brake 0.0 Tick_interval 0.167
+  650.32 Phase: flare Gamma: -2.44 Pitch 8.27 Alpha: 10.70 Drag: 6857.48 Load: 1.07 v_stall_1g 35.8 Speed_mps: 46.3 Alt_ft: 80.1 v_up -1.8 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  650.54 Phase: flare Gamma: -2.15 Pitch 8.46 Alpha: 10.62 Drag: 6744.93 Load: 1.06 v_stall_1g 35.8 Speed_mps: 46.1 Alt_ft: 78.3 v_up -1.6 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  650.76 Phase: flare Gamma: -2.04 Pitch 8.57 Alpha: 10.61 Drag: 6707.66 Load: 1.05 v_stall_1g 35.8 Speed_mps: 46.0 Alt_ft: 77.4 v_up -1.6 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  650.97 Phase: flare Gamma: -1.94 Pitch 8.67 Alpha: 10.61 Drag: 6679.60 Load: 1.04 v_stall_1g 35.8 Speed_mps: 45.9 Alt_ft: 76.6 v_up -1.5 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  651.19 Phase: flare Gamma: -1.85 Pitch 8.79 Alpha: 10.63 Drag: 6658.85 Load: 1.04 v_stall_1g 35.8 Speed_mps: 45.7 Alt_ft: 75.8 v_up -1.4 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  651.41 Phase: flare Gamma: -1.69 Pitch 9.02 Alpha: 10.70 Drag: 6633.84 Load: 1.03 v_stall_1g 35.8 Speed_mps: 45.5 Alt_ft: 74.4 v_up -1.3 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  651.62 Phase: flare Gamma: -1.62 Pitch 9.14 Alpha: 10.75 Drag: 6627.67 Load: 1.03 v_stall_1g 35.8 Speed_mps: 45.3 Alt_ft: 73.7 v_up -1.2 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  651.84 Phase: flare Gamma: -1.55 Pitch 9.26 Alpha: 10.81 Drag: 6624.83 Load: 1.03 v_stall_1g 35.8 Speed_mps: 45.2 Alt_ft: 73.1 v_up -1.2 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  652.06 Phase: flare Gamma: -1.44 Pitch 9.51 Alpha: 10.95 Drag: 6627.39 Load: 1.02 v_stall_1g 35.8 Speed_mps: 44.8 Alt_ft: 71.9 v_up -1.1 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  652.27 Phase: flare Gamma: -1.38 Pitch 9.65 Alpha: 11.03 Drag: 6632.18 Load: 1.02 v_stall_1g 35.8 Speed_mps: 44.7 Alt_ft: 71.3 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  652.49 Phase: flare Gamma: -1.33 Pitch 9.78 Alpha: 11.11 Drag: 6639.03 Load: 1.02 v_stall_1g 35.8 Speed_mps: 44.5 Alt_ft: 70.8 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  652.71 Phase: flare Gamma: -1.25 Pitch 10.05 Alpha: 11.30 Drag: 6658.40 Load: 1.02 v_stall_1g 35.8 Speed_mps: 44.1 Alt_ft: 69.7 v_up -0.9 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  652.92 Phase: flare Gamma: -1.21 Pitch 10.19 Alpha: 11.40 Drag: 6670.77 Load: 1.02 v_stall_1g 35.8 Speed_mps: 43.9 Alt_ft: 69.2 v_up -0.9 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  653.14 Phase: flare Gamma: -1.17 Pitch 10.34 Alpha: 11.51 Drag: 6684.86 Load: 1.02 v_stall_1g 35.8 Speed_mps: 43.7 Alt_ft: 68.8 v_up -0.9 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  653.36 Phase: flare Gamma: -1.13 Pitch 10.04 Alpha: 11.18 Drag: 6405.44 Load: 0.98 v_stall_1g 35.8 Speed_mps: 43.5 Alt_ft: 68.3 v_up -0.9 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  653.58 Phase: flare Gamma: -1.21 Pitch 10.23 Alpha: 11.44 Drag: 6466.75 Load: 0.98 v_stall_1g 35.8 Speed_mps: 43.2 Alt_ft: 67.3 v_up -0.9 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  653.79 Phase: flare Gamma: -1.24 Pitch 10.37 Alpha: 11.61 Drag: 6521.80 Load: 0.99 v_stall_1g 35.8 Speed_mps: 43.0 Alt_ft: 66.7 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  654.01 Phase: flare Gamma: -1.27 Pitch 10.51 Alpha: 11.78 Drag: 6571.69 Load: 0.99 v_stall_1g 35.8 Speed_mps: 42.7 Alt_ft: 66.2 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  654.21 Phase: flare Gamma: -1.30 Pitch 10.80 Alpha: 12.10 Drag: 6659.29 Load: 0.99 v_stall_1g 35.8 Speed_mps: 42.3 Alt_ft: 65.2 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  654.43 Phase: flare Gamma: -1.32 Pitch 10.94 Alpha: 12.26 Drag: 6699.91 Load: 0.99 v_stall_1g 35.8 Speed_mps: 42.1 Alt_ft: 64.6 v_up -1.0 best_climb_speed 0.0 Throttle 0.1 Brake 0.0 Tick_interval 0.167
+  654.64 Phase: flare Gamma: -1.33 Pitch 11.10 Alpha: 12.43 Drag: 6739.96 Load: 1.00 v_stall_1g 35.8 Speed_mps: 41.9 Alt_ft: 64.1 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  654.86 Phase: flare Gamma: -1.34 Pitch 11.25 Alpha: 12.59 Drag: 6780.29 Load: 1.00 v_stall_1g 35.8 Speed_mps: 41.7 Alt_ft: 63.6 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  655.08 Phase: flare Gamma: -1.36 Pitch 11.59 Alpha: 12.95 Drag: 6864.23 Load: 1.00 v_stall_1g 35.8 Speed_mps: 41.2 Alt_ft: 62.5 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  655.29 Phase: flare Gamma: -1.37 Pitch 11.76 Alpha: 13.13 Drag: 6908.80 Load: 1.00 v_stall_1g 35.8 Speed_mps: 40.9 Alt_ft: 61.9 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  655.51 Phase: flare Gamma: -1.38 Pitch 11.95 Alpha: 13.32 Drag: 6955.63 Load: 1.00 v_stall_1g 35.8 Speed_mps: 40.7 Alt_ft: 61.4 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  655.73 Phase: flare Gamma: -1.39 Pitch 12.34 Alpha: 13.73 Drag: 7057.39 Load: 1.00 v_stall_1g 35.8 Speed_mps: 40.2 Alt_ft: 60.3 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  655.94 Phase: flare Gamma: -1.40 Pitch 12.55 Alpha: 13.95 Drag: 7112.95 Load: 1.00 v_stall_1g 35.8 Speed_mps: 39.9 Alt_ft: 59.8 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  656.14 Phase: flare Gamma: -1.41 Pitch 12.76 Alpha: 14.18 Drag: 7172.07 Load: 1.00 v_stall_1g 35.8 Speed_mps: 39.6 Alt_ft: 59.3 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  656.36 Phase: flare Gamma: -1.42 Pitch 12.99 Alpha: 14.41 Drag: 7235.06 Load: 1.00 v_stall_1g 35.8 Speed_mps: 39.4 Alt_ft: 58.7 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  656.58 Phase: flare Gamma: -1.44 Pitch 13.50 Alpha: 14.94 Drag: 7376.88 Load: 1.00 v_stall_1g 35.8 Speed_mps: 38.8 Alt_ft: 57.6 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  656.79 Phase: flare Gamma: -1.45 Pitch 13.76 Alpha: 15.22 Drag: 7455.02 Load: 1.00 v_stall_1g 35.8 Speed_mps: 38.5 Alt_ft: 57.1 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  657.01 Phase: flare Gamma: -1.46 Pitch 13.82 Alpha: 15.28 Drag: 7384.76 Load: 0.98 v_stall_1g 35.8 Speed_mps: 38.2 Alt_ft: 56.5 v_up -1.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  657.20 Land: touchdown 351 m beyond the threshold, +51 m from the aim point, cross-track +0.0 m, 37.9 m/s, sinking 0.00 m/s; braking
+  657.23 Phase: rollout Gamma: -1.58 Pitch 9.16 Alpha: 10.74 Drag: 4594.27 Load: 1.00 v_stall_1g 35.8 Speed_mps: 37.7 Alt_ft: 55.8 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  657.45 Phase: rollout Gamma: 0.00 Pitch 4.49 Alpha: 4.49 Drag: 2379.24 Load: 1.00 v_stall_1g 35.8 Speed_mps: 37.5 Alt_ft: 55.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  657.66 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1754.41 Load: 1.00 v_stall_1g 35.8 Speed_mps: 37.4 Alt_ft: 55.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  657.88 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1729.97 Load: 1.00 v_stall_1g 35.8 Speed_mps: 37.1 Alt_ft: 55.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  658.10 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1717.90 Load: 1.00 v_stall_1g 35.8 Speed_mps: 37.0 Alt_ft: 55.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  658.31 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1705.92 Load: 1.00 v_stall_1g 35.8 Speed_mps: 36.9 Alt_ft: 55.1 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  658.53 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1694.03 Load: 1.00 v_stall_1g 35.8 Speed_mps: 36.2 Alt_ft: 54.9 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  658.75 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1583.07 Load: 1.00 v_stall_1g 35.8 Speed_mps: 35.0 Alt_ft: 54.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  658.96 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1529.18 Load: 1.00 v_stall_1g 35.8 Speed_mps: 34.4 Alt_ft: 54.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  659.18 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1476.34 Load: 1.00 v_stall_1g 35.8 Speed_mps: 33.8 Alt_ft: 54.5 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  659.40 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1373.77 Load: 1.00 v_stall_1g 35.8 Speed_mps: 32.6 Alt_ft: 54.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  659.62 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1324.02 Load: 1.00 v_stall_1g 35.8 Speed_mps: 32.0 Alt_ft: 54.1 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  659.83 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1275.30 Load: 1.00 v_stall_1g 35.8 Speed_mps: 31.4 Alt_ft: 54.0 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  660.05 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1180.86 Load: 1.00 v_stall_1g 35.8 Speed_mps: 30.2 Alt_ft: 53.8 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  660.26 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1135.14 Load: 1.00 v_stall_1g 35.8 Speed_mps: 29.6 Alt_ft: 53.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  660.48 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1090.40 Load: 1.00 v_stall_1g 35.8 Speed_mps: 29.0 Alt_ft: 53.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  660.70 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1046.65 Load: 1.00 v_stall_1g 35.8 Speed_mps: 28.4 Alt_ft: 53.5 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  660.92 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 962.06 Load: 1.00 v_stall_1g 35.8 Speed_mps: 27.2 Alt_ft: 53.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  661.13 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 921.20 Load: 1.00 v_stall_1g 35.8 Speed_mps: 26.6 Alt_ft: 53.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  661.35 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 881.30 Load: 1.00 v_stall_1g 35.8 Speed_mps: 26.0 Alt_ft: 53.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  661.57 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 804.34 Load: 1.00 v_stall_1g 35.8 Speed_mps: 24.8 Alt_ft: 53.0 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  661.78 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 767.27 Load: 1.00 v_stall_1g 35.8 Speed_mps: 24.2 Alt_ft: 52.9 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  662.00 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 731.13 Load: 1.00 v_stall_1g 35.8 Speed_mps: 23.6 Alt_ft: 52.8 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  662.22 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 661.62 Load: 1.00 v_stall_1g 35.8 Speed_mps: 22.4 Alt_ft: 52.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  662.43 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 628.23 Load: 1.00 v_stall_1g 35.8 Speed_mps: 21.9 Alt_ft: 52.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  662.65 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 595.76 Load: 1.00 v_stall_1g 35.8 Speed_mps: 21.3 Alt_ft: 52.5 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  662.87 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 564.19 Load: 1.00 v_stall_1g 35.8 Speed_mps: 20.7 Alt_ft: 52.4 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  663.08 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 503.76 Load: 1.00 v_stall_1g 35.8 Speed_mps: 19.5 Alt_ft: 52.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  663.30 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 474.88 Load: 1.00 v_stall_1g 35.8 Speed_mps: 18.9 Alt_ft: 52.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  663.52 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 446.88 Load: 1.00 v_stall_1g 35.8 Speed_mps: 18.3 Alt_ft: 52.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  663.73 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 393.54 Load: 1.00 v_stall_1g 35.8 Speed_mps: 17.2 Alt_ft: 52.1 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  663.95 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 368.18 Load: 1.00 v_stall_1g 35.8 Speed_mps: 16.6 Alt_ft: 52.0 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  664.17 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 343.69 Load: 1.00 v_stall_1g 35.8 Speed_mps: 16.0 Alt_ft: 52.0 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  664.38 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 297.31 Load: 1.00 v_stall_1g 35.8 Speed_mps: 14.9 Alt_ft: 51.8 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  664.60 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 275.42 Load: 1.00 v_stall_1g 35.8 Speed_mps: 14.3 Alt_ft: 51.8 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  664.82 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 254.38 Load: 1.00 v_stall_1g 35.8 Speed_mps: 13.7 Alt_ft: 51.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  665.04 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 234.19 Load: 1.00 v_stall_1g 35.8 Speed_mps: 13.1 Alt_ft: 51.7 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  665.25 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 196.37 Load: 1.00 v_stall_1g 35.8 Speed_mps: 12.0 Alt_ft: 51.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  665.47 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 178.73 Load: 1.00 v_stall_1g 35.8 Speed_mps: 11.4 Alt_ft: 51.6 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  665.69 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 161.93 Load: 1.00 v_stall_1g 35.8 Speed_mps: 10.8 Alt_ft: 51.5 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  665.90 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 130.85 Load: 1.00 v_stall_1g 35.8 Speed_mps: 9.7 Alt_ft: 51.5 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  666.12 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 116.56 Load: 1.00 v_stall_1g 35.8 Speed_mps: 9.1 Alt_ft: 51.4 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  666.32 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 103.11 Load: 1.00 v_stall_1g 35.8 Speed_mps: 8.5 Alt_ft: 51.4 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  666.54 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 90.49 Load: 1.00 v_stall_1g 35.8 Speed_mps: 7.9 Alt_ft: 51.4 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.175
+  666.75 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 67.21 Load: 1.00 v_stall_1g 35.8 Speed_mps: 6.8 Alt_ft: 51.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  666.97 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 57.12 Load: 1.00 v_stall_1g 35.8 Speed_mps: 6.2 Alt_ft: 51.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  667.19 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 47.85 Load: 1.00 v_stall_1g 35.8 Speed_mps: 5.6 Alt_ft: 51.3 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  667.40 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 31.78 Load: 1.00 v_stall_1g 35.8 Speed_mps: 4.5 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  667.62 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 24.98 Load: 1.00 v_stall_1g 35.8 Speed_mps: 3.9 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  667.84 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 18.99 Load: 1.00 v_stall_1g 35.8 Speed_mps: 3.3 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  668.05 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 9.49 Load: 1.00 v_stall_1g 35.8 Speed_mps: 2.2 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  668.27 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 5.96 Load: 1.00 v_stall_1g 35.8 Speed_mps: 1.6 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  668.49 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 3.25 Load: 1.00 v_stall_1g 35.8 Speed_mps: 1.0 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  668.71 Phase: rollout Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 1.35 Load: 1.00 v_stall_1g 35.8 Speed_mps: 0.5 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  668.87 Land: stopped after a roll of 231 m in 11.7 s, 582 m beyond the threshold, 2259 m of runway left
+  668.92 Phase:  Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 0.00 Load: 1.00 v_stall_1g 35.9 Speed_mps: 0.0 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167
+  669.14 Phase:  Gamma: 0.00 Pitch 0.00 Alpha: -0.00 Drag: 0.00 Load: 1.00 v_stall_1g 36.0 Speed_mps: 0.0 Alt_ft: 51.2 v_up 0.0 best_climb_speed 0.0 Throttle 0.0 Brake 0.0 Tick_interval 0.167

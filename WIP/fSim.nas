@@ -28,6 +28,8 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.11.3 Ju 87 model_ground_offset_ft 2.0 m. Clemenceau deck height and aim point from the scenario file: deck 14.27 m, aim on the wires position,
+#CLAUDE+          59.91 m aft and 3.13 m to port.
 #CLAUDE+   0.11.2 optional profile keys aspect_ratio and oswald_e: K_IND = 1 / (pi x AR x e) when both are set, otherwise 0.09 as before; the profile line
 #CLAUDE+          prints K. Seafire F Mk III: 331 mph at sea level and 1,520 hp at +18 lb, the figures of Rob's power balance, AR 5.61, e 0.84: C_D0 0.0220.
 #CLAUDE+   0.11.1 landing phase 0 refuses an approach started faster than LAND_MAX_ENTRY_VREF x Vref, 1.6, and prints that maximum; the aircraft stays in
@@ -195,7 +197,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.11.2";
+var FSIM_VERSION = "0.11.3";
 # Explicitly define fS
 var fS = {
     version: FSIM_VERSION,
@@ -3427,7 +3429,14 @@ var CARRIER_RAMP_FT     = 1.0;     # ft   reaching the deck more than this below
 #CLAUDE+ y 29.5 m to port, turned 8 deg, so angle_deg 8 and aim_fwd_m -25.9. aim_right_m, aim_along_m, length_m, half_width_m and wires_m are
 #CLAUDE+ estimates, to be measured in Blender: the real angled deck is about 165 m long with 4 wires.
 var CARRIERS = {
-    clemenceau: { name: "Clemenceau", deck_m: 14.7, angle_deg: 8.0, aim_fwd_m: -25.9, aim_right_m: -17.0, aim_along_m: 95.0,
+#CLAUDE-    clemenceau: { name: "Clemenceau", deck_m: 14.7, angle_deg: 8.0, aim_fwd_m: -25.9, aim_right_m: -17.0, aim_along_m: 95.0,
+#CLAUDE-                  length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0] },
+    #CLAUDE~ 0.11.3: from the scenario file clemenceau_demo.xml. Its parking positions put the deck surface at z 14.27 m; 14.7 is the lens height.
+    #CLAUDE+ Its position named wires, x 59.91 m aft, y -3.13 m, heading -8, is taken as the middle of the wires and so the aim point: the old aim abeam
+    #CLAUDE+ the lens was 34 m forward of it, and 17 m to port where an 8 deg centreline through the wires is at 7.9 m. In FlightGear the Ju 87 stopped
+    #CLAUDE+ near the end of the deck with a wheel off its left edge, as these errors predict. aim_along_m 60.7 keeps the start of the landing area 120 m
+    #CLAUDE+ aft of the origin; length, half width and wire spacing are still estimates. Harness, Ju 87 at 10 kt: stop 39 m before the end instead of 4.
+    clemenceau: { name: "Clemenceau", deck_m: 14.27, angle_deg: 8.0, aim_fwd_m: -59.91, aim_right_m: -3.13, aim_along_m: 60.7,
                   length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0] },
 };
 
@@ -4153,7 +4162,8 @@ elsif (modelName == "/ju87") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        model_ground_offset_ft: 2.0 * 3.3,   #CLAUDE~ 0.11.3: ft, Rob: 2.0 m, the model origin above the wheels, from the Clemenceau landing
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key

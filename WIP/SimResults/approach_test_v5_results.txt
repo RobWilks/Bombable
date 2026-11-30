@@ -1,0 +1,62 @@
+   69.56  Approach phase 0: gate 500 m from the reference on course 180, 4951 m to go, cross-track -0 m, height error +0 ft, speed 91 m/s; reachable (needs 13 s, 61 s available)
+   69.56  TEST ===== v5: the reference turns 25 deg 25 s into the approach =====
+   69.56  Starting approach for /ju87 manoeuvre options ...
+   69.56  { gate_dh_ft: 300, ref: '/sim/fsim-test/ref', gate_m: 500, ga_margin_ft: 1000, course_deg: 0, course_rel: 1 }
+   69.56  Dumping aircraft performance parameters ...
+   69.56  { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+   69.56  Monitoring flight parameters ...
+   72.68  Approach established (phase 2): 4941 m to the gate, cross-track -0 m, height +0 ft
+   82.16  Approach track: 4537 m to the gate, cross-track -0 m (funnel 263), height -0 ft (funnel 470), 91 m/s
+   84.74  Approach track: 4122 m to the gate, cross-track -0 m (funnel 241), height -0 ft (funnel 434), 91 m/s
+   87.25  Approach track: 3716 m to the gate, cross-track -0 m (funnel 220), height -0 ft (funnel 399), 91 m/s
+   89.83  Approach track: 3301 m to the gate, cross-track -0 m (funnel 198), height -0 ft (funnel 364), 91 m/s
+   92.11  TEST reference turned by +25 deg
+   92.42  Approach track: 2570 m to the gate, cross-track +1428 m (funnel 160), height -0 ft (funnel 301), 91 m/s
+   92.67  Approach ABORT in phase track after 26.2 s: left the funnel (cross-track +1408 m of 158, height -0 ft of 298)
+   92.67  Approach go-around: full power, climb to 2074 ft on course 205
+  109.30  Approach go-around complete at 1838 ft: back to cruise
+  110.10  TEST RESULT abort [left the funnel (cross-track +1408 m of 158, height -0 ft of 298)] after 26 s (phase track): cross-track +1407.6 m, height -0 ft, speed -0.0 m/s, heading +12.7 deg; now cruise, 1876 ft
+
+  
+  
+  137.97  Approach phase 0: gate 500 m from the reference on course 205, 4522 m to go, cross-track +0 m, height error +0 ft, speed 84 m/s; reachable (needs 13 s, 62 s available)
+  137.97  TEST ===== v5: the reference turns 25 deg 25 s into the approach =====
+  137.97  Starting approach for /ju87 manoeuvre options ...
+  137.97  { gate_dh_ft: 300, ref: '/sim/fsim-test/ref', gate_m: 500, ga_margin_ft: 1000, course_deg: 0, course_rel: 1 }
+  137.97  Dumping aircraft performance parameters ...
+  137.97  { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  137.97  Monitoring flight parameters ...
+  138.00  Approach established (phase 2): 4517 m to the gate, cross-track +0 m, height +0 ft
+  140.50  Approach track: 4148 m to the gate, cross-track +0 m (funnel 242), height +0 ft (funnel 436), 84 m/s
+  143.09  Approach track: 3770 m to the gate, cross-track -0 m (funnel 223), height +0 ft (funnel 404), 84 m/s
+  145.68  Approach track: 3387 m to the gate, cross-track -0 m (funnel 203), height +0 ft (funnel 371), 84 m/s
+  148.18  Approach track: 3020 m to the gate, cross-track -0 m (funnel 183), height +0 ft (funnel 339), 84 m/s
+  150.48  TEST reference turned by +25 deg
+  150.76  Approach track: 2349 m to the gate, cross-track +1325 m (funnel 148), height -0 ft (funnel 282), 84 m/s
+  150.97  Approach ABORT in phase track after 26.1 s: left the funnel (cross-track +1310 m of 147, height -0 ft of 280)
+  150.97  Approach go-around: full power, climb to 3074 ft on course 230
+  167.53  Approach go-around complete at 2836 ft: back to cruise
+  168.41  TEST RESULT abort [left the funnel (cross-track +1310 m of 147, height -0 ft of 280)] after 26 s (phase track): cross-track +1310.2 m, height -0 ft, speed -0.0 m/s, heading +12.6 deg; now cruise, 2878 ft
+  194.85  fSim: Target Update -> Hdg: 0.0° | Alt: 2500.0 ft | Thr: 0.95
+  194.85  fSim: Current State -> Hdg: 230.0 (Tgt: 0.0) | Spd: 156.4 kts | Alt: 3073.5 ft (Tgt: 2500.0) | Thr: 0.95
+  248.90  fSim: Target Update -> Hdg: 200.0° | Alt: 2500.0 ft | Thr: 0.95
+  248.90  fSim: Current State -> Hdg: 360.0 (Tgt: 200.0) | Spd: 205.3 kts | Alt: 2500.0 ft (Tgt: 2500.0) | Thr: 0.95
+
+  355.24  Approach phase 0: gate 500 m from the reference on course 179, 5812 m to go, cross-track +0 m, height error +0 ft, speed 105 m/s; reachable (needs 13 s, 61 s available)
+  355.24  TEST ===== v5: the reference turns 25 deg 25 s into the approach =====
+  355.24  Starting approach for /ju87 manoeuvre options ...
+  355.24  { gate_dh_ft: 300, ref: '/sim/fsim-test/ref', gate_m: 500, ga_margin_ft: 1000, course_deg: 0, course_rel: 1 }
+  355.24  Dumping aircraft performance parameters ...
+  355.24  { climb_rate: 1450, loop_n_bottom: null, max_speed_mps: 108.2999999999999, max_thrust_N: 5200, mass_kg: 4320, max_bank_angle: 180, max_rpm: 2400, max_roll_rate_aero: 75, max_roll_rate: 75, loop_entry_speed_mps: null, max_pitch_angle: 180, max_pitch_rate_aero: 22, descent_rate: 5500, wing_area_m2: 31.89999999999999, n_max_neg: 3, terminal_speed_mps: 159.6999999999999, max_pitch_rate: 18, loop_min_top_ratio: 0.5, thrust_speed_exp: 0.85, n_max_pos: 7 }
+  355.24  Monitoring flight parameters ...
+  355.25  Approach established (phase 2): 5810 m to the gate, cross-track -0 m, height +0 ft
+  357.67  Approach track: 5349 m to the gate, cross-track -0 m (funnel 305), height -0 ft (funnel 540), 105 m/s
+  360.26  Approach track: 4855 m to the gate, cross-track +0 m (funnel 279), height -0 ft (funnel 497), 105 m/s
+  362.84  Approach track: 4366 m to the gate, cross-track +0 m (funnel 254), height -0 ft (funnel 455), 105 m/s
+  365.35  Approach track: 3888 m to the gate, cross-track +0 m (funnel 229), height -0 ft (funnel 414), 105 m/s
+  367.75  TEST reference turned by +25 deg
+  367.93  Approach track: 3035 m to the gate, cross-track +1645 m (funnel 184), height -0 ft (funnel 341), 105 m/s
+  368.26  Approach ABORT in phase track after 26.2 s: left the funnel (cross-track +1614 m of 181, height -0 ft of 336)
+  368.26  Approach go-around: full power, climb to 3501 ft on course 204
+  384.91  Approach go-around complete at 3263 ft: back to cruise
+  385.71  TEST RESULT abort [left the funnel (cross-track +1614 m of 181, height -0 ft of 336)] after 26 s (phase track): cross-track +1613.7 m, height -0 ft, speed -0.0 m/s, heading +13.4 deg; now cruise, 3302 ft

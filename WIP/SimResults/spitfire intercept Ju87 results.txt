@@ -1,0 +1,12 @@
+  532.15 Approach track: 6688 m to the gate, cross-track +0 m (funnel 376), height -0 ft (funnel 655), 158 m/s
+  537.34 Approach track: 6337 m to the gate, cross-track +1 m (funnel 357), height -0 ft (funnel 624), 158 m/s
+  542.34 Approach track: 5995 m to the gate, cross-track +0 m (funnel 339), height -0 ft (funnel 595), 158 m/s
+  547.52 Approach track: 5643 m to the gate, cross-track +0 m (funnel 321), height -25 ft (funnel 565), 158 m/s
+  552.57 Approach track: 5299 m to the gate, cross-track -0 m (funnel 303), height -85 ft (funnel 535), 158 m/s
+  557.74 Approach track: 4950 m to the gate, cross-track +0 m (funnel 284), height -113 ft (funnel 505), 157 m/s
+  562.78 Approach track: 4612 m to the gate, cross-track +0 m (funnel 267), height -122 ft (funnel 476), 156 m/s
+  567.95 Approach track: 4268 m to the gate, cross-track +43 m (funnel 249), height -122 ft (funnel 447), 156 m/s
+  571.95 Approach ABORT in phase track after 161.7 s: left the funnel (cross-track +282 m of 234, height -118 ft of 423)
+  571.95 Approach go-around: full power, climb to 7351 ft on course 94
+  577.96 Approach go-around complete at 6596 ft: back to cruise
+  579.59 TEST RESULT abort [left the funnel (cross-track +282 m of 234, height -118 ft of 423)] after 162 s (phase track): cross-track +282.3 m, height -118 ft, speed -2.2 m/s, heading +0.8 deg; now cruise, 6720 ft
