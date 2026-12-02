@@ -1,0 +1,11 @@
+Model Information:
+* title:	HMS Ark Royal
+* source:	https://sketchfab.com/3d-models/hms-ark-royal-4cafae3df70a43c1a628f559da45cd8d
+* author:	OUTPISTON (https://sketchfab.com/outpiston)
+
+Model License:
+* license type:	CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions must have the same license.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "HMS Ark Royal" (https://sketchfab.com/3d-models/hms-ark-royal-4cafae3df70a43c1a628f559da45cd8d) by OUTPISTON (https://sketchfab.com/outpiston) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)

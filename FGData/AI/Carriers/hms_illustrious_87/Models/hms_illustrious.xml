@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+
+<PropertyList>
+
+	<path>hms_illustrious.ac</path>
+
+		<!-- Ship roll offset (rotation about X axis) -->
+	<animation>
+		<type>rotate</type>
+		<property>orientation/model/roll-deg</property>
+		<factor>1.0</factor>
+		<center>
+		<x-m>0.0</x-m>
+		<y-m>0.0</y-m>
+		<z-m>0.0</z-m>
+		</center>
+		<axis>
+		<x>1.0</x>
+		<y>0.0</y>
+		<z>0.0</z>
+		</axis>
+	</animation>
+	
+	<!-- Ship pitch offset (rotation about Y axis) -->
+	<animation>
+		<type>rotate</type>
+		<property>orientation/model/pitch-deg</property>
+		<factor>1.0</factor>
+		<center>
+		<x-m>0.0</x-m>
+		<y-m>0.0</y-m>
+		<z-m>0.0</z-m>
+		</center>
+		<axis>
+		<x>0.0</x>
+		<y>1.0</y>
+		<z>0.0</z>
+		</axis>
+	</animation>
+
+	<!-- Ship heave (translation along Z axis) -->
+	<animation>
+		<type>translate</type>
+		<property>sea/heave</property>
+		<factor>1.0</factor>
+		<axis>
+		<x>0.0</x>
+		<y>0.0</y>
+		<z>1.0</z>
+		</axis>
+	</animation>
+
+</PropertyList>

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<PropertyList>
+
+  <!-- Pitching and rolling carrier assembly -->
+  <model>
+    <name>Ship</name>
+    <path>Models/Geometry/Clemenceau/Clemenceau_ship.xml</path>
+    <offsets>
+      <x-m>0</x-m>
+      <y-m>0</y-m>
+      <z-m>0</z-m>
+    </offsets>
+  </model>
+
+  <!-- Wake kept level on the water plane -->
+  <model>
+    <name>Wakes</name>
+    <path>Models/Geometry/Clemenceau/Models/Sillage.xml</path>
+    <offsets>
+      <x-m>0</x-m>
+      <y-m>0</y-m>
+      <z-m>0</z-m>
+      <heading-deg>0</heading-deg>
+    </offsets>
+  </model>
+
+</PropertyList>

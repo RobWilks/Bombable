@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <scenario>
+    <name>HMS Illustrious WW2 Royal Navy aircraft carrier near Marseille</name>
+    <description>This scenario spawns the HMS Illustrious aircraft carrier in the Mediterranean off Marseille. For integration with fSim.nas</description>
+    <entry>
+      <search-order>PREFER_AI</search-order>
+      <type>carrier</type>
+      <callsign>Illustrious</callsign>
+      <name>Illustrious</name>
+      <model type="string">Carriers/hms_illustrious_87/Models/hms_illustrious.xml</model>
+      <latitude type="double">43.326660</latitude>
+      <longitude type="double">5.202022</longitude>
+      <altitude>-1</altitude>
+      <speed>10.0</speed>
+      <heading type="double">180</heading>
+    </entry>
+  </scenario>
+</PropertyList>

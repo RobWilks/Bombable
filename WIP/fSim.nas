@@ -28,6 +28,47 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.17.3 the curve's join: an aircraft ahead of the ship flying roughly the reverse course joins the downwind leg directly, instead of
+#CLAUDE+          flying astern and back over the ship on the run-in. Rob's start: 16 km south of Illustrious, heading 0, init values from his 0.17.2.
+#CLAUDE+   0.17.2 the curve's join: from astern the aircraft flies a run-in along the landing course over the ship, clean at 1.4 times the approach
+#CLAUDE+          speed, and breaks left onto the downwind leg; it follows the path only where it is flying along it, never against it, and holds the
+#CLAUDE+          downwind height until it does. Illustrious: the aim point on the middle wire, x 31.7481, and the wires from Rob's figures.
+#CLAUDE+   0.17.1 the carrier profiles' coordinates spelt out: a table of the axes before the entries and the model axis in each key's comment.
+#CLAUDE+   0.17.0 aircraft switch by reload, fSim.switch_aircraft(name), in cruise, in the air or on the ground. fSim_shutdown stops every fSim timer,
+#CLAUDE+          removes its listeners, its aircraft model and its property tree; fSim.nas is then loaded again into the same namespace with the new
+#CLAUDE+          modelName from /fsim/switch, and the new aircraft starts where the old one was, in cruise. fsim_timer and fsim_listen keep the lists
+#CLAUDE+          that make the shutdown complete; fSim.reload() reloads with the same aircraft. Illustrious measured by Rob in Blender.
+#CLAUDE+   0.16.0 carrier profiles chosen like the aircraft profiles: carrierName picks one entry of an if/elsif chain after the aircraft profiles,
+#CLAUDE+          carrier_profile, which is entered in CARRIERS under that name; landings default to it. FlightGear loads the carrier model from its
+#CLAUDE+          scenario, so the profile only describes it. New entry illustrious: HMS Illustrious, an axial deck with five wires and no barrier, so
+#CLAUDE+          angle_deg 0 and a missed wire is a bolter; her published dimensions; the deck positions are estimates until read off the model.
+#CLAUDE+   0.15.0 the curved carrier approach, manoeuvre "curve", as Royal Navy pilots flew the Seafire and the Corsair, whose long noses hid the deck
+#CLAUDE+          on a straight final: a downwind leg along the port side of the ship, a continuous descending left turn onto the landing course, and
+#CLAUDE+          a short straight final, CURVE_FINAL_M, where the land manoeuvre takes over for the touchdown and the wires. The path is fixed to the
+#CLAUDE+          moving deck and flown by pursuit of a point CURVE_LOOK_S ahead on it, with the wind and the deck's motion through the air cancelled as
+#CLAUDE+          in the line-up. The straight line-up stays for the landing manoeuvre. fSim.test_curved_carrier_landing(opts) places the aircraft on
+#CLAUDE+          the downwind leg and flies it.
+#CLAUDE+   0.14.1 an aircraft on the deck moves with it. Rob saw a landed aircraft stay still while the deck heaved under it: the deck was followed
+#CLAUDE+          only while the land manoeuvre ran. Cruise on the ground now follows a deck it stands on, carrier_follow_deck, every tick. The whole
+#CLAUDE+          flight deck counts, from new CARRIERS keys deck_aft_m and deck_fwd_m, the ends of the deck from the model origin, with
+#CLAUDE+          deck_half_width_m and deck_right_m, not only the landing area; the touchdown check still needs the landing area. On the deck the
+#CLAUDE+          aircraft takes the deck's pitch and roll along and across its heading, deck_attitude. CARRIERS entries one key to a line.
+#CLAUDE+   0.14.0 the sea. A fully developed Pierson-Moskowitz sea from fSim's mean wind at 19.5 m over the sea, Rob's choice, as a fixed set of
+#CLAUDE+          wave components with seeded phases, spread about the wind direction. Each carrier's heave, pitch and roll follow from the waves
+#CLAUDE+          averaged over its waterline length and beam, roll through a resonance at its roll period, at the encounter frequency of its speed and
+#CLAUDE+          heading. fSim writes them to the scenario carrier's orientation/model/roll-deg, pitch-deg and sea/heave, roll with the model's sign,
+#CLAUDE+          the opposite of the aviation sign (Rob's check); and the landing uses the same motion: the deck height under the wheels and its
+#CLAUDE+          vertical speed for the touchdown sink. The glide path stays on the mean deck, as the optical landing aid is stabilised.
+#CLAUDE+          fSim.set_sea(kt, from_deg) sets the sea's wind, nil follows fSim's wind; fSim.sea_info() prints the sea and the ship motion.
+#CLAUDE+   0.13.1 the turbulence levels follow FlightGear's weather dialog, which writes none 0, light 0.1, moderate 0.2 and severe 0.5 for
+#CLAUDE+          each layer (Rob's check): TURB_LEVELS now maps 0.1 light, 0.2 moderate, 0.5 severe, linear between, severe above 0.5. Was 0.25,
+#CLAUDE+          0.5 and 1.0. The line-up and final funnels widen with the turbulence, turb_funnel_extra: by W20 of its level in ft of height
+#CLAUDE+          and a third of that in m across, 30 ft and 10 m in moderate turbulence, as stabilised-approach limits allow more in turbulence.
+#CLAUDE+   0.13.0 turbulence. Dryden turbulence as MIL-F-8785C gives it and JSBSim's Milspec model applies it: gusts along, across and up through
+#CLAUDE+          the flight path and a roll gust, added to the steady wind in the physics only; the line-up and landing laws plan with the steady
+#CLAUDE+          wind. Strength from FlightGear's turbulence magnitude, 0 to 1: its presets override, else its weather layers; fSim.set_turbulence(m)
+#CLAUDE+          sets it, nil to follow FlightGear again. 0.25 is light, 0.5 moderate, 1.0 severe. A fixed seed, TURB_SEED, restarted with each
+#CLAUDE+          manoeuvre start from series_reset_state, makes the gusts the same run to run. fSim.gust(opts) adds one 1-cosine gust.
 #CLAUDE+   0.12.7 Rob's test of the 0.12.5 listeners: a runtime 2 listener on /environment/config/presets fired when the weather dialog added
 #CLAUDE+          entries, but not when the override value itself was turned off. Value changes below a listener do not reach it in this
 #CLAUDE+          FlightGear. Listeners now sit on the three preset values themselves, wind-override, wind-from-north-fps and wind-from-east-fps; the
@@ -245,7 +286,15 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.12.7";
+var FSIM_VERSION = "0.17.3";
+#CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
+var FSIM_FILE = caller(0)[2];
+var FSIM_NAMESPACE = "fSim";
+#CLAUDE+ 0.17.0: every timer and listener fSim makes, so fSim_shutdown can stop them all before a reload
+var FSIM_TIMERS = [];
+var FSIM_LISTENERS = [];
+var fsim_timer = func(interval, fn) { var t = maketimer(interval, fn);  append(FSIM_TIMERS, t);  return t; };
+var fsim_listen = func(node, fn, init = 0, type = 1) { var id = setlistener(node, fn, init, type);  append(FSIM_LISTENERS, id);  return id; };
 # Explicitly define fS
 var fS = {
     version: FSIM_VERSION,
@@ -464,6 +513,7 @@ var update_roll_target = func(self, dt) {
 
     var K_HDG         = 0.3;   # 1/s, heading-error gain
     var MAX_TURN_RATE = self.perf["max_turn_rate_dps"] or 3.0;   # deg/s (standard rate)   #CLAUDE~ 0.7.3: optional perf key, default unchanged
+    if (self["turn_rate_max_dps"] != nil) MAX_TURN_RATE = self.turn_rate_max_dps;   #CLAUDE+ 0.15.0: set by a manoeuvre that turns harder, the curved approach
 
     var rate_cmd = diff * K_HDG;
     if (rate_cmd >  MAX_TURN_RATE) rate_cmd =  MAX_TURN_RATE;
@@ -722,8 +772,11 @@ var update_pitch_target = func(self, dt, v_ref = nil) {
 
 var update_orientation = func(self, dt) {
     if (self["on_ground"]) {                          #CLAUDE+ 0.8.0: on the ground the wings stay level and the nose does not go below the ground attitude, pitch 0
-        self.tgt_roll  = 0.0;
-        self.tgt_pitch = math.max(self.tgt_pitch, 0.0);
+#CLAUDE-        self.tgt_roll  = 0.0;
+#CLAUDE-        self.tgt_pitch = math.max(self.tgt_pitch, 0.0);
+        #CLAUDE~ 0.14.1: the ground attitude is the deck's on a moving carrier deck, 0 on land
+        self.tgt_roll  = self["deck_roll"] or 0.0;
+        self.tgt_pitch = math.max(self.tgt_pitch, self["deck_pitch"] or 0.0);
     }
     if (self.aerobatic) {
         var pr = (!contains(self.perf, "max_pitch_rate_aero")) ? 30.0 : self.perf.max_pitch_rate_aero;
@@ -783,6 +836,9 @@ var wind_report = func {
         t ~= sprintf("%s%.0f ft %03.0f/%.1f", (t == "") ? "" : ", ", h, (kt > 0.0) ? wrap360(math.atan2(-w.e, -w.n) * R2D) : 0.0, kt);
     }
     print(sprintf("fSim wind: %s, %s; over the sea: %s kt", WIND.mode, WIND.src, t));
+    var tt = "";   #CLAUDE+ 0.13.0: the turbulence magnitude at the same heights
+    foreach (var h; [20.0, 500.0, 1000.0, 3000.0, 6000.0]) tt ~= sprintf("%s%.0f ft %.2f", (tt == "") ? "" : ", ", h, turb_magnitude(h, h));
+    print("fSim turbulence magnitude over the sea: " ~ tt);
 };
 
 #CLAUDE+ Sets the wind: from_deg, the direction it blows from, true; kt, its speed. Returns the WIND hash.
@@ -809,9 +865,11 @@ var wind_read_layers = func(path, first_from = nil) {
         var el = e.getValue("elevation-ft");
         if (el != nil and (el > 0.1 or i == 0)) {
             var d = e.getValue("wind-from-heading-deg");  var k = e.getValue("wind-speed-kt");
+            var tb = e.getValue("turbulence/magnitude-norm");   #CLAUDE+ 0.13.0: the layer's turbulence magnitude, the 4th value
             if (d == nil) d = (prev == nil) ? 0.0 : prev[1];
             if (k == nil) k = (prev == nil) ? 0.0 : prev[2];
-            prev = [el, d, k];
+            if (tb == nil) tb = (prev == nil or size(prev) < 4) ? 0.0 : prev[3];
+            prev = [el, d, k, tb];
             append(out, prev);
         }
         i += 1;
@@ -833,6 +891,11 @@ var wind_from_fg = func {
     #CLAUDE+ 0.12.7: the settings read here become the check's reference, so the check reports only changes made after this read
     wind_fg_sig = wind_fg_signature();
     var pre = "/environment/config/presets/";
+    #CLAUDE+ 0.13.0: the layers are read for the turbulence before the --wind override can return: FlightGear overrides wind and turbulence separately
+    TURB.boundary = wind_read_layers("/environment/config/boundary");
+    TURB.aloft    = wind_read_layers("/environment/config/aloft", (size(TURB.boundary) > 0) ? TURB.boundary[-1] : nil);
+    var tr0 = getprop("/environment/config/boundary-transition-ft");
+    TURB.transition_ft = (tr0 != nil and tr0 > 0.0) ? tr0 : WIND_FG_TRANSITION_FT;
     var n = getprop(pre ~ "wind-from-north-fps");  var e = getprop(pre ~ "wind-from-east-fps");
     if (getprop(pre ~ "wind-override") and n != nil and e != nil) {
         #CLAUDE+ the components are the wind blowing from the north and from the east, ft/s; Rob checked with --wind=60@30
@@ -865,20 +928,22 @@ var wind_from_fg = func {
 #CLAUDE+ entries either side. Returns [from_deg, kt].
 var wind_interp_layers = func(t, alt_ft) {
     var n = size(t);
-    if (n == 0) return [0.0, 0.0];
-    if (n == 1 or t[0][0] >= alt_ft) return [t[0][1], t[0][2]];
-    if (t[n - 1][0] <= alt_ft) return [t[n - 1][1], t[n - 1][2]];
+    #CLAUDE~ 0.13.0: returns [from_deg, kt, turbulence magnitude]
+    if (n == 0) return [0.0, 0.0, 0.0];
+    if (n == 1 or t[0][0] >= alt_ft) return [t[0][1], t[0][2], t[0][3]];
+    if (t[n - 1][0] <= alt_ft) return [t[n - 1][1], t[n - 1][2], t[n - 1][3]];
     var i = 1;
     while (i < n and t[i][0] <= alt_ft) i += 1;
     var f = (alt_ft - t[i - 1][0]) / (t[i][0] - t[i - 1][0]);
-    return wind_blend([t[i - 1][1], t[i - 1][2]], [t[i][1], t[i][2]], f);
+    return wind_blend([t[i - 1][1], t[i - 1][2], t[i - 1][3]], [t[i][1], t[i][2], t[i][3]], f);
 };
 
 #CLAUDE+ 0.12.4: FGEnvironment::interpolate for the wind: heading the short way round, as do_interp_deg, and speed, each linear in f
 var wind_blend = func(a, b, f) {
     var ha = math.mod(a[0], 360.0);  var hb = math.mod(b[0], 360.0);
     if (math.abs(hb - ha) > 180.0) { if (ha < hb) ha += 360.0; else hb += 360.0; }
-    return [math.mod(ha + (hb - ha) * f, 360.0), a[1] + (b[1] - a[1]) * f];
+    #CLAUDE~ 0.13.0: a 3rd value, the turbulence magnitude, is blended like the speed
+    return [math.mod(ha + (hb - ha) * f, 360.0), a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 };
 
 #CLAUDE+ 0.12.4: the wind from FlightGear's layers at agl_ft above the ground and alt_ft above sea level, as LayerInterpolateController::update.
@@ -937,7 +1002,7 @@ var wind_compare = func {
 #CLAUDE+ 0.12.5: reads FlightGear's wind again after its settings change, WIND_FG_SETTLE_S after the last change: the weather dialog writes many values
 #CLAUDE+ at once. Only while the wind comes from FlightGear or none was found, not once set_wind has been called.
 var WIND_FG_SETTLE_S = 1.0;   # s    wait after the last change to FlightGear's wind settings before reading them
-var wind_fg_timer = maketimer(WIND_FG_SETTLE_S, func {
+var wind_fg_timer = fsim_timer(WIND_FG_SETTLE_S, func {   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
     if (!WIND["auto"]) return;
     print("fSim wind: FlightGear's wind settings changed; reading them again");
     wind_from_fg();
@@ -949,10 +1014,11 @@ var wind_fg_changed = func(n = nil) { wind_fg_events += 1;  if (WIND["auto"]) wi
 #CLAUDE~ 0.12.7: listeners on the preset values themselves; in FlightGear a value changed below a runtime 2 listener did not reach it. The layer
 #CLAUDE+ tables keep runtime 2 listeners, which hear entries being added; changes to their values are found by the check below.
 foreach (var p; ["/environment/config/presets/wind-override", "/environment/config/presets/wind-from-north-fps",
-                 "/environment/config/presets/wind-from-east-fps"])
-    setlistener(p, wind_fg_changed, 0, 0);
+                 "/environment/config/presets/wind-from-east-fps",
+                 "/environment/config/presets/turbulence-magnitude-norm-override", "/environment/config/presets/turbulence-magnitude-norm"])   #CLAUDE~ 0.13.0: and turbulence
+    fsim_listen(p, wind_fg_changed, 0, 0);   #CLAUDE~ 0.17.0: fsim_listen, was setlistener
 foreach (var p; ["/environment/config/boundary", "/environment/config/aloft"])
-    setlistener(p, wind_fg_changed, 0, 2);
+    fsim_listen(p, wind_fg_changed, 0, 2);   #CLAUDE~ 0.17.0: fsim_listen, was setlistener
 
 #CLAUDE+ 0.12.6: FlightGear's wind settings as one string: the --wind override and its components, then each boundary and aloft entry. The poll below
 #CLAUDE+ reads it every WIND_FG_POLL_S and reads FlightGear's wind again when it changes, so a change is followed even if no listener fires.
@@ -965,15 +1031,16 @@ var wind_fg_signature = func {
         var node = props.globals.getNode("/environment/config/" ~ t);
         if (node == nil) continue;
         foreach (var e; node.getChildren("entry"))
-            sg ~= sprintf(" %s%.0f/%.1f/%.1f", substr(t, 0, 1), e.getValue("elevation-ft") or -1.0,
-                          e.getValue("wind-from-heading-deg") or 0.0, e.getValue("wind-speed-kt") or 0.0);
+            sg ~= sprintf(" %s%.0f/%.1f/%.1f/%.2f", substr(t, 0, 1), e.getValue("elevation-ft") or -1.0,   #CLAUDE~ 0.13.0: and turbulence
+                          e.getValue("wind-from-heading-deg") or 0.0, e.getValue("wind-speed-kt") or 0.0, e.getValue("turbulence/magnitude-norm") or 0.0);
     }
     var tr = getprop("/environment/config/boundary-transition-ft");
     if (tr != nil) sg ~= sprintf(" t%.0f", tr);
+    sg ~= sprintf(" T%d/%.2f", getprop(pre ~ "turbulence-magnitude-norm-override") ? 1 : 0, getprop(pre ~ "turbulence-magnitude-norm") or 0.0);   #CLAUDE+ 0.13.0
     return sg;
 };
 var wind_fg_sig = "";
-var wind_fg_poll = maketimer(WIND_FG_POLL_S, func {
+var wind_fg_poll = fsim_timer(WIND_FG_POLL_S, func {   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
     var sg = wind_fg_signature();
     if (sg == wind_fg_sig) return;
     var first = (wind_fg_sig == "");
@@ -1028,6 +1095,159 @@ var wind_height_ft = func(self) {
 #CLAUDE~ 0.12.4: with the altitude above sea level, for FlightGear's aloft layers
 var wind_here = func(self) { return wind_at_height(wind_height_ft(self), self.alt_ft - (self.perf["model_ground_offset_ft"] or 0.0)); };
 
+#CLAUDE+ 0.13.0 ########################## turbulence ###########################
+#CLAUDE+ Dryden turbulence, MIL-F-8785C, in the discrete form of Yeager (NASA CR-1998-206937) that JSBSim's Milspec model uses. Four gusts are
+#CLAUDE+ driven by Gaussian noise through first-order filters whose time constants are length scales divided by the airspeed, so the gusts have
+#CLAUDE+ the spatial scales of the standard: u along the flight path, v across it to the right, w downwards, and p, a roll rate. Their intensity
+#CLAUDE+ and scale depend on the height above the ground:
+#CLAUDE+   below 1000 ft   L_w = h, L_u = L_v = h / (0.177 + 0.000823 h)^1.2, sigma_w = 0.1 W20, sigma_u = sigma_v = sigma_w / (0.177 + 0.000823 h)^0.4
+#CLAUDE+   above 2000 ft   L = 1750 ft, sigma from the MIL-F-8785C probability-of-exceedance curves against altitude, TURB_POE
+#CLAUDE+   between         linear between the two
+#CLAUDE+   roll            sigma_p = 1.9 sigma_w / sqrt(L_w b), time constant 4 b / (pi V), b the wingspan
+#CLAUDE+ W20 is the turbulence's reference wind 20 ft above the ground: 15 kt light, 30 kt moderate, 45 kt severe, MIL-F-8785C. FlightGear's
+#CLAUDE+ magnitude m, 0 to 1, maps to these by TURB_LEVELS: 0.1 light, 0.2 moderate, 0.5 severe, the values FlightGear's weather dialog writes,
+#CLAUDE+ linear between and severe above 0.5. #CLAUDE~ 0.13.1: was 0.25, 0.5 and 1.0. The gusts add to the steady
+#CLAUDE+ wind in the physics only; on the ground they are held at 0.
+var TURB_SEED   = 20261130;   # first value of the random sequence; restarted with each manoeuvre start so runs repeat
+var TURB_LEVELS = [[0.0, 0.0, 0], [0.1, 15.0, 0], [0.2, 30.0, 1], [0.5, 45.0, 2]];   # [magnitude, W20 kt, row of TURB_POE]   #CLAUDE~ 0.13.1
+var TURB_POE_ALT_FT = [500.0, 1750.0, 3750.0, 7500.0, 15000.0, 25000.0, 35000.0, 45000.0];
+var TURB_POE = [   # sigma in ft/s at TURB_POE_ALT_FT; light 1e-2, moderate 1e-3, severe 1e-5 exceedance; MIL-F-8785C Fig. 7 as tabled by JSBSim
+    [6.6, 6.9, 7.4, 6.7, 4.6, 2.7, 0.4, 0.0],
+    [8.6, 9.6, 10.6, 10.1, 8.0, 6.6, 5.0, 4.2],
+    [15.6, 17.6, 23.0, 23.6, 22.1, 20.0, 16.0, 15.1],
+];
+var TURB_SPAN_DEFAULT_M = 11.0;   # m  wingspan when the profile has no aspect_ratio
+var TURB = { manual: nil, s: TURB_SEED, u: 0.0, v: 0.0, w: 0.0, p: 0.0, boundary: [], aloft: [], transition_ft: WIND_FG_TRANSITION_FT,
+             gust: nil, last: { e: 0.0, n: 0.0, u: 0.0 } };
+
+#CLAUDE+ The random sequence: Park-Miller, exact in Nasal's doubles; turb_gauss gives a standard normal value by Box-Muller.
+var turb_rand  = func { TURB.s = math.mod(TURB.s * 16807.0, 2147483647.0);  return TURB.s / 2147483647.0; };
+var turb_gauss = func { var a = math.max(turb_rand(), 1.0e-12);  var b = turb_rand();  return math.sqrt(-2.0 * math.ln(a)) * math.cos(2.0 * math.pi * b); };
+#CLAUDE+ Restarts the sequence and the filters, so the gusts from here on are the same each run.
+var turb_reset = func { TURB.s = TURB_SEED;  TURB.u = 0.0;  TURB.v = 0.0;  TURB.w = 0.0;  TURB.p = 0.0;  TURB.gust = nil; };
+
+#CLAUDE+ Sets the turbulence magnitude, 0 to 1; nil follows FlightGear again.
+var set_turbulence = func(m = nil) {
+    TURB.manual = (m == nil) ? nil : math.clamp(m, 0.0, 1.0);
+    print(sprintf("fSim turbulence: %s", (m == nil) ? "following FlightGear" : sprintf("magnitude %.2f set with set_turbulence", TURB.manual)));
+};
+
+#CLAUDE+ The turbulence magnitude at agl_ft above the ground and alt_ft altitude: set_turbulence, else FlightGear's presets override, else its layers.
+var turb_magnitude = func(agl_ft, alt_ft) {
+    if (TURB.manual != nil) return TURB.manual;
+    var pre = "/environment/config/presets/";
+    if (getprop(pre ~ "turbulence-magnitude-norm-override")) return math.clamp(getprop(pre ~ "turbulence-magnitude-norm") or 0.0, 0.0, 1.0);
+    var nb = size(TURB.boundary);
+    if (nb == 0 and size(TURB.aloft) == 0) return 0.0;
+    if (size(TURB.aloft) == 0) return wind_interp_layers(TURB.boundary, agl_ft)[2];
+    if (nb > 0) {
+        var top = TURB.boundary[nb - 1][0];
+        if (top >= agl_ft) return wind_interp_layers(TURB.boundary, agl_ft)[2];
+        if (top + TURB.transition_ft >= agl_ft)
+            return wind_blend(wind_interp_layers(TURB.boundary, agl_ft), wind_interp_layers(TURB.aloft, alt_ft), (agl_ft - top) / TURB.transition_ft)[2];
+    }
+    return wind_interp_layers(TURB.aloft, alt_ft)[2];
+};
+
+#CLAUDE+ Linear in x over the table xs, ys, held at the ends.
+var turb_table = func(xs, ys, x) {
+    var n = size(xs);
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    var i = 1;
+    while (xs[i] < x) i += 1;
+    return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+};
+
+#CLAUDE+ Intensity and scales for magnitude m at h_ft above the ground and alt_ft altitude: { su, sw, lu, lw } in ft/s and ft.
+var turb_params = func(m, h_ft, alt_ft) {
+    if (m <= 0.0) return { su: 0.0, sw: 0.0, lu: 1750.0, lw: 1750.0 };
+    var k = 1;
+    while (k < size(TURB_LEVELS) - 1 and TURB_LEVELS[k][0] < m) k += 1;
+    var a = TURB_LEVELS[k - 1];  var b = TURB_LEVELS[k];
+    var f = math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
+    var w20 = (a[1] + (b[1] - a[1]) * f) * kts_to_mps / 0.3048;   # ft/s
+    var hi_a = (a[1] > 0.0) ? turb_table(TURB_POE_ALT_FT, TURB_POE[a[2]], alt_ft) : 0.0;
+    var hi_b = turb_table(TURB_POE_ALT_FT, TURB_POE[b[2]], alt_ft);
+    var s_hi = hi_a + (hi_b - hi_a) * f;
+    var h = math.max(h_ft, 10.0);
+    var lo_k = 0.177 + 0.000823 * math.min(h, 1000.0);
+    var sw_lo = 0.1 * w20;
+    var su_lo = sw_lo / math.pow(lo_k, 0.4);
+    var lu_lo = math.min(h, 1000.0) / math.pow(lo_k, 1.2);
+    var lw_lo = math.min(h, 1000.0);
+    if (h <= 1000.0) return { su: su_lo, sw: sw_lo, lu: lu_lo, lw: lw_lo };
+    if (h >= 2000.0) return { su: s_hi, sw: s_hi, lu: 1750.0, lw: 1750.0 };
+    var g = (h - 1000.0) / 1000.0;
+    return { su: su_lo + (s_hi - su_lo) * g, sw: sw_lo + (s_hi - sw_lo) * g, lu: 1000.0 + 750.0 * g, lw: 1000.0 + 750.0 * g };
+};
+
+#CLAUDE+ 0.13.1: W20 in kt of turbulence magnitude m, by TURB_LEVELS: 15 light, 30 moderate, 45 severe.
+var turb_w20_kt = func(m) {
+    if (m <= 0.0) return 0.0;
+    var k = 1;
+    while (k < size(TURB_LEVELS) - 1 and TURB_LEVELS[k][0] < m) k += 1;
+    var a = TURB_LEVELS[k - 1];  var b = TURB_LEVELS[k];
+    return a[1] + (b[1] - a[1]) * math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
+};
+
+#CLAUDE+ 0.13.1: how much the line-up and final funnels widen in the turbulence at the aircraft: { xt_m, dh_ft }. W20 of the level in ft of height and
+#CLAUDE+ a third of it in m across: 15 ft and 5 m light, 30 ft and 10 m moderate, 45 ft and 15 m severe. In turbulence a pilot accepts larger
+#CLAUDE+ excursions from the glide path before calling the approach unstable.
+var turb_funnel_extra = func(self) {
+    var w = turb_w20_kt(self["turb_m"] or 0.0);
+    return { xt_m: w / 3.0, dh_ft: w };
+};
+
+#CLAUDE+ Starts a 1-cosine gust: opts.kt, the peak in kt; opts.axis "up", "head" or "right", the direction the air moves relative to the flight
+#CLAUDE+ path; opts.length_m, the distance to the peak. The gust rises and falls over twice that distance flown.
+var gust = func(opts = nil) {
+    if (opts == nil) opts = {};
+    TURB.gust = { mps: (opts["kt"] or 10.0) * kts_to_mps, axis: opts["axis"] or "up", d: math.max(opts["length_m"] or 50.0, 1.0), x: 0.0 };
+    print(sprintf("fSim gust: 1-cosine, %.1f kt %s over %.0f m to the peak", opts["kt"] or 10.0, TURB.gust.axis, TURB.gust.d));
+};
+
+#CLAUDE+ Advances the turbulence one tick and returns the gust velocity { e, n, u } in m/s, the direction the air moves. hdg_deg is the direction of
+#CLAUDE+ the flight path through the air, v the airspeed in m/s. Also writes a roll gust in deg/s to self.turb_p_dps.
+var turb_step = func(self, dt, hdg_deg, v) {
+    self.turb_p_dps = 0.0;
+    if (self.on_ground or v < 5.0) { TURB.u = 0.0;  TURB.v = 0.0;  TURB.w = 0.0;  TURB.p = 0.0;  TURB.last = { e: 0.0, n: 0.0, u: 0.0 };  return TURB.last; }
+    var h = wind_height_ft(self);
+    var alt = self.alt_ft - (self.perf["model_ground_offset_ft"] or 0.0);
+    var m = turb_magnitude(h, alt);
+    self.turb_m = m;
+    var gu = 0.0;  var gv = 0.0;  var gw = 0.0;
+    if (m <= 0.0) { TURB.u = 0.0;  TURB.v = 0.0;  TURB.w = 0.0;  TURB.p = 0.0; }
+    else {
+        var tp = turb_params(m, h, alt);
+        var vf = v / 0.3048;   # ft/s
+        var tv = dt * vf;      # ft flown this tick
+        var b = (self.perf["aspect_ratio"] != nil) ? math.sqrt(self.perf.aspect_ratio * self.perf.wing_area_m2) : TURB_SPAN_DEFAULT_M;
+        var bf = b / 0.3048;
+        var sp = 1.9 / math.sqrt(tp.lw * bf) * tp.sw;   # rad/s
+        var ku = math.min(tv / tp.lu, 0.5);  var kw = math.min(tv / tp.lw, 0.25);  var kp = math.min(tv * math.pi / (4.0 * bf), 0.5);
+        TURB.u = (1.0 - ku) * TURB.u + tp.su * math.sqrt(2.0 * ku) * turb_gauss();
+        TURB.v = (1.0 - 2.0 * ku) * TURB.v + tp.su * math.sqrt(4.0 * ku) * turb_gauss();
+        TURB.w = (1.0 - 2.0 * kw) * TURB.w + tp.sw * math.sqrt(4.0 * kw) * turb_gauss();
+        TURB.p = (1.0 - kp) * TURB.p + sp * math.sqrt(2.0 * kp) * turb_gauss();
+        gu = TURB.u * 0.3048;  gv = TURB.v * 0.3048;  gw = TURB.w * 0.3048;
+        self.turb_p_dps = TURB.p * R2D;
+    }
+    if (TURB.gust != nil) {
+        var g = TURB.gust;
+        g.x += v * dt;
+        var a = (g.x < 2.0 * g.d) ? 0.5 * g.mps * (1.0 - math.cos(math.pi * g.x / g.d)) : 0.0;
+        if (g.axis == "up") gw -= a;
+        else if (g.axis == "head") gu -= a;
+        else gv += a;
+        if (g.x >= 2.0 * g.d) TURB.gust = nil;
+    }
+    #CLAUDE+ u along the path, v to the right, w down, to east, north, up; a headwind gust is negative u, the air moving against the path
+    var c = math.cos(hdg_deg * D2R);  var sn = math.sin(hdg_deg * D2R);
+    TURB.last = { e: gu * sn + gv * c, n: gu * c - gv * sn, u: -gw };
+    return TURB.last;
+};
+
 var update_force_physics = func(self, dt) {
     if (dt <= 0.0) return;
 
@@ -1052,7 +1272,12 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ earth carry the position and the ground contact. Thrust and drag still act along the aircraft axis.
     var w  = wind_here(self);
     self.wind_e = w.e;  self.wind_n = w.n;
-    var ae = ve - w.e;  var an = vn - w.n;  var au = vu;
+    #CLAUDE+ 0.13.0: turbulence and any 1-cosine gust on top of the steady wind, w.u the vertical air velocity; the steady wind_e, wind_n stay for the
+    #CLAUDE+ navigation, which plans with the steady wind
+    var ae0 = ve - w.e;  var an0 = vn - w.n;
+    var tg = turb_step(self, dt, (ae0 * ae0 + an0 * an0 > 1.0) ? math.atan2(ae0, an0) * R2D : self.hdg, math.sqrt(ae0 * ae0 + an0 * an0 + vu * vu));
+    w = { e: w.e + tg.e, n: w.n + tg.n, u: tg.u };
+    var ae = ve - w.e;  var an = vn - w.n;  var au = vu - w.u;
     var v_h   = math.sqrt(ae*ae + an*an);
     var speed = math.sqrt(v_h*v_h + au*au);
 
@@ -1169,20 +1394,21 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ On the ground the wheels hold the aircraft to its path over the ground, so the step is on the velocity over the ground, wind 0 here;
     #CLAUDE+ scaling the velocity through the air there would push the aircraft sideways in a crosswind as it accelerates.
     var wse = gnd ? 0.0 : w.e;  var wsn = gnd ? 0.0 : w.n;
-    var ase = ve - wse;  var asn = vn - wsn;
-    var sps0 = math.sqrt(ase * ase + asn * asn + vu * vu);
+    var wsu = gnd ? 0.0 : w.u;   #CLAUDE+ 0.13.0: the vertical gust
+    var ase = ve - wse;  var asn = vn - wsn;  var asu = vu - wsu;   #CLAUDE~ 0.13.0: asu was vu
+    var sps0 = math.sqrt(ase * ase + asn * asn + asu * asu);
     var ae1 = ase + ax * dt;
     var an1 = asn + ay * dt;
-    var au1 = vu + az * dt;
+    var au1 = asu + az * dt;
     if (sps0 > 1.0) {
-        var a_track = (ax * ase + ay * asn + az * vu) / sps0;
+        var a_track = (ax * ase + ay * asn + az * asu) / sps0;
         var sp1 = math.sqrt(ae1*ae1 + an1*an1 + au1*au1);
         var kc  = math.max(sps0 + a_track * dt, 0.0) / math.max(sp1, 0.001);   #CLAUDE~ 0.8.0: max(..., 0): friction may not reverse the motion
         ae1 *= kc;  an1 *= kc;  au1 *= kc;
     }
     var ve1 = ae1 + wse;
     var vn1 = an1 + wsn;
-    var vu1 = au1;
+    var vu1 = au1 + wsu;   #CLAUDE~ 0.13.0: plus the vertical gust
 #CLAUDE-    if (gnd and ve1 * ve + vn1 * vn < 0.0) { ve1 = 0.0;  vn1 = 0.0; }   #CLAUDE+ 0.8.0: friction stops the aircraft, it does not reverse it
     if (gnd and (ve1 - sve) * (ve - sve) + (vn1 - svn) * (vn - svn) < 0.0) { ve1 = sve;  vn1 = svn; }   #CLAUDE~ 0.9.0: stops it relative to the surface
     self.v_east  = ve1;
@@ -1193,7 +1419,8 @@ var update_force_physics = func(self, dt) {
 #CLAUDE-    var vh2  = math.sqrt(self.v_east*self.v_east + self.v_north*self.v_north);
     #CLAUDE~ 0.12.0: airspeed, through the air; the ground speed and track are kept as gs_mps and track_deg
     var ea2 = self.v_east - w.e;  var na2 = self.v_north - w.n;
-    var spd2 = math.sqrt(ea2*ea2 + na2*na2 + self.v_up*self.v_up);
+    var ua2 = self.v_up - (gnd ? 0.0 : w.u);   #CLAUDE+ 0.13.0
+    var spd2 = math.sqrt(ea2*ea2 + na2*na2 + ua2*ua2);   #CLAUDE~ 0.13.0: ua2 was self.v_up
     var vh2  = math.sqrt(ea2*ea2 + na2*na2);
     self.speed = spd2 / kts_to_mps;
     self.gs_mps = math.sqrt(self.v_east*self.v_east + self.v_north*self.v_north);
@@ -1209,6 +1436,7 @@ var update_force_physics = func(self, dt) {
     var hve = gnd ? self.v_east - sve : ea2;  var hvn = gnd ? self.v_north - svn : na2;
     var hvh = math.sqrt(hve * hve + hvn * hvn);
     #CLAUDE+ 0.12.0: at lift-off and touchdown the heading changes between the crabbed heading and the ground track; for HDG_SLEW_S it turns at HDG_SLEW_DPS
+    if (!gnd and (self["turb_p_dps"] or 0.0) != 0.0) self.roll = wrap180(self.roll + self.turb_p_dps * dt);   #CLAUDE+ 0.13.0: the roll gust; the roll law takes it out
     if (gnd != (self["gnd_prev"] or 0)) self.hdg_slew_t = HDG_SLEW_S;
     self.gnd_prev = gnd;
     if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2)) {
@@ -2315,7 +2543,12 @@ var cruise = func(self, dt) {
     if (self["on_ground"]) {   #CLAUDE+ 0.8.0: on the ground cruise holds the aircraft: wheel brakes on, idle, wings level; take-off is a manoeuvre
         self.wheel_brake = 1.0;
         self.throttle = 0.0;
-        self.tgt_roll = 0.0;  self.tgt_pitch = 0.0;
+#CLAUDE-        self.tgt_roll = 0.0;  self.tgt_pitch = 0.0;
+        #CLAUDE+ 0.14.1: on a carrier deck, follow it: its height as the sea moves it, the ship's velocity and the deck's attitude
+        var rw = self["runway"];
+        if (rw != nil and rw["deck"]) carrier_follow_deck(self, rw);
+        else { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }
+        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
         return;
     }
     update_roll_target(self, dt);
@@ -2450,6 +2683,7 @@ var runway_refresh = func(rec) {
 var runway_follow_ground = func(self, rec) {
     if (rec["deck"]) return carrier_follow_deck(self, rec);           #CLAUDE+ 0.9.0: a carrier deck moves and ends at its edges
     self.surface_vE = 0.0;  self.surface_vN = 0.0;                      #CLAUDE+ 0.9.0
+    self.deck_pitch = 0.0;  self.deck_roll = 0.0;                       #CLAUDE+ 0.14.1: no deck attitude on land
     runway_refresh(rec);                                              #CLAUDE+ 0.8.1.2: pick up the terrain heights once the scenery has loaded
     var gf = runway_ground_ft(rec, runway_along(self, rec));
     if (self.on_ground) self.alt_ft = gf + (self.perf["model_ground_offset_ft"] or 0.0);
@@ -2992,17 +3226,23 @@ var nav_geometry = func(self, m, dt = 0.0) {
     var tg = nav_tan(m.glide);
     var dpos = math.max(dtg, 0.0);
     var path_alt = gate_alt + dpos * tg * 3.28084;
-    var xt_tol = m.gate.xt_m + dpos * nav_tan(NAV_FUNNEL_DEG);
-    var v_tol  = m.gate.dh_ft + dpos * nav_tan(NAV_FUNNEL_V_DEG) * 3.28084;
+    var tfe = turb_funnel_extra(self);   #CLAUDE+ 0.13.1: wider in turbulence
+    var xt_tol = m.gate.xt_m + dpos * nav_tan(NAV_FUNNEL_DEG) + tfe.xt_m;   #CLAUDE~ 0.13.1: + tfe.xt_m
+    var v_tol  = m.gate.dh_ft + dpos * nav_tan(NAV_FUNNEL_V_DEG) * 3.28084 + tfe.dh_ft;   #CLAUDE~ 0.13.1: + tfe.dh_ft
     # heading: track angle from the cross-track error (clamped), then the crab that cancels the reference's own motion
 #CLAUDE-    var vh  = math.max(math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north), 10.0);
     var vh  = math.max(air_vh(self), 10.0);   #CLAUDE~ 0.12.0: horizontal airspeed
-    var ang = math.clamp(math.atan2(xt, vh * NAV_LOOKAHEAD_S), -NAV_MAX_INTERCEPT * D2R, NAV_MAX_INTERCEPT * D2R);
+#CLAUDE-    var ang = math.clamp(math.atan2(xt, vh * NAV_LOOKAHEAD_S), -NAV_MAX_INTERCEPT * D2R, NAV_MAX_INTERCEPT * D2R);
+    #CLAUDE~ 0.17.2: m.lookahead_s, when a manoeuvre sets it, in place of NAV_LOOKAHEAD_S: the curve's short final
+    var ang = math.clamp(math.atan2(xt, vh * (m["lookahead_s"] or NAV_LOOKAHEAD_S)), -NAV_MAX_INTERCEPT * D2R, NAV_MAX_INTERCEPT * D2R);
     var theta = course * D2R - ang;
 #CLAUDE-    var psi = nav_crab(theta, tl, vh);   #CLAUDE~ 0.7.4.2: the crab is now nav_crab, shared with the reposition; same formula
     var psi = nav_crab(theta, ta, vh);   #CLAUDE~ 0.12.0: ta, relative to the air
     # height: the path height plus 10 s of its rate, which is what update_pitch_target's 0.1/s law needs for no steady lag
     var alt_cmd = path_alt + 32.8084 * (-xdot * tg) + 10.0 * m.ref_vs;     #CLAUDE~ 0.7.3.4: plus 10 s of the climb rate of the reference, the same lag removal
+    #CLAUDE+ 0.17.2: m.dh_gain, when a manoeuvre sets it, multiplies the height error the height law sees, so a short final corrects it sooner:
+    #CLAUDE+ the law's 0.1 per second leaves most of a 2 ft error at the handover still there at the touchdown, 10 m long on the deck
+    if (m["dh_gain"] != nil) alt_cmd += (m.dh_gain - 1.0) * (path_alt - self.alt_ft);
     if (m.glide > 0.0 and self.alt_ft < path_alt - v_tol) alt_cmd = self.alt_ft;   # below the glide path: hold until it comes down to us
 #CLAUDE-    var xdot_cmd = vh * math.cos(psi - course * D2R) - (tl.vE * us + tl.vN * uc);      # closing speed once the aircraft is on the commanded heading
     var xdot_cmd = vh * math.cos(psi - course * D2R) - (ta.vE * us + ta.vN * uc);      # closing speed once the aircraft is on the commanded heading   #CLAUDE~ 0.12.0: ta
@@ -3486,7 +3726,8 @@ var land_stop_m = func(v) { return v * v / (2.0 * g * GROUND_MU_BRAKE); };
 # The final funnel at the present distance to the end of the glide path: { xt_m, dh_ft }.
 var land_funnel = func(nl) {
     var d = math.max(nl.dtg, 0.0);
-    return { xt_m: LAND_FUNNEL_XT_M + d * nav_tan(LAND_FUNNEL_DEG), dh_ft: LAND_FUNNEL_DH_FT + d * nav_tan(LAND_FUNNEL_V_DEG) * 3.28084 };
+    var tfe = turb_funnel_extra(fS.state);   #CLAUDE+ 0.13.1: wider in turbulence
+    return { xt_m: LAND_FUNNEL_XT_M + d * nav_tan(LAND_FUNNEL_DEG) + tfe.xt_m, dh_ft: LAND_FUNNEL_DH_FT + d * nav_tan(LAND_FUNNEL_V_DEG) * 3.28084 + tfe.dh_ft };   #CLAUDE~ 0.13.1: + tfe
 };
 
 #CLAUDE+ 0.11.1: the speed check of landing phase 0. Returns "" or the reason. An approach started faster than LAND_MAX_ENTRY_VREF x Vref cannot slow
@@ -3706,7 +3947,7 @@ var land_touchdown = func(self, m, nl, along) {
 var land_rollout = func(self, m, v, along) {
     var rec = m.rec;
     if (rec["deck"] and !carrier_rollout(self, m, v, along)) return;   #CLAUDE+ 0.9.0: full power until a wire engages
-    self.throttle = 0.0;  self.tgt_pitch = 0.0;  self.tgt_roll = 0.0;
+    self.throttle = 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;  self.tgt_roll = self["deck_roll"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
     self.wheel_brake = (m.t >= LAND_BRAKE_DELAY_S) ? 1.0 : 0.0;
     if (!m.overrun and along > rec.length_m) {
         m.overrun = 1;
@@ -3866,8 +4107,185 @@ var CARRIERS = {
     #CLAUDE+ the lens was 34 m forward of it, and 17 m to port where an 8 deg centreline through the wires is at 7.9 m. In FlightGear the Ju 87 stopped
     #CLAUDE+ near the end of the deck with a wheel off its left edge, as these errors predict. aim_along_m 60.7 keeps the start of the landing area 120 m
     #CLAUDE+ aft of the origin; length, half width and wire spacing are still estimates. Harness, Ju 87 at 10 kt: stop 39 m before the end instead of 4.
-    clemenceau: { name: "Clemenceau", deck_m: 14.27, angle_deg: 8.0, aim_fwd_m: -59.91, aim_right_m: -3.13, aim_along_m: 60.7,
-                  length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0] },
+#CLAUDE-    clemenceau: { name: "Clemenceau", deck_m: 14.27, angle_deg: 8.0, aim_fwd_m: -59.91, aim_right_m: -3.13, aim_along_m: 60.7,
+#CLAUDE-                  length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0],
+#CLAUDE-                  wl_length_m: 238.0, wl_beam_m: 31.7, roll_period_s: 14.0, roll_zeta: 0.1, rot_fwd_m: 9.62, rot_right_m: -0.22 },
+#CLAUDE-    #CLAUDE~ 0.14.1: one key to a line; the deck ends added. Model x is aft and y to starboard in Clemenceau_ship.xml, so fwd_m = -x and right_m = y.
+#CLAUDE-    clemenceau: {
+#CLAUDE-        name:          "Clemenceau",   # the scenario carrier's name, to find its AI node
+#CLAUDE-        deck_m:        14.27,    # m    flight deck above the model origin: the parking positions in clemenceau_demo.xml
+#CLAUDE-        angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
+#CLAUDE-        aim_fwd_m:     -59.91,   # m    aim point ahead of the origin: the wires position in clemenceau_demo.xml, x 59.91 aft
+#CLAUDE-        aim_right_m:   -3.13,    # m    aim point to starboard of the origin, y -3.13
+#CLAUDE-        aim_along_m:   60.7,     # m    from the start of the landing area to the aim point along the landing course
+#CLAUDE-        length_m:      165.0,    # m    landing area length along the landing course; estimate
+#CLAUDE-        half_width_m:  12.0,     # m    landing area half width; estimate
+#CLAUDE-        wires_m:       [-18.0, -6.0, 6.0, 18.0],   # m  arrester wires along the landing course from the aim point; estimates
+#CLAUDE-        #CLAUDE+ 0.14.1: the whole flight deck, where an aircraft stands on the deck. Estimates until measured in Blender: the deck ends from the origin
+#CLAUDE-        deck_fwd_m:    130.0,    # m    bow end of the flight deck ahead of the origin
+#CLAUDE-        deck_aft_m:    -125.0,   # m    stern end, negative aft of the origin
+#CLAUDE-        deck_half_width_m: 15.0, # m    half width of the axial deck
+#CLAUDE-        deck_right_m:  0.0,      # m    centre line of the axial deck to starboard of the origin
+#CLAUDE-        #CLAUDE+ 0.14.0 for the sea: estimates for a 32,000 t carrier 265 m overall
+#CLAUDE-        wl_length_m:   238.0,    # m    waterline length
+#CLAUDE-        wl_beam_m:     31.7,     # m    waterline beam
+#CLAUDE-        roll_period_s: 14.0,     # s    natural roll period
+#CLAUDE-        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
+#CLAUDE-        rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, x -9.62 in Clemenceau_ship.xml
+#CLAUDE-        rot_right_m:   -0.22,    # m    and to starboard, y -0.22
+#CLAUDE-    },
+    #CLAUDE+ 0.16.0: the carrier profile entries moved to follow the aircraft profiles; carrierName picks one and it is entered here under that name
+};
+
+#CLAUDE+ 0.14.0 ########################## sea ###########################
+#CLAUDE+ A fully developed wind sea: the Pierson-Moskowitz spectrum for the wind U at 19.5 m over the sea, S(w) = 0.0081 g^2 / w^5 x exp(-0.74 (g / (U w))^4),
+#CLAUDE+ significant wave height about 0.21 U^2 / g and peak frequency 0.877 g / U. U is fSim's mean wind at 64 ft over the sea (Rob's choice: the sea
+#CLAUDE+ follows fSim's wind), or set_sea. The spectrum is cut into SEA_N_FREQ frequencies from 0.6 to 3 times the peak, each spread over SEA_DIRS about
+#CLAUDE+ the downwind direction with cos^2 weights, so the sea is short-crested and a ship heading into it still rolls. Each component has a fixed
+#CLAUDE+ phase from a seeded sequence, so the sea is the same run to run; the amplitudes are scaled so the components give the spectrum's height.
+#CLAUDE+ A ship meets each component at its encounter frequency we = w - k V cos(mu), mu the wave direction relative to the ship's heading.
+#CLAUDE+ Its response, a simple strip average for a long ship: heave follows the surface averaged over the waterline length L and beam B; pitch, the
+#CLAUDE+ slope along the ship averaged over L; roll, the slope across it averaged over B, through a resonance at the roll period with damping ratio
+#CLAUDE+ zeta. Signs: heave up, pitch bow up, roll starboard down, as the aviation roll.
+var SEA_SEED   = 1964;   # first value of the phase sequence: Pierson and Moskowitz, 1964
+var SEA_N_FREQ = 12;
+var SEA_DIRS   = [-60.0, -30.0, 0.0, 30.0, 60.0];   # deg either side of downwind; cos^2 weights
+var SEA_ROLL_SLOPE = 0.7;   # effective wave slope for roll, less than the surface slope as the ship's hull averages the pressure over its depth
+var SEA_DT     = 0.05;      # s  interval of the carrier model's animation
+var SEA = { manual: nil, u_mps: -1.0, from_deg: 0.0, hs_m: 0.0, tp_s: 0.0, comps: [], s: SEA_SEED };
+
+var sea_rand = func { SEA.s = math.mod(SEA.s * 16807.0, 2147483647.0);  return SEA.s / 2147483647.0; };
+
+#CLAUDE+ Builds the components for wind u_mps from from_deg.
+var sea_build = func(u_mps, from_deg) {
+    SEA.u_mps = u_mps;  SEA.from_deg = from_deg;  SEA.comps = [];  SEA.s = SEA_SEED;
+    SEA.hs_m = (u_mps > 0.5) ? 0.21 * u_mps * u_mps / g : 0.0;
+    if (u_mps <= 0.5) { SEA.tp_s = 0.0;  return; }
+    var w0 = g / u_mps;  var wp = 0.877 * w0;
+    SEA.tp_s = 2.0 * math.pi / wp;
+    var wa = 0.6 * wp;  var wb = 3.0 * wp;  var dw = (wb - wa) / SEA_N_FREQ;
+    var wsum = 0.0;
+    foreach (var d; SEA_DIRS) wsum += math.pow(math.cos(d * D2R), 2);
+    var e = 0.0;
+    for (var i = 0; i < SEA_N_FREQ; i += 1) {
+        var w = wa + (i + 0.5) * dw;
+        var S = 0.0081 * g * g / math.pow(w, 5) * math.exp(-0.74 * math.pow(w0 / w, 4));
+        foreach (var d; SEA_DIRS) {
+            var a = math.sqrt(2.0 * S * dw * math.pow(math.cos(d * D2R), 2) / wsum);
+            append(SEA.comps, { a: a, w: w, k: w * w / g, to: wrap360(from_deg + 180.0 + d), ph: 2.0 * math.pi * sea_rand() });
+            e += a * a / 2.0;
+        }
+    }
+    var f = (e > 0.0) ? SEA.hs_m / (4.0 * math.sqrt(e)) : 0.0;   # scale to the spectrum's height: the cut ends hold a few per cent
+    foreach (var c; SEA.comps) c.a *= f;
+};
+
+#CLAUDE+ Keeps the sea built for the present wind: rebuilds when the wind at 64 ft over the sea changes by 0.25 m/s or 5 deg.
+var sea_check = func {
+    var u = 0.0;  var from = 0.0;
+    if (SEA.manual != nil) { u = SEA.manual.kt * kts_to_mps;  from = SEA.manual.from; }
+    else {
+        var w = wind_at_height(64.0, 64.0);
+        u = math.sqrt(w.e * w.e + w.n * w.n);
+        from = (u > 0.0) ? wrap360(math.atan2(-w.e, -w.n) * R2D) : 0.0;
+    }
+    if (math.abs(u - SEA.u_mps) > 0.25 or (u > 0.5 and math.abs(wrap180(from - SEA.from_deg)) > 5.0)) {
+        sea_build(u, from);
+        print(sprintf("fSim sea: wind %.1f kt from %03.0f at 19.5 m%s: significant wave height %.1f m, peak period %.1f s",
+                      u / kts_to_mps, from, (SEA.manual != nil) ? " (set_sea)" : "", SEA.hs_m, SEA.tp_s));
+    }
+};
+
+#CLAUDE+ Sets the sea's wind: kt and from_deg, the wind at 19.5 m over the sea; nil follows fSim's wind again.
+var set_sea = func(kt = nil, from_deg = nil) {
+    SEA.manual = (kt == nil) ? nil : { kt: math.max(kt, 0.0), from: (from_deg == nil) ? 0.0 : wrap360(from_deg) };
+    SEA.u_mps = -1.0;
+    sea_check();
+};
+
+#CLAUDE+ G(x) = 3 (sin x - x cos x) / x^3, the slope of a wave averaged over a length with kL/2 = x; 1 for long waves. sinc for the height.
+var sea_sinc = func(x) { return (math.abs(x) < 1.0e-4) ? 1.0 : math.sin(x) / x; };
+var sea_gslope = func(x) { return (math.abs(x) < 1.0e-3) ? 1.0 : 3.0 * (math.sin(x) - x * math.cos(x)) / (x * x * x); };
+
+#CLAUDE+ The ship's motion at time t: cs the CARRIERS entry, hdg_deg and v_mps its heading and speed. Returns heave_m, pitch_deg, roll_deg and their rates
+#CLAUDE+ per second.
+var sea_ship_motion = func(cs, hdg_deg, v_mps, t) {
+    var r = { heave_m: 0.0, pitch_deg: 0.0, roll_deg: 0.0, dheave: 0.0, dpitch: 0.0, droll: 0.0 };
+    if (size(SEA.comps) == 0) return r;
+    var L = cs["wl_length_m"] or 200.0;  var B = cs["wl_beam_m"] or 30.0;
+    var wr = 2.0 * math.pi / (cs["roll_period_s"] or 14.0);  var z = cs["roll_zeta"] or 0.1;
+    var hv = 0.0;  var dhv = 0.0;  var pt = 0.0;  var dpt = 0.0;  var rl = 0.0;  var drl = 0.0;
+    foreach (var c; SEA.comps) {
+        var mu = (c.to - hdg_deg) * D2R;
+        var cm = math.cos(mu);  var sm = math.sin(mu);
+        var we = c.w - c.k * v_mps * cm;
+        var ph = we * t + c.ph;
+        var xl = c.k * L * cm / 2.0;  var xb = c.k * B * sm / 2.0;
+        var ah = c.a * sea_sinc(xl) * sea_sinc(xb);
+        hv  += ah * math.cos(ph);
+        dhv -= ah * we * math.sin(ph);
+        var ap = c.a * c.k * cm * sea_gslope(xl) * sea_sinc(xb);
+        pt  += ap * math.sin(ph);
+        dpt += ap * we * math.cos(ph);
+        var rr = math.abs(we) / wr;
+        var amp = 1.0 / math.sqrt((1.0 - rr * rr) * (1.0 - rr * rr) + (2.0 * z * rr) * (2.0 * z * rr));
+        var lag = math.atan2(2.0 * z * rr, 1.0 - rr * rr) * ((we < 0.0) ? -1.0 : 1.0);
+        var ar = -SEA_ROLL_SLOPE * c.a * c.k * sm * sea_gslope(xb) * sea_sinc(xl) * amp;
+        rl  += ar * math.sin(ph - lag);
+        drl += ar * we * math.cos(ph - lag);
+    }
+    r.heave_m = hv;  r.dheave = dhv;
+    r.pitch_deg = pt * R2D;  r.dpitch = dpt * R2D;
+    r.roll_deg = rl * R2D;  r.droll = drl * R2D;
+    return r;
+};
+
+#CLAUDE+ The deck under position pos, relative to the still deck: { dz_m, vz_mps }. Rotation about the model's animation centre, cs.rot_fwd_m and
+#CLAUDE+ rot_right_m: a point d_f ahead of it rises d_f sin(pitch), a point d_r to starboard falls d_r sin(roll).
+var sea_deck_at = func(rec, pos) {
+    if (size(SEA.comps) == 0 or rec["ship_lat"] == nil) return { dz_m: 0.0, vz_mps: 0.0 };
+    var cs = rec.cs;
+    var m  = sea_ship_motion(cs, rec.ship_hdg, rec.ship_kt * kts_to_mps, sim_time());
+    var en = local_en(rec.ship_lat, rec.ship_lon, pos.lat, pos.lon);
+    var h  = rec.ship_hdg * D2R;
+    var df = en.e * math.sin(h) + en.n * math.cos(h) - (cs["rot_fwd_m"] or 0.0);
+    var dr = en.e * math.cos(h) - en.n * math.sin(h) - (cs["rot_right_m"] or 0.0);
+    var p  = m.pitch_deg * D2R;  var rl = m.roll_deg * D2R;
+    return { dz_m: m.heave_m + df * math.sin(p) - dr * math.sin(rl),
+             vz_mps: m.dheave + df * math.cos(p) * m.dpitch * D2R - dr * math.cos(rl) * m.droll * D2R };
+};
+
+#CLAUDE+ Animates each scenario carrier in CARRIERS every SEA_DT: orientation/model/pitch-deg, bow up; orientation/model/roll-deg with the model's sign,
+#CLAUDE+ the opposite of the aviation roll (Rob: +45 turns the ship anticlockwise looking forward, starboard up); sea/heave in m, up.
+var sea_animate = func {
+    sea_check();
+    foreach (var key; keys(CARRIERS)) {
+        var cs = CARRIERS[key];
+        var p  = carrier_path(cs);
+        if (p == nil) continue;
+        var hd = getprop(p ~ "/orientation/true-heading-deg") or 0.0;
+        var kt = getprop(p ~ "/velocities/speed-kts");
+        if (kt == nil) kt = getprop(p ~ "/velocities/true-airspeed-kt") or 0.0;
+        var m = sea_ship_motion(cs, hd, kt * kts_to_mps, sim_time());
+        setprop(p ~ "/orientation/model/pitch-deg", m.pitch_deg);
+        setprop(p ~ "/orientation/model/roll-deg", -m.roll_deg);
+        setprop(p ~ "/sea/heave", m.heave_m);
+    }
+};
+var sea_timer = fsim_timer(SEA_DT, sea_animate);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
+
+#CLAUDE+ Prints the sea and, for each scenario carrier, its motion now.
+var sea_info = func {
+    sea_check();
+    print(sprintf("fSim sea: wind %.1f kt from %03.0f at 19.5 m%s; significant wave height %.1f m, peak period %.1f s, %d components",
+                  SEA.u_mps / kts_to_mps, SEA.from_deg, (SEA.manual != nil) ? " (set_sea)" : "", SEA.hs_m, SEA.tp_s, size(SEA.comps)));
+    foreach (var key; keys(CARRIERS)) {
+        var p = carrier_path(CARRIERS[key]);
+        if (p == nil) continue;
+        print(sprintf("fSim sea: %s heave %+.2f m, pitch %+.2f deg bow up, roll %+.2f deg starboard down (model roll-deg %+.2f)", CARRIERS[key].name,
+                      getprop(p ~ "/sea/heave") or 0.0, getprop(p ~ "/orientation/model/pitch-deg") or 0.0,
+                      -(getprop(p ~ "/orientation/model/roll-deg") or 0.0), getprop(p ~ "/orientation/model/roll-deg") or 0.0));
+    }
 };
 
 #CLAUDE+ AI property path of the scenario carrier named cs.name, or nil.
@@ -3915,6 +4333,7 @@ var carrier_deck_update = func(rec) {
     rec.lat = ll.lat;  rec.lon = ll.lon;  rec.far_lat = far.lat;  rec.far_lon = far.lon;  rec.heading = crs;
     rec.elev_ft = s.alt_ft + cs.deck_m * 3.28084;  rec.elev_far_ft = rec.elev_ft;
     rec.ship_hdg = s.hdg;  rec.ship_kt = s.spd_kt;  rec.vE = v * math.sin(hs);  rec.vN = v * math.cos(hs);
+    rec.ship_lat = s.lat;  rec.ship_lon = s.lon;   #CLAUDE+ 0.14.0: the model origin, for the deck motion under the aircraft
     rec.valid = 1;
     return 1;
 };
@@ -3948,17 +4367,47 @@ var carrier_follow_deck = func(self, rec) {
     var along = en.e * math.sin(h) + en.n * math.cos(h);
     var xt    = en.e * math.cos(h) - en.n * math.sin(h);
     var over  = (rec.valid and along >= 0.0 and along <= rec.length_m and math.abs(xt) <= rec.cs.half_width_m) ? 1 : 0;
-    var gf    = over ? rec.elev_ft : CARRIER_SEA_FT;
-    if (over and !rec.over and self.alt_ft < gf + off - CARRIER_RAMP_FT) {
+    #CLAUDE+ 0.14.1: on_deck, over the landing area or the axial flight deck between deck_aft_m and deck_fwd_m; over stays the landing area alone
+    var cs    = rec.cs;
+    var on_deck = over;
+    if (!on_deck and rec.valid and rec["ship_lat"] != nil and cs["deck_fwd_m"] != nil) {
+        var es = local_en(rec.ship_lat, rec.ship_lon, pos.lat, pos.lon);
+        var hs = rec.ship_hdg * D2R;
+        var fw = es.e * math.sin(hs) + es.n * math.cos(hs);
+        var rt = es.e * math.cos(hs) - es.n * math.sin(hs);
+        on_deck = (fw >= cs.deck_aft_m and fw <= cs.deck_fwd_m and math.abs(rt - (cs["deck_right_m"] or 0.0)) <= cs.deck_half_width_m) ? 1 : 0;
+    }
+#CLAUDE-    var gf    = over ? rec.elev_ft : CARRIER_SEA_FT;
+    #CLAUDE~ 0.14.0: over the deck, the deck as the sea moves it under the aircraft, and its vertical speed for the touchdown sink
+    #CLAUDE~ 0.14.1: on_deck, was over
+    var dk    = on_deck ? sea_deck_at(rec, pos) : { dz_m: 0.0, vz_mps: 0.0 };
+    var gf    = on_deck ? rec.elev_ft + dk.dz_m * 3.28084 : CARRIER_SEA_FT;
+#CLAUDE-    if (over and !rec.over and self.alt_ft < gf + off - CARRIER_RAMP_FT) {
+    if (on_deck and !rec["on_deck"] and self.alt_ft < gf + off - CARRIER_RAMP_FT) {   #CLAUDE~ 0.14.1: reaching any part of the deck
         self.ramp_strike = 1;
         print(sprintf("Carrier: RAMP STRIKE, reached the deck %.1f ft below its height", gf + off - self.alt_ft));
     }
-    rec.over = over;
-    if (self.on_ground and over) self.alt_ft = gf + off;
+    rec.over = over;  rec.on_deck = on_deck;   #CLAUDE~ 0.14.1: on_deck
+#CLAUDE-    if (self.on_ground and over) self.alt_ft = gf + off;
+#CLAUDE-    self.surface_vE = over ? rec.vE : 0.0;  self.surface_vN = over ? rec.vN : 0.0;
+    if (self.on_ground and on_deck) self.alt_ft = gf + off;   #CLAUDE~ 0.14.1: on_deck, was over
     self.ground_ft = gf;
-    self.surface_vE = over ? rec.vE : 0.0;  self.surface_vN = over ? rec.vN : 0.0;
-    self.ground_rate_mps = 0.0;
-    return over;
+    self.surface_vE = on_deck ? rec.vE : 0.0;  self.surface_vN = on_deck ? rec.vN : 0.0;   #CLAUDE~ 0.14.1: on_deck, was over
+    #CLAUDE+ 0.14.1: the deck's attitude along and across the aircraft's heading, for the ground attitude
+    var da = on_deck ? deck_attitude(self, rec) : { pitch: 0.0, roll: 0.0 };
+    self.deck_pitch = da.pitch;  self.deck_roll = da.roll;
+#CLAUDE-    self.ground_rate_mps = 0.0;
+    self.ground_rate_mps = dk.vz_mps;   #CLAUDE~ 0.14.0: the deck's vertical speed under the aircraft
+    return on_deck;   #CLAUDE~ 0.14.1: was over
+};
+
+#CLAUDE+ 0.14.1: the deck's pitch and roll as the aircraft standing on it takes them, deg. The deck plane is pitched bow up by theta and rolled starboard
+#CLAUDE+ down by phi; along a heading d clockwise from the ship's it rises theta cos d - phi sin d, and across it, to the right, falls theta sin d + phi cos d.
+var deck_attitude = func(self, rec) {
+    if (size(SEA.comps) == 0) return { pitch: 0.0, roll: 0.0 };
+    var m = sea_ship_motion(rec.cs, rec.ship_hdg, rec.ship_kt * kts_to_mps, sim_time());
+    var d = (self.hdg - rec.ship_hdg) * D2R;
+    return { pitch: m.pitch_deg * math.cos(d) - m.roll_deg * math.sin(d), roll: m.pitch_deg * math.sin(d) + m.roll_deg * math.cos(d) };
 };
 
 #CLAUDE+ At the touchdown on a deck: a crash outside the landing area, otherwise full power and the first wire ahead of the hook, or a bolter.
@@ -3988,7 +4437,7 @@ var carrier_touchdown = func(self, m, along) {
 #CLAUDE+ Roll-out on a deck before the wire engages: full power, no brakes, nose level. Engages the wire when the hook reaches it and returns 1 from then on.
 var carrier_rollout = func(self, m, v, along) {
     if (m.engaged) return 1;
-    self.throttle = 1.0;  self.wheel_brake = 0.0;  self.tgt_pitch = 0.0;  self.tgt_roll = 0.0;
+    self.throttle = 1.0;  self.wheel_brake = 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;  self.tgt_roll = self["deck_roll"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude
     if (along - CARRIER_HOOK_AFT_M < m.wire_along) return 0;
     m.engaged = 1;  m.t = 0.0;
     self.arrest_mps2 = v * v / (2.0 * CARRIER_ARREST_M);
@@ -4039,6 +4488,236 @@ var start_landing_carrier = func(self, opts) {
     self.last_landing = nil;
     self.ramp_strike = 0;
     return start_lineup(self, lo);
+};
+
+#CLAUDE+ 0.15.0 ########################## curved carrier approach ###########################
+#CLAUDE+ The path, in the frame of the moving deck, from the aim point back: along a, forward along the landing course c, and across x, to the right.
+#CLAUDE+   final     the landing course from a = -CURVE_FINAL_M to the aim point, x = 0
+#CLAUDE+   arc       a left turn of 180 deg, radius R, centre at a = -S, x = -R; at turn angle b still to go the aircraft is at
+#CLAUDE+             a = -S - R sin b, x = -R + R cos b, heading c + b
+#CLAUDE+   downwind  the reverse course, x = -2R, from a = -S forward for CURVE_DOWNWIND_M, along the port side of the ship
+#CLAUDE+ 0.17.2: before the downwind leg, for an aircraft that arrives from astern:
+#CLAUDE+   break     a left turn of 180 deg, radius R, from the course line onto the downwind leg; centre at a = a0, x = -R, a0 = -S + CURVE_DOWNWIND_M
+#CLAUDE+   run-in    the landing course, x = 0, up to a = a0, over the ship, flown in phase "runin" at CURVE_RUNIN_SPEED times the approach speed
+#CLAUDE+ The path's height on the break and the run-in is the downwind height.
+#CLAUDE+ R = V^2 / (g tan CURVE_BANK_DEG) at the approach speed V. Flown at constant radius relative to the deck, the bank is steeper than that while
+#CLAUDE+ the aircraft flies away from the deck's motion through the air and shallower near the end; the steering law sets it. The height is held at the
+#CLAUDE+ arc's start on the downwind leg, then falls at CURVE_GLIDE_DEG over the distance still to fly along the path.
+var CURVE_BANK_DEG     = 25.0;     # deg  bank at the approach speed that sets the arc radius
+var CURVE_FINAL_M      = 250.0;    # m    straight final before the aim point; the land manoeuvre takes over at its start
+var CURVE_DOWNWIND_M   = 1500.0;   # m    downwind leg ahead of the arc
+var CURVE_GLIDE_DEG    = 4.0;      # deg  descent along the path relative to the deck, from the start of the arc
+var CURVE_LOOK_S       = 4.0;      # s    pursuit point ahead along the path, at the speed relative to the deck; at least CURVE_LOOK_MIN_M
+var CURVE_LOOK_MIN_M   = 60.0;     # m
+var CURVE_JOIN_M       = 400.0;    # m    within this distance of the path the aircraft follows it; further out it flies to the downwind leg's start
+#CLAUDE~ 0.17.2: 900, was 600: the run-in from several km astern takes several minutes
+var CURVE_TIMEOUT_S    = 900.0;    # s
+#CLAUDE+ 0.17.2: the join
+var CURVE_JOIN_ALIGN_DEG = 60.0;   # deg  the aircraft follows the path only if its track relative to the deck is within this of the path's direction
+var CURVE_RUNIN_AFT_M  = 1500.0;   # m    an aircraft further than this astern of the final's start flies the run-in; nearer or ahead, it first flies astern
+var CURVE_RUNIN_SPEED  = 1.4;      #      run-in speed, times the approach speed, clean
+var CURVE_LAND_LOOKAHEAD_S = 4.0;  # s    the land manoeuvre's cross-track look-ahead on the curve's short final, NAV_LOOKAHEAD_S 8 elsewhere: with 8 a drift
+                                   #      across at the handover was still growing at the touchdown, +4 m in a 15 kt crosswind
+var CURVE_LAND_DH_GAIN = 3.0;      #      and the multiplier of its height error, 1 elsewhere
+var CURVE_DOWNWIND_JOIN_M = 1000.0; # m   ahead of the turn's start by more than this, flying the reverse course, it joins the downwind leg directly
+var CURVE_SLOW_M       = 1500.0;   # m    before the break the gear and flaps go down and the speed falls to the approach speed
+var CURVE_TURN_LEAD    = 0.4;      #      share of the full heading lead used on the arc: 0 drifted 14 m outside, 1 ran 30 m inside, 0.5 10 m inside
+var CURVE_K_HDG        = 0.3;      # 1/s  the heading law's gain, K_HDG in update_roll_target, for the turn's lead
+var CURVE_ALT_LEAD_S   = 10.0;     # s    lead of the height command along the path: the inverse of the height law's 0.1 per second gain
+var CURVE_MAX_BANK_DEG = 40.0;     # deg  steepest bank the steering may use: it sets the turn rate limit in the heading law during the approach
+var CURVE_HANDOVER_XT_M = 15.0;    # m    at the start of the final the aircraft must be this close to the centre line, else it goes around
+var CURVE_HANDOVER_DH_FT = 30.0;   # ft   and this close to the land manoeuvre's glide path
+
+#CLAUDE+ Height above the deck at distance s still to fly on path m, ft: the land manoeuvre's glide on the final, so the handover is level with it, then
+#CLAUDE+ CURVE_GLIDE_DEG round the arc, and level on the downwind leg.
+var curve_height_ft = func(m, s) {
+    s = math.max(s, 0.0);
+    if (s <= m.S) return s * nav_tan(m.land_glide) * 3.28084;
+    return (m.S * nav_tan(m.land_glide) + (math.min(s, m.s_arc) - m.S) * nav_tan(m.glide)) * 3.28084;
+};
+
+#CLAUDE+ The point at distance s still to fly to the aim point, on path m: [a, x].
+var curve_point = func(m, s) {
+    var S = m.S;  var R = m.R;
+    if (s <= S) return [-s, 0.0];
+    if (s <= S + math.pi * R) { var b = (s - S) / R;  return [-S - R * math.sin(b), -R + R * math.cos(b)]; }
+#CLAUDE-    return [-S + (s - S - math.pi * R), -2.0 * R];
+    #CLAUDE+ 0.17.2: the downwind leg ends at s1, then the break and the run-in
+    var s1 = m.s_arc + m.D;  var a0 = -S + m.D;
+    if (s <= s1) return [-S + (s - S - math.pi * R), -2.0 * R];
+    if (s <= s1 + math.pi * R) { var b = (s - s1) / R;  return [a0 + R * math.sin(b), -R - R * math.cos(b)]; }
+    return [a0 - (s - s1 - math.pi * R), 0.0];
+};
+
+#CLAUDE+ The aircraft at a, x on path m: { s, err, seg }: the distance still to fly from the nearest point, the distance off the path, the segment.
+var curve_locate = func(m, a, x) {
+    var S = m.S;  var R = m.R;
+    if (a <= -S) {
+        var da = a + S;  var dx = x + R;
+        var b = math.atan2(-da, dx);
+        if (b < 0.0) b += 2.0 * math.pi;
+        if (b <= math.pi) return { s: S + R * b, err: math.sqrt(da * da + dx * dx) - R, seg: "arc" };
+    }
+    #CLAUDE+ 0.17.2: ahead of the downwind leg's start, the break; the run-in is not located, as it lies along the final
+    var a0 = -S + m.D;
+    if (a > a0) {
+        var da = a - a0;  var dx = x + R;
+        return { s: m.s_arc + m.D + R * math.atan2(da, -dx), err: math.sqrt(da * da + dx * dx) - R, seg: "break" };
+    }
+    if (x < -R) return { s: S + math.pi * R + (a + S), err: math.abs(x + 2.0 * R), seg: "downwind" };
+    return { s: math.max(-a, 0.0), err: math.abs(x), seg: "final" };
+};
+
+#CLAUDE+ Starts the curved approach to a CARRIERS deck. opts as for the carrier landing: carrier, ship, speed_mps, flaps, glide_deg, monitor_rows;
+#CLAUDE+ and bank_deg, final_m, downwind_m for the path.
+var start_curve_carrier = func(self, opts = nil) {
+    opts = opts or {};
+    if (opts["carrier"] == nil) opts.carrier = carrierName;   #CLAUDE~ 0.16.0: carrierName, was "clemenceau"
+    var rec = carrier_deck(self, opts);
+    if (rec == nil) { self.last_landing = { outcome: "refused", why: "no carrier" };  return nil; }
+    var cs = rec.cs;
+    var f  = (opts["flaps"] != nil) ? opts["flaps"] : FLAPS_LANDING;
+    var sp = flight_speeds(self, rec.elev_ft);
+    var v  = opts["speed_mps"] or sp.vref;
+    var bank = opts["bank_deg"] or CURVE_BANK_DEG;
+    var m = {
+        name: "curve", phase: "join", t: 0.0, rec: rec, f: f, v_app: v, aim: cs.aim_along_m,
+        ref: carrier_ref(self, rec, cs.aim_along_m),
+        R: v * v / (g * nav_tan(bank)), S: opts["final_m"] or CURVE_FINAL_M, D: opts["downwind_m"] or CURVE_DOWNWIND_M,
+        glide: opts["glide_deg"] or CURVE_GLIDE_DEG, land_glide: opts["land_glide_deg"] or CARRIER_GLIDE_DEG,
+        log_t: -99.0, monitor_rows: opts["monitor_rows"], update: update_curve
+    };
+    m.s_arc = m.S + math.pi * m.R;
+    self.turn_rate_max_dps = g * nav_tan(math.min(CURVE_MAX_BANK_DEG, self.perf.max_bank_angle)) / v * R2D;   # the heading law's limit, cleared at the end
+    print(sprintf("Curve phase 0: carrier %s heading %.0f at %.0f kt, landing course %.0f; approach %.1f m/s, flaps %.2f; arc radius %.0f m at %.0f deg bank, final %.0f m, downwind %.0f m; %.0f ft above the deck at the arc's start",
+                  cs.name, rec.ship_hdg, rec.ship_kt, rec.heading, v, f, m.R, bank, m.S, m.D, curve_height_ft(m, m.s_arc)));
+    self.flaps_cmd = f;  self.gear_cmd = 1.0;
+    self.runway = rec;
+    self.last_landing = nil;  self.ramp_strike = 0;
+    self.manoeuvre = m;
+    return m;
+};
+
+var update_curve = func(self, dt) {
+    var m = self.manoeuvre;
+    m.t += dt;
+    var rec = m.rec;
+    carrier_follow_deck(self, rec);
+    var pos = own_position(self);
+    var tl  = reference_local(m.ref, sim_time(), pos.lat, pos.lon);
+    if (tl == nil or m.t > CURVE_TIMEOUT_S) {
+        print(sprintf("Curve: ABORT, %s", (tl == nil) ? "the deck reference is not valid" : "time limit"));
+        self.last_landing = { outcome: "goaround", why: "curve: " ~ ((tl == nil) ? "reference lost" : "time limit") };
+        self.tgt_altitude_ft = rec.elev_ft + LAND_GA_AGL_FT;  self.tgt_heading = self.hdg;  self.manoeuvre = nil;
+        self.turn_rate_max_dps = nil;
+        return;
+    }
+    var c  = wrap360(tl.hdg - rec.cs.angle_deg);
+    var us = math.sin(c * D2R);  var uc = math.cos(c * D2R);
+    var a  = -tl.e * us - tl.n * uc;
+    var x  = -tl.e * uc + tl.n * us;
+    var lo = curve_locate(m, a, x);
+    var wa = wind_here(self);
+    var ta = { vE: tl.vE - wa.e, vN: tl.vN - wa.n };
+    var rvx = self.v_east - tl.vE;  var rvy = self.v_north - tl.vN;
+    var vrel = math.max(math.sqrt(rvx * rvx + rvy * rvy), 10.0);
+    var look = math.max(CURVE_LOOK_S * vrel, CURVE_LOOK_MIN_M);
+    var tgt = nil;
+#CLAUDE-    if (m.phase == "join") {
+#CLAUDE-        if (lo.err < CURVE_JOIN_M and lo.s <= m.s_arc + m.D) { m.phase = "follow";  print(sprintf("Curve: on the path, %.0f m from the aim point along it", lo.s)); }
+#CLAUDE-        else tgt = curve_point(m, m.s_arc + m.D);
+#CLAUDE-    }
+    #CLAUDE+ 0.17.2: the join. 0.17.0 joined wherever the aircraft came within CURVE_JOIN_M of the path, even flying against it: in Rob's FlightGear
+    #CLAUDE+ test the Seafire, coming from LFML, met the arc head on and cut across it. Now it follows the path only where its track relative to the
+    #CLAUDE+ deck is within CURVE_JOIN_ALIGN_DEG of the path's direction, and never straight onto the final. From astern it flies the run-in along
+    #CLAUDE+ the landing course and breaks onto the downwind leg; from nearer or ahead it first flies astern, on the starboard side, out of the circuit.
+    var a0 = -m.S + m.D;
+    if (m.phase != "follow") {
+        var tr = math.atan2(rvx * uc - rvy * us, rvx * us + rvy * uc);   # rad  track relative to the deck, from the landing course, to the right
+        var p1 = curve_point(m, lo.s);  var p2 = curve_point(m, lo.s - 10.0);
+        var aligned = math.abs(wrap180((tr - math.atan2(p2[1] - p1[1], p2[0] - p1[0])) * R2D)) < CURVE_JOIN_ALIGN_DEG;
+        var was = m.phase;
+        if (m.phase == "runin") {
+            if (a >= a0) m.phase = (lo.err < CURVE_JOIN_M) ? "follow" : "astern";
+        }
+        elsif (lo.err < CURVE_JOIN_M and aligned and lo.seg != "final") m.phase = "follow";
+        #CLAUDE+ 0.17.3: ahead of the ship, flying within CURVE_JOIN_ALIGN_DEG of the reverse course, it flies to the downwind leg and joins it there.
+        #CLAUDE+ In 0.17.2 Rob's Seafire, 16 km south of a carrier steaming south and flying north, flew past it to 2.5 km astern, turned back
+        #CLAUDE+ over the ship on the run-in and broke onto the downwind leg: a first pass over the deck at the downwind height, then the landing.
+        elsif (m.phase != "astern" and a > -m.S + CURVE_DOWNWIND_JOIN_M and math.abs(wrap180(tr * R2D - 180.0)) < CURVE_JOIN_ALIGN_DEG) m.phase = "downwind";
+        elsif (a < -m.S - CURVE_RUNIN_AFT_M) m.phase = "runin";
+        elsif (m.phase == "join" or m.phase == "downwind") m.phase = "astern";   #CLAUDE~ 0.17.3: also from "downwind", if it passes the turn's start without joining
+        if (m.phase != was) {
+            m.log_t = -99.0;
+            if (m.phase == "follow") print(sprintf("Curve: on the path, the %s, %.0f m from the aim point along it", lo.seg, lo.s));
+            elsif (m.phase == "runin") print(sprintf("Curve: run-in along the landing course, %.0f m astern of the break, %.0f m to the side", a0 - a, x));
+            elsif (m.phase == "downwind") print(sprintf("Curve: flying to the downwind leg, %.0f m ahead of the aim point, %.0f m to starboard of it", a, x + 2.0 * m.R));   #CLAUDE+ 0.17.3
+            else print("Curve: flying astern of the ship to start the run-in");
+        }
+        if (m.phase == "runin")  tgt = [a + look, 0.0];
+        if (m.phase == "astern") tgt = [-m.S - CURVE_RUNIN_AFT_M - 1000.0, 2.0 * m.R];
+        if (m.phase == "downwind") tgt = [a - look, -2.0 * m.R];   #CLAUDE+ 0.17.3: a point on the downwind line, ahead of the aircraft
+    }
+    if (m.phase == "follow") tgt = curve_point(m, lo.s - look);
+    var th = c + math.atan2(tgt[1] - x, tgt[0] - a) * R2D;   # track wanted relative to the deck
+    var psi = wrap360(nav_crab(th * D2R, ta, math.max(air_vh(self), 10.0)) * R2D);
+    #CLAUDE+ on the arc, the heading law's lag: it turns at 0.3 per second of heading error, so a steady left turn at vrel / R needs the command ahead,
+    #CLAUDE+ or the aircraft drifts to the outside of the arc; CURVE_TURN_LEAD of the full lead, as the pursuit point already supplies part of it
+#CLAUDE-    if (m.phase == "follow" and lo.seg == "arc") psi = wrap360(psi - CURVE_TURN_LEAD * (vrel / m.R) * R2D / CURVE_K_HDG);
+    #CLAUDE~ 0.17.2: the break is a left turn of the same radius
+    if (m.phase == "follow" and (lo.seg == "arc" or lo.seg == "break")) psi = wrap360(psi - CURVE_TURN_LEAD * (vrel / m.R) * R2D / CURVE_K_HDG);
+    var h_path = curve_height_ft(m, lo.s);
+    #CLAUDE+ the height commanded leads the path by CURVE_ALT_LEAD_S of travel along it: the height law, 0.1 per second, would otherwise lag a steady
+    #CLAUDE+ descent by ten seconds of it, about 45 ft
+    var h_cmd = curve_height_ft(m, lo.s - CURVE_ALT_LEAD_S * vrel);
+    #CLAUDE+ 0.17.2: until it follows the path the aircraft holds the downwind height: 0.17.0 aimed at the height of the nearest point of the arc,
+    #CLAUDE+ led by CURVE_ALT_LEAD_S, and flew the join 90 to 180 ft low. On the run-in it flies clean and faster, and slows before the break.
+    var v_cmd = m.v_app;
+    if (m.phase != "follow") {
+        h_path = curve_height_ft(m, m.s_arc);  h_cmd = h_path;
+        #CLAUDE~ 0.17.3: on the way to the downwind leg it slows CURVE_SLOW_M before the leg's start
+        if ((m.phase == "runin" and a > a0 - CURVE_SLOW_M) or (m.phase == "downwind" and a < a0 + CURVE_SLOW_M)) { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; }
+        else { v_cmd = CURVE_RUNIN_SPEED * m.v_app;  self.flaps_cmd = 0.0;  self.gear_cmd = 0.0; }
+    }
+    else { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; }
+#CLAUDE-    nav_steer(self, psi, tl.alt_ft + h_cmd, dt, m.v_app);
+#CLAUDE-    if (self.auto_throttle or 1) hold_speed(self, m.v_app);
+    #CLAUDE+ 0.17.2: the turn rate limit at the speed flown, so the bank stays within CURVE_MAX_BANK_DEG on the faster run-in too
+    self.turn_rate_max_dps = g * nav_tan(math.min(CURVE_MAX_BANK_DEG, self.perf.max_bank_angle)) / math.max(self.speed * kts_to_mps, m.v_app) * R2D;
+    nav_steer(self, psi, tl.alt_ft + h_cmd, dt, v_cmd);   #CLAUDE~ 0.17.2: v_cmd, was m.v_app
+    hold_speed(self, v_cmd);                              #CLAUDE~ 0.17.2: v_cmd; the test of auto_throttle or 1 was always true
+    if (m.t - m.log_t >= 5.0) {
+        m.log_t = m.t;
+        #CLAUDE~ 0.17.2: on the run-in, the distance to the break and off the course line
+        #CLAUDE+ 0.17.3: flying astern or to the downwind leg, where it is relative to the aim point; 0.17.2 named the nearest part of the path
+        if (m.phase == "astern" or m.phase == "downwind")
+            print(sprintf("Curve %s: %.0f m ahead of the aim point, %.0f m to starboard of the landing course, height %+.0f ft from the downwind height, heading %.0f for %.0f, bank %.0f, %.1f m/s",
+                          m.phase, a, x, self.alt_ft - tl.alt_ft - h_path, self.hdg, psi, self.roll, self.speed * kts_to_mps));
+        elsif (m.phase == "runin")
+            print(sprintf("Curve run-in: %.0f m to the break, %.0f m off the course line, height %+.0f ft from the downwind height, heading %.0f for %.0f, bank %.0f, %.1f m/s",
+                          a0 - a, x, self.alt_ft - tl.alt_ft - h_path, self.hdg, psi, self.roll, self.speed * kts_to_mps));
+        else
+        print(sprintf("Curve %s %s: %.0f m to the aim point, %.0f m off the path, height %+.0f ft from it, heading %.0f for %.0f, bank %.0f, %.1f m/s",
+                      m.phase, lo.seg, lo.s, lo.err, self.alt_ft - tl.alt_ft - h_path, self.hdg, psi, self.roll, self.speed * kts_to_mps));
+    }
+    #CLAUDE+ at the start of the straight final the land manoeuvre takes over, for the glide into the deck, the touchdown and the wires
+    if (m.phase == "follow" and lo.seg == "final" and lo.s <= m.S) {
+        self.turn_rate_max_dps = nil;
+        self.manoeuvre = nil;
+        var dh = self.alt_ft - tl.alt_ft - curve_height_ft(m, lo.s);
+        if (lo.err > CURVE_HANDOVER_XT_M or math.abs(dh) > CURVE_HANDOVER_DH_FT) {
+            var why = sprintf("curve: not lined up at the start of the final, %.0f m off the centre line, %+.0f ft from the glide path", lo.err, dh);
+            print("Curve: GO-AROUND, " ~ why);
+            self.last_landing = { outcome: "goaround", why: why };
+            self.tgt_altitude_ft = rec.elev_ft + LAND_GA_AGL_FT;  self.tgt_heading = c;  self.throttle = 1.0;
+            return;
+        }
+        print(sprintf("Curve: rolled out on the final, %.0f m from the aim point, %.0f m off the centre line, %+.0f ft from the glide path; land takes over",
+                      lo.s, lo.err, dh));
+        var lm = start_land(self, { rec: rec, glide_deg: m.land_glide, speed_mps: m.v_app, flaps: m.f, flare: 0, force: 1 });
+        if (lm == nil) self.last_landing = { outcome: "goaround", why: "curve: land refused" };
+        else { lm.lookahead_s = CURVE_LAND_LOOKAHEAD_S;  lm.dh_gain = CURVE_LAND_DH_GAIN; }   #CLAUDE+ 0.17.2
+    }
 };
 
 var run_flight_physics = func(mName) {
@@ -4151,7 +4830,7 @@ var animationManager = {
 
         var animData = ats.controls.animation;
         var callback = func { me.updateObject(myNodeName); };
-        animData.timer = maketimer(0.0, callback);
+        animData.timer = fsim_timer(0.0, callback);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
         animData.timer.simulatedTime = 1;
     },
 
@@ -4254,7 +4933,9 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/ju87";
+var modelName = "/seafireIII";
+#CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
+if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
 
 ###########################################################
@@ -4660,6 +5341,89 @@ elsif (modelName == "/bf109g14") {
 else {
     die("fSim: no performance profile for model " ~ modelName);   # call error instead of an undefined perf_profile at load
 }
+#CLAUDE+ 0.16.0 ###########################################################
+#CLAUDE+ Carrier profiles. carrierName picks the entry, as modelName picks the aircraft. FlightGear loads the carrier's model and moves it from its
+#CLAUDE+ scenario; the profile tells fSim where the deck, the aim point and the wires are, and how the ship moves in a sea. Model x is aft and y to
+#CLAUDE+ starboard in a FlightGear model file, so the fwd_m keys are -x and the right_m keys are y. The entry chosen is entered in CARRIERS under its
+#CLAUDE+ name, and landings use it unless opts.carrier names another.
+#CLAUDE+ 0.17.1: the coordinates. A FlightGear model file, and Blender as used for FlightGear, has x aft (negative x forward, the direction of travel),
+#CLAUDE+ y to starboard and z up, from the model origin. fSim's profile keys say their direction in their names instead, positive that way:
+#CLAUDE+   _fwd_m     forward of the model origin, towards the bow          = -x
+#CLAUDE+   _aft_m     the stern end, still measured forward, so a point aft of the origin is negative   = -x   #CLAUDE~ 0.17.2: reworded
+#CLAUDE+   _right_m   to starboard of the model origin                      =  y
+#CLAUDE+   deck_m     above the model origin                                =  z
+#CLAUDE+   _along_m, wires_m   along the landing course, forward positive: from the stern end of the landing area, or from the aim point
+#CLAUDE+ So a point read off the model at x, y, z goes into a profile as fwd_m = -x, right_m = y, deck_m = z.
+var carrierName = "illustrious";
+
+if (carrierName == "clemenceau") {
+    #CLAUDE+ moved from CARRIERS, unchanged: the 0.11.3, 0.14.0 and 0.14.1 notes there still apply
+    var carrier_profile = {
+        name:          "Clemenceau",   # the scenario carrier's name, to find its AI node
+        deck_m:        14.27,    # m    flight deck above the model origin, = z: the parking positions in clemenceau_demo.xml
+        angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
+        aim_fwd_m:     -59.91,   # m    aim point ahead of the origin, = -x: the wires position in clemenceau_demo.xml, x 59.91 aft
+        aim_right_m:   -3.13,    # m    aim point to starboard of the origin, = y: y -3.13, so 3.13 m to port
+        aim_along_m:   60.7,     # m    from the start of the landing area at the stern to the aim point, along the landing course
+        length_m:      165.0,    # m    landing area length along the landing course; estimate
+        half_width_m:  12.0,     # m    landing area half width; estimate
+        wires_m:       [-18.0, -6.0, 6.0, 18.0],   # m  arrester wires along the landing course from the aim point, forward positive; estimates
+        #CLAUDE+ 0.14.1: the whole flight deck, where an aircraft stands on the deck. Estimates until measured in Blender: the deck ends from the origin
+        deck_fwd_m:    130.0,    # m    bow end of the flight deck ahead of the origin, = -x
+        deck_aft_m:    -125.0,   # m    stern end of the flight deck, aft of the origin, so negative: = -x   #CLAUDE~ 0.17.2: comment only
+        deck_half_width_m: 15.0, # m    half width of the axial deck
+        deck_right_m:  0.0,      # m    centre line of the axial deck to starboard of the origin, = y
+        #CLAUDE+ 0.14.0 for the sea: estimates for a 32,000 t carrier 265 m overall
+        wl_length_m:   238.0,    # m    waterline length
+        wl_beam_m:     31.7,     # m    waterline beam
+        roll_period_s: 14.0,     # s    natural roll period
+        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
+        rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, = -x: x -9.62 in Clemenceau_ship.xml
+        rot_right_m:   -0.22,    # m    and to starboard, = y: y -0.22
+    };
+}
+elsif (carrierName == "illustrious") {
+    #CLAUDE+ HMS Illustrious, 1940: armoured carrier, axial deck. Published: 740 ft (225.6 m) overall, 710 ft (216.4 m) at the waterline, beam 95 ft 9 in
+    #CLAUDE+ (29.2 m) at the waterline, deep draught 28 ft 10 in (8.8 m), 23,000 long tons standard; flight deck 95 ft (29 m) wide, usable length
+    #CLAUDE+ 620 ft (189 m) as built, 670 ft after the 1941 repair, 740 ft (225.6 m) after the 1943 refit.
+    #CLAUDE~ 0.17.0: measured by Rob in Blender on Carriers/hms_illustrious_87/Models/hms_illustrious.xml, 1 December 2026: 225 m overall, 212 m at the
+    #CLAUDE+ waterline, top deck 30 m wide, the landing runway marked 15.7 m wide, six wires on the deck texture, no barrier. Model x is aft, so the
+    #CLAUDE+ fwd_m keys are -x: the bow end of the deck at x -103.937, the stern end at x 97.1354, a deck of 201 m, near the 670 ft of the 1941 repair.
+#CLAUDE-    #CLAUDE+ The aim point at x 31.7185, y -0.3436, beside the third wire; the wires at x 22.7256, 26.1337, 31.7481, 35.4335, 39.1789, 42.9242,
+#CLAUDE-    #CLAUDE+ so along the course from the aim point -11.21, -7.46, -3.72, -0.03, +5.58, +8.99 m.
+    #CLAUDE~ 0.17.2: the aim point on the middle wire, the third from the bow, x 31.7481, y -0.3436; the wires at x 22.7256, 26.1337, 31.7481, 35.4335,
+    #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The landing area runs from the stern end 135.66 m forward, to x -38.5.
+    var carrier_profile = {
+        name:          "Illustrious",   # the scenario carrier's name, as in carrierIllustrious.xml
+        deck_m:        13.4343,  # m    flight deck above the model origin, = z
+        angle_deg:     0.0,      # deg  axial deck: the landing course is the ship's heading
+        #CLAUDE- aim_fwd_m:     -31.7185, # m    aim point ahead of the origin, = -x: x 31.7185, aft
+        aim_fwd_m:     -31.7481, # m    aim point ahead of the origin, = -x: x 31.7481, on the middle wire, so aft   #CLAUDE~ 0.17.2: was -31.7185
+        aim_right_m:   -0.3436,  # m    aim point to starboard of the origin, = y: y -0.343618
+        #CLAUDE- aim_along_m:   65.42,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7185
+        aim_along_m:   65.39,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7481   #CLAUDE~ 0.17.2: was 65.42
+        length_m:      135.66,   # m    landing area from the stern end of the deck along the course
+        half_width_m:  7.85,     # m    half the 15.7 m landing runway
+        #CLAUDE- wires_m:       [-11.21, -7.46, -3.72, -0.03, 5.58, 8.99],   # m  the six wires along the deck from the aim point, forward positive: 31.7185 - x
+        wires_m:       [-11.18, -7.43, -3.69, 0.0, 5.61, 9.02],   # m  the six wires from the aim point, forward positive, sternmost first: 31.7481 - x   #CLAUDE~ 0.17.2
+        deck_fwd_m:    103.937,  # m    bow end of the flight deck ahead of the origin, = -x: x -103.937
+        deck_aft_m:    -97.1354, # m    stern end of the flight deck, aft of the origin, so negative: = -x, x 97.1354   #CLAUDE~ 0.17.2: comment only
+        deck_half_width_m: 15.0, # m    half the 30 m top deck
+        deck_right_m:  -0.3436,  # m    centre line of the deck to starboard of the origin, = y
+        wl_length_m:   212.0,    # m    waterline length of the model; 216.4 m published
+        wl_beam_m:     29.2,     # m    waterline beam, published
+        roll_period_s: 15.0,     # s    natural roll period; estimate: 2 pi x 0.4 B / sqrt(g GM) with GM about 2 m
+        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels; estimate
+        rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; to match the model file
+        rot_right_m:   0.0,      # m    and to starboard, = y
+    };
+}
+else {
+    die("fSim: no carrier profile for carrierName " ~ carrierName);
+}
+CARRIERS[carrierName] = carrier_profile;
+print("fSim carrier profile: " ~ carrierName ~ ", " ~ carrier_profile.name);
+
 print(modelName ~ " initialised");
 print("fSim version " ~ FSIM_VERSION ~ " loaded");
 
@@ -4748,8 +5512,10 @@ var K_IND = (perf_profile["aspect_ratio"] != nil and perf_profile["oswald_e"] !=
           ? 1.0 / (math.pi * perf_profile["aspect_ratio"] * perf_profile["oswald_e"]) : K_IND_DEFAULT;
 var THRUST_LAPSE = 0.6;     # thrust ~ density^0.6 (piston engine and propeller - reduced from 0.75)
 perf_derived = derive_profile(perf_profile);   #CLAUDE+ 0.8.3: sets the sea-level max_speed_mps and max_thrust_N used from here on
+turb_reset();   #CLAUDE+ 0.13.0
 wind_from_fg();   #CLAUDE+ 0.12.0: fSim's wind, taken once from FlightGear's weather; fSim.set_wind(from_deg, kt) changes it, kt at WIND_REF_FT from 0.12.3
-settimer(wind_from_fg_retry, WIND_FG_RETRY_S);   #CLAUDE+ 0.12.1: read again once FlightGear's weather is set up
+settimer(wind_from_fg_retry, WIND_FG_RETRY_S);
+sea_timer.start();   #CLAUDE+ 0.14.0: the sea and the carrier model's motion   #CLAUDE+ 0.12.1: read again once FlightGear's weather is set up
 var C_D = (2.0 * perf_profile.max_thrust_N) / (rho0 * perf_profile.max_speed_mps * perf_profile.max_speed_mps * perf_profile.wing_area_m2);
 # ---- constants (replace C_L_cruise) ----
 var CL_ALPHA = 5.0;    # lift-curve slope per radian (~0.09 per degree)
@@ -4920,12 +5686,12 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
 ########################## Initialize location ###########################
 # 3. Initialize Airport & Runway Position Data
 # Using EGOD as default reference airport (or change to your preferred airport ID e.g. "EGLL")
-var airport_id = "LFML"; 
+var airport_id = "none"; 
 var apt = airportinfo(airport_id);
 
-var init_lat = 37.61899; # Fallback latitude
-var init_lon = -122.3749; # Fallback longitude
-var init_alt_ft = 9000.0; # Fallback altitude (+9000ft over sea level)
+var init_lat = 43.326660 - 16000.0 / m_per_deg_lat; # Fallback latitude 16k south of carrier illustrious
+var init_lon = 5.202022; # Fallback longitude
+var init_alt_ft = 1200.0; # Fallback altitude
 
 if (apt != nil and size(apt.runways) > 0) {
     var runways_list = values(apt.runways);
@@ -4935,17 +5701,23 @@ if (apt != nil and size(apt.runways) > 0) {
     init_lon = first_rwy.lon;
 
     var apt_elev_ft = apt.elevation * 3.28084 or 0.0;
-    init_alt_ft = apt_elev_ft + 9000.0;
+    init_alt_ft = apt_elev_ft + 1200.0;
     print("fSim.nas: Initialized position from " ~ airport_id ~ " Runway threshold at Lat: " ~ init_lat ~ ", Lon: " ~ init_lon);
 } else {
     print("fSim.nas: Warning - Could not load airport " ~ airport_id ~ ", using default fallback coordinates.");
 }
 
 # Initial flight parameters for level flight
-var init_hdg = 180.0;
-var init_speed = 200.0; # knots
-var init_throttle = 1.0;
-var init_rpm = 2800;
+var init_hdg = 0.0;
+var init_speed = 180.0; # knots
+var init_throttle = 0.5;
+var init_rpm = 2000;
+#CLAUDE+ 0.17.0: after switch_aircraft, the new aircraft starts where the old one was
+var FSIM_SWITCHING = getprop("/fsim/switch/active") ? 1 : 0;
+if (FSIM_SWITCHING) {
+    init_lat = getprop("/fsim/switch/lat");  init_lon = getprop("/fsim/switch/lon");  init_alt_ft = getprop("/fsim/switch/alt-ft");
+    init_hdg = getprop("/fsim/switch/hdg");  init_speed = getprop("/fsim/switch/speed-kt");
+}
 
 ########################## Initialize model ###########################
 
@@ -4983,6 +5755,16 @@ var spawn_config = props.Node.new({
 });
 
 fgcommand("add-model", spawn_config);
+#CLAUDE+ 0.17.0: the /models/model node add-model made, found by its position property, so fSim_shutdown can remove the model
+var fsim_model_node = nil;
+var fsim_find_model_node = func {
+    var mm = props.globals.getNode("/models");
+    if (mm == nil) return nil;
+    foreach (var c; mm.getChildren("model"))
+        if (c.getValue("latitude-deg-prop") == modelName ~ "/position/latitude-deg") return c;
+    return nil;
+};
+fsim_model_node = fsim_find_model_node();
 
 print("fSim.nas: Spawned model from " ~ modelPath);
 
@@ -5058,7 +5840,7 @@ animationManager.register(modelName);
 var physics_update_interval = 0.16; 
 
 # 2. Wrap it in a closure for maketimer so it evaluates per tick with modelName
-var physics_timer = maketimer(physics_update_interval, func { run_flight_physics(modelName); });
+var physics_timer = fsim_timer(physics_update_interval, func { run_flight_physics(modelName); });   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
 
 physics_timer.simulatedTime = 1;
 
@@ -5067,7 +5849,7 @@ animationManager.startObject(modelName); # Keeps the 3D model moving smoothly pe
 physics_timer.start();                   # Updates the physics rates 10x per second
 
 #CLAUDE+ 0.6.1: the monitor timer (started by monitorValues). Created here, beside the physics timer, so there is exactly one.
-var monitor_timer = maketimer(MONITOR_INTERVAL, monitorTick);
+var monitor_timer = fsim_timer(MONITOR_INTERVAL, monitorTick);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
 monitor_timer.simulatedTime = 1;
 
 
@@ -5202,7 +5984,7 @@ var setup_fSim_chase_view = func(slot_idx, mName) {
     attributes[mName].controls.animation.on_frame = camera_frame;   #CLAUDE+ 0.8.2.4: every frame, from the animation manager
     #CLAUDE+ 0.8.2.4: set the root again whenever this slot is selected
     if (camera_listener == nil)
-        camera_listener = setlistener("/sim/current-view/view-number", func { camera_set_root(slot_idx); }, 0, 0);
+        camera_listener = fsim_listen("/sim/current-view/view-number", func { camera_set_root(slot_idx); }, 0, 0);   #CLAUDE~ 0.17.0: fsim_listen, was setlistener
 
     # 6. Switch active camera to this slot
     view.setViewByIndex(slot_idx);
@@ -5219,7 +6001,7 @@ var setup_fSim_chase_view = func(slot_idx, mName) {
 setup_fSim_chase_view(101, modelName);
 
 # Automatically load a nasal console
-settimer(func {
+if (!FSIM_SWITCHING) settimer(func {   #CLAUDE~ 0.17.0: not again after a switch_aircraft reload
     fgcommand("dialog-show", props.Node.new({"dialog-name": "nasal-console"}));
 
 # Open multiple property browsers at specific paths
@@ -5249,7 +6031,7 @@ foreach (var path; paths) {
           (func(name) {
               var node = props.globals.getNode(mName ~ "/controls/manoeuvres/" ~ name, 1);
               node.setBoolValue(0);
-              setlistener(node, func(n) {
+              fsim_listen(node, func(n) {   #CLAUDE~ 0.17.0: fsim_listen, was setlistener
                   if (n.getBoolValue()) {
                     var opts = {};
                     if (contains(self, "manoeuvre_opts")) opts = self.manoeuvre_opts;
@@ -5286,6 +6068,7 @@ var start_manoeuvre = func(mname, self, name, opts = nil) {
     else if (name == "takeoff")      ret = start_takeoff(self, opts);  #CLAUDE+ 0.8.1
     else if (name == "landing")      ret = start_landing(self, opts);  #CLAUDE+ 0.8.2
     else if (name == "land")         ret = start_land(self, opts);     #CLAUDE+ 0.8.2
+    else if (name == "curve")        ret = start_curve_carrier(self, opts);   #CLAUDE+ 0.15.0
     else {
         print("Unknown manoeuvre: " ~ name);
         return nil;
@@ -5343,6 +6126,7 @@ var series_reset_state = func(base, start) {
         st[k] = fresh[k];
     }
     st.auto_throttle = base.auto_throttle;
+    turb_reset();   #CLAUDE+ 0.13.0: the same gusts each run from a manoeuvre start
     #CLAUDE+ 0.12.0: start.speed_kt is the airspeed; the velocity over the earth adds the wind at the start point
     var w = wind_here(st);
     st.v_east += w.e;  st.v_north += w.n;  st.wind_e = w.e;  st.wind_n = w.n;
@@ -5920,7 +6704,7 @@ var test_carrier_landing = func(opts = nil) {
     opts = opts or {};
     var st = fS.state;
     if (st.manoeuvre != nil) { print("test_carrier_landing: manoeuvre " ~ st.manoeuvre.name ~ " is running");  return nil; }
-    var lo = { carrier: opts["carrier"] or "clemenceau" };
+    var lo = { carrier: opts["carrier"] or carrierName };   #CLAUDE~ 0.16.0: carrierName, was "clemenceau"
     if (!opts["ai"])
         lo.ship = { lat: opts["lat"] or 43.0, lon: opts["lon"] or 5.4, alt_ft: 0.0,
                     hdg: (opts["ship_hdg"] != nil) ? opts["ship_hdg"] : st.hdg, spd_kt: (opts["ship_kt"] != nil) ? opts["ship_kt"] : 20.0 };
@@ -5945,6 +6729,48 @@ var test_carrier_landing = func(opts = nil) {
         if (opts[k] != nil) lo[k] = opts[k];
     if (lo["ship"] != nil) lo.ship = reference_state(make_reference(lo.ship));   # the ship as it is now, so the line-up starts from the same place
     return start_manoeuvre(modelName, st, "landing", lo);
+};
+
+#CLAUDE+ 0.15.0: TEST CODE. Places the aircraft on the downwind leg of the curved approach, dist_m (default 600) before its end, at the arc's height,
+#CLAUDE+ and flies "curve". opts: carrier, ship_kt, ship_hdg, speed_kt, bank_deg, final_m, monitor_rows.
+var test_curved_carrier_landing = func(opts = nil) {
+    opts = opts or {};
+    var st = fS.state;
+    if (st.manoeuvre != nil) { print("test_curved_carrier_landing: manoeuvre " ~ st.manoeuvre.name ~ " is running");  return nil; }
+    var lo = { carrier: opts["carrier"] or carrierName };   #CLAUDE~ 0.16.0: carrierName, was "clemenceau"
+    lo.ship = { lat: opts["lat"] or 43.0, lon: opts["lon"] or 5.4, alt_ft: 0.0,
+                hdg: (opts["ship_hdg"] != nil) ? opts["ship_hdg"] : st.hdg, spd_kt: (opts["ship_kt"] != nil) ? opts["ship_kt"] : 20.0 };
+    var rec = carrier_deck(st, lo);
+    if (rec == nil) return nil;
+    var v    = flight_speeds(st, rec.elev_ft).vref;
+    var R    = v * v / (g * nav_tan(opts["bank_deg"] or CURVE_BANK_DEG));
+    var S    = opts["final_m"] or CURVE_FINAL_M;
+    var s_arc = S + math.pi * R;
+    var a    = rec.cs.aim_along_m - S + (opts["dist_m"] or 600.0);        # m along the landing course from the start of the landing area
+    var x    = -2.0 * R;
+    var h    = rec.heading * D2R;
+    var ll   = lat_lon_at(rec.lat, rec.lon, a * math.sin(h) + x * math.cos(h), a * math.cos(h) - x * math.sin(h));
+    var hdg  = wrap360(rec.heading + 180.0);
+    var spd  = opts["speed_kt"] or (1.1 * v / kts_to_mps);
+    var alt  = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + (S * nav_tan(CARRIER_GLIDE_DEG) + (s_arc - S) * nav_tan(CURVE_GLIDE_DEG)) * 3.28084;
+    #CLAUDE+ 0.17.2: opts.astern_m places the aircraft that far astern of the aim point instead, side_m to starboard, agl_ft above the deck, default
+    #CLAUDE+ 1200, on heading hdg, default the landing course, at speed_kt, default the run-in speed: the start of Rob's FlightGear test from LFML
+    var where = "on the downwind leg";
+    if (opts["astern_m"] != nil) {
+        a = rec.cs.aim_along_m - opts.astern_m;  x = opts["side_m"] or 0.0;
+        ll = lat_lon_at(rec.lat, rec.lon, a * math.sin(h) + x * math.cos(h), a * math.cos(h) - x * math.sin(h));
+        hdg = (opts["hdg"] != nil) ? opts.hdg : rec.heading;
+        alt = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + (opts["agl_ft"] or 1200.0);
+        spd = opts["speed_kt"] or (CURVE_RUNIN_SPEED * v / kts_to_mps);
+        where = sprintf("%.0f m astern", opts.astern_m);
+    }
+    st = series_reset_state({ auto_throttle: 1 }, { lat: ll.lat, lon: ll.lon, alt_ft: alt, hdg: hdg, speed_kt: spd, throttle: 0.5 });
+    st.tgt_heading = hdg;  st.tgt_altitude_ft = alt;  st.tgt_speed = spd;
+    print(sprintf("TEST curved carrier landing on %s, heading %.0f at %.0f kt: placed %s, %.0f m to starboard, %.0f ft above the deck, %.0f kt",   #CLAUDE~ 0.17.2: where
+                  rec.cs.name, rec.ship_hdg, rec.ship_kt, where, x, alt - rec.elev_ft, spd));
+    foreach (var k; ["speed_mps", "bank_deg", "final_m", "downwind_m", "glide_deg", "flaps", "monitor_rows"]) if (opts[k] != nil) lo[k] = opts[k];
+    lo.ship = reference_state(make_reference(lo.ship));
+    return start_manoeuvre(modelName, st, "curve", lo);
 };
 
 ########################## landing abort tests (0.8.2.6) ###########################
@@ -6070,3 +6896,79 @@ var test_landing_aborts = func(which = nil, opts = nil) {
 };
 
 register_manoeuvre_listeners(modelName, fS.state);
+
+#CLAUDE+ 0.17.0 ########################## aircraft switch ###########################
+#CLAUDE+ fSim keeps one aircraft. switch_aircraft(name) changes it without restarting FlightGear: everything fSim derives from the profile is made at load,
+#CLAUDE+ so the switch reloads fSim.nas. fSim_shutdown first stops every timer in FSIM_TIMERS, removes the listeners in FSIM_LISTENERS, the aircraft
+#CLAUDE+ model and its property tree; the reload makes them anew for the new modelName, read from /fsim/switch/model-name, and starts the new aircraft
+#CLAUDE+ at the old one's position, heading and height, in cruise. Allowed only in cruise. The carrier profile, the wind, turbulence and sea settings
+#CLAUDE+ made with set_wind, set_turbulence and set_sea are not carried over: the reload takes them from FlightGear again.
+var fSim_shutdown = func {
+    foreach (var t; FSIM_TIMERS) t.stop();
+    foreach (var id; FSIM_LISTENERS) removelistener(id);
+    FSIM_TIMERS = [];  FSIM_LISTENERS = [];
+    var mn = fsim_model_node or fsim_find_model_node();
+    if (mn != nil) mn.remove();
+    var tree = props.globals.getNode(modelName);
+    if (tree != nil) tree.remove();
+    print("fSim: shut down " ~ modelName);
+};
+
+#CLAUDE+ Reloads fSim.nas into its namespace. In FlightGear io.load_nasal; the harness supplies the same call.
+var fsim_reload_file = func { io.load_nasal(FSIM_FILE, FSIM_NAMESPACE); };
+
+var switch_aircraft = func(name, opts = nil) {
+    var st = fS.state;
+    if (st.manoeuvre != nil) { print("switch_aircraft: refused, manoeuvre " ~ st.manoeuvre.name ~ " is running; switch in cruise");  return 0; }
+    var rw = st["runway"];
+    var deck = (st.on_ground and rw != nil and rw["deck"]) ? 1 : 0;
+    setprop("/fsim/switch/active", 1);
+    setprop("/fsim/switch/model-name", name);
+    setprop("/fsim/switch/from", modelName);
+    setprop("/fsim/switch/lat", latNode.getValue());  setprop("/fsim/switch/lon", lonNode.getValue());
+    setprop("/fsim/switch/alt-ft", st.alt_ft - (st.perf["model_ground_offset_ft"] or 0.0));
+    setprop("/fsim/switch/hdg", st.hdg);
+    setprop("/fsim/switch/speed-kt", st.on_ground ? 0.0 : st.speed);
+    setprop("/fsim/switch/on-ground", st.on_ground ? 1 : 0);
+    setprop("/fsim/switch/deck", deck);
+    setprop("/fsim/switch/ground-ft", st["ground_ft"] or 0.0);
+    setprop("/fsim/switch/tgt-altitude-ft", st.tgt_altitude_ft - (st.perf["model_ground_offset_ft"] or 0.0));
+    print(sprintf("fSim: switching from %s to %s at %.0f ft, heading %.0f, %s", modelName, name, st.alt_ft, st.hdg, st.on_ground ? "on the ground" : "in the air"));
+    fSim_shutdown();
+    #CLAUDE+ the reload runs on the next frame, outside any timer or listener of the namespace it replaces
+    settimer(func {
+        fsim_reload_file();
+        setprop("/fsim/switch/active", 0);
+    }, 0);
+    return 1;
+};
+
+#CLAUDE+ Reloads fSim.nas with the same aircraft, for example after editing the file.
+var reload = func { return switch_aircraft(modelName); };
+
+#CLAUDE+ After a switch: the new aircraft takes up the old one's flight. In the air: the old height and heading as targets, a speed between 1.3 times
+#CLAUDE+ its stall speed and 0.9 of its top speed. On the ground: stopped, on the deck or the ground the old aircraft stood on.
+if (FSIM_SWITCHING) {
+    var st = fS.state;
+    var off = st.perf["model_ground_offset_ft"] or 0.0;
+    st.alt_ft = (getprop("/fsim/switch/alt-ft") or st.alt_ft) + off;
+    if (getprop("/fsim/switch/on-ground")) {
+        st.on_ground = 1;  st.v_east = 0.0;  st.v_north = 0.0;  st.v_up = 0.0;  st.speed = 0.0;
+        st.throttle = 0.0;  st.gear = 1.0;  st.gear_cmd = 1.0;  st.pitch = 0.0;  st.roll = 0.0;
+        st.ground_ft = getprop("/fsim/switch/ground-ft");
+        if (getprop("/fsim/switch/deck")) {
+            var rec = carrier_deck(st, { carrier: carrierName });
+            if (rec != nil) { st.runway = rec;  carrier_follow_deck(st, rec); }
+        }
+    }
+    else {
+        var v = math.clamp((getprop("/fsim/switch/speed-kt") or 0.0) * kts_to_mps, 1.3 * v_stall_1g(st), 0.9 * perf_derived.vmax0);
+        st.speed = v / kts_to_mps;
+        st.v_east = v * math.sin(st.hdg * D2R);  st.v_north = v * math.cos(st.hdg * D2R);  st.v_up = 0.0;
+        st.gear = 0.0;  st.gear_cmd = 0.0;  st.flaps = 0.0;  st.flaps_cmd = 0.0;
+        st.tgt_heading = st.hdg;  st.tgt_altitude_ft = (getprop("/fsim/switch/tgt-altitude-ft") or st.alt_ft) + off;  st.tgt_speed = st.speed;
+    }
+    latNode.setDoubleValue(init_lat);  lonNode.setDoubleValue(init_lon);  altNode.setDoubleValue(st.alt_ft);
+    print(sprintf("fSim: switched from %s to %s at %.0f ft, heading %.0f, %.0f kt%s", getprop("/fsim/switch/from") or "?", modelName, st.alt_ft, st.hdg,
+                  st.speed, st.on_ground ? ", on the ground" : ""));
+}

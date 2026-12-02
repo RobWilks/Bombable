@@ -1861,8 +1861,38 @@ props.dump(props.globals.getNode("/environment/config/presets"));
 =======================================
 
 BASH FOR Harnesscd ~/Downloads
+
+
 cd ~/Downloads && unzip -o fSim_harness.zip
 cd fSim_harness
 ./run_all.sh "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/fSim.nas" --quiet
 
 print(fSim.WIND["auto"]);
+
+
+=======================================
+# --- Example Console Commands You Can Run Anytime ---
+# 1. Turn to heading 25 deg and climb to 4,000 ft with full military power:
+ fSim.fS.set_targets(025.0, 4000.0, 0.95);
+#  hdg = nil, alt = nil, thr = nil
+
+# 2. Check current targets vs actual state:
+fSim.fS.get_state();
+=======================================
+
+fSim.set_turbulence(0.5);
+fSim.wind_compare();
+
+=======================================
+# fSim.set_turbulence(0.5);
+# fSim.wind_compare();
+# fSim.set_sea(kt, from_deg) sets the sea's own wind; fSim.set_sea(nil)
+fSim.set_sea(20, 90); # sets the sea's own wind
+# fSim.set_sea(nil);
+fSim.sea_info(); # prints the sea and the carrier's motion
+
+
+fSim.test_curved_carrier_landing({ ship_kt: 20, ship_hdg: 0 });
+fSim.test_curved_carrier_landing({ carrier: "illustrious" });     # the scenario carrier
+
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
