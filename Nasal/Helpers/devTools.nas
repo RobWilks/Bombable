@@ -1873,7 +1873,7 @@ print(fSim.WIND["auto"]);
 =======================================
 # --- Example Console Commands You Can Run Anytime ---
 # 1. Turn to heading 25 deg and climb to 4,000 ft with full military power:
- fSim.fS.set_targets(025.0, 4000.0, 0.95);
+ fSim.fS.set_targets(180.0, 1500.0, 0.3);
 #  hdg = nil, alt = nil, thr = nil
 
 # 2. Check current targets vs actual state:

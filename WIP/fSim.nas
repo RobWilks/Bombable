@@ -28,6 +28,17 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.18.4 the rpm node follows the throttle again, from RPM_IDLE_FRAC of max_rpm at idle to max_rpm at full throttle, smoothed over RPM_TAU_S
+#CLAUDE+          3 s, so the propeller shows what the controls are doing without the speed hold's small throttle swings; Rob's choice over 0.18.3's governor.
+#CLAUDE+   0.18.3 the engine rpm node is a constant-speed propeller's: the governor holds the rpm, about RPM_CRUISE_FRAC of max_rpm in flight and
+#CLAUDE+          max_rpm at full throttle, whatever the throttle does in between; idle on the ground; fixed_pitch_prop aircraft keep throttle times
+#CLAUDE+          max_rpm. The Seafire III's own 3D model.
+#CLAUDE+   0.18.2 on a deck the model's height between ticks follows the deck's rise and fall, so it no longer jitters against the ship in a sea;
+#CLAUDE+          the engine rpm node follows the throttle through RPM_TAU_S; Illustrious's catapult ends at the bow end of the level deck.
+#CLAUDE+   0.18.1 turbulence in FlightGear's JSBSim way: magnitude to the MIL-F-8785C exceedance curve by JSBSim's table, 1/9 light, 4/9 moderate,
+#CLAUDE+          1 the 1e-6 curve, and below 1000 ft the intensity from the wind 20 ft up. Gusts no longer jolt the controls: the path angle the
+#CLAUDE+          controllers see passes its gust part through PITCH_GUST_TAU_S, the speed hold's inputs through THROTTLE_TAU_S, and the roll gust
+#CLAUDE+          is averaged over the tick. Illustrious: the catapult from Rob's Blender measurements.
 #CLAUDE+   0.18.0 carrier take-off: takeoff with opts.carrier spots the aircraft on the flight deck spot_m aft of the bow and makes a free deck run,
 #CLAUDE+          or with opts.catapult a launch by the ship's catapult; phase 0 works out the wind over the deck and warns when it is too little,
 #CLAUDE+          and the take-off is flown anyway. Off the bow below flying speed the aircraft holds its lift-off attitude and sinks, or ditches.
@@ -291,7 +302,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.18.0";
+var FSIM_VERSION = "0.18.4";
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -499,9 +510,27 @@ var thrust_available = func(self) {
 # Throttle to hold a true airspeed (m/s): feed-forward for drag and gravity along the path,
 # plus proportional correction.
 var hold_speed = func(self, v_tgt) {
-    var v   = self.speed * kts_to_mps;
-    var gam = (self.gamma_deg or 0.0) * D2R;
-    var req = ((self.drag_N or 0.0) + weight_N * math.sin(gam)
+#CLAUDE-    var v   = self.speed * kts_to_mps;
+#CLAUDE-    var gam = (self.gamma_deg or 0.0) * D2R;
+#CLAUDE-    var req = ((self.drag_N or 0.0) + weight_N * math.sin(gam)
+#CLAUDE-               + self.perf.mass_kg * 0.5 * (v_tgt - v)) / thrust_available(self);
+    #CLAUDE+ 0.18.1: in turbulence the airspeed, drag and path angle pass a first-order filter of THROTTLE_TAU_S, for the airspeed indicator, the pilot and the engine
+    #CLAUDE+ with its governor, which do not follow a gust in a tick: in 0.33 turbulence the throttle had swung between 0 and 0.9 within a second.
+    #CLAUDE+ The path angle is gamma_ctl_deg, its gust part already filtered.
+    var now = self.time or 0.0;
+    var v0  = self.speed * kts_to_mps;
+    var d0  = self.drag_N or 0.0;
+    var gm0 = (self["gamma_ctl_deg"] or self.gamma_deg or 0.0) * D2R;
+    #CLAUDE+ Without turbulence the filter is bypassed, so the speed hold is exactly as before 0.18.1: its lag made the speed overshoot by 0.4 m/s
+    var calm = ((self["turb_m"] or 0.0) <= 0.0 and TURB.gust == nil);
+    if (calm or self["hold_f"] == nil or now - self.hold_f.t > 1.0) self.hold_f = { t: now, v: v0, d: d0, gm: gm0 };
+    elsif (now > self.hold_f.t) {
+        var k = 1.0 - math.exp(-(now - self.hold_f.t) / THROTTLE_TAU_S);
+        self.hold_f.v += k * (v0 - self.hold_f.v);  self.hold_f.d += k * (d0 - self.hold_f.d);  self.hold_f.gm += k * (gm0 - self.hold_f.gm);
+        self.hold_f.t = now;
+    }
+    var v = self.hold_f.v;
+    var req = (self.hold_f.d + weight_N * math.sin(self.hold_f.gm)
                + self.perf.mass_kg * 0.5 * (v_tgt - v)) / thrust_available(self);
     self.throttle = math.clamp(req, 0.0, 1.0);
 };
@@ -682,6 +711,28 @@ var CLIMB_K_SPEED = 0.5;     # 1/s   speed error -> desired acceleration
 var CLIMB_A_MAX   = 1.5;     # m/s^2 limit on that acceleration
 var CLIMB_K_GAMMA = 0.8;     # 1/s   path-angle error -> path curvature rate
 var CLIMB_TAU     = 0.3;     # s     time constant of the low-pass filter on the commanded path angle
+var PITCH_GUST_TAU_S = 0.5;  # s     #CLAUDE+ 0.18.1: the gust part of the path angle the controllers see passes a filter of this time constant
+#CLAUDE- var RPM_TAU_S        = 1.0;  # s     #CLAUDE+ 0.18.2: lag of the engine rpm node behind its target
+var RPM_TAU_S        = 3.0;  # s     #CLAUDE~ 0.18.4: 3 s, was 1: smooths the speed hold's throttle swings, about 0.2 to 0.4 over 3 s in cruise
+#CLAUDE+ 0.18.3: the rpm node of a constant-speed propeller. The governor changes the blade pitch to hold the rpm the pilot sets with the pitch lever, so
+#CLAUDE+ in flight the rpm hardly moves with the throttle, which sets the boost: a Merlin cruised at about 2,650 of its 3,000 rpm and took off at 3,000.
+#CLAUDE+ Till 0.18.2 the node was throttle times max_rpm, so it followed every movement of the speed hold, 960 rpm at a cruise throttle of 0.32.
+#CLAUDE+ On the ground at idle the governor cannot hold the rpm: it falls to RPM_IDLE_FRAC, and rises with the throttle to the governed rpm.
+#CLAUDE- var RPM_CRUISE_FRAC  = 0.88;         # of max_rpm in flight below RPM_FULL_THR: 2,640 of a Merlin's 3,000
+#CLAUDE- var RPM_FULL_THR     = 0.9;          # throttle from which the pilot has the pitch lever fully forward: max_rpm, as for take-off and full power
+var RPM_IDLE_FRAC    = 0.2;          # of max_rpm at idle
+#CLAUDE~ 0.18.4: Rob's choice: the governor of 0.18.3 is realistic, but in the sim the propeller is one of the few cues to what the controls are doing.
+#CLAUDE+ The rpm now runs from RPM_IDLE_FRAC of max_rpm at idle to max_rpm at full throttle, in flight and on the ground, and RPM_TAU_S smooths it.
+var engine_rpm_target = func(self, max_rpm) {
+    if (max_rpm <= 0.0) return 0.0;
+    var thr = math.clamp(self.throttle or 0.0, 0.0, 1.0);
+    if (self.perf["fixed_pitch_prop"]) return thr * max_rpm;
+#CLAUDE-    var gov = max_rpm * ((thr >= RPM_FULL_THR) ? 1.0 : RPM_CRUISE_FRAC);
+#CLAUDE-    if (self["on_ground"]) return max_rpm * RPM_IDLE_FRAC + (gov - max_rpm * RPM_IDLE_FRAC) * math.clamp(thr / 0.3, 0.0, 1.0);
+#CLAUDE-    return gov;
+    return max_rpm * (RPM_IDLE_FRAC + (1.0 - RPM_IDLE_FRAC) * thr);
+};
+var THROTTLE_TAU_S   = 0.5;  # s     #CLAUDE+ 0.18.1: the speed hold's airspeed, drag and path angle pass a filter of this time constant
 var CLIMB_DN_RISE = 0.2;     # g     a climb steepens at most at the rate that adds this load: d(gamma)/dt <= CLIMB_DN_RISE x g / v   #CLAUDE+ 0.8.1.2
 
 # Filter state. This is anything a function remembers between ticks. 
@@ -767,7 +818,7 @@ var update_pitch_target = func(self, dt, v_ref = nil) {
 
     # No pitch-rate lead term here: it is meant for a steadily rotating path (loops), and at a
     # step in the altitude demand it adds a spurious +1 g kick.
-    var gdot = math.clamp(CLIMB_K_GAMMA * (gamma_cmd - (self.gamma_deg or 0.0) * D2R), -0.5, 0.5); # gdot is change in gamma per second, limited to 0.5 rad/s
+    var gdot = math.clamp(CLIMB_K_GAMMA * (gamma_cmd - (self["gamma_ctl_deg"] or self.gamma_deg or 0.0) * D2R), -0.5, 0.5); # gdot is change in gamma per second, limited to 0.5 rad/s   #CLAUDE~ 0.18.1: gamma_ctl_deg
     command_path(self, v, gdot, 0, dt, 0);
 };
 
@@ -1114,13 +1165,47 @@ var wind_here = func(self) { return wind_at_height(wind_height_ft(self), self.al
 #CLAUDE+ linear between and severe above 0.5. #CLAUDE~ 0.13.1: was 0.25, 0.5 and 1.0. The gusts add to the steady
 #CLAUDE+ wind in the physics only; on the ground they are held at 0.
 var TURB_SEED   = 20261130;   # first value of the random sequence; restarted with each manoeuvre start so runs repeat
-var TURB_LEVELS = [[0.0, 0.0, 0], [0.1, 15.0, 0], [0.2, 30.0, 1], [0.5, 45.0, 2]];   # [magnitude, W20 kt, row of TURB_POE]   #CLAUDE~ 0.13.1
-var TURB_POE_ALT_FT = [500.0, 1750.0, 3750.0, 7500.0, 15000.0, 25000.0, 35000.0, 45000.0];
-var TURB_POE = [   # sigma in ft/s at TURB_POE_ALT_FT; light 1e-2, moderate 1e-3, severe 1e-5 exceedance; MIL-F-8785C Fig. 7 as tabled by JSBSim
-    [6.6, 6.9, 7.4, 6.7, 4.6, 2.7, 0.4, 0.0],
-    [8.6, 9.6, 10.6, 10.1, 8.0, 6.6, 5.0, 4.2],
-    [15.6, 17.6, 23.0, 23.6, 22.1, 20.0, 16.0, 15.1],
+#CLAUDE- var TURB_LEVELS = [[0.0, 0.0, 0], [0.1, 15.0, 0], [0.2, 30.0, 1], [0.5, 45.0, 2]];   # [magnitude, W20 kt, row of TURB_POE]   #CLAUDE~ 0.13.1
+#CLAUDE- var TURB_POE_ALT_FT = [500.0, 1750.0, 3750.0, 7500.0, 15000.0, 25000.0, 35000.0, 45000.0];
+#CLAUDE- var TURB_POE = [   # sigma in ft/s at TURB_POE_ALT_FT; light 1e-2, moderate 1e-3, severe 1e-5 exceedance; MIL-F-8785C Fig. 7 as tabled by JSBSim
+#CLAUDE-     [6.6, 6.9, 7.4, 6.7, 4.6, 2.7, 0.4, 0.0],
+#CLAUDE-     [8.6, 9.6, 10.6, 10.1, 8.0, 6.6, 5.0, 4.2],
+#CLAUDE-     [15.6, 17.6, 23.0, 23.6, 22.1, 20.0, 16.0, 15.1],
+#CLAUDE- ];
+#CLAUDE+ 0.18.1: FlightGear's own mapping, as its JSBSim interface FGJSBsim::copy_to_JSBsim does it for the milspec and Tustin models: the magnitude m
+#CLAUDE+ goes through TURB_SEVERITY to the index of a MIL-F-8785C exceedance curve, 3 light 1e-2, 4 moderate 1e-3, 6 severe 1e-5, 7 1e-6. The table's
+#CLAUDE+ magnitudes are (1/3)^2, (2/3)^2 and 1. JSBSim rounds the index; fSim interpolates the curves, so the intensity grows smoothly with m. Below
+#CLAUDE+ 1000 ft the intensity is 0.1 W20, W20 the wind 20 ft above the ground, as JSBSim and MIL-F-8785C have it: in a calm there is no turbulence
+#CLAUDE+ near the ground. fSim's one difference: below index 3, light, that intensity is scaled by index / 3, where JSBSim gives it in full from index 1.
+#CLAUDE+ In 0.13.1 to 0.18.0 the magnitude mapped 0.1 light, 0.2 moderate, 0.5 severe, and W20 was 15, 30 or 45 kt by level whatever the wind; Rob's
+#CLAUDE+ Seafire in 0.33 felt about 2.9 m/s rms of vertical gust at 1500 ft, where FlightGear's JSBSim aircraft feel about 1.8.
+var TURB_SEVERITY = [[0.0, 0.0], [1.0 / 9.0, 3.0], [4.0 / 9.0, 4.0], [1.0, 7.0]];   # [magnitude, exceedance curve index]
+var TURB_POE_ALT_FT = [500.0, 1750.0, 3750.0, 7500.0, 15000.0, 25000.0, 35000.0, 45000.0, 55000.0, 65000.0, 75000.0, 80000.0];
+var TURB_POE = [   # sigma in ft/s at TURB_POE_ALT_FT for curve index 1 to 7: 2e-1, 1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6; MIL-F-8785C Fig. 7, JSBSim's table
+    [3.2, 2.2, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [4.2, 3.6, 3.3, 1.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [6.6, 6.9, 7.4, 6.7, 4.6, 2.7, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [8.6, 9.6, 10.6, 10.1, 8.0, 6.6, 5.0, 4.2, 2.7, 0.0, 0.0, 0.0],
+    [11.8, 13.0, 16.0, 15.1, 11.6, 9.7, 8.1, 8.2, 7.9, 4.9, 3.2, 2.1],
+    [15.6, 17.6, 23.0, 23.6, 22.1, 20.0, 16.0, 15.1, 12.1, 7.9, 6.2, 5.1],
+    [18.7, 21.5, 28.4, 30.2, 30.7, 31.0, 25.2, 23.1, 17.5, 10.7, 8.4, 7.2],
 ];
+#CLAUDE+ The exceedance curve index of magnitude m, 0 to 7, interpolated in TURB_SEVERITY
+var turb_index = func(m) {
+    if (m <= 0.0) return 0.0;
+    var k = 1;
+    while (k < size(TURB_SEVERITY) - 1 and TURB_SEVERITY[k][0] < m) k += 1;
+    var a = TURB_SEVERITY[k - 1];  var b = TURB_SEVERITY[k];
+    return a[1] + (b[1] - a[1]) * math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
+};
+#CLAUDE+ sigma in ft/s above 2000 ft for a fractional curve index, linear between the curves, 0 below curve 1
+var turb_poe_sigma = func(idx, alt_ft) {
+    if (idx <= 0.0) return 0.0;
+    var i = math.floor(idx);  var f = idx - i;
+    var lo = (i >= 1) ? turb_table(TURB_POE_ALT_FT, TURB_POE[math.min(i, 7) - 1], alt_ft) : 0.0;
+    var hi = (i < 7) ? turb_table(TURB_POE_ALT_FT, TURB_POE[i], alt_ft) : lo;
+    return lo + (hi - lo) * f;
+};
 var TURB_SPAN_DEFAULT_M = 11.0;   # m  wingspan when the profile has no aspect_ratio
 var TURB = { manual: nil, s: TURB_SEED, u: 0.0, v: 0.0, w: 0.0, p: 0.0, boundary: [], aloft: [], transition_ft: WIND_FG_TRANSITION_FT,
              gust: nil, last: { e: 0.0, n: 0.0, u: 0.0 } };
@@ -1165,16 +1250,20 @@ var turb_table = func(xs, ys, x) {
 };
 
 #CLAUDE+ Intensity and scales for magnitude m at h_ft above the ground and alt_ft altitude: { su, sw, lu, lw } in ft/s and ft.
-var turb_params = func(m, h_ft, alt_ft) {
+#CLAUDE~ 0.18.1: w20_kt, the wind 20 ft above the ground, sets the intensity below 1000 ft; the magnitude sets the curve above 2000 ft
+var turb_params = func(m, h_ft, alt_ft, w20_kt = 0.0) {
     if (m <= 0.0) return { su: 0.0, sw: 0.0, lu: 1750.0, lw: 1750.0 };
-    var k = 1;
-    while (k < size(TURB_LEVELS) - 1 and TURB_LEVELS[k][0] < m) k += 1;
-    var a = TURB_LEVELS[k - 1];  var b = TURB_LEVELS[k];
-    var f = math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
-    var w20 = (a[1] + (b[1] - a[1]) * f) * kts_to_mps / 0.3048;   # ft/s
-    var hi_a = (a[1] > 0.0) ? turb_table(TURB_POE_ALT_FT, TURB_POE[a[2]], alt_ft) : 0.0;
-    var hi_b = turb_table(TURB_POE_ALT_FT, TURB_POE[b[2]], alt_ft);
-    var s_hi = hi_a + (hi_b - hi_a) * f;
+#CLAUDE-    var k = 1;
+#CLAUDE-    while (k < size(TURB_LEVELS) - 1 and TURB_LEVELS[k][0] < m) k += 1;
+#CLAUDE-    var a = TURB_LEVELS[k - 1];  var b = TURB_LEVELS[k];
+#CLAUDE-    var f = math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
+#CLAUDE-    var w20 = (a[1] + (b[1] - a[1]) * f) * kts_to_mps / 0.3048;   # ft/s
+#CLAUDE-    var hi_a = (a[1] > 0.0) ? turb_table(TURB_POE_ALT_FT, TURB_POE[a[2]], alt_ft) : 0.0;
+#CLAUDE-    var hi_b = turb_table(TURB_POE_ALT_FT, TURB_POE[b[2]], alt_ft);
+#CLAUDE-    var s_hi = hi_a + (hi_b - hi_a) * f;
+    var idx  = turb_index(m);
+    var w20  = math.min(idx / 3.0, 1.0) * w20_kt * kts_to_mps / 0.3048;   # ft/s
+    var s_hi = turb_poe_sigma(idx, alt_ft);
     var h = math.max(h_ft, 10.0);
     var lo_k = 0.177 + 0.000823 * math.min(h, 1000.0);
     var sw_lo = 0.1 * w20;
@@ -1187,13 +1276,13 @@ var turb_params = func(m, h_ft, alt_ft) {
     return { su: su_lo + (s_hi - su_lo) * g, sw: sw_lo + (s_hi - sw_lo) * g, lu: 1000.0 + 750.0 * g, lw: 1000.0 + 750.0 * g };
 };
 
-#CLAUDE+ 0.13.1: W20 in kt of turbulence magnitude m, by TURB_LEVELS: 15 light, 30 moderate, 45 severe.
+#CLAUDE~ 0.18.1: the W20 in kt that MIL-F-8785C names for the level of magnitude m, by its curve index: 15 light, 3; 30 moderate, 4; 45 severe, 6
+#CLAUDE+ and above; linear between, and from 0 below light. Only the funnels use it now; the gusts take the actual wind.
 var turb_w20_kt = func(m) {
-    if (m <= 0.0) return 0.0;
-    var k = 1;
-    while (k < size(TURB_LEVELS) - 1 and TURB_LEVELS[k][0] < m) k += 1;
-    var a = TURB_LEVELS[k - 1];  var b = TURB_LEVELS[k];
-    return a[1] + (b[1] - a[1]) * math.clamp((m - a[0]) / (b[0] - a[0]), 0.0, 1.0);
+    var i = turb_index(m);
+    if (i <= 3.0) return 15.0 * i / 3.0;
+    if (i <= 4.0) return 15.0 + 15.0 * (i - 3.0);
+    return math.min(30.0 + 7.5 * (i - 4.0), 45.0);
 };
 
 #CLAUDE+ 0.13.1: how much the line-up and final funnels widen in the turbulence at the aircraft: { xt_m, dh_ft }. W20 of the level in ft of height and
@@ -1224,7 +1313,9 @@ var turb_step = func(self, dt, hdg_deg, v) {
     var gu = 0.0;  var gv = 0.0;  var gw = 0.0;
     if (m <= 0.0) { TURB.u = 0.0;  TURB.v = 0.0;  TURB.w = 0.0;  TURB.p = 0.0; }
     else {
-        var tp = turb_params(m, h, alt);
+        #CLAUDE~ 0.18.1: the wind 20 ft above the ground under the aircraft, for the intensity below 1000 ft
+        var w20 = wind_at_height(20.0, alt - h + 20.0);
+        var tp = turb_params(m, h, alt, math.sqrt(w20.e * w20.e + w20.n * w20.n) / kts_to_mps);
         var vf = v / 0.3048;   # ft/s
         var tv = dt * vf;      # ft flown this tick
         var b = (self.perf["aspect_ratio"] != nil) ? math.sqrt(self.perf.aspect_ratio * self.perf.wing_area_m2) : TURB_SPAN_DEFAULT_M;
@@ -1234,9 +1325,17 @@ var turb_step = func(self, dt, hdg_deg, v) {
         TURB.u = (1.0 - ku) * TURB.u + tp.su * math.sqrt(2.0 * ku) * turb_gauss();
         TURB.v = (1.0 - 2.0 * ku) * TURB.v + tp.su * math.sqrt(4.0 * ku) * turb_gauss();
         TURB.w = (1.0 - 2.0 * kw) * TURB.w + tp.sw * math.sqrt(4.0 * kw) * turb_gauss();
-        TURB.p = (1.0 - kp) * TURB.p + sp * math.sqrt(2.0 * kp) * turb_gauss();
+#CLAUDE-        TURB.p = (1.0 - kp) * TURB.p + sp * math.sqrt(2.0 * kp) * turb_gauss();
+        #CLAUDE+ 0.18.1: the roll gust's time constant 4 b / (pi V), 0.1 s for the Seafire at 140 m/s, is shorter than the tick, so the clamped filter
+        #CLAUDE+ gave a fresh roll gust of the full sigma every tick. Now the filter is exact for the tick, and what reaches the roll is the gust
+        #CLAUDE+ averaged over the tick: its variance is sigma^2 2 (tau/dt) (1 - (tau/dt)(1 - e^(-dt/tau))), the mean of the process over dt.
+        var tau_p = 4.0 * bf / (math.pi * math.max(vf, 1.0));
+        var ap = math.exp(-dt / tau_p);
+        TURB.p = ap * TURB.p + sp * math.sqrt(1.0 - ap * ap) * turb_gauss();
+        var rt = tau_p / math.max(dt, 1.0e-3);
+        var avg = math.sqrt(math.clamp(2.0 * rt * (1.0 - rt * (1.0 - ap)), 0.0, 1.0));
         gu = TURB.u * 0.3048;  gv = TURB.v * 0.3048;  gw = TURB.w * 0.3048;
-        self.turb_p_dps = TURB.p * R2D;
+        self.turb_p_dps = TURB.p * avg * R2D;   #CLAUDE~ 0.18.1: times avg
     }
     if (TURB.gust != nil) {
         var g = TURB.gust;
@@ -1342,6 +1441,17 @@ var update_force_physics = func(self, dt) {
 
     # Diagnostics for the manoeuvre controllers and monitors
     self.gamma_deg = gamma * R2D;
+    #CLAUDE+ 0.18.1: the path angle the controllers fly by. Its gust part, the difference the turbulence makes to the path through the air, passes
+    #CLAUDE+ a first-order filter of PITCH_GUST_TAU_S, about the time a real aircraft takes to weathercock back into a gust. Before, command_load set
+    #CLAUDE+ the pitch from the air path angle each tick, so a gust changed the angle of attack for one tick before the pitch cancelled it, and the
+    #CLAUDE+ pitch and the load jumped from tick to tick. Without turbulence gamma_ctl_deg is gamma_deg.
+    var gam0 = math.atan2(vu, ae0 * sps + an0 * cps);
+    var dg = gamma - gam0;
+    var tnow = self.time or 0.0;
+    if (self["gamma_gust_f"] == nil or tnow - (self["gamma_gust_t"] or 0.0) > 1.0) self.gamma_gust_f = dg;
+    else self.gamma_gust_f += (1.0 - math.exp(-dt / PITCH_GUST_TAU_S)) * (dg - self.gamma_gust_f);
+    self.gamma_gust_t = tnow;
+    self.gamma_ctl_deg = (gam0 + self.gamma_gust_f) * R2D;
     self.alpha_deg = alpha * R2D;
     self.drag_N    = drag_mag;
     self.n_load    = (lift_mag + axial * math.sin(alpha)) / weight_N;   # load normal to the path
@@ -1493,6 +1603,11 @@ var update_force_physics = func(self, dt) {
             self.speed = math.sqrt(ea2 * ea2 + na2 * na2) / kts_to_mps;   #CLAUDE~ 0.12.0: airspeed
         }
 #CLAUDE-        self.on_ground = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= 0.01) ? 1 : 0;
+        #CLAUDE+ 0.18.2: on a deck the height the model is drawn at between ticks rises and falls with the deck: its heave and pitch under the aircraft,
+        #CLAUDE+ ground_rate_mps from carrier_follow_deck, and the slope of the pitching deck along the aircraft's run. With dAlt 0 the model stood still
+        #CLAUDE+ between ticks and jumped to the deck's new height at each, 6 times a second, while FlightGear draws the ship moving smoothly.
+        if (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and (self["ground_rate_mps"] or 0.0) != 0.0)
+            self.dAlt = (self.ground_rate_mps + carrier_rel_speed(self) * math.tan((self["deck_pitch"] or 0.0) * D2R)) * 3.28084;
         #CLAUDE~ 0.8.2.1: the touchdown is recorded when on_ground goes from 0 to 1. It was recorded only when a step ended below the ground, so a step
         #CLAUDE+ ending inside the GROUND_CONTACT_FT band set on_ground with no record, and the ground block then zeroed the sink rate.
 #CLAUDE-        var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= 0.01) ? 1 : 0;
@@ -1585,7 +1700,7 @@ var command_load = func(self, v, n_cmd, lead_deg) {
 
     var a_req = alpha_for_load(self, n_cmd, qS);
     var delta = delta_for_alpha(a_req, self.roll * D2R);
-    self.tgt_pitch = wrap180((self.gamma_deg or 0.0) + delta * R2D + lead_deg);
+    self.tgt_pitch = wrap180((self["gamma_ctl_deg"] or self.gamma_deg or 0.0) + delta * R2D + lead_deg);   #CLAUDE~ 0.18.1: gamma_ctl_deg
     return n_cmd;
 };
 
@@ -1596,7 +1711,7 @@ var command_load = func(self, v, n_cmd, lead_deg) {
 #                                                roll equals that of 1 g steady flight)
 var command_path = func(self, v, gdot, rolling, dt, use_lead = 1) {
     var c = math.cos(self.roll * D2R);
-    var X = v * gdot / g + math.cos((self.gamma_deg or 0.0) * D2R);
+    var X = v * gdot / g + math.cos((self["gamma_ctl_deg"] or self.gamma_deg or 0.0) * D2R);   #CLAUDE~ 0.18.1: gamma_ctl_deg
     var n = 0.0;
     if (rolling) {
         n = 2.0 * c * X;
@@ -3170,7 +3285,9 @@ var start_carrier_takeoff = func(self, opts) {
         wod_need = wn;
         plan = sprintf("free run from %.0f m aft of the bow", spot);
     }
-    var short = cat ? ((need - cs.cat_stroke_m) * CARRIER_TO_MARGIN > after) : (need * CARRIER_TO_MARGIN > avail);
+    #CLAUDE~ 0.18.1: the deck after the stroke no less than 0: Illustrious's measured track ends 1.9 m beyond deck_fwd_m, and a launch at flying speed warned
+    var short = cat ? ((need - cs.cat_stroke_m) * CARRIER_TO_MARGIN > math.max(after, 0.0)) : (need * CARRIER_TO_MARGIN > avail);
+    if (cat and after < 0.0) print(sprintf("Takeoff phase 0: note: %s's catapult ends %.1f m beyond the bow end of the flight deck, deck_fwd_m; the launch ends where the deck does", cs.name, -after));
     print(sprintf("Takeoff phase 0: carrier %s heading %.0f at %.0f kt; wind over the deck %.1f kt along, %.1f kt across from starboard; %s; flaps %.2f, Vr %.1f m/s; deck run to Vr about %.0f m of the %.0f m ahead; least wind over the deck for it %.0f kt%s",
                   cs.name, rec.ship_hdg, rec.ship_kt, wod.along / kts_to_mps, wod.across / kts_to_mps, plan, f, vr, need, avail, wod_need / kts_to_mps,
                   short ? sprintf("; WARNING: the run needed, with a %.0f%% margin, is more than the deck ahead; about %.0f kt more wind over the deck would do: expect to sink off the bow, or ditch",
@@ -5014,7 +5131,15 @@ var run_flight_physics = func(mName) {
         anim.rollNode.setDoubleValue(o.roll);
         anim.altNode.setDoubleValue(state.alt_ft);
         anim.speedNode.setDoubleValue(state.speed);
-        anim.engineNode.setDoubleValue(state.throttle * throttleFactor);
+#CLAUDE-        anim.engineNode.setDoubleValue(state.throttle * throttleFactor);
+        #CLAUDE+ 0.18.2: the rpm node follows the throttle through a first-order lag of RPM_TAU_S, the engine and propeller's inertia, so the model's
+        #CLAUDE+ propeller does not jump with the throttle; the physics still uses the throttle as it is
+#CLAUDE-        var rpm_t = state.throttle * throttleFactor;
+        var rpm_t = engine_rpm_target(state, throttleFactor);   #CLAUDE~ 0.18.3: a constant-speed propeller's rpm
+        if (state["rpm_f"] == nil) state.rpm_f = rpm_t;
+#CLAUDE-        else state.rpm_f += (1.0 - math.exp(-h / RPM_TAU_S)) * (rpm_t - state.rpm_f);
+        else state.rpm_f += (1.0 - math.exp(-dt_real / RPM_TAU_S)) * (rpm_t - state.rpm_f);   #CLAUDE~ 0.18.3: dt_real, the tick; h is one substep
+        anim.engineNode.setDoubleValue(state.rpm_f);
         anim.tLast = now;                           # re-base the animation clock: frames integrate from this tick
         #CLAUDE+ 0.8.2.5: the tick has just overwritten the orientation and height the animation manager extrapolated, so the hook gets the same values;
         #CLAUDE+ otherwise, in a frame where the tick ran after the animation update, the camera and the model disagreed by the extrapolation error
@@ -5326,7 +5451,8 @@ elsif (modelName == "/spitfireXVI") {
 #CLAUDE+ keep the Spitfire XVI value: thrust_speed_exp, rates, load limits, flap lift, flap limit speed, ground offset. The 3D model is the Spitfire's
 #CLAUDE+ until a Seafire model is chosen.
 elsif (modelName == "/seafireIII") {
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
+    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.18.3: the Seafire III's model, Rob
     var perf_profile = {
         climb_rate: 3250.0,            # ft per min   Rob's data, about 3,250
         descent_rate: 5000.0,          # ft per min   as the Spitfire XVI
@@ -5375,6 +5501,7 @@ elsif (modelName == "/seafireIII") {
 elsif (modelName == "/fkdr1") {
     var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/fkdr1-Bombable/Models/dr1.xml";
     var perf_profile = {
+        fixed_pitch_prop: 1,           #      #CLAUDE+ 0.18.3: no governor: the rotary engine's rpm follows its throttle and blip switch
         # https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-055---Fokker-DR-1.pdf
         climb_rate: 1078.4,            # ft per min (Max rate of climb ~5.7 m/s)
         descent_rate: 3500.0,          # ft per min (Typical WWI combat dive limit)
@@ -5659,13 +5786,17 @@ elsif (carrierName == "illustrious") {
         wl_beam_m:     29.2,     # m    waterline beam, published
         roll_period_s: 15.0,     # s    natural roll period; estimate: 2 pi x 0.4 B / sqrt(g GM) with GM about 2 m
         roll_zeta:     0.1,      #      roll damping ratio, with bilge keels; estimate
-        rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; to match the model file
+        rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; the model origin, Rob 0.18.1   #CLAUDE~ 0.18.1: comment
         rot_right_m:   0.0,      # m    and to starboard, = y
-        #CLAUDE+ 0.18.0: the BH III hydraulic accelerator, forward on the port side: 14,000 lb at 66 kt, tail-down, published; flying speed in about
-        #CLAUDE+ 100 ft by Hanson's account, so the stroke is taken as 30 m ending 8 m short of the bow. Position estimates until measured in Blender
-        cat_fwd_m:     65.9,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: 103.937 - 8 - 30
-        cat_right_m:   -6.0,     # m    to starboard of the origin, = y, so 6 m to port; estimate
-        cat_stroke_m:  30.0,     # m    stroke; estimate
+        #CLAUDE+ 0.18.0: the BH III hydraulic accelerator, forward on the port side: 14,000 lb at 66 kt, tail-down, published.
+        #CLAUDE~ 0.18.1: its track from Rob's Blender measurements, x -53.0 at the stern end to x -105.8 at the bow end, y -5.37
+#CLAUDE-        cat_fwd_m:     65.9,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: 103.937 - 8 - 30
+#CLAUDE-        cat_right_m:   -6.0,     # m    to starboard of the origin, = y, so 6 m to port; estimate
+#CLAUDE-        cat_stroke_m:  30.0,     # m    stroke; estimate
+        cat_fwd_m:     53.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: x -53.0
+        cat_right_m:   -5.37,    # m    to starboard of the origin, = y: y -5.37, so 5.37 m to port
+#CLAUDE-        cat_stroke_m:  52.8,     # m    stroke, the track's length: 105.8 - 53.0
+        cat_stroke_m:  50.94,    # m    stroke to the bow end of the level deck, x -103.937: the model's slot runs on to x -105.8 down the sloped bow   #CLAUDE~ 0.18.2: was 52.8
         cat_speed_kt:  66.0,     # kt   end speed over the deck
         cat_max_kg:    6350.0,   # kg   heaviest aircraft for that end speed, 14,000 lb
     };
@@ -6381,6 +6512,7 @@ var series_reset_state = func(base, start) {
         st[k] = fresh[k];
     }
     st.auto_throttle = base.auto_throttle;
+    st.hold_f = nil;  st.gamma_gust_f = nil;  st.gamma_ctl_deg = nil;   #CLAUDE+ 0.18.1: the speed hold's and the path angle's filters start again from the new state
     turb_reset();   #CLAUDE+ 0.13.0: the same gusts each run from a manoeuvre start
     #CLAUDE+ 0.12.0: start.speed_kt is the airspeed; the velocity over the earth adds the wind at the start point
     var w = wind_here(st);
