@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<!-- Spitfire IIa by Vivian Meazza
+$Id$
+-->
+
+<PropertyList>
+
+	<path>spitfireIIa4.ac</path>
+
+	<!-- ***** Navigation Lights ****** -->
+	<!-- <model>
+		<path>light-green.xml</path>
+		<name>Stbd-Light</name>
+		<offsets>
+			<x-m>2.35</x-m>
+			<y-m>5.4805</y-m>
+			<z-m>-0.26532</z-m>
+		</offsets>
+	</model>
+
+	<model>
+		<path>light-red.xml</path>
+		<name>Port-Light</name>
+		<offsets>
+			<x-m>2.35</x-m>
+			<y-m>-5.4805</y-m>
+			<z-m>-0.26532</z-m>
+		</offsets>
+	</model>
+
+	<model>
+		<path>light-white.xml</path>
+		<name>Tail-Light</name>
+		<offsets>
+			<x-m>9.05</x-m>
+			<y-m>0.0</y-m>
+			<z-m>0.837072</z-m>
+		</offsets>
+	</model> -->
+
+	<!-- ***** Canopy ***** -->
+	<effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior-glass-reflection</inherits-from>
+		<object-name>Canopy-F-Port</object-name>
+		<object-name>Canopy-F-Stbd</object-name>
+		<object-name>Canopy-FP</object-name>
+		<object-name>Canopy-Main</object-name>
+		<object-name>Armour-Panel</object-name>
+	</effect>
+
+	<!-- <effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/dirt-fuselage</inherits-from>
+		<object-name>Fuselage</object-name>
+		<object-name>Elevator-L</object-name>
+		<object-name>Elevator-R</object-name>
+		<object-name>Filet</object-name>
+		<object-name>Tailplane-T.001</object-name>
+		<object-name>Tailplane-B.001</object-name>
+		<object-name>Fillet</object-name>
+		<object-name>Tailplane-T.mesh</object-name>
+		<object-name>Tailplane-B.mesh</object-name>
+		<object-name>Tail.001</object-name>
+		<object-name>Rudder-O</object-name>
+		<object-name>Hull-Aft.001</object-name>
+		<object-name>Stub-Wing-L</object-name>
+		<object-name>Stub-Wing-R</object-name>
+		<object-name>Wing-L</object-name>
+		<object-name>Wing-R</object-name>
+		<object-name>Aileron-R</object-name>
+	</effect> -->
+
+
+	<!-- Specularity fix -->
+	<animation>
+		<type>material</type>
+		<object-name>Canopy-F-Port</object-name>
+		<object-name>Canopy-F-Stbd</object-name>
+		<object-name>Canopy-FP</object-name>
+		<object-name>Canopy-Main</object-name>
+		<object-name>Armour-Panel</object-name>
+		<object-name>Fuselage</object-name>
+		<object-name>Elevator-L</object-name>
+		<object-name>Elevator-R</object-name>
+		<object-name>Filet</object-name>
+		<object-name>Tailplane-T.001</object-name>
+		<object-name>Tailplane-B.001</object-name>
+		<object-name>Fillet</object-name>
+		<object-name>Tailplane-T.mesh</object-name>
+		<object-name>Tailplane-B.mesh</object-name>
+		<object-name>Tail.001</object-name>
+		<object-name>Rudder-O</object-name>
+		<object-name>Hull-Aft.001</object-name>
+		<object-name>Stub-Wing-L</object-name>
+		<object-name>Stub-Wing-R</object-name>
+		<object-name>Wing-L</object-name>
+		<object-name>Wing-R</object-name>
+		<shininess>116</shininess>
+		<specular>
+			<r>1</r>
+			<g>1</g>
+			<b>1</b>
+		</specular>
+		<ambient>
+			<r>1</r>
+			<g>1</g>
+			<b>1</b>
+		</ambient>
+	</animation>
+
+
+	<!-- ***** Propeller ***** -->
+	<animation>
+		<type>select</type>
+		<object-name>Propeller</object-name>
+		<condition>
+			<less-than>
+				<property>/seafireIII/engines/engine[0]/rpm</property>
+				<value>1000</value>
+			</less-than>
+		</condition>
+	</animation>
+	<animation>
+		<type>spin</type>
+		<object-name>Propeller</object-name>
+		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<factor>0.477</factor>
+		<center>
+			<x-m>-0.40</x-m>
+			<y-m>0.0</y-m>
+			<z-m>0.0</z-m>
+		</center>
+		<axis>
+			<x>-1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+	<animation>
+		<type>spin</type>
+		<object-name>Spinner</object-name>
+		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<factor>0.477</factor>
+		<center>
+			<x-m>-0.40</x-m>
+			<y-m>0.0</y-m>
+			<z-m>0.0</z-m>
+		</center>
+		<axis>
+			<x>-1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+	<animation>
+		<type>select</type>
+		<object-name>PropellerDisk</object-name>
+		<condition>
+			<greater-than>
+				<property>/seafireIII/engines/engine[0]/rpm</property>
+				<value>900</value>
+			</greater-than>
+		</condition>
+	</animation>
+	<animation>
+		<type>blend</type>
+		<object-name>PropellerDisk</object-name>
+		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<factor>0.0005</factor>
+		<offset>-0.5</offset>
+		<min>0.0</min>
+		<max>1</max>
+	</animation>
+
+</PropertyList>

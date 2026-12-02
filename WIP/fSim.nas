@@ -28,6 +28,11 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.18.0 carrier take-off: takeoff with opts.carrier spots the aircraft on the flight deck spot_m aft of the bow and makes a free deck run,
+#CLAUDE+          or with opts.catapult a launch by the ship's catapult; phase 0 works out the wind over the deck and warns when it is too little,
+#CLAUDE+          and the take-off is flown anyway. Off the bow below flying speed the aircraft holds its lift-off attitude and sinks, or ditches.
+#CLAUDE+          Carrier profiles: catapult keys cat_fwd_m, cat_right_m, cat_stroke_m, cat_speed_kt, cat_max_kg. Test: fSim.test_carrier_takeoff(opts).
+#CLAUDE+   0.17.4 Illustrious: the landing area is the whole flight deck, 201.07 m from the stern end, and 18 m wide, Rob's choice.
 #CLAUDE+   0.17.3 the curve's join: an aircraft ahead of the ship flying roughly the reverse course joins the downwind leg directly, instead of
 #CLAUDE+          flying astern and back over the ship on the run-in. Rob's start: 16 km south of Illustrious, heading 0, init values from his 0.17.2.
 #CLAUDE+   0.17.2 the curve's join: from astern the aircraft flies a run-in along the landing course over the ship, clean at 1.4 times the approach
@@ -286,7 +291,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.17.3";
+var FSIM_VERSION = "0.18.0";
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -1357,6 +1362,17 @@ var update_force_physics = func(self, dt) {
         az = 0.0;
         self.wheel_load_N = Nf;
         self.n_load += Nf / weight_N;   #CLAUDE+ 0.8.1.1: the load includes the weight on the wheels, as an accelerometer reads it: 1 at rest, not 0
+        #CLAUDE+ 0.18.0: the catapult's pull, along the aircraft's heading, while it is on its wheels
+        var la = self["launch_mps2"] or 0.0;
+        if (la > 0.0) {
+            #CLAUDE+ the stroke ends here, in the physics step, as launch_left_m runs out: a step is about 0.2 s, 8 m at the end of the stroke.
+            #CLAUDE+ The step moves the aircraft about (v + a dt) dt, so the last step's pull is cut to end the stroke where it should.
+            var rl = math.sqrt((ve - sve) * (ve - sve) + (vn - svn) * (vn - svn));
+            var left = self["launch_left_m"] or 0.0;
+            if ((rl + la * dt) * dt >= left) { la = math.max((left / dt - rl) / dt, 0.0);  self.launch_mps2 = 0.0;  self.launch_left_m = 0.0; }
+            else self.launch_left_m = left - (rl + la * dt) * dt;
+            ax += la * math.sin(self.hdg * D2R);  ay += la * math.cos(self.hdg * D2R);
+        }
         var mu = GROUND_MU_ROLL + (self.wheel_brake or 0.0) * (GROUND_MU_BRAKE - GROUND_MU_ROLL);
 #CLAUDE-        var fr = mu * Nf / m;                                     # friction deceleration, m/s^2
         #CLAUDE~ 0.9.0: friction and the arrester wire act against the velocity relative to the surface, rve and rvn, which is the velocity on land
@@ -1368,7 +1384,7 @@ var update_force_physics = func(self, dt) {
 #CLAUDE-            ax -= fr * ve / v_h;  ay -= fr * vn / v_h;
         if (rvh > GROUND_STOP_MPS) {   #CLAUDE~ 0.9.0: relative to the surface
             ax -= fr * rve / rvh;  ay -= fr * rvn / rvh;
-        } else if (ah <= fr) {
+        } else if (ah <= fr or self["launch_hold"]) {   #CLAUDE~ 0.18.0: or held back on the catapult at full power
             ax = 0.0;  ay = 0.0;                                  # stopped, and friction holds it
         } else {
             ax -= fr * ax / ah;  ay -= fr * ay / ah;              # breaking away from rest
@@ -2850,6 +2866,7 @@ var airborne_handback = func(self, hdg, alt_ft, spd_kt, sched, dt) {
     self.ground_ft = nil;  self.on_ground = 0;
     self.ground_rate_mps = 0.0;   #CLAUDE+ 0.8.2.8
     self.surface_vE = 0.0;  self.surface_vN = 0.0;  self.arrest_mps2 = 0.0;   #CLAUDE+ 0.9.0
+    self.launch_mps2 = 0.0;  self.launch_hold = 0;   #CLAUDE+ 0.18.0
     self.flaps_cmd = 0.0;  self.wheel_brake = 0.0;
     self.gear_cmd = 0.0;   #CLAUDE+ 0.11.0
     self.tgt_heading = hdg;  self.tgt_altitude_ft = alt_ft;
@@ -2862,6 +2879,7 @@ var airborne_handback = func(self, hdg, alt_ft, spd_kt, sched, dt) {
 
 var start_takeoff = func(self, opts = nil) {
     opts = opts or {};
+    if (opts["carrier"] != nil) return start_carrier_takeoff(self, opts);   #CLAUDE+ 0.18.0
     var place = (opts["place"] != nil) ? opts["place"] : 1;
     var rec = nil;
     if (place) {
@@ -2919,6 +2937,9 @@ var takeoff_record = func(self, m, outcome, why) {
     var lof = m.lof;
     self.last_takeoff = { outcome: outcome, why: why, roll_m: m.roll_m, t_roll: m.t_roll,
                           v_lof: (lof == nil) ? 0.0 : lof.v, lof_along_m: (lof == nil) ? 0.0 : lof.along, t: m.t_all };
+    #CLAUDE+ 0.18.0: from a deck, how far it sank below the deck off the bow, the lowest height above the sea, the catapult's end speed
+    if (m["deck"]) { self.last_takeoff.sink_ft = m.sink_ft;  self.last_takeoff.min_sea_ft = m.min_sea_ft;  self.last_takeoff.cat_end_mps = m["cat_end_mps"] or 0.0;
+                     self.last_takeoff.wod_mps = m.wod;  self.last_takeoff.warned = m.warned; }
     return self.last_takeoff;
 };
 
@@ -2929,6 +2950,9 @@ var takeoff_reject = func(self, m, why) {
 
 var takeoff_handback = func(self, m, dt, outcome) {
     var r = takeoff_record(self, m, outcome, "");
+    if (m["deck"]) print(sprintf("Takeoff from %s: %s; lowest %.1f ft below the deck, %.0f ft above the sea", m.rec.id,   #CLAUDE+ 0.18.0
+                                 m.cat ? sprintf("catapult end speed %.1f m/s over the deck", m.cat_end_mps or 0.0) : sprintf("free run from %.0f m aft of the bow", m.spot_m),
+                                 m.sink_ft, m.min_sea_ft));
     print(sprintf("Takeoff %s after %.1f s: ground roll %.0f m in %.1f s, lift-off at %.1f m/s %.0f m along the runway, clean at %.0f ft; climbing to %.0f ft, heading %.0f, %.0f kt",
                   outcome, r.t, r.roll_m, r.t_roll, r.v_lof, r.lof_along_m, self.alt_ft, m.alt_after, m.hdg_after, m.spd_kt));
 #CLAUDE-    self.ground_ft = nil;  self.on_ground = 0;            # no runway left under the aircraft away from the airfield
@@ -2985,12 +3009,15 @@ var update_takeoff = func(self, dt) {
         return;
     }
 
+    #CLAUDE+ 0.18.0: the deck phases: the catapult, leaving the bow, ditching
+    if (m["deck"]) { if (carrier_takeoff_update(self, m, dt, v, along)) return; }
+
     if (m.phase == "roll") {
         self.throttle = 1.0;  self.wheel_brake = 0.0;  self.flaps_cmd = m.f;
         self.tgt_pitch = 0.0;  self.tgt_roll = 0.0;
         var ahead = rec.length_m - along;
         var stop  = v * v / (2.0 * g * GROUND_MU_BRAKE);
-        if (v < m.vr and ahead < TAKEOFF_STOP_FACTOR * stop + 30.0) {
+        if (!m["deck"] and v < m.vr and ahead < TAKEOFF_STOP_FACTOR * stop + 30.0) {   #CLAUDE~ 0.18.0: no rejected take-off on a deck
             takeoff_reject(self, m, sprintf("%.0f m of runway left at %.1f m/s, below Vr %.1f m/s", ahead, v, m.vr));
             return;
         }
@@ -3010,11 +3037,12 @@ var update_takeoff = func(self, dt) {
         if (!self.on_ground) {
             m.lof = { along: along, v: v, t: m.t_all };
             m.phase = "climb_out";  m.t = 0.0;
+            if (m["deck"] and v < m.vr) m.phase = "bow";   #CLAUDE+ 0.18.0: off the deck below Vr: hold the attitude, accelerate, and sink if it must
             #CLAUDE+ 0.8.2: update_pitch_target is not called in the rotation, so its smoothed path angle restarted after lift-off from its full climb
             #CLAUDE+ target; the climb law then pulled 1.58 g. Start it from the path flown, so CLIMB_DN_RISE limits the steepening.
             self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;
             print(sprintf("Takeoff: lift-off at %.1f m/s, %.0f m along the runway, pitch %.1f", v, along, self.pitch));
-        } else if (m.t > TAKEOFF_ROTATE_MAX_S or rec.length_m - along < 50.0) {
+        } else if (m.t > TAKEOFF_ROTATE_MAX_S or (!m["deck"] and rec.length_m - along < 50.0)) {   #CLAUDE~ 0.18.0: on a deck it runs on off the bow
             takeoff_reject(self, m, sprintf("still on the ground %.0f s after rotation, %.0f m of runway left", m.t, rec.length_m - along));
         }
         return;
@@ -3058,6 +3086,214 @@ var update_takeoff = func(self, dt) {
 
 # Console helper: starts a take-off through the dispatcher, so the monitor and the listeners behave as for any manoeuvre.
 var takeoff = func(opts = nil) { return start_manoeuvre(modelName, fS.state, "takeoff", opts or {}); };
+
+#CLAUDE+ 0.18.0: carrier take-off. A free take-off: the aircraft is spotted on the axial flight deck, spot_m aft of its bow end, on the centre line,
+#CLAUDE+ and runs up the deck at full power; the wind over the deck is the airspeed it starts with. A catapult launch: it is spotted at the start of
+#CLAUDE+ the catapult, cat_fwd_m and cat_right_m in the profile, runs up against the hold-back for CARRIER_CAT_HOLD_S, then the catapult pulls it
+#CLAUDE+ cat_stroke_m at a constant acceleration that gives cat_speed_kt over the deck at the end of the stroke, less for an aircraft heavier than
+#CLAUDE+ cat_max_kg, as the square root of the weights; its engine adds a little. Off the bow it flies, or holds its lift-off attitude at full power
+#CLAUDE+ and sinks towards the sea while it gains speed: a slight sink over the bows was normal near the limits. Touching the sea is a ditching.
+#CLAUDE+ Phase 0 works out the wind over the deck, the run the deck needs and the least wind that would do, and warns, but flies the take-off anyway.
+var CARRIER_TO_SPOT_M     = 120.0;   # m    default free take-off spot: main wheels this far aft of the bow end of the flight deck
+var CARRIER_CAT_HOLD_S    = 3.0;     # s    full power against the hold-back before the catapult fires
+var CARRIER_TO_MARGIN     = 1.1;     #      phase 0 warns when the deck run needed times this exceeds the deck ahead; after a catapult, the deck left
+var CARRIER_CAT_V2        = 1.1;     #      the catapult is set for this times V2 through the air at the end of the stroke, within what it can give
+
+#CLAUDE+ The axial flight deck as a runway record along the ship's heading, from its stern end, deck_aft_m, to its bow end, deck_fwd_m.
+var carrier_takeoff_deck = func(self, opts) {
+    var cs = CARRIERS[opts.carrier];
+    if (cs == nil) { print("Carrier take-off refused: no carrier profile " ~ opts.carrier);  return nil; }
+    if (cs["deck_fwd_m"] == nil) { print("Carrier take-off refused: the profile has no deck_fwd_m and deck_aft_m");  return nil; }
+    var ct = {};
+    foreach (var k; keys(cs)) ct[k] = cs[k];
+    ct.angle_deg = 0.0;  ct.aim_fwd_m = cs.deck_aft_m;  ct.aim_right_m = cs["deck_right_m"] or 0.0;  ct.aim_along_m = 0.0;
+    ct.length_m = cs.deck_fwd_m - cs.deck_aft_m;  ct.half_width_m = cs.deck_half_width_m;
+    var o = { cs: ct };
+    if (opts["ship"] != nil) o.ship = opts.ship;
+    return carrier_deck(self, o);
+};
+
+#CLAUDE+ The wind over the deck, m/s along the deck from ahead, and across it from starboard, from the ship's velocity and the wind at the deck.
+var carrier_wod = func(self, rec) {
+    var w = wind_at_height(rec.elev_ft, rec.elev_ft);   # the deck height above the sea
+    var ae = rec.vE - w.e;  var an = rec.vN - w.n;   # the air's velocity relative to the ship is minus this
+    var h = rec.heading * D2R;
+    return { along: ae * math.sin(h) + an * math.cos(h), across: ae * math.cos(h) - an * math.sin(h) };
+};
+
+#CLAUDE+ The deck run, m relative to the deck, from airspeed v0 to v1 at full power with the deck wind wod, from roll_estimate's run through the air.
+var carrier_deck_run = func(self, f, v0, v1, wod, elev_ft) {
+    if (v0 >= v1) return 0.0;
+    var r = roll_estimate(self, f, v0, v1, 1.0, GROUND_MU_ROLL, elev_ft);
+    return math.max(r.s - wod * r.t, 0.0);
+};
+
+var start_carrier_takeoff = func(self, opts) {
+    if (opts.carrier == 1 or opts.carrier == "") opts.carrier = carrierName;
+    var rec = carrier_takeoff_deck(self, opts);
+    if (rec == nil) { self.last_takeoff = { outcome: "refused", why: "no carrier", roll_m: 0.0, t_roll: 0.0, v_lof: 0.0, lof_along_m: 0.0, t: 0.0 };  return nil; }
+    var cs   = rec.cs;
+    var cat  = opts["catapult"] ? 1 : 0;
+    if (cat and cs["cat_stroke_m"] == nil) {
+        print("Carrier take-off: " ~ cs.name ~ " has no catapult in its profile; a free take-off instead");
+        cat = 0;
+    }
+    var f    = (opts["flaps"] != nil) ? opts["flaps"] : FLAPS_TAKEOFF;
+    var vs_f = v_stall_flaps(self, f, rec.elev_ft);
+    var vr   = VR_FACTOR * vs_f;  var v2 = V2_FACTOR * vs_f;
+    var wod  = carrier_wod(self, rec);
+    var spot = (opts["spot_m"] != nil) ? opts.spot_m : CARRIER_TO_SPOT_M;
+    var along0 = cat ? cs.cat_fwd_m - cs.deck_aft_m : rec.length_m - spot;
+    var xt0    = cat ? cs.cat_right_m - (cs["deck_right_m"] or 0.0) : 0.0;
+    if (!cat) spot = rec.length_m - along0;
+    var avail  = rec.length_m - along0;
+    var mass   = self.perf.mass_kg;
+    var cat_v  = 0.0;  var cat_a = 0.0;  var need = 0.0;  var wod_need = 0.0;  var plan = "";
+    var after = avail;   # the deck the margin applies to: all of it for a free run, what is left after the stroke for a catapult
+    if (cat) {
+        #CLAUDE+ the catapult is set, as the hydraulic accelerators were for each aircraft, for CARRIER_CAT_V2 times V2 through the air at the end of the
+        #CLAUDE+ stroke with this wind over the deck, but no more than it can give: cat_speed_kt, less for an aircraft heavier than cat_max_kg
+        var cap = cs.cat_speed_kt * kts_to_mps * math.sqrt(math.min(1.0, (cs["cat_max_kg"] or mass) / mass));
+        cat_v = math.min(cap, math.max(CARRIER_CAT_V2 * v2 - wod.along, 0.3 * cap));
+        cat_a = cat_v * cat_v / (2.0 * cs.cat_stroke_m);
+        var v_end = cat_v + wod.along;
+        after = avail - cs.cat_stroke_m;
+        need = cs.cat_stroke_m + carrier_deck_run(self, f, v_end, vr, wod.along, rec.elev_ft);
+        for (var wn = 0.0; wn < vr; wn += 0.5) if (carrier_deck_run(self, f, cap + wn, vr, wn, rec.elev_ft) * CARRIER_TO_MARGIN <= after) break;
+        wod_need = wn;
+        plan = sprintf("catapult %.0f m at %.1f m/s^2 (%.1f g) to %.1f m/s over the deck%s, %.1f m/s airspeed", cs.cat_stroke_m, cat_a, cat_a / g, cat_v,
+                       (cat_v >= cap - 0.01) ? ", its most" : "", v_end);
+    }
+    else {
+        need = carrier_deck_run(self, f, math.max(wod.along, 0.0), vr, wod.along, rec.elev_ft);
+        for (var wn = 0.0; wn < vr; wn += 0.5) if (carrier_deck_run(self, f, wn, vr, wn, rec.elev_ft) <= avail / CARRIER_TO_MARGIN) break;
+        wod_need = wn;
+        plan = sprintf("free run from %.0f m aft of the bow", spot);
+    }
+    var short = cat ? ((need - cs.cat_stroke_m) * CARRIER_TO_MARGIN > after) : (need * CARRIER_TO_MARGIN > avail);
+    print(sprintf("Takeoff phase 0: carrier %s heading %.0f at %.0f kt; wind over the deck %.1f kt along, %.1f kt across from starboard; %s; flaps %.2f, Vr %.1f m/s; deck run to Vr about %.0f m of the %.0f m ahead; least wind over the deck for it %.0f kt%s",
+                  cs.name, rec.ship_hdg, rec.ship_kt, wod.along / kts_to_mps, wod.across / kts_to_mps, plan, f, vr, need, avail, wod_need / kts_to_mps,
+                  short ? sprintf("; WARNING: the run needed, with a %.0f%% margin, is more than the deck ahead; about %.0f kt more wind over the deck would do: expect to sink off the bow, or ditch",
+                                  (CARRIER_TO_MARGIN - 1.0) * 100.0, math.max(1.0, (wod_need - wod.along) / kts_to_mps)) : "; OK"));
+    if (opts["preview"]) return nil;
+    #CLAUDE+ placed on the deck, moving with the ship, brakes on
+    var h  = rec.heading * D2R;
+    var ll = lat_lon_at(rec.lat, rec.lon, along0 * math.sin(h) + xt0 * math.cos(h), along0 * math.cos(h) - xt0 * math.sin(h));
+    var fl = rec.elev_ft + (self.perf["model_ground_offset_ft"] or 0.0);
+    var st = series_reset_state({ auto_throttle: 0 }, { lat: ll.lat, lon: ll.lon, alt_ft: fl, hdg: rec.heading, speed_kt: rec.ship_kt, throttle: 0.0 });
+    st.v_east = rec.vE;  st.v_north = rec.vN;  st.v_up = 0.0;   # over the ground: the ship's velocity
+    st.ground_ft = rec.elev_ft;  st.runway = rec;  st.on_ground = 1;  st.wheel_brake = 1.0;
+    st.gear = 1.0;  st.gear_cmd = 1.0;  st.flaps = f;  st.flaps_cmd = f;  st.launch_mps2 = 0.0;
+    st.surface_vE = rec.vE;  st.surface_vN = rec.vN;
+    st.tgt_altitude_ft = fl;
+    print(sprintf("fSim: spotted on %s, %.0f m aft of the bow, %.1f m to starboard of the centre line, %.0f ft above the sea", cs.name, avail, xt0, fl));
+    var spd = opts["speed_kt"] or ((st.perf["cruise_speed_mps"] or 0.6 * st.perf.max_speed_mps) / kts_to_mps);
+    st.manoeuvre = {
+        name: "takeoff", phase: cat ? "cat_hold" : "roll", t: 0.0, t_all: 0.0, rec: rec, f: f, vr: vr, v2: v2, along0: along0,
+        alt_after: opts["alt_ft"] or (rec.elev_ft + TAKEOFF_DEFAULT_AGL_FT), alt_default: 0,
+        hdg_after: (opts["hdg"] != nil) ? opts["hdg"] : rec.heading,
+        spd_kt: spd, sched: opts["schedule"] or "max_rate",
+        roll_m: 0.0, t_roll: 0.0, lof: nil,
+        deck: 1, cat: cat, cat_a: cat_a, cat_along0: along0, cat_end_mps: 0.0, spot_m: spot, wod: wod.along, warned: short,
+        sink_ft: 0.0, min_sea_ft: fl - CARRIER_SEA_FT, monitor_rows: opts["monitor_rows"],
+        update: update_takeoff
+    };
+    st.last_takeoff = nil;
+    return st.manoeuvre;
+};
+
+#CLAUDE+ The lift-off attitude at airspeed v, deg, as update_takeoff's rotation works it out: TAKEOFF_LOF_LOAD of the weight, within 0.8 of the stall.
+var carrier_lof_pitch = func(self, v) {
+    var qS  = 0.5 * air_density(self.alt_ft * 0.3048) * v * v * self.perf.wing_area_m2;
+    var CLn = TAKEOFF_LOF_LOAD * weight_N / math.max(qS, 1.0);
+    return math.clamp((CLn / cl_mult_now(self) - C_L_vmax) / CL_ALPHA, 0.0, 0.8 * A_STALL_POS) * R2D;
+};
+
+#CLAUDE+ The deck phases of update_takeoff; returns 1 when it has handled this tick.
+var carrier_takeoff_update = func(self, m, dt, v, along) {
+    var rec = m.rec;
+    var off = self.perf["model_ground_offset_ft"] or 0.0;
+    #CLAUDE+ off the deck: the lowest point below the deck and above the sea, and a ditching
+    if (!rec["on_deck"] and m.phase != "cat_hold") {
+        m.sink_ft = math.max(m.sink_ft, rec.elev_ft + off - self.alt_ft);
+        m.min_sea_ft = math.min(m.min_sea_ft, self.alt_ft - off - CARRIER_SEA_FT);
+        if (self.alt_ft - off <= CARRIER_SEA_FT + GROUND_CONTACT_FT) {
+            self.launch_mps2 = 0.0;  self.throttle = 0.0;  self.wheel_brake = 1.0;  self.launch_hold = 0;
+            takeoff_record(self, m, "ditched", sprintf("into the sea %.0f m beyond the bow at %.1f m/s", along - rec.length_m, v));
+            print(sprintf("Takeoff: DITCHED, into the sea %.0f m beyond the bow at %.1f m/s airspeed", along - rec.length_m, v));
+            self.manoeuvre = nil;
+            return 1;
+        }
+    }
+    if (m.phase == "cat_hold") {
+        self.throttle = 1.0;  self.wheel_brake = 1.0;  self.flaps_cmd = m.f;  self.tgt_pitch = 0.0;  self.tgt_roll = 0.0;
+        self.launch_hold = 1;   # the hold-back: full power without creeping, which the brakes alone did not hold
+        if (m.t >= CARRIER_CAT_HOLD_S) {
+            m.phase = "catapult";  m.t = 0.0;  m.cat_along0 = along;
+            self.wheel_brake = 0.0;  self.launch_mps2 = m.cat_a;  self.launch_hold = 0;  self.launch_left_m = m.rec.cs.cat_stroke_m;
+            print(sprintf("Takeoff: catapult fired, %.1f m/s^2, %.1f m from the stern end of the deck", m.cat_a, along));
+        }
+        return 1;
+    }
+    if (m.phase == "catapult") {
+        self.throttle = 1.0;  self.wheel_brake = 0.0;  self.tgt_roll = 0.0;
+        #CLAUDE+ past Vr on the stroke the aircraft starts to rotate, as in a tail-down launch, so it does not leave the bow at pitch 0 and sink
+        self.tgt_pitch = (v >= m.vr) ? math.min(carrier_lof_pitch(self, v), self.pitch + TAKEOFF_ROTATE_DPS * dt) : 0.0;
+        #CLAUDE+ lifted off the shuttle before the end of the stroke, rotating past Vr: the launch ends there
+        if (!self.on_ground) {
+            self.launch_mps2 = 0.0;  self.launch_left_m = 0.0;
+            m.cat_end_mps = carrier_rel_speed(self);  m.roll_m = along - m.along0;  m.t_roll = m.t_all;
+            m.lof = { along: along, v: v, t: m.t_all };
+            self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;
+            m.phase = (v < m.vr) ? "bow" : "climb_out";  m.t = 0.0;
+            print(sprintf("Takeoff: lift-off on the catapult at %.1f m/s airspeed, %.0f m along the stroke", v, along - m.cat_along0));
+            return 1;
+        }
+        if (self.launch_mps2 <= 0.0) {   # the physics ended the stroke
+            self.launch_mps2 = 0.0;
+            m.cat_end_mps = carrier_rel_speed(self);
+            m.roll_m = along - m.along0;  m.t_roll = m.t_all;
+            print(sprintf("Takeoff: end of the catapult stroke at %.1f m/s over the deck, %.1f m/s airspeed, Vr %.1f m/s; %.0f m of deck left",
+                          m.cat_end_mps, v, m.vr, rec.length_m - along));
+            m.phase = (v >= m.vr) ? "rotate" : "roll";  m.t = 0.0;
+        }
+        return 1;
+    }
+    #CLAUDE+ ran off the bow still rolling: lift-off where the deck ends
+    if (m.phase == "roll" and !self.on_ground and along > rec.length_m) {
+        m.roll_m = along - m.along0;  m.t_roll = m.t_all;
+        m.lof = { along: along, v: v, t: m.t_all };
+        self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;
+        m.phase = (v < m.vr) ? "bow" : "climb_out";  m.t = 0.0;
+        print(sprintf("Takeoff: off the bow at %.1f m/s airspeed, Vr %.1f m/s%s", v, m.vr, (v < m.vr) ? ": below Vr, holding the attitude" : ""));
+        return 1;
+    }
+    #CLAUDE+ off the deck below Vr: the lift-off attitude at full power until it reaches Vr and stops sinking
+    if (m.phase == "bow") {
+        self.throttle = 1.0;  self.tgt_roll = 0.0;
+        self.tgt_pitch = math.min(carrier_lof_pitch(self, v), self.pitch + TAKEOFF_ROTATE_DPS * dt);
+        if (v >= m.vr and self.v_up >= 0.0) {
+            m.phase = "climb_out";  m.t = 0.0;
+            self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;
+            print(sprintf("Takeoff: flying at %.1f m/s, %.1f ft below the deck at the lowest; climbing out", v, m.sink_ft));
+        }
+        return 1;
+    }
+    return 0;
+};
+
+#CLAUDE+ Test: a dead-reckoned ship, no scenario needed: lat, lon, ship_hdg, ship_kt, as test_curved_carrier_landing; spot_m, catapult, flaps.
+var test_carrier_takeoff = func(opts = nil) {
+    opts = opts or {};
+    var st = fS.state;
+    if (st.manoeuvre != nil) { print("test_carrier_takeoff: manoeuvre " ~ st.manoeuvre.name ~ " is running");  return nil; }
+    var lo = { carrier: opts["carrier"] or carrierName };
+    lo.ship = reference_state(make_reference({ lat: opts["lat"] or 43.0, lon: opts["lon"] or 5.4, alt_ft: 0.0,
+                hdg: (opts["ship_hdg"] != nil) ? opts["ship_hdg"] : st.hdg, spd_kt: (opts["ship_kt"] != nil) ? opts["ship_kt"] : 20.0 }));
+    foreach (var k; ["spot_m", "catapult", "flaps", "alt_ft", "hdg", "speed_kt", "schedule", "monitor_rows", "preview"]) if (opts[k] != nil) lo[k] = opts[k];
+    print(sprintf("TEST carrier take-off from %s, heading %.0f at %.0f kt, %s", lo.carrier, lo.ship.hdg, lo.ship.spd_kt, lo["catapult"] ? "catapult" : "free run"));
+    return start_manoeuvre(modelName, st, "takeoff", lo);
+};
 
 ########################## lineup (0.7.3, renamed from approach in 0.7.4.1) ###########################
 #CLAUDE+ Lineup: guidance above cruise(). Guidance only produces a heading, an altitude and a speed; the existing laws fly them
@@ -4301,7 +4537,8 @@ var carrier_path = func(cs) {
 #CLAUDE+ The landing area as a runway record, or nil. opts.carrier names the CARRIERS entry; opts.ship, a hash { lat, lon, alt_ft, hdg, spd_kt } of the
 #CLAUDE+ ship's model origin now, gives a dead-reckoned ship for tests; without it the scenario carrier is used.
 var carrier_deck = func(self, opts) {
-    var cs = CARRIERS[opts["carrier"]];
+#CLAUDE-    var cs = CARRIERS[opts["carrier"]];
+    var cs = opts["cs"] or CARRIERS[opts["carrier"]];   #CLAUDE~ 0.18.0: opts.cs, a profile, for the take-off along the axial deck
     if (cs == nil) { print("Carrier landing refused: no CARRIERS entry " ~ opts["carrier"]);  return nil; }
     var ship = nil;
     if (opts["ship"] != nil) ship = make_reference(opts["ship"]);
@@ -5380,6 +5617,12 @@ if (carrierName == "clemenceau") {
         roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
         rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, = -x: x -9.62 in Clemenceau_ship.xml
         rot_right_m:   -0.22,    # m    and to starboard, = y: y -0.22
+        #CLAUDE+ 0.18.0: the bow catapult, one of two Mitchell-Brown BS 5 steam catapults; estimates until measured in Blender
+        cat_fwd_m:     73.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x
+        cat_right_m:   0.0,      # m    to starboard of the origin, = y
+        cat_stroke_m:  52.0,     # m    stroke
+        cat_speed_kt:  110.0,    # kt   end speed over the deck
+        cat_max_kg:    15000.0,  # kg   heaviest aircraft for that end speed
     };
 }
 elsif (carrierName == "illustrious") {
@@ -5392,7 +5635,7 @@ elsif (carrierName == "illustrious") {
 #CLAUDE-    #CLAUDE+ The aim point at x 31.7185, y -0.3436, beside the third wire; the wires at x 22.7256, 26.1337, 31.7481, 35.4335, 39.1789, 42.9242,
 #CLAUDE-    #CLAUDE+ so along the course from the aim point -11.21, -7.46, -3.72, -0.03, +5.58, +8.99 m.
     #CLAUDE~ 0.17.2: the aim point on the middle wire, the third from the bow, x 31.7481, y -0.3436; the wires at x 22.7256, 26.1337, 31.7481, 35.4335,
-    #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The landing area runs from the stern end 135.66 m forward, to x -38.5.
+    #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The runway markings end 135.66 m forward of the stern end, at x -38.5.   #CLAUDE~ 0.18.0: the landing area is now the whole deck
     var carrier_profile = {
         name:          "Illustrious",   # the scenario carrier's name, as in carrierIllustrious.xml
         deck_m:        13.4343,  # m    flight deck above the model origin, = z
@@ -5402,8 +5645,10 @@ elsif (carrierName == "illustrious") {
         aim_right_m:   -0.3436,  # m    aim point to starboard of the origin, = y: y -0.343618
         #CLAUDE- aim_along_m:   65.42,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7185
         aim_along_m:   65.39,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7481   #CLAUDE~ 0.17.2: was 65.42
-        length_m:      135.66,   # m    landing area from the stern end of the deck along the course
-        half_width_m:  7.85,     # m    half the 15.7 m landing runway
+#CLAUDE-        length_m:      135.66,   # m    landing area from the stern end of the deck along the course
+#CLAUDE-        half_width_m:  7.85,     # m    half the 15.7 m landing runway
+        length_m:      201.07,   # m    landing area from the stern end of the deck along the course: the whole flight deck, 97.1354 + 103.937   #CLAUDE~ 0.17.4: was 135.66, the end of the runway markings
+        half_width_m:  9.0,      # m    half the landing area: main wheels anywhere on the deck, the Seafire's 11.2 m span still over it; the 15.7 m runway has 1.4 m more deck to starboard, 1.8 m to port   #CLAUDE~ 0.17.4: was 7.85
         #CLAUDE- wires_m:       [-11.21, -7.46, -3.72, -0.03, 5.58, 8.99],   # m  the six wires along the deck from the aim point, forward positive: 31.7185 - x
         wires_m:       [-11.18, -7.43, -3.69, 0.0, 5.61, 9.02],   # m  the six wires from the aim point, forward positive, sternmost first: 31.7481 - x   #CLAUDE~ 0.17.2
         deck_fwd_m:    103.937,  # m    bow end of the flight deck ahead of the origin, = -x: x -103.937
@@ -5416,6 +5661,13 @@ elsif (carrierName == "illustrious") {
         roll_zeta:     0.1,      #      roll damping ratio, with bilge keels; estimate
         rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; to match the model file
         rot_right_m:   0.0,      # m    and to starboard, = y
+        #CLAUDE+ 0.18.0: the BH III hydraulic accelerator, forward on the port side: 14,000 lb at 66 kt, tail-down, published; flying speed in about
+        #CLAUDE+ 100 ft by Hanson's account, so the stroke is taken as 30 m ending 8 m short of the bow. Position estimates until measured in Blender
+        cat_fwd_m:     65.9,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: 103.937 - 8 - 30
+        cat_right_m:   -6.0,     # m    to starboard of the origin, = y, so 6 m to port; estimate
+        cat_stroke_m:  30.0,     # m    stroke; estimate
+        cat_speed_kt:  66.0,     # kt   end speed over the deck
+        cat_max_kg:    6350.0,   # kg   heaviest aircraft for that end speed, 14,000 lb
     };
 }
 else {
@@ -5661,6 +5913,9 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
         ground_rate_mps: 0.0,   #CLAUDE+ 0.8.2.8
         surface_vE: 0.0,        #CLAUDE+ 0.9.0: velocity of the surface under the wheels, m/s east and north: a carrier deck, 0 on land
         surface_vN: 0.0,        #CLAUDE+ 0.9.0
+        launch_mps2: 0.0,       #CLAUDE+ 0.18.0: acceleration of the catapult on the aircraft, m/s^2, along its heading
+        launch_hold: 0,         #CLAUDE+ 0.18.0: 1 while the hold-back holds the aircraft on the catapult
+        launch_left_m: 0.0,     #CLAUDE+ 0.18.0: the catapult stroke still to run, m
         arrest_mps2: 0.0,       #CLAUDE+ 0.9.0: deceleration of an engaged arrester wire, m/s^2: rate the ground under the aircraft rises, m/s: a sloping runway passing underneath, later a heaving deck
         on_ground: 0,      #CLAUDE+ 0.8.0: 1 while the wheels are on the ground
         wheel_load_N: 0.0, #CLAUDE+ 0.8.0: normal force on the wheels

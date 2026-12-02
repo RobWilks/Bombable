@@ -1896,3 +1896,15 @@ fSim.test_curved_carrier_landing({ ship_kt: 20, ship_hdg: 0 });
 fSim.test_curved_carrier_landing({ carrier: "illustrious" });     # the scenario carrier
 
 fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
+
+=======================================
+
+# fSim.takeoff({ carrier: 1 });                          # free run, 120 m from the bow
+# fSim.takeoff({ carrier: 1, spot_m: 150, flaps: 0.3 });
+# fSim.takeoff({ carrier: 1, catapult: 1 });
+
+=======================================
+
+# fSim.fS.state.monitor = nil;
+# fSim.fS.state.monitor = 1;
+# fSim.monitorValues(0, 100, 0.2);
