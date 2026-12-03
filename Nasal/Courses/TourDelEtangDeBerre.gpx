@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="MapKmlTools.com" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>TourDelEtangDeBerre</name>
+    <desc>Created with MapKmlTools.com - GPX Route Generator</desc>
+  </metadata>
+  <rte>
+    <name>TourDelEtangDeBerre</name>
+    <rtept lat="43.317185" lon="5.224686">
+      <name>Point 1</name>
+    </rtept>
+    <rtept lat="43.432977" lon="5.302277">
+      <name>Point 2</name>
+    </rtept>
+    <rtept lat="43.560491" lon="5.231552">
+      <name>Point 3</name>
+    </rtept>
+    <rtept lat="43.545064" lon="5.068474">
+      <name>Point 4</name>
+    </rtept>
+    <rtept lat="43.600284" lon="4.994316">
+      <name>Point 5</name>
+    </rtept>
+    <rtept lat="43.513701" lon="4.877243">
+      <name>Point 6</name>
+    </rtept>
+    <rtept lat="43.380099" lon="5.057144">
+      <name>Point 7</name>
+    </rtept>
+    <rtept lat="43.273206" lon="5.058517">
+      <name>Point 8</name>
+    </rtept>
+  </rte>
+</gpx>

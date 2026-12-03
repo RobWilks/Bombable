@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="MapKmlTools.com" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Generated MapKmlTools Route</name>
+    <desc>Created with MapKmlTools.com - GPX Route Generator</desc>
+  </metadata>
+  <rte>
+    <name>Generated MapKmlTools Route</name>
+    <rtept lat="43.287203" lon="5.212326">
+      <name>Point 1</name>
+    </rtept>
+    <rtept lat="43.453916" lon="5.212326">
+      <name>Point 2</name>
+    </rtept>
+    <rtept lat="43.449430" lon="5.137825">
+      <name>Point 3</name>
+    </rtept>
+    <rtept lat="43.512705" lon="5.097313">
+      <name>Point 4</name>
+    </rtept>
+    <rtept lat="43.514199" lon="5.008049">
+      <name>Point 5</name>
+    </rtept>
+    <rtept lat="43.473352" lon="5.008049">
+      <name>Point 6</name>
+    </rtept>
+    <rtept lat="43.420510" lon="4.943504">
+      <name>Point 7</name>
+    </rtept>
+    <rtept lat="43.326177" lon="5.022812">
+      <name>Point 8</name>
+    </rtept>
+  </rte>
+</gpx>

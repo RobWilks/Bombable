@@ -1908,3 +1908,38 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 # fSim.fS.state.monitor = nil;
 # fSim.fS.state.monitor = 1;
 # fSim.monitorValues(0, 100, 0.2);
+
+=======================================
+
+fSim.switch_aircraft("/seafireIII");
+fSim.switch_aircraft("/ju87");
+fSim.switch_aircraft("/F15");
+fSim.switch_aircraft("/spitfireXVI");
+fSim.switch_aircraft("/fkdr1");
+
+
+=======================================
+
+var myHash = {
+entry_speed: ,
+helix_deg: ,
+direction: ,
+};
+
+fSim.start_barrel_roll(fSim.fS.state, opts = myHash);
+
+=======================================
+
+parsexml("/home/michael-wilkinson/Downloads/Sognefjord.gpx", func(n, a) { if (n == "trkpt") print(a.lat, " ", a.lon); }, nil, nil, nil);
+
+fSim.course_load("Courses/Marseilles.gpx", { alt_ft: 1000, speed_kt: 220 });
+fSim.course_load("Courses/Rognac.gpx", { speed_kt: 170 });
+fSim.course_load("Courses/Sognefjord.gpx", { simplify_m: 0, speed_kt: 195 });
+fSim.course_load("Courses/TourDelEtangDeBerre.gpx", { loop: 1, speed_kt: 285 });
+
+fSim.course_load("courses/Rognac.gpx", { alt_ft: 2000, speed_kt: 250 });
+fSim.fly_course("Rognac");        
+# looped courses: 
+
+fSim.course_load("Courses/TourDelEtangDeBerre.gpx", { loop: 1, speed_kt: 285 });
+fSim.fly_course("TourDelEtangDeBerre", { laps: 3 })
