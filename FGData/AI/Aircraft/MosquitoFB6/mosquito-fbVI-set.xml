@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!--
+************************************************************************
+Mosquito simulation config. This files ties together all the components
+used by FGFS to represent the Beaufighter. Components include the flight data
+model, instrument panel, and external 3D model.
+
+March 2007 Detlef Faber
+
+http://www.sol2500.net/flightgear
+
+don@sol2500.net
+************************************************************************
+-->
+
+<PropertyList include="mosquito-common.xml">
+  <sim>
+    <description>de Havilland Mosquito FB Mk VI</description>
+    <long-description>The de Havilland DH.98 Mosquito is a British multi-role
+      combat aircraft with a two-man crew which served during and after the
+      Second World War.  The FB Mk VI was a fighter-bomber variant which first
+      flew in June 1942.
+    </long-description>
+    <tags>
+        <tag>bomber</tag>
+        <tag>fighter</tag>
+        <tag>1940s</tag>
+        <tag>ww2</tag>
+        <tag>retractable-gear</tag>
+        <tag>tail-dragger</tag>
+        <tag>piston</tag>
+        <tag>twin-engine</tag>
+        <tag>variable-pitch</tag>
+    </tags>
+    <author>Ludovic Brenta, Detlef Faber.</author>
+
+    <flight-model>yasim</flight-model>
+
+    <model>
+      <path>Aircraft/mosquito/Models/Mosquito-FB6.xml</path>
+      <crew>
+        <pilot>
+          <visible type="double">1</visible>
+        </pilot>
+      </crew>
+      <livery>
+   	<file/>
+        <amb_correction type="string">0.2</amb_correction>
+        <refl_correction type="string">-0.8</refl_correction>
+      </livery>
+      <logo>
+	<display type="int">2</display>
+	<name>FlightGear</name>
+	<texture>Aircraft/Generic/Logos/FlightGear.png</texture>
+      </logo>
+    </model>
+
+    <multiplay>
+      <generic>
+        <bool n="0" alias="/sim/armament/gun[0]/fire"/>
+        <bool n="1" alias="/sim/armament/gun[1]/fire"/>
+        <bool n="2" alias="/sim/armament/gun[2]/fire"/>
+        <bool n="3" alias="/sim/armament/gun[3]/fire"/>
+        <bool n="4" alias="/sim/armament/cannon[0]/fire"/>
+        <bool n="5" alias="/sim/armament/cannon[1]/fire"/>
+        <bool n="6" alias="/sim/armament/cannon[2]/fire"/>
+        <bool n="7" alias="/sim/armament/cannon[3]/fire"/>
+      </generic>
+    </multiplay>
+
+    <view n="0">
+      <internal archive="y">true</internal>
+      <config>
+        <x-offset-m archive="y" type="double">-0.18</x-offset-m>
+        <y-offset-m archive="y" type="double">0.93</y-offset-m>
+        <z-offset-m archive="y" type="double">2.35</z-offset-m>
+        <pitch-offset-deg>-17.5</pitch-offset-deg>
+      </config>
+    </view>
+
+  </sim>
+</PropertyList>

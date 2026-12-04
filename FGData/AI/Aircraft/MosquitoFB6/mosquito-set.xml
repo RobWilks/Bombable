@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!--
+************************************************************************
+Mosquito simulation config. This files ties together all the components
+used by FGFS to represent the Beaufighter. Components include the flight data
+model, instrument panel, and external 3D model.
+
+March 2007 Detlef Faber
+
+http://www.sol2500.net/flightgear
+
+don@sol2500.net
+************************************************************************
+-->
+
+<PropertyList include="mosquito-common.xml">
+
+  <sim>
+    <description>de Havilland Mosquito B Mk XVI</description>
+    <long-description>The de Havilland DH.98 Mosquito is a British multi-role
+      combat aircraft with a two-man crew which served during and after the
+      Second World War.  The B Mk XVI was a bomber variant that first flew in
+      1944.
+    </long-description>
+    <variant-of>mosquito-fbVI</variant-of>
+    <tags>
+        <tag>bomber</tag>
+        <tag>1940s</tag>
+        <tag>ww2</tag>
+        <tag>retractable-gear</tag>
+        <tag>tail-dragger</tag>
+        <tag>piston</tag>
+        <tag>twin-engine</tag>
+        <tag>variable-pitch</tag>
+    </tags>
+    <author>Ludovic Brenta, Detlef Faber.</author>
+
+    <model>
+      <path>Aircraft/mosquito/Models/Mosquito-B16.xml</path>
+      <crew>
+        <pilot>
+          <visible type="double">1</visible>
+        </pilot>
+      </crew>
+      <livery>
+   	<file/>
+	<letter_color>
+	  <diffuse>
+	    <red>1.0</red>
+	    <green>1.0</green>
+	    <blue>1.0</blue>
+	  </diffuse>
+	  <ambient>
+	    <red>1.0</red>
+	    <green>1.0</green>
+	    <blue>1.0</blue>
+	  </ambient>
+	  <specular>
+	    <red>1.0</red>
+	    <green>1.0</green>
+	    <blue>1.0</blue>
+	  </specular>
+	  <emission>
+	    <red>0.0</red>
+	    <green>0.0</green>
+	    <blue>0.0</blue>
+	  </emission>
+	  <transparency>
+	    <alpha>1.0</alpha>
+	  </transparency>
+	  <shininess>1</shininess>
+	</letter_color>
+
+	<prophub_color>
+	  <diffuse>
+	    <red>0.4</red>
+	    <green>0.0</green>
+	    <blue>0.0</blue>
+	  </diffuse>
+	  <ambient>
+	    <red>0.4</red>
+	    <green>0.0</green>
+	    <blue>0.0</blue>
+	  </ambient>
+	  <specular>
+	    <red>0.4</red>
+	    <green>0.0</green>
+	    <blue>0.0</blue>
+	  </specular>
+	  <emission>
+	    <red>0.0</red>
+	    <green>0.0</green>
+	    <blue>0.0</blue>
+	  </emission>
+	  <transparency>
+	    <alpha>1.0</alpha>
+	  </transparency>
+	  <shininess>2</shininess>
+	</prophub_color>
+      </livery>
+      <logo>
+	<display type="int">2</display>
+	<name>FlightGear</name>
+	<texture>Aircraft/Generic/Logos/FlightGear.png</texture>
+      </logo>
+    </model>
+
+    <view n="0">
+      <internal archive="y">true</internal>
+      <config>
+        <x-offset-m archive="y" type="double">-0.2</x-offset-m>
+        <y-offset-m archive="y" type="double">0.9</y-offset-m>
+        <z-offset-m archive="y" type="double">2.55</z-offset-m>
+        <pitch-offset-deg>-17.5</pitch-offset-deg>
+      </config>
+    </view>
+
+  </sim>
+
+</PropertyList>

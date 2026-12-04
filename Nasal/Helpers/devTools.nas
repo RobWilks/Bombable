@@ -1911,11 +1911,12 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 
 =======================================
 
-fSim.switch_aircraft("/seafireIII");
-fSim.switch_aircraft("/ju87");
-fSim.switch_aircraft("/F15");
-fSim.switch_aircraft("/spitfireXVI");
-fSim.switch_aircraft("/fkdr1");
+# fSim.switch_aircraft("/seafireIII");
+# fSim.switch_aircraft("/ju87");
+# fSim.switch_aircraft("/F15");
+# fSim.switch_aircraft("/spitfireXVI");
+# fSim.switch_aircraft("/fkdr1");
+# fSim.switch_aircraft("/edge540");
 
 
 =======================================
@@ -1949,3 +1950,34 @@ fSim.fly_course("square", { laps: 3 });
 fSim.course_load("Courses/square_loop.gpx", { alt_ft: 1300, points: { 3: { alt_ft: 2500, alt_ref: "agl" } } });
 fSim.course_load("Courses/square_loop.gpx", { alt_ft: 1300, points: { 3: { alt_ft: 1500, alt_ref: "agl" }, 1: { alt_ft: 1000, alt_ref: "agl" } } });
 fSim.fly_course("Square loop", { laps: 1 });
+
+=======================================
+var c = fSim.race_load("./Courses/race_test.gpx", { speed_kt: 180 });
+fSim.race_info("Berre race");
+# fSim.race_clear();
+
+# fSim.race_load(path, opts)
+# fSim.race_clear()
+=======================================
+# race_load takes opts.w, which sets the gap for every gate.
+# fSim.race_clear();
+# fSim.race_load("./Courses/race_test.gpx", { speed_kt: 180, w: 16.0 });
+# fSim.fly_race("Berre race", { laps: 2 });
+
+# Whether 20 Hz runs smoothly on your machine. If not, try 
+fly_race("Berre race", { tick_s: 0.1 });
+
+
+=======================================
+# Putting roll and pitch back on the camera. The switch already exists from 0.8.2. In the Nasal console:
+
+fSim.camera_track("full");
+fSim.camera_track("heading");
+
+
+=======================================
+# fSim.camera_track("full");
+# fSim.camera_track("heading");
+# fSim.camera_track("head");
+# fSim.camera_track("head", 0.5, 0.4);
+# fSim.fly_race("Berre race", { laps: 2, camera: "head" });

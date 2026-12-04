@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim harness: a small race circuit on the Etang de Berre by LFML: start gate, air gate, a three-pylon chicane, an air gate with a VTM after it, two air gates back. Tags in the names. -->
+<gpx version="1.1" creator="fSim harness" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte><name>Berre race</name>
+    <rtept lat="43.4700000" lon="5.1000000"><ele>1</ele><name>Start type=start</name></rtept>
+    <rtept lat="43.4700000" lon="5.1074268"><ele>1</ele><name>G2</name></rtept>
+    <rtept lat="43.4701809" lon="5.1111402"><ele>1</ele><name>P3 type=pylon</name></rtept>
+    <rtept lat="43.4698191" lon="5.1136158"><ele>1</ele><name>P4 type=pylon</name></rtept>
+    <rtept lat="43.4701809" lon="5.1160913"><ele>1</ele><name>P5 type=pylon</name></rtept>
+    <rtept lat="43.4700000" lon="5.1222803"><ele>1</ele><name>G6 man=vtm</name></rtept>
+    <rtept lat="43.4736175" lon="5.1185669"><ele>1</ele><name>G7</name></rtept>
+    <rtept lat="43.4736175" lon="5.1074268"><ele>1</ele><name>G8 hmin=18 hmax=28</name></rtept>
+  </rte>
+</gpx>

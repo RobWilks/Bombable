@@ -1,0 +1,551 @@
+<?xml version="1.0"?>
+
+<!-- Mosquito B mk VXI and Mosquito FB mk VI common parts
+
+Copyright (c) 2015 Ludovic Brenta
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+-->
+
+<PropertyList>
+  <!-- set prop for the manual "bookmark" arrow on the remote compas -->
+  <instrumentation>
+    <magnetic-compass>
+      <bookmark-heading-deg type="double">43.0</bookmark-heading-deg>
+    </magnetic-compass>
+  </instrumentation>
+
+  <consumables>
+    <fuel>
+      <on-reserve type="int">0</on-reserve>
+      <tank n="0">
+        <name>Center left</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <tank n="1">
+        <name>Center right</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <tank n="2">
+        <name>Inner Wing left</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <tank n="3">
+        <name>Inner wing right</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <tank n="4">
+        <name>Outer wing left</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <tank n="5">
+        <name>Outer wing right</name>
+        <selected type="bool">false</selected>
+      </tank>
+      <stbdcock type="int">0</stbdcock>
+      <prtcock type="int">0</prtcock>
+    </fuel>
+  </consumables>
+
+  <controls>
+    <armament>
+      <station>
+        <loaded type="bool">true</loaded>
+      </station>
+    </armament>
+    <engines>
+      <engine n="0">
+        <magnetos>0</magnetos>
+        <boost type="double">0.667</boost>
+	<blower type="int">0</blower>
+        <primer-pressed type="bool">0.0</primer-pressed>
+	<throttle-c type="float">0</throttle-c>
+        <mixture0 type="float">0</mixture0>
+      </engine>
+      <engine n="1">
+        <magnetos>0</magnetos>
+        <boost type="double">0.667</boost>
+	<blower type="int">0</blower>
+        <primer-pressed type="bool">0.0</primer-pressed>
+	<throttle-c type="float">0</throttle-c>
+        <mixture0 type="float">0</mixture0>
+      </engine>
+    </engines>
+    <gear>
+      <brake-parking type="bool">true</brake-parking>
+      <tailwheel-lock>true</tailwheel-lock>
+      <rdoor-pos-norm type="float">0.0</rdoor-pos-norm>
+      <cdoor-pos-norm type="float">0.0</cdoor-pos-norm>
+      <fdoor-pos-norm type="float">0.0</fdoor-pos-norm>
+      <gear n="0">
+        <gear-down type="bool">true</gear-down>
+      </gear>
+      <gear n="1">
+        <gear-down type="bool">true</gear-down>
+      </gear>
+      <gear n="2">
+        <gear-down type="bool">true</gear-down>
+      </gear>
+      <gear n="3">
+        <gear-down type="bool">false</gear-down>
+      </gear>
+    </gear>
+    <startup>
+      <config type="bool" userarchive="y">0</config>
+      <idling type="bool" userarchive="y">1</idling>
+    </startup>
+  </controls>
+
+  <engines>
+    <engine n="0">
+      <rpm type="double">0</rpm>
+      <cylinder-temp-degc type="float">15</cylinder-temp-degc>
+      <crankloop type="float">0</crankloop>
+      <oil-visc type = "float">0.1</oil-visc>
+      <oil-press type = "float">0.0</oil-press>
+      <fuel-press type ="float">0.0</fuel-press>
+      <rev-strain type="int">0</rev-strain>
+      <overrev type="int">0</overrev>
+      <overheat type="int">0</overheat>
+      <primed type="float">1</primed>
+      <startup-smoke type="bool">false</startup-smoke>
+      <boost-strain type="float">0</boost-strain>
+    </engine>
+    <engine n="1">
+      <rpm type="double">0</rpm>
+      <cylinder-temp-degc type="float">15</cylinder-temp-degc>
+      <crankloop type="float">0</crankloop>
+      <oil-visc type = "float">0.1</oil-visc>
+      <oil-press type = "float">0.0</oil-press>
+      <fuel-press type ="float">0.0</fuel-press>
+      <rev-strain type="int">0</rev-strain>
+      <overrev type="int">0</overrev>
+      <overheat type="int">0</overheat>
+      <primed type="float">1</primed>
+      <startup-smoke type="bool">false</startup-smoke>
+      <boost-strain type="float">0</boost-strain>
+    </engine>
+  </engines>
+
+  <input>
+    <keyboard>
+      <key n="98">
+        <name>b</name>
+        <desc>override the brake keybinding for progressive braking</desc>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/gear/brake-left</property>
+          <value>1</value>
+          <time>1.0</time>
+        </binding>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/gear/brake-right</property>
+          <value>1</value>
+          <time>1.0</time>
+        </binding>
+        <mod-up>
+          <binding>
+            <command>property-interpolate</command>
+            <property>controls/gear/brake-left</property>
+            <value>0</value>
+            <time>1.0</time>
+          </binding>
+          <binding>
+            <command>property-interpolate</command>
+            <property>controls/gear/brake-right</property>
+            <value>0</value>
+            <time>1.0</time>
+          </binding>
+        </mod-up>
+      </key>
+
+      <key n="100">
+        <name>d</name>
+        <desc>Toggle bomb bay doors</desc>
+        <binding>
+          <command>nasal</command>
+          <script>mosquito.bombbaydoor.toggle();</script>
+        </binding>
+      </key>
+      
+      <key n="108"> 
+        <name>l</name>
+        <desc>Toggle Tailwheel Lock.</desc>
+        <binding> 
+          <command>property-toggle</command>
+          <property>controls/gear/tailwheel-lock</property>
+        </binding>
+      </key>
+
+      <key n="70">
+        <name>F</name>
+        <desc>Open Radiator Shutter</desc>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/engines/engine[0]/cowl-flaps-norm</property>
+          <value>1</value>
+          <time>10</time>
+        </binding>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/engines/engine[1]/cowl-flaps-norm</property>
+          <value>1</value>
+          <time>10</time>
+        </binding>
+      </key>
+
+      <key n="102">
+        <name>f</name>
+        <desc>Close Radiator Shutter</desc>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/engines/engine[0]/cowl-flaps-norm</property>
+          <value>0</value>
+          <time>2</time>
+        </binding>
+        <binding>
+          <command>property-interpolate</command>
+          <property>controls/engines/engine[1]/cowl-flaps-norm</property>
+          <value>0</value>
+          <time>2</time>
+        </binding>
+      </key>
+
+      <key n="113"> 
+        <name>q</name>
+        <desc>Toggle Master Arm on</desc>
+        <binding> 
+          <command>property-adjust</command>
+          <property>/controls/armament/master-arm</property>
+          <step type="double">1</step>
+          <min type="double">0</min>
+          <max type="double">1</max>
+        </binding>
+      </key>
+      <key n="81"> 
+        <name>Q</name>
+        <desc>Toggle Master Arm off</desc>
+        <binding> 
+          <command>property-adjust</command>
+          <property>/controls/armament/master-arm</property>
+          <step type="double">-1</step>
+          <min type="double">0</min>
+          <max type="double">1</max>
+        </binding>
+      </key>  
+
+      <key n="69">
+        <name>E</name>
+        <desc>Fire cannon</desc>
+        <binding>
+          <command>property-toggle</command>
+          <property>controls/armament/trigger1</property>
+        </binding>
+        <mod-up>
+          <binding>
+            <command>property-toggle</command>
+            <property>controls/armament/trigger1</property>
+          </binding>
+        </mod-up>
+      </key>
+      <key n="101">
+        <name>e</name>
+        <desc>Fire machine guns</desc>
+        <binding>
+          <command>property-toggle</command>
+          <property>controls/armament/trigger</property>
+        </binding>
+        <mod-up>
+          <binding>
+            <command>property-toggle</command>
+            <property>controls/armament/trigger</property>
+          </binding>
+        </mod-up>
+      </key>
+    </keyboard>
+  </input>
+
+  <nasal>
+    <startup>
+      <file>Aircraft/mosquito/Nasal/startup.nas</file>
+    </startup>
+    <weapons>
+      <file>Aircraft/mosquito/Nasal/weapons.nas</file>
+    </weapons>
+    <mosquito>
+      <file>Aircraft/mosquito/Nasal/mosquito.nas</file>
+      <file>Aircraft/mosquito/Nasal/merlin.nas</file>
+    </mosquito>
+    <hitcheck>
+      <file>Aircraft/mosquito/Nasal/hitcheck.nas</file>
+    </hitcheck>
+    <failure>
+      <file>Aircraft/mosquito/Nasal/failure.nas</file>
+    </failure>
+    <mosquito_bombable>
+      <file>Aircraft/mosquito/Nasal/bombable.nas</file>
+    </mosquito_bombable>
+  </nasal>
+
+  <sim>
+    <aero>mosquito-yasim</aero>
+    <aircraft-version>0.2</aircraft-version>
+    <allow-toggle-cockpit archive="y">true</allow-toggle-cockpit>
+    <armament include="Dialogs/armament.xml"/>
+    <author>Detlef Faber, Ludovic Brenta</author>
+
+    <autopilot>
+      <config>
+        <min-climb-speed-kt type="float">70.0</min-climb-speed-kt>
+        <best-climb-speed-kt type="float">75.0</best-climb-speed-kt>
+        <target-climb-rate-fpm type="float">500.0</target-climb-rate-fpm>
+        <target-descent-rate-fpm type="float">1000.0</target-descent-rate-fpm>
+        <elevator-adj-factor type="float">4000.0</elevator-adj-factor>
+        <integral-contribution type="float">0.01</integral-contribution>
+        <zero-pitch-throttle type="float">0.45</zero-pitch-throttle>
+        <zero-pitch-trim-full-throttle type="float">0.14</zero-pitch-trim-full-throttle>
+      </config>
+    </autopilot>
+
+    <failure-manager>
+      <controls-failure-drag type="double">1.0</controls-failure-drag>
+      <controls-failure-roll type="double">0.7</controls-failure-roll>
+      <engines>
+        <engine n="0">
+          <propstrike type="bool">false</propstrike>
+          <propstrike-force type="float">0</propstrike-force>
+        </engine>
+        <engine n="1">
+          <propstrike type="bool">false</propstrike>
+          <propstrike-force type="float">0</propstrike-force>
+        </engine>
+      </engines>
+      <flaps type="bool">false</flaps>
+      <left-wing-torn type="bool">false</left-wing-torn>
+      <right-wing-torn type="bool">false</right-wing-torn>
+      <gear>
+        <gear n="0">
+          <jammed type="bool">false</jammed>
+        </gear>
+        <gear n="1">
+          <jammed type="bool">false</jammed>
+        </gear>
+        <gear n="2">
+          <jammed type="bool">false</jammed>
+        </gear>
+      </gear>
+      <fail-type type= "int">0</fail-type>
+    </failure-manager>
+
+    <flight-model>yasim</flight-model>
+
+    <help>
+      <key>
+        <name>D</name>
+        <desc>Toggle bomb bay doors</desc>
+      </key>
+      <key>
+        <name>Shift+F</name>
+        <desc>Open Radiator Shutter</desc>
+      </key>
+      <key>
+        <name>F</name>
+        <desc>Close Radiator Shutter</desc>
+      </key>
+      <key>
+        <name>Q</name>
+        <desc>Master Arm ON</desc>
+      </key>
+      <key>
+        <name>Shift+Q</name>
+        <desc>Master Arm OFF</desc>
+      </key>
+      <key>
+        <name>E</name>
+        <desc>Fire machine guns</desc>
+      </key>
+      <key>
+        <name>Shift+E</name>
+        <desc>Fire cannon</desc>
+      </key>
+      <key>
+        <name>L</name>
+        <desc>Unlock/Lock tail wheel</desc>
+      </key>
+      <text>
+--- Engine startup ---
+Switch to Interior view, look down and left behind the pilot's seat for the fuel cocks.
+Open both fuel cocks on Main Tanks.
+Switch back to Cockpit view.
+Switch magnetos on.
+Push the ENGINE STARTING button for each engine until the engine reaches 200 rpm.
+Wait until both engines stabilise at 600 rpm.
+
+--- Taxi ---
+Open throttle a little bit, stabilise engines at 900-1100 rpm.
+Unlock tail wheel.
+Release the brakes.
+Use differential braking only: , to turn left, . to turn right.
+Lock the tail wheel when aligned on runway.
+
+---Take off---
+Open radiator shutters using the two leftmost switches on top of the right-hand side
+panel that also has the fuel gauges.
+On short fields, use flaps 1 step down.
+Set propeller pitch to full fine, open throttle to +12 boost.
+Lift tail wheel early and take off at 140 mph.
+
+--- Climb ---
+Reduce manifold pressure to +9 boost and set 2850 rpm.
+
+--- Cruise ---
+Reduce manifold pressure to +4 boost and set 2650 rpm.
+Close Radiator shutters.
+
+--- Combat ---
+Your engines are rated to a maximum of +16 boost.
+
+---Landing---
+Approach at 170 mph with flaps down.
+Threshold speed is about 130 mph.
+Close throttle on, or just before, touchdown.
+Apply brakes very gently or you will topple forward.
+Unlock the tail wheel then use differential braking to vacate the runway.
+
+--- Limits ---
+Never exceed speed, flaps down: 224 mph indicated
+Never exceed speed, flaps up:   477 mph indicated
+Load factor, undercarriage down: 7g
+Load factor, undercarriage up:   9g
+      </text>
+    </help>
+
+    <hud>
+      <enable3d>false</enable3d>
+    </hud>
+
+    <menubar>
+      <default>
+	<menu n="10">
+	  <label>Mosquito</label>
+	  <enabled type="bool">true</enabled>     
+	  <item>
+	    <label>Configuration</label>
+	    <binding>
+	      <command>nasal</command>
+	      <script>mosquito.config.open()</script>
+	    </binding>
+	  </item>
+          <item>
+            <label>Repair aircraft</label>
+            <binding>
+              <command>nasal</command>
+              <script>failure.repair_aircraft();</script>
+            </binding>
+          </item>
+	</menu>
+      </default>
+    </menubar>
+
+    <multiplay>
+      <generic>
+        <float n="0" alias="/controls/doors/door/position-norm"/>
+        <float n="1" alias="/controls/armament/bombbaydoor/position-norm"/>
+        <int n="0" alias="/sim/armament/tankL/type"/>
+        <int n="1" alias="/sim/armament/tankR/type"/>
+        <int n="2" alias="/sim/armament/bombL/type"/>
+        <int n="3" alias="/sim/armament/bombR/type"/>
+        <int n="4" alias="/sim/armament/bombB1/type"/>
+        <bool n="8" alias="/engines/engine[0]/startup-smoke"/>
+        <bool n="9" alias="/engines/engine[1]/startup-smoke"/>
+      </generic>
+    </multiplay>
+
+    <rating>
+      <FDM type="int">3</FDM>
+      <systems type="int">3</systems>
+      <cockpit type="int">3</cockpit>
+      <model type="int">3</model>
+    </rating>
+
+    <sound>
+      <path>mosquito-sound.xml</path>
+    </sound>
+
+    <submodels> 
+      <serviceable type="bool">true</serviceable>
+      <path>Models/submodels.xml</path>
+    </submodels>
+
+    <view n="1"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="2"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="3"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="4"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="5"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="6"> 
+      <config> 
+        <target-z-offset-m archive="y" type="double">3.4</target-z-offset-m>
+      </config>
+    </view>
+
+    <view n="100">
+      <name>interior view</name>
+      <type>lookfrom</type>
+      <internal archive="y">true</internal>
+      <config>
+        <from-model type="bool">true</from-model>
+        <from-model-idx type="int">0</from-model-idx>
+        <ground-level-nearplane-m type="double">0.05f</ground-level-nearplane-m>
+        <default-field-of-view-deg type="double">55.0</default-field-of-view-deg>
+        <default-pitch-deg type="double">0</default-pitch-deg>
+        <default-heading-deg type="double">0</default-heading-deg>
+        <front-direction-deg type="double">0</front-direction-deg>
+        <x-offset-m archive="y" type="double">0.2</x-offset-m>
+        <y-offset-m archive="y" type="double">1.0</y-offset-m>
+        <z-offset-m archive="y" type="double">2.7</z-offset-m>
+        <pitch-offset-deg>3</pitch-offset-deg>
+      </config>
+    </view>
+
+    <virtual-cockpit archive="y">true</virtual-cockpit>
+  </sim>
+
+</PropertyList>

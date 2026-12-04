@@ -1,0 +1,219 @@
+<?xml version="1.0"?>
+
+<PropertyList>
+
+  <submodel>
+    <name>browning_303_1</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/gun[0]/fire</trigger>
+    <speed>2660</speed>
+    <repeat>true</repeat>
+    <delay>0.051724137931</delay> <!-- 1150 rounds per minute -->
+    <count>1250</count>
+    <x-offset>-0.30</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.0249</weight> <!-- 11.3 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>browning_303_2</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/gun[1]/fire</trigger>
+    <speed>2660</speed>
+    <repeat>true</repeat>
+    <delay>0.051724137931</delay> <!-- 1150 rounds per minute -->
+    <count>1250</count>
+    <x-offset>-0.10</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.0249</weight> <!-- 11.3 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>browning_303_3</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/gun[2]/fire</trigger>
+    <speed>2660</speed>
+    <repeat>true</repeat>
+    <delay>0.051724137931</delay> <!-- 1150 rounds per minute -->
+    <count>1250</count>
+    <x-offset>0.10</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.0249</weight> <!-- 11.3 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>browning_303_4</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/gun[3]/fire</trigger>
+    <speed>2660</speed>
+    <repeat>true</repeat>
+    <delay>0.051724137931</delay> <!-- 1150 rounds per minute -->
+    <count>1250</count>
+    <x-offset>0.30</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.0249</weight> <!-- 11.3 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>hispano_II_1</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/cannon[0]/fire</trigger>
+    <speed>2756</speed> <!-- 840 m/s -->
+    <repeat>true</repeat>
+    <delay>0.1</delay> <!-- 600 rounds per minute -->
+    <count>600</count>
+    <x-offset>-0.30</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.287</weight> <!-- 130 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>hispano_II_2</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/cannon[1]/fire</trigger>
+    <speed>2756</speed> <!-- 840 m/s -->
+    <repeat>true</repeat>
+    <delay>0.1</delay> <!-- 600 rounds per minute -->
+    <count>600</count>
+    <x-offset>-0.10</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.287</weight> <!-- 130 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>hispano_II_3</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/cannon[2]/fire</trigger>
+    <speed>2756</speed> <!-- 840 m/s -->
+    <repeat>true</repeat>
+    <delay>0.1</delay> <!-- 600 rounds per minute -->
+    <count>600</count>
+    <x-offset>0.10</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.287</weight> <!-- 130 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>hispano_II_4</name>
+    <model>Models/Effects/tracer.xml</model>
+    <trigger>sim/armament/cannon[3]/fire</trigger>
+    <speed>2756</speed> <!-- 840 m/s -->
+    <repeat>true</repeat>
+    <delay>0.1</delay> <!-- 600 rounds per minute -->
+    <count>600</count>
+    <x-offset>0.30</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>0</z-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <pitch-offset>-5</pitch-offset>
+    <life>2.0</life>
+    <wind>false</wind>
+    <weight>0.287</weight> <!-- 130 grams -->
+    <cd>0.193</cd>
+    <eda>0.00136354</eda> 
+    <collision>true</collision>
+    <collision-reports>ai/models/model-collision</collision-reports>
+    <impact>true</impact>
+    <impact-reports>ai/models/model-impact</impact-reports>
+  </submodel>
+
+  <submodel>
+    <name>rp_l1</name>
+    <model>Models/rprocket.xml</model>
+    <trigger>sim/armament/rocket[0]/fire</trigger>
+    <speed>0</speed>
+    <repeat>false</repeat>
+    <count>1</count>
+    <x-offset>-9.9</x-offset>
+    <y-offset>-20.7</y-offset>
+    <z-offset>-0.5</z-offset>
+    <pitch-offset>0.0</pitch-offset>
+    <yaw-offset>0.0</yaw-offset>
+    <life>50</life>
+    <aero-stabilised>true</aero-stabilised>
+    <wind>false</wind>
+    <weight>60.0</weight>
+    <eda>1.2</eda>
+    <cd>0.5</cd>
+    <external-force>true</external-force>
+    <force-path>sim/armament/force</force-path>
+  </submodel>
+
+</PropertyList>

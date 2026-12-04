@@ -28,6 +28,21 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.26.0 pylon racing stage 4a, vertical manoeuvres: man=vtm on a gate flies a vertical turning manoeuvre after it; race paths in three
+#CLAUDE+          dimensions, line3 and arc3, flown by curvature and a 3D spring; wind-axes mode takes a lift direction, ldir, which works vertically
+#CLAUDE+   0.25.3 race path: each turn its own radius, the bank costed, so a small correction before a gate is a gentle turn, not a reversal at 8 g;
+#CLAUDE+          pre_bank_deg in the gate log
+#CLAUDE+   0.25.2 chase camera mode "head": part of the pitch and roll, smoothed, as a pilot's head; fly_race opts.camera
+#CLAUDE+   0.25.1 pylon racing, stage 2: fly_race flies a race circuit, gate to gate on a Dubins path, timed, with the gates judged and penalised;
+#CLAUDE+          a faster physics tick while racing; the Edge 540's model path
+#CLAUDE+   0.25.0 pylon racing, stage 1: race_load builds a race circuit from a course, gates with their keys, checks, and places the pylons as
+#CLAUDE+          FlightGear models; race_clear, race_info; the pylon models in fSim_pylons
+#CLAUDE+   0.24.0 propeller idle drag: the throttle sets shaft power from rated down to minus the engine's friction power, and below zero the
+#CLAUDE+          windmilling propeller works as a turbine and makes drag, P / (eta_t V); thrust_net, throttle_for_thrust; profile keys
+#CLAUDE+          idle_power_frac and prop_turbine_eta
+#CLAUDE+   0.23.0 new profiles: /mosquitoFBVI, de Havilland Mosquito FB Mk VI, and /edge540, Zivko Edge 540 in Red Bull Air Race trim
+#CLAUDE+   0.22.3 controls/manoeuvres/abort calls abort_manoeuvre(); modelPath may be relative to fSim.nas's folder with ./ or ../, and the
+#CLAUDE+          profiles' Bombable paths are written so; the F-15's relative to FG_ROOT
 #CLAUDE+   0.22.2 abort_manoeuvre() and course_abort(); course comments: heights and speeds as lists, most specific first, name tags, the
 #CLAUDE+          course's name, loading again; the return speed now below opts.legs and spd=
 #CLAUDE+   0.22.1 courses: heights above sea level or above the ground (alt_ref, asl=, agl=); a leg between points set above ground follows the
@@ -319,7 +334,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.22.2";   #CLAUDE~ 0.22.2
+var FSIM_VERSION = "0.26.0";   #CLAUDE~ 0.26.0
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -531,6 +546,66 @@ var thrust_available = func(self) {
     return thrust_at(self, self.speed * kts_to_mps, air_density(self.alt_ft * 0.3048));
 };
 
+#CLAUDE+ 0.24.0 ########################## propeller idle drag ###########################
+#CLAUDE+ Up to 0.23 thrust was throttle x full thrust: at idle zero, never negative. A propeller in fine pitch with the throttle closed is turned
+#CLAUDE+ by the air: it must drive the engine against its friction, pumping and supercharger, and works as a turbine, so it makes drag. The
+#CLAUDE+ throttle now sets the shaft power, which runs from the rated power down to minus the friction power P_f:
+#CLAUDE+     P = throttle (P_max + P_f) - P_f,  P_f = idle_power_frac x P_max
+#CLAUDE+ P > 0, the engine drives:   T = full thrust x P / P_max   (thrust_at already holds eta: T x V = eta P)
+#CLAUDE+ P < 0, the air drives:      T = P / (eta_t V)            negative, a drag; eta_t, the propeller's efficiency as a turbine, < 1
+#CLAUDE+ Thrust passes through zero at throttle f / (1 + f), about 0.07 for f 0.08. The drag falls with speed as P_f / V while the governor holds
+#CLAUDE+ the rpm; below PROP_GOV_SPEED_FRAC x max_speed_mps the propeller is at its fine stop and the rpm and the drag fall away, here as
+#CLAUDE+ (V / V_gov)^2, so a stationary or slow aircraft on the ground has none.
+#CLAUDE+ Profile keys: idle_power_frac (blank PROP_IDLE_POWER_FRAC for a profile with engine_power_kW, 0 without: the jets and the Fokker's
+#CLAUDE+ rotary with its blip switch), prop_turbine_eta (blank PROP_TURBINE_ETA). Friction and pumping of a large aero engine at its rated rpm is
+#CLAUDE+ about 8-10% of its rated power; a windmilling propeller's turbine efficiency about 0.6-0.8. Rough size for the Spitfire XVI at 70 m/s:
+#CLAUDE+ 0.08 x 1490 kW / (0.7 x 70 m/s) = 2.4 kN, about half its drag there.
+var PROP_IDLE_POWER_FRAC = 0.08;   #      friction and pumping power at the governed rpm, of the rated power
+var PROP_TURBINE_ETA     = 0.7;    #      efficiency of a windmilling propeller as a turbine
+var PROP_GOV_SPEED_FRAC  = 0.35;   #      of max_speed_mps: below this the propeller is on its fine stop and the windmilling drag falls away
+
+var prop_idle_frac = func(self) {
+    var f = self.perf["idle_power_frac"];
+    if (f != nil) return f;
+    return (self.perf["engine_power_kW"] != nil) ? PROP_IDLE_POWER_FRAC : 0.0;
+};
+
+#CLAUDE+ The windmilling drag at speed v with the throttle closed, N, positive.
+var prop_idle_drag = func(self, v) {
+    var f = prop_idle_frac(self);
+    if (f <= 0.0) return 0.0;
+    var pf = f * self.perf.engine_power_kW * 1000.0;
+    var vg = PROP_GOV_SPEED_FRAC * self.perf.max_speed_mps;
+    var et = self.perf["prop_turbine_eta"] or PROP_TURBINE_ETA;
+    var d = pf / (et * math.max(v, vg));
+    if (v < vg) d *= (v / vg) * (v / vg);
+    return d;
+};
+
+#CLAUDE+ The thrust at throttle thr, speed v and density rho, N; negative at low throttle: the drag of the windmilling propeller.
+var thrust_net = func(self, thr, v, rho) {
+    var f = prop_idle_frac(self);
+    var full = thrust_at(self, v, rho);
+    if (f <= 0.0) return thr * full;
+    var pr = thr * (1.0 + f) - f;                 # shaft power / P_max
+    if (pr >= 0.0) return pr * full;
+    return (pr / f) * prop_idle_drag(self, v);   # pr / f runs from 0 to -1 as the throttle closes
+};
+
+var thrust_now = func(self) { return thrust_net(self, self.throttle, self.speed * kts_to_mps, air_density(self.alt_ft * 0.3048)); };
+
+#CLAUDE+ The throttle for a thrust T_req, N, the inverse of thrust_net, clamped to 0..1.
+var throttle_for_thrust = func(self, T_req, v, rho) {
+    var f = prop_idle_frac(self);
+    var full = math.max(thrust_at(self, v, rho), 1.0);
+    if (f <= 0.0) return math.clamp(T_req / full, 0.0, 1.0);
+    if (T_req >= 0.0) return math.clamp((T_req / full + f) / (1.0 + f), 0.0, 1.0);
+    var di = prop_idle_drag(self, v);
+    if (di <= 0.0) return 0.0;
+    var pr = math.max(T_req / di, -1.0) * f;
+    return math.clamp((pr + f) / (1.0 + f), 0.0, 1.0);
+};
+
 ########################## hold_speed ###########################
 # Throttle to hold a true airspeed (m/s): feed-forward for drag and gravity along the path,
 # plus proportional correction.
@@ -555,9 +630,11 @@ var hold_speed = func(self, v_tgt) {
         self.hold_f.t = now;
     }
     var v = self.hold_f.v;
-    var req = (self.hold_f.d + weight_N * math.sin(self.hold_f.gm)
-               + self.perf.mass_kg * 0.5 * (v_tgt - v)) / thrust_available(self);
-    self.throttle = math.clamp(req, 0.0, 1.0);
+#CLAUDE-    var req = (self.hold_f.d + weight_N * math.sin(self.hold_f.gm)
+#CLAUDE-               + self.perf.mass_kg * 0.5 * (v_tgt - v)) / thrust_available(self);
+#CLAUDE-    self.throttle = math.clamp(req, 0.0, 1.0);
+    var T_req = self.hold_f.d + weight_N * math.sin(self.hold_f.gm) + self.perf.mass_kg * 0.5 * (v_tgt - v);
+    self.throttle = throttle_for_thrust(self, T_req, self.speed * kts_to_mps, air_density(self.alt_ft * 0.3048));   #CLAUDE~ 0.24.0: through the idle-drag map
 };
 
 ########################## update_roll_target ###########################
@@ -867,17 +944,47 @@ var wind_axes_attitude = func(self, dt) {
     var pr = self.perf["max_pitch_rate_aero"] or 30.0;
     var rr = self.perf["max_roll_rate_aero"] or 90.0;
     if (self["wa_mu"] == nil) { self.wa_mu = self.roll;  self.wa_alpha = self.alpha_deg or 0.0; }
-    var dmu = math.clamp(wrap180(wa.mu - self.wa_mu), -rr * dt, rr * dt);
-    self.wa_mu = wrap180(self.wa_mu + dmu);
     self.wa_alpha += math.clamp(wa.alpha - self.wa_alpha, -pr * dt, pr * dt);
-    var mu = self.wa_mu * D2R;  var al = self.wa_alpha * D2R;
+    var al = self.wa_alpha * D2R;
     #CLAUDE+ up and right across the velocity; near the vertical, right from the heading
     var up = [-v[2] * v[0], -v[2] * v[1], 1.0 - v[2] * v[2]];
     var ul = math.sqrt(up[0] * up[0] + up[1] * up[1] + up[2] * up[2]);
-    if (ul < 0.05) return;
-    up = [up[0] / ul, up[1] / ul, up[2] / ul];
-    var rt = [v[1] * up[2] - v[2] * up[1], v[2] * up[0] - v[0] * up[2], v[0] * up[1] - v[1] * up[0]];
-    var l = [math.cos(mu) * up[0] + math.sin(mu) * rt[0], math.cos(mu) * up[1] + math.sin(mu) * rt[1], math.cos(mu) * up[2] + math.sin(mu) * rt[2]];
+    var l = nil;
+    #CLAUDE+ 0.26.0: wa.ldir, a lift direction in [e, n, u], instead of mu: the lift is turned about the velocity towards it at the roll rate, from
+    #CLAUDE+ where it is, wa_l, with no reference to the vertical, so the mode works climbing or diving vertically, where mu is not defined. wa_mu is
+    #CLAUDE+ kept up to date while it can be, so a manoeuvre can go back to mu.
+    if (wa["ldir"] != nil) {
+        var cur = self["wa_l"];
+        if (cur == nil and ul >= 0.05) {
+            var u1 = v3scale(up, 1.0 / ul);  var r1 = v3cross(v, u1);
+            cur = v3add(v3scale(u1, math.cos(self.wa_mu * D2R)), v3scale(r1, math.sin(self.wa_mu * D2R)));
+        }
+        if (cur == nil) cur = wa.ldir;
+        cur = v3unit(v3sub(cur, v3scale(v, v3dot(cur, v))));
+        var want = v3unit(v3sub(wa.ldir, v3scale(v, v3dot(wa.ldir, v))));
+        if (v3len(cur) < 0.5) cur = want;
+        if (v3len(want) > 0.5) {
+            var ang = math.atan2(v3dot(v3cross(cur, want), v), v3dot(cur, want));   # about the velocity, from cur to want
+            var da = math.clamp(ang, -rr * D2R * dt, rr * D2R * dt);
+            var side = v3cross(v, cur);
+            cur = v3unit(v3add(v3scale(cur, math.cos(da)), v3scale(side, math.sin(da))));
+        }
+        self.wa_l = cur;
+        l = cur;
+        if (ul >= 0.05) {
+            var u2 = v3scale(up, 1.0 / ul);  var r2 = v3cross(v, u2);
+            self.wa_mu = math.atan2(v3dot(l, r2), v3dot(l, u2)) * R2D;
+        }
+    } else {
+        self.wa_l = nil;
+        var dmu = math.clamp(wrap180(wa.mu - self.wa_mu), -rr * dt, rr * dt);
+        self.wa_mu = wrap180(self.wa_mu + dmu);
+        var mu = self.wa_mu * D2R;
+        if (ul < 0.05) return;
+        up = [up[0] / ul, up[1] / ul, up[2] / ul];
+        var rt = [v[1] * up[2] - v[2] * up[1], v[2] * up[0] - v[0] * up[2], v[0] * up[1] - v[1] * up[0]];
+        l = [math.cos(mu) * up[0] + math.sin(mu) * rt[0], math.cos(mu) * up[1] + math.sin(mu) * rt[1], math.cos(mu) * up[2] + math.sin(mu) * rt[2]];
+    }
     var f = [math.cos(al) * v[0] + math.sin(al) * l[0], math.cos(al) * v[1] + math.sin(al) * l[1], math.cos(al) * v[2] + math.sin(al) * l[2]];
     var b = [-math.sin(al) * v[0] + math.cos(al) * l[0], -math.sin(al) * v[1] + math.cos(al) * l[1], -math.sin(al) * v[2] + math.cos(al) * l[2]];
     var th = math.asin(math.clamp(f[2], -1.0, 1.0));
@@ -1512,7 +1619,8 @@ var update_force_physics = func(self, dt) {
 
     var lift_mag   = qS * CL;
     var drag_mag   = qS * CD;
-    var thrust_mag = self.throttle * thrust_available(self);
+#CLAUDE-    var thrust_mag = self.throttle * thrust_available(self);
+    var thrust_mag = thrust_now(self);   #CLAUDE~ 0.24.0: negative at low throttle, the windmilling propeller's drag
     var axial      = thrust_mag - drag_mag;           # thrust and drag act along the axis
 
     # Diagnostics for the manoeuvre controllers and monitors
@@ -1757,7 +1865,7 @@ var v_stall_1g = func(self) {
 # drag component normal to the flight path (using last tick's alpha).
 var alpha_for_load = func(self, n_cmd, qS) {
     var a_prev = (self.alpha_deg or 0.0) * D2R;
-    var axial  = self.throttle * thrust_available(self) - (self.drag_N or 0.0);
+    var axial  = thrust_now(self) - (self.drag_N or 0.0);   #CLAUDE~ 0.24.0: was throttle x thrust_available
     var CL_req = (n_cmd * weight_N - axial * math.sin(a_prev)) / math.max(qS, 1.0);
     return math.clamp((CL_req / cl_mult_now(self) - C_L_vmax) / CL_ALPHA, 0.9 * A_STALL_NEG, 0.9 * A_STALL_POS);   #CLAUDE~ 0.8.0: CL_req divided by the flap lift multiplier
 };
@@ -2333,7 +2441,7 @@ var update_loop_target = func(self, dt) {
 
         # lift needed, allowing for the thrust and drag component normal to the path
         var a_prev = (self.alpha_deg or 0.0) * D2R;
-        var axial  = self.throttle * thrust_available(self) - (self.drag_N or 0.0);
+        var axial  = thrust_now(self) - (self.drag_N or 0.0);   #CLAUDE~ 0.24.0
         var CL_req = (n_cmd * weight_N - axial * math.sin(a_prev)) / math.max(qS, 1.0);
         var a_req  = math.clamp((CL_req - C_L_vmax) / CL_ALPHA, -0.1, 0.9 * A_STALL_POS);
 
@@ -2818,7 +2926,7 @@ var predict_chandelle = func(self, s, g1, g2, bank, thr) {
         var n = math.clamp((v * gdot / g + math.cos(gm)) / c, 0.0, math.min(n_cap, 0.85 * qS * clm / weight_N));
         var CL = n * weight_N / math.max(qS, 1.0);
         var D  = qS * (C_D0 + K_IND * CL * CL);
-        var T  = thr * thrust_at(self, v, rho);
+        var T  = thrust_net(self, thr, v, rho);   #CLAUDE~ 0.24.0
         var vv = math.max(v, v_floor);
         gm += g * (n * math.cos(roll * D2R) - math.cos(gm)) / vv * dt;
         psidot = g * n * math.sin(roll * D2R) / (vv * math.max(math.cos(gm), 0.2)) * R2D;
@@ -3065,7 +3173,7 @@ var lift_for_accel = func(va, a_des) {
     var L = v3sub(a_perp, g_perp);
     var up = v3unit(v3sub([0.0, 0.0, 1.0], v3scale(vh, vh[2])));
     var rt = v3unit(v3cross(vh, [0.0, 0.0, 1.0]));
-    return { n: v3len(L) / g, roll_deg: math.atan2(v3dot(L, rt), v3dot(L, up)) * R2D };
+    return { n: v3len(L) / g, roll_deg: math.atan2(v3dot(L, rt), v3dot(L, up)) * R2D, dir: v3unit(L) };   #CLAUDE~ 0.26.0: dir, the lift's direction
 };
 
 #CLAUDE+ Where the aircraft is on the helix of m: { r, theta (deg, 0 at the bottom, increasing the way the roll goes), a (m along the axis) }, and the
@@ -3179,7 +3287,7 @@ var update_barrel_roll = func(self, dt) {
             m.c  = v3add(m.p, [0.0, 0.0, m.R]);
             m.phase = "helix";  m.t = 0.0;  m.swept = 0.0;  m.theta_prev = 0.0;
             self.aerobatic = 1;
-            self.wa_mu = nil;
+            self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
         }
         return;
     }
@@ -3211,7 +3319,7 @@ var update_barrel_roll = func(self, dt) {
             var lb = self.last_barrel;
             print(sprintf("barrel roll %s in %.1f s: radius %.0f m held within %.0f m, load %.2f to %.2f g, %.0f ft from the entry height, heading %+.0f deg from the entry",
                           lb.outcome, lb.t, lb.radius_m, lb.r_err_max_m, lb.n_min, lb.n_max, lb.dh_ft, lb.dhdg_deg));
-            self.wind_att = nil;  self.wa_mu = nil;
+            self.wind_att = nil;  self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
             normalise_attitude(self);
             self.tgt_heading = m.hdg0;
             self.tgt_altitude_ft = m.alt0;
@@ -3537,6 +3645,7 @@ var course_load = func(path, opts = nil) {
     #CLAUDE+ the turn at the end of each leg, and the checks
     var warnings = [];
     var tb = math.tan(math.min(COURSE_BANK_DEG, fS.state.perf.max_bank_angle) * D2R);
+    var race = (opts["race"] != nil) ? opts.race : 0;   #CLAUDE+ 0.25.0: a race circuit has its own turn check, race_leg, and flies 15-25 m up, so no turn or ground warnings
     forindex (var i; legs) {
         var l = legs[i];
         var nx = (i + 1 < size(legs)) ? legs[i + 1] : (loop ? legs[0] : nil);
@@ -3545,7 +3654,7 @@ var course_load = func(path, opts = nil) {
             var v = math.min(l.speed_kt, nx.speed_kt) * kts_to_mps;
             var R = v * v / (g * tb);
             l.lead_m = R * math.tan(math.min(math.abs(l.turn_deg), 179.0) * 0.5 * D2R);
-            if (l.lead_m > 0.5 * math.min(l.length_m, nx.length_m))
+            if (!race and l.lead_m > 0.5 * math.min(l.length_m, nx.length_m))   #CLAUDE~ 0.25.0: not for a race
                 course_problem("warning", "turn", sprintf("turn of %.0f deg at point %d needs %.0f m each side at %.0f kt, %.0f deg bank; the legs are %.0f and %.0f m",
                                          l.turn_deg, l.to, l.lead_m, math.min(l.speed_kt, nx.speed_kt), COURSE_BANK_DEG, l.length_m, nx.length_m), l.n);
         }
@@ -3584,7 +3693,8 @@ var course_load = func(path, opts = nil) {
         if (rate_need > 0.0 and excess >= 0.0 and rate_need > COURSE_CLIMB_FRAC * rate_av)   # not again for a leg already too fast
             course_problem("warning", "climb", sprintf("leg %d climbs at %.0f ft/min; at %.0f kt and %.0f ft the aircraft manages %.0f ft/min", l.n,
                            rate_need * 196.85, l.speed_kt, h_ft, math.max(rate_av, 0.0) * 196.85), l.n);
-        if (clear_min != nil) {
+        if (race) {}                                                          #CLAUDE+ 0.25.0: not for a race
+        elsif (clear_min != nil) {                                            #CLAUDE~ 0.25.0: was if
             if (clear_min < COURSE_CLEAR_FT)
                 course_problem("warning", "ground", sprintf("leg %d comes within %.0f ft of the ground; less than %.0f ft", l.n, clear_min, COURSE_CLEAR_FT), l.n);
         }
@@ -3626,6 +3736,707 @@ var course_info = func(c, quiet_warnings = 0) {
     }
     if (nrows < size(c.legs)) print(sprintf("  ... and %d more legs", size(c.legs) - nrows));
     if (!quiet_warnings) foreach (var w; c.warnings) print("  warning: " ~ w);
+};
+
+########################## pylon racing: the circuit (0.25.0) ###########################
+#CLAUDE+ A race circuit is a course with gates. race_load(path, opts) loads the GPX file with course_load, always closed (loop) and with heights above
+#CLAUDE+ the ground, then makes a gate of every point, checks what a race needs, and places the pylons as FlightGear models. race_clear() takes them
+#CLAUDE+ down; so do loading another race and reloading fSim. An abort of a race run keeps them, so it can be flown again.
+#CLAUDE+ Gate types:
+#CLAUDE+   air     two pylons, flown through between them wings level, within RACE_LEVEL_TOL_DEG; the course point is between the pylons
+#CLAUDE+   start   an air gate that starts and finishes the lap, with the start speed cap; point 1 is the start gate unless tagged otherwise
+#CLAUDE+   knife   two pylons, flown through in knife-edge, 90 deg of bank, knife=L or R the wing down (the 2006-2010 format)
+#CLAUDE+   pylon   one pylon, flown round on side=L or R: the course point is the pylon itself (the chicane is a row of these)
+#CLAUDE+   quadro  four pylons in a square of side w round the point (the 2006-2010 format); flown in stage 4
+#CLAUDE+   wp      a turn point with no pylons
+#CLAUDE+ Gate keys, as name tags in the point's <name> or as opts.points[n] in the race_load call, the tag winning; with defaults:
+#CLAUDE+   type=  air (point 1: start)        w=     gap between the pylons, m, opts.w, else RACE_GATE_W_M 13.5
+#CLAUDE+   side=  L or R, for a pylon: the side of the aircraft the pylon passes on; default the inside of the turn there
+#CLAUDE+   knife= L or R, for a knife gate: the wing down
+#CLAUDE+   hmin= hmax=  the height window at the gate, m above the ground, RACE_HMIN_M 15 and RACE_HMAX_M 25
+#CLAUDE+   vmin= vmax=  the speed window at the gate, kt; the start gate's vmax RACE_START_VMAX_KT 200
+#CLAUDE+   man=   the manoeuvre for the leg after this gate: turn (default), vtm, hammerhead (stage 4)
+#CLAUDE+   dir=   the gate's direction of flight, deg true; default the mean of the legs in and out
+#CLAUDE+ Height wanted: unless set, every point is RACE_ALT_M, the middle of the window, above the ground.
+#CLAUDE+ Problems, in course_problems: errors no_ground (a gate whose ground is unknown, so no pylon can be placed) and race_param (a value out of range:
+#CLAUDE+ hmin >= hmax, vmin >= vmax, an unknown type, side or knife missing); warnings gate_narrow (the gap less than the wingspan plus 2 x
+#CLAUDE+ RACE_TIP_CLEAR_M), gate_low (hmin below the 15 m below which the rules disqualify), race_leg (a leg too short for the turns at its ends at
+#CLAUDE+ RACE_G and a straight of RACE_GATE_STRAIGHT_S through each gate).
+#CLAUDE+ Pylons: RACE_PYLON_DIR holds pylon_blue.ac and pylon_red.ac, cones 25 m tall, 5.0 m base and 0.75 m tip diameter with white bands at 15 m
+#CLAUDE+ and the tip; air and start gates blue, the others red. Each is placed with add-model at a fixed position on the ground, found again by its
+#CLAUDE+ fsim-pylon child, and removed by removing its /models/model node.
+var RACE_GATE_W_M       = 13.5;   # m     gap between a gate's pylons
+var RACE_HMIN_M         = 15.0;   # m     the gate window's bottom, above the ground; the rules disqualify a run below 15 m between gates
+var RACE_HMAX_M         = 25.0;   # m     the gate window's top
+var RACE_ALT_M          = 20.0;   # m     the height wanted, above the ground, unless set
+var RACE_START_VMAX_KT  = 200.0;  # kt    start gate speed cap
+var RACE_LEVEL_TOL_DEG  = 15.0;   # deg   wings level through an air gate within this
+var RACE_TIP_CLEAR_M    = 2.0;    # m     the least clearance each side between a wingtip and a pylon, for the gate_narrow warning
+var RACE_G              = 10.0;   # g     the race load limit, for the race_leg check
+var RACE_GATE_STRAIGHT_S = 1.0;   # s     the straight through each gate, centred on it: room to roll level and steady after a turn; 0.25.1, was 0.5
+var RACE_PYLON_DIR      = "./fSim_pylons/";   # relative to fSim.nas, as modelPath (section 4.6)
+var RACE_TYPES          = { air: 1, start: 1, knife: 1, pylon: 1, quadro: 1, wp: 1 };
+var RACES = {};
+var race_pylon_nodes = [];        # the /models/model nodes of the pylons placed
+
+#CLAUDE+ A gate key for point n: the name tag, else opts.points[n], else the default.
+var race_key = func(opts, n, tags, key, dflt) {
+    if (tags[key] != nil) return tags[key];
+    var po = (opts["points"] != nil) ? opts.points[n] : nil;
+    if (po != nil and po[key] != nil) return po[key];
+    return dflt;
+};
+
+#CLAUDE+ The lat and lon e and n metres from (lat, lon), flat earth as course_en.
+var race_offset = func(lat, lon, e, n) {
+    return [lat + n / 110574.0, lon + e / (111320.0 * math.cos(lat * D2R))];
+};
+
+#CLAUDE+ The wingspan of the aircraft loaded, m, from aspect_ratio and wing_area_m2; nil without an aspect ratio.
+var race_wingspan = func {
+    var ar = fS.state.perf["aspect_ratio"];
+    return (ar != nil) ? math.sqrt(ar * fS.state.perf.wing_area_m2) : nil;
+};
+
+var race_load = func(path, opts = nil) {
+    opts = opts or {};
+    var o = {};
+    foreach (var k; keys(opts)) o[k] = opts[k];
+    o.loop = 1;
+    o.race = 1;
+    if (o["alt_ref"] == nil) o.alt_ref = "agl";
+    if (o["alt_ft"] == nil) o.alt_ft = RACE_ALT_M / 0.3048;
+    var c = course_load(path, o);
+    if (c == nil) return nil;
+    var bad = 0;
+    var gates = [];
+    var np = size(c.points);
+    forindex (var i; c.points) {
+        var p = c.points[i];
+        var n = p.n;
+        var tg = p.tags;
+        var type = race_key(o, n, tg, "type", (n == 1) ? "start" : "air");
+        if (!contains(RACE_TYPES, type)) { course_problem("error", "race_param", sprintf("point %d %s: unknown gate type %s", n, p.name, type));  bad = 1;  continue; }
+        var g_ = { n: n, name: p.name, type: type, lat: p.lat, lon: p.lon,
+                   w: num(race_key(o, n, tg, "w", o["w"] or RACE_GATE_W_M)) or RACE_GATE_W_M,   #CLAUDE~ 0.25.1: opts.w for every gate
+                   side: race_key(o, n, tg, "side", nil), knife: race_key(o, n, tg, "knife", nil),
+                   hmin: num(race_key(o, n, tg, "hmin", RACE_HMIN_M)), hmax: num(race_key(o, n, tg, "hmax", RACE_HMAX_M)),
+                   vmin: num(race_key(o, n, tg, "vmin", 0)), vmax: num(race_key(o, n, tg, "vmax", (type == "start") ? RACE_START_VMAX_KT : 0)),
+                   man: race_key(o, n, tg, "man", "turn"), dir_deg: nil, ground_m: nil, pylons: [] };
+        #CLAUDE+ the direction of flight through the gate: dir=, else the mean of the leg in and the leg out
+        var dd = race_key(o, n, tg, "dir", nil);
+        var lin = c.legs[math.mod(i - 1 + size(c.legs), size(c.legs))];  var lout = c.legs[i];
+        if (dd != nil and num(dd) != nil) g_.dir_deg = wrap360(num(dd));
+        elsif (g_.man == "vtm") g_.dir_deg = lin.course_deg;               #CLAUDE+ 0.26.0: a VTM gate faces the leg in: the pull-up follows it
+        else {
+            var gx = math.sin(lin.course_deg * D2R) + math.sin(lout.course_deg * D2R);
+            var gy = math.cos(lin.course_deg * D2R) + math.cos(lout.course_deg * D2R);
+            g_.dir_deg = (gx * gx + gy * gy > 1e-4) ? wrap360(math.atan2(gx, gy) * R2D) : lout.course_deg;
+        }
+        #CLAUDE+ checks
+        if (g_.hmin == nil or g_.hmax == nil or g_.hmin >= g_.hmax) { course_problem("error", "race_param", sprintf("point %d %s: height window %s to %s m", n, p.name, g_.hmin, g_.hmax));  bad = 1; }
+        if (g_.vmax != nil and g_.vmax > 0 and g_.vmin != nil and g_.vmin >= g_.vmax) { course_problem("error", "race_param", sprintf("point %d %s: speed window %s to %s kt", n, p.name, g_.vmin, g_.vmax));  bad = 1; }
+        if (type == "pylon" and g_.side != "L" and g_.side != "R") {
+            #CLAUDE+ a pylon's side defaults from the turn there: the pylon on the inside of the turn, so R for a turn to the right
+            var tn = wrap180(lout.course_deg - lin.course_deg);
+            if (g_.side == nil and math.abs(tn) > 1.0) g_.side = (tn > 0.0) ? "R" : "L";
+            else { course_problem("error", "race_param", sprintf("point %d %s: a pylon needs side=L or side=R, and there is no turn to take it from", n, p.name));  bad = 1; }
+        }
+        if (g_.man != "turn" and g_.man != "vtm") { course_problem("error", "race_param", sprintf("point %d %s: man=%s; turn or vtm (hammerhead is not flown yet)", n, p.name, g_.man));  bad = 1; }   #CLAUDE+ 0.26.0
+        if (type == "knife" and g_.knife != "L" and g_.knife != "R") { course_problem("error", "race_param", sprintf("point %d %s: a knife gate needs knife=L or knife=R", n, p.name));  bad = 1; }
+        if (g_.hmin != nil and g_.hmin < RACE_HMIN_M and type != "wp")
+            course_problem("warning", "gate_low", sprintf("point %d %s: the window's bottom, %.0f m, is below the 15 m the rules allow", n, p.name, g_.hmin), n);
+        var span = race_wingspan();
+        if (span != nil and (type == "air" or type == "start" or type == "knife") and g_.w < span + 2.0 * RACE_TIP_CLEAR_M)
+            course_problem("warning", "gate_narrow", sprintf("point %d %s: a %.1f m gap leaves %.1f m each side of a %.1f m wingspan", n, p.name, g_.w, 0.5 * (g_.w - span), span), n);
+        #CLAUDE+ the ground: the course's, else FlightGear's terrain
+        g_.ground_m = (p.ground_ft != nil) ? p.ground_ft * 0.3048 : nil;
+        if (g_.ground_m == nil) {
+            var gi = call(func { return geodinfo(p.lat, p.lon); }, [], nil, nil, var gerr = []);
+            if (!size(gerr) and gi != nil and gi[0] != nil) g_.ground_m = gi[0];
+        }
+        if (g_.ground_m == nil and type != "wp") { course_problem("error", "no_ground", sprintf("point %d %s: the ground there is not known, so the pylons cannot be placed", n, p.name));  bad = 1; }
+        #CLAUDE+ the pylons: across the direction of flight for a gate, at the point for a pylon, a square for a quadro
+        var hd = g_.dir_deg * D2R;
+        var rx = math.cos(hd);  var ry = -math.sin(hd);      # right of the direction of flight, east and north
+        var fx = math.sin(hd);  var fy = math.cos(hd);
+        var col = (type == "air" or type == "start") ? "blue" : "red";
+        var offs = [];
+        if (type == "air" or type == "start" or type == "knife") offs = [[-0.5 * g_.w, 0.0], [0.5 * g_.w, 0.0]];
+        elsif (type == "pylon") offs = [[0.0, 0.0]];
+        elsif (type == "quadro") offs = [[-0.5 * g_.w, -0.5 * g_.w], [0.5 * g_.w, -0.5 * g_.w], [0.5 * g_.w, 0.5 * g_.w], [-0.5 * g_.w, 0.5 * g_.w]];
+        foreach (var of; offs) {
+            var ll = race_offset(p.lat, p.lon, of[0] * rx + of[1] * fx, of[0] * ry + of[1] * fy);
+            append(g_.pylons, { lat: ll[0], lon: ll[1], colour: col });
+        }
+        append(gates, g_);
+    }
+    if (bad) { print("race: not loaded, the circuit has errors");  return nil; }
+    #CLAUDE+ legs: room for the turns at RACE_G and a straight through each gate
+    forindex (var i; c.legs) {
+        var l = c.legs[i];
+        var nx = c.legs[math.mod(i + 1, size(c.legs))];  var pv = c.legs[math.mod(i - 1 + size(c.legs), size(c.legs))];
+        var v = l.speed_kt * kts_to_mps;
+        var R = v * v / (g * math.sqrt(RACE_G * RACE_G - 1.0));
+        var need = R * math.tan(0.5 * math.abs(pv.turn_deg) * D2R) + R * math.tan(0.5 * math.abs(l.turn_deg) * D2R) + 2.0 * RACE_GATE_STRAIGHT_S * v;
+        if (need > l.length_m)
+            course_problem("warning", "race_leg", sprintf("leg %d, %.0f m: the turns at its ends at %.0f g and %.0f kt and the straights through its gates need %.0f m", l.n, l.length_m, RACE_G, l.speed_kt, need), l.n);
+    }
+    c.race = { gates: gates };
+    c.problems = course_problems;
+    race_clear();
+    race_place(c);
+    RACES[c.name] = c;
+    race_info(c);
+    return c;
+};
+
+########################## pylon racing: the race (0.25.1) ###########################
+#CLAUDE+ fly_race(name, opts) flies a race circuit loaded by race_load: fSim.fly_race("Berre race", { laps: 2 }), or start_manoeuvre(..., "race",
+#CLAUDE+ { race: "Berre race" }). Options: laps (RACE_LAPS 2), speed_kt (each leg's speed, from the race_load call or the course default), tick_s
+#CLAUDE+ (the physics tick while racing, RACE_TICK_S), camera (the chase camera's mode for the run, as camera_track: "head" or "full"), turn_g (the load the turns are planned at, RACE_TURN_G), force (fly a circuit with errors).
+#CLAUDE+ The path. Each gate is flown straight along its direction of flight for RACE_GATE_STRAIGHT_S at the leg's speed, centred on the gate; a
+#CLAUDE+ pylon has no straight and is passed RACE_PYLON_PASS_M plus half the wingspan on its side. Between gates the path is the shortest Dubins
+#CLAUDE+ curve: a turn, a straight and a turn, each turn at the radius for turn_g at the speed plus the wind; turn_g is cut to RACE_STALL_FRAC of the
+#CLAUDE+ stall load at that speed and of the airframe limit. A join from where the aircraft is, the same way, leads to the start gate. The
+#CLAUDE+ heights run straight between the gates' heights wanted.
+#CLAUDE+ The flying is the course's, update_course, steering by the path's curvature RACE_FF_S ahead, averaged over RACE_FF_WINDOW_S, with a spring RACE_TRACK_WN and damping
+#CLAUDE+ RACE_TRACK_ZETA on the cross-track, with a short L1, RACE_L1_S, for the height reference, the bank limit for the load cap, a load cap of RACE_N_CAP, and firmer
+#CLAUDE+ height gains, RACE_GAMMA_GAIN and RACE_GAMMA_G. On a gate's straight the guidance looks along it as if it went on, so the aircraft is
+#CLAUDE+ wings level through the gate and starts the next turn after it; the join ends on RACE_JOIN_STRAIGHT_S of straight into the start gate.
+#CLAUDE+ Judging, at each gate in turn, when the aircraft crosses the gate's line, at right angles to its direction of flight, going forwards:
+#CLAUDE+   time    starts at the first crossing of the start gate and stops at the last, after laps laps
+#CLAUDE+   hit     a pylon touched: a wingtip, at the roll then, reaches the pylon's radius at that height; RACE_PEN_HIT_S 3 s
+#CLAUDE+   high    above the window, hmax: RACE_PEN_HEIGHT_S 2 s; low, below hmin, the same, fSim's own: the rules disqualify a run too low
+#CLAUDE+   level   an air or start gate with more than RACE_LEVEL_TOL_DEG of bank, or a knife gate more than that from 90 deg the right way:
+#CLAUDE+           RACE_PEN_LEVEL_S 2 s. Knife gates are flown wings level until stage 4, so they take this penalty
+#CLAUDE+   speed   faster than vmax or slower than vmin at a gate, the start gate's 200 kt cap included: RACE_PEN_SPEED_S 1 s
+#CLAUDE+   missed  through outside the pylons, a pylon passed on the wrong side, or the gate's line not crossed before the path has gone on: DNF
+#CLAUDE+   g       over RACE_G 10 g for more than RACE_G_OVER_S 0.6 s: DNF; over RACE_G_DQ 12 g at all: DQ
+#CLAUDE+ A DNF or DQ ends the run. At the end the aircraft climbs to RACE_SAFE_FT above the ground on the last gate's direction, at the race speed.
+#CLAUDE+ Result in fS.state.last_race: outcome (completed, dnf, dq, aborted), race, laps, time_s, penalties [{ gate, n, kind, s }], pen_s, total_s,
+#CLAUDE+ gates [{ n, name, type, t, x_m, h_m, bank_deg, speed_kt, n_g, pen }], n_max, reason.
+var RACE_LAPS          = 2;
+var RACE_TICK_S        = 0.05;   # s   the physics tick while racing: 20 Hz; physics_update_interval otherwise
+var RACE_TURN_G        = 8.0;    # g   the load the turns are planned at
+var RACE_STALL_FRAC    = 0.75;   #     turn_g at most this fraction of the stall load at the leg's speed, and RACE_N_FRAC of n_max_pos
+var RACE_N_FRAC        = 0.8;
+var RACE_N_CAP         = 9.5;    # g   the load the guidance may ask for: under RACE_G
+var RACE_L1_S          = 1.0;    # s   L1 distance, in seconds of flight: for the reference point's height; the steering is by curvature
+var RACE_FF_S          = 0.15;   # s   the curvature is taken this far ahead, for the time to roll
+var RACE_FF_WINDOW_S   = 0.4;    # s   averaged over this long, so a turn shorter than the time to roll in and out is asked for as its mean
+var RACE_TRACK_WN      = 2.0;    # rad/s  cross-track spring
+var RACE_TRACK_ZETA    = 0.8;    #     and its damping
+var RACE_LEVEL_IN_S    = 0.15;   # s   no cross-track correction this close to a gate, so the wings are level through it
+var RACE_LEVEL_FADE_S  = 0.25;   # s   the correction fades back in over this
+var RACE_GAMMA_GAIN    = 1.0;    # /s  path angle gain for height
+var RACE_GAMMA_G       = 2.0;    # g   most up load for height
+var RACE_GAMMA_G_DOWN  = 0.5;    # g   most down load for height: pushing harder leaves the lift too small to bank with any meaning
+var RACE_PYLON_PASS_M  = 6.0;    # m   a pylon is passed this far beyond its base radius and half the wingspan
+var RACE_PYLON_R_BASE  = 2.5;    # m   pylon radius at the base, and at the top, 25 m up
+var RACE_PYLON_R_TOP   = 0.375;
+var RACE_PYLON_H       = 25.0;
+var RACE_PEN_HIT_S     = 3.0;
+var RACE_PEN_HEIGHT_S  = 2.0;
+var RACE_PEN_LEVEL_S   = 2.0;
+var RACE_PEN_SPEED_S   = 1.0;
+var RACE_G_OVER_S      = 0.6;    # s
+var RACE_G_DQ          = 12.0;   # g
+var RACE_SAFE_FT       = 500.0;  # ft  above the ground after the run
+var RACE_EXIT_M        = 600.0;  # m   the path runs on this far beyond the finish
+var RACE_K_SAMPLES     = 5;      #CLAUDE+ 0.26.0: samples for the mean curvature vector in 3D
+var RACE_VTM_ENERGY    = 0.85;   #CLAUDE+ 0.26.0: the part of the kinetic energy a VTM's climb keeps against drag, beyond the climb itself
+var RACE_VTM_TOP_G     = 4.0;    #CLAUDE+ 0.26.0: g   the load over the top of a VTM
+var RACE_VTM_VMIN      = 1.3;    #CLAUDE+ 0.26.0: the least speed in a VTM, times the stalling speed at 1 g
+var RACE_VTM_ROLL_PAD_S = 0.15;  #CLAUDE+ 0.26.0: s   added to the roll's time at the vertical
+var RACE_VTM_HEADINGS  = 36;     #CLAUDE+ 0.26.0: headings out tried
+var RACE_OVER_M        = 30.0;   #CLAUDE+ 0.26.0: m   a gate's line crossed this far above its window is flown over, not through: a VTM over a gate
+var RACE_R_MULTS       = [1.0, 1.5, 2.5, 4.0, 7.0];   #CLAUDE+ 0.25.3: the radii each turn may take, times the least
+var RACE_BANK_COST_S   = 0.6;    #CLAUDE+ 0.25.3: s of flight a turn at the full bank costs, less for a gentler one, so small turns are flown gently
+var RACE_PRE_S         = 1.5;    #CLAUDE+ 0.25.3: s before a gate over which the most bank is logged, pre_bank_deg
+var RACE_JOIN_STRAIGHT_S = 3.0;  # s   the join ends on a straight this long into the start gate
+
+var fly_race = func(name, opts = nil) {
+    opts = opts or {};
+    opts.race = name;
+    return start_manoeuvre(modelName, fS.state, "race", opts);
+};
+
+#CLAUDE+ Dubins: the shortest turn-straight-turn from (p0, heading unit u0) to (p1, u1), turns of radius R. Returns { len, segs: [[kind, ...], ...] }
+#CLAUDE+ where an arc is ["arc", cx, cy, a0, dir, sweep] and a line ["line", ax, ay, ux, uy, len]; nil if none fits.
+#CLAUDE- var race_dubins = func(p0, u0, p1, u1, R) {
+#CLAUDE-     var best = nil;
+#CLAUDE-     var lf = func(u) { return [-u[1], u[0]]; };                          # left of u
+#CLAUDE-     foreach (var d0; [1.0, -1.0]) foreach (var d1; [1.0, -1.0]) {
+#CLAUDE-         var n0 = lf(u0);  var n1 = lf(u1);
+#CLAUDE-         var c0 = [p0[0] + d0 * R * n0[0], p0[1] + d0 * R * n0[1]];
+#CLAUDE-         var c1 = [p1[0] + d1 * R * n1[0], p1[1] + d1 * R * n1[1]];
+#CLAUDE-         var D = [c1[0] - c0[0], c1[1] - c0[1]];
+#CLAUDE-         var dd = math.sqrt(D[0] * D[0] + D[1] * D[1]);
+#CLAUDE-         var u = nil;  var L = 0.0;
+#CLAUDE-         if (d0 == d1) {
+#CLAUDE-             if (dd < 1e-6) { u = u0;  L = 0.0; }
+#CLAUDE-             else { u = [D[0] / dd, D[1] / dd];  L = dd; }
+#CLAUDE-         } else {
+#CLAUDE-             if (dd < 2.0 * R) continue;
+#CLAUDE-             L = math.sqrt(dd * dd - 4.0 * R * R);
+#CLAUDE-             var al = math.atan2(2.0 * R, L) * d0;                       # LSR: the straight is D turned left by al; RSL: right
+#CLAUDE-             var ca = math.cos(al);  var sa = math.sin(al);
+#CLAUDE-             u = [(D[0] * ca - D[1] * sa) / dd, (D[0] * sa + D[1] * ca) / dd];
+#CLAUDE-         }
+#CLAUDE-         #CLAUDE+ the tangent points: on a circle turned dir d, the point where the heading is u is c - d R left(u)
+#CLAUDE-         var nu = lf(u);
+#CLAUDE-         var t0 = [c0[0] - d0 * R * nu[0], c0[1] - d0 * R * nu[1]];
+#CLAUDE-         var t1 = [c1[0] - d1 * R * nu[0], c1[1] - d1 * R * nu[1]];
+#CLAUDE-         var a0s = math.atan2(p0[1] - c0[1], p0[0] - c0[0]);  var a0e = math.atan2(t0[1] - c0[1], t0[0] - c0[0]);
+#CLAUDE-         var a1s = math.atan2(t1[1] - c1[1], t1[0] - c1[0]);  var a1e = math.atan2(p1[1] - c1[1], p1[0] - c1[0]);
+#CLAUDE-         var sw0 = math.mod(d0 * (a0e - a0s), 2.0 * math.pi);  if (sw0 > 2.0 * math.pi - 1e-6) sw0 = 0.0;
+#CLAUDE-         var sw1 = math.mod(d1 * (a1e - a1s), 2.0 * math.pi);  if (sw1 > 2.0 * math.pi - 1e-6) sw1 = 0.0;
+#CLAUDE-         var tot = R * (sw0 + sw1) + L;
+#CLAUDE-         if (best == nil or tot < best.len)
+#CLAUDE-             best = { len: tot, segs: [["arc", c0[0], c0[1], a0s, d0, sw0], ["line", t0[0], t0[1], u[0], u[1], L], ["arc", c1[0], c1[1], a1s, d1, sw1]] };
+#CLAUDE-     }
+#CLAUDE-     return best;
+#CLAUDE- };
+
+#CLAUDE~ 0.25.3: each turn may have its own radius, from RACE_R_MULTS times the least, and the curve chosen is the quickest counting a cost for
+#CLAUDE+ each turn's bank, RACE_BANK_COST_S of flight for a turn at the full bank: a small heading change before a gate is then flown as a gentle turn,
+#CLAUDE+ not a short turn at 8 g between two reversals of bank. Returns { len, cost, segs } with an arc ["arc", cx, cy, a0, dir, sweep, R].
+#CLAUDE+ The tangent from circle 0, radius R0, turned d0, to circle 1: with D the line between the centres and k = d1 R1 - d0 R0, the straight's
+#CLAUDE+ length is sqrt(|D|^2 - k^2) and its direction is D's turned right by atan2(k, L); none if |D| < |k|.
+var race_dubins = func(p0, u0, p1, u1, R, v = 0.0, mults = nil) {
+    var best = nil;
+    var lf = func(u) { return [-u[1], u[0]]; };                          # left of u
+    var n0 = lf(u0);  var n1 = lf(u1);
+    var vv = math.max(v, 1.0);
+    var bmax = math.atan2(vv * vv, g * R);                                # the bank at the least radius
+    var cost_arc = func(Rk, sw) { return (sw * Rk < 0.1) ? 0.0 : RACE_BANK_COST_S * vv * math.atan2(vv * vv, g * Rk) / math.max(bmax, 0.01); };
+    foreach (var m0; mults or [1.0]) foreach (var m1; mults or [1.0]) foreach (var d0; [1.0, -1.0]) foreach (var d1; [1.0, -1.0]) {
+        var R0 = R * m0;  var R1 = R * m1;
+        var c0 = [p0[0] + d0 * R0 * n0[0], p0[1] + d0 * R0 * n0[1]];
+        var c1 = [p1[0] + d1 * R1 * n1[0], p1[1] + d1 * R1 * n1[1]];
+        var D = [c1[0] - c0[0], c1[1] - c0[1]];
+        var dd = math.sqrt(D[0] * D[0] + D[1] * D[1]);
+        var k = d1 * R1 - d0 * R0;
+        if (dd < math.abs(k) + 1e-6) { if (dd > 1e-6 or math.abs(k) > 1e-6) continue; }
+        var L = math.sqrt(math.max(dd * dd - k * k, 0.0));
+        var u = u0;
+        if (dd > 1e-6) {
+            var al = -math.atan2(k, L);
+            var ca = math.cos(al);  var sa = math.sin(al);
+            u = [(D[0] * ca - D[1] * sa) / dd, (D[0] * sa + D[1] * ca) / dd];
+        }
+        #CLAUDE+ the tangent points: on a circle turned dir d, the point where the heading is u is c - d R left(u)
+        var nu = lf(u);
+        var t0 = [c0[0] - d0 * R0 * nu[0], c0[1] - d0 * R0 * nu[1]];
+        var t1 = [c1[0] - d1 * R1 * nu[0], c1[1] - d1 * R1 * nu[1]];
+        var a0s = math.atan2(p0[1] - c0[1], p0[0] - c0[0]);  var a0e = math.atan2(t0[1] - c0[1], t0[0] - c0[0]);
+        var a1s = math.atan2(t1[1] - c1[1], t1[0] - c1[0]);  var a1e = math.atan2(p1[1] - c1[1], p1[0] - c1[0]);
+        var sw0 = math.mod(d0 * (a0e - a0s), 2.0 * math.pi);  if (sw0 > 2.0 * math.pi - 1e-6) sw0 = 0.0;
+        var sw1 = math.mod(d1 * (a1e - a1s), 2.0 * math.pi);  if (sw1 > 2.0 * math.pi - 1e-6) sw1 = 0.0;
+        var tot = R0 * sw0 + R1 * sw1 + L;
+        var cost = tot + cost_arc(R0, sw0) + cost_arc(R1, sw1);
+        if (best == nil or cost < best.cost)
+            best = { len: tot, cost: cost, segs: [["arc", c0[0], c0[1], a0s, d0, sw0, R0], ["line", t0[0], t0[1], u[0], u[1], L], ["arc", c1[0], c1[1], a1s, d1, sw1, R1]] };
+    }
+    return best;
+};
+
+#CLAUDE+ 0.26.0: the vertical turning manoeuvre, man=vtm on a gate: after the gate's straight, a quarter loop up at the pull-up radius R1, a vertical
+#CLAUDE+ line up while the aircraft rolls to the plane of the top, a half loop over the top at radius Rt, a vertical line down as long as the one up,
+#CLAUDE+ and a quarter loop out at R1, level at the gate's height on heading u_out. The top's plane is the reverse of u_out, so the loop over the top
+#CLAUDE+ runs on into the pull-out with no roll; the roll at the vertical turns the lift from behind, at the top of the pull-up, to the top's plane.
+#CLAUDE+ R1 is for the pull-up's load at the bottom, n = v^2 / (g R1) + 1, with n the turn load the race plans at. The speed by energy, with
+#CLAUDE+ RACE_VTM_ENERGY of the kinetic energy kept against drag and thrust: at the vertical v_q^2 = (v0^2 - 2 g R1) k, over the top v_t^2 = (v_q^2 -
+#CLAUDE+ 2 g Lu)(n_t + 1) / (n_t + 3) with Rt = v_t^2 / (g (n_t + 1)) for the load n_t at the top, gravity helping: RACE_VTM_TOP_G, or RACE_STALL_FRAC
+#CLAUDE+ of the stall load at v_t if that is less. The line up is the roll's time
+#CLAUDE+ at the roll rate, plus RACE_VTM_ROLL_PAD_S, at v_q. u_out is chosen from RACE_VTM_HEADINGS headings for the shortest path on to the next gate,
+#CLAUDE+ the turns after costed as in race_dubins. Returns { ok, elems, X, u_out, len, h_top_m, v_top, R1, Rt, reason }.
+var race_vtm = func(self, f, nxt, e1, s1, z, R_next) {
+    var u0 = f.u;
+    var v0 = f.v;
+    var vs = math.sqrt(2.0 * weight_N / (air_density(z) * self.perf.wing_area_m2 * CL_MAX * cl_mult_now(self)));
+    var R1 = v0 * v0 / (g * math.max(f.n_ok - 1.0, 1.0));
+    var vq2 = (v0 * v0 - 2.0 * g * R1) * RACE_VTM_ENERGY;
+    if (vq2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs))
+        return { ok: 0, reason: sprintf("too slow at the vertical: %.0f m/s from %.0f at the gate, pulling up at %.0f m radius", math.sqrt(math.max(vq2, 0.0)), v0, R1) };
+    var rr = (self.perf["max_roll_rate_aero"] or 90.0) * D2R;
+    var best = nil;
+    for (var i = 0; i < RACE_VTM_HEADINGS; i += 1) {
+        var ps = 2.0 * math.pi * i / RACE_VTM_HEADINGS;
+        var uo = [math.sin(ps), math.cos(ps)];
+        var roll = math.acos(math.clamp(u0[0] * uo[0] + u0[1] * uo[1], -1.0, 1.0));
+        var Lu = math.sqrt(vq2) * (roll / rr + RACE_VTM_ROLL_PAD_S);
+        #CLAUDE+ the load over the top: RACE_VTM_TOP_G, or less if the stall allows less at the speed there, RACE_STALL_FRAC of (v_t / v_s)^2
+        var nt = RACE_VTM_TOP_G;  var vt2 = 0.0;
+        for (var it = 0; it < 5; it += 1) {
+            vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
+            nt = math.min(RACE_VTM_TOP_G, RACE_STALL_FRAC * vt2 / (vs * vs));
+        }
+        vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
+        if (vt2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs)) continue;
+        var Rt = vt2 / (g * (nt + 1.0));
+        var X = [e1[0] + R1 * u0[0] - (2.0 * Rt - R1) * uo[0], e1[1] + R1 * u0[1] - (2.0 * Rt - R1) * uo[1]];
+        var len = math.pi * R1 + 2.0 * Lu + math.pi * Rt;
+        var db = race_dubins(X, uo, s1, nxt.u, R_next, nxt.v, RACE_R_MULTS);
+        if (db == nil) continue;
+        if (best == nil or len + db.cost < best.cost) best = { cost: len + db.cost, uo: uo, Lu: Lu, Rt: Rt, vt: math.sqrt(vt2), X: X, len: len };
+    }
+    if (best == nil) return { ok: 0, reason: sprintf("too slow over the top for any heading out, %.0f m/s at the vertical", math.sqrt(vq2)) };
+    var up = [0.0, 0.0, 1.0];  var dn = [0.0, 0.0, -1.0];
+    var u03 = [u0[0], u0[1], 0.0];  var uo3 = [best.uo[0], best.uo[1], 0.0];
+    var S = [e1[0], e1[1], z];
+    var el = [];
+    var cA = v3add(S, v3scale(up, R1));
+    append(el, { kind: "arc3", c3: cA, e1: dn, e2: u03, R: R1, len: 0.5 * math.pi * R1 });
+    var P = v3add(cA, v3scale(u03, R1));
+    if (best.Lu > 0.1) append(el, { kind: "line3", a3: P, u3: up, len: best.Lu });
+    var P2 = v3add(P, v3scale(up, best.Lu));
+    var cB = v3add(P2, v3scale(uo3, -best.Rt));
+    append(el, { kind: "arc3", c3: cB, e1: uo3, e2: up, R: best.Rt, len: math.pi * best.Rt });
+    var Q = v3add(P2, v3scale(uo3, -2.0 * best.Rt));
+    if (best.Lu > 0.1) append(el, { kind: "line3", a3: Q, u3: dn, len: best.Lu });
+    var Q2 = v3add(Q, v3scale(dn, best.Lu));
+    append(el, { kind: "arc3", c3: v3add(Q2, v3scale(uo3, R1)), e1: v3scale(uo3, -1.0), e2: dn, R: R1, len: 0.5 * math.pi * R1 });
+    return { ok: 1, elems: el, X: best.X, u_out: best.uo, len: best.len, h_top_m: R1 + best.Lu + best.Rt, v_top: best.vt, R1: R1, Rt: best.Rt,
+             roll_deg: math.acos(math.clamp(u0[0] * best.uo[0] + u0[1] * best.uo[1], -1.0, 1.0)) * R2D, hdg_out: wrap360(math.atan2(best.uo[0], best.uo[1]) * R2D) };
+};
+
+#CLAUDE+ The path of a race: elements as course_path's, with h_a and h_b heights, ft. Also returns the gates in course coordinates, in the order flown.
+var race_path = func(self, c, p0, u0, laps, wind_mps, turn_g) {
+    var o = c.points[0];
+    var gates = c.race.gates;
+    var N = size(gates);
+    var span = race_wingspan() or 10.0;
+    var qS1 = 0.5 * air_density(o.alt_ft * 0.3048) * self.perf.wing_area_m2;
+    #CLAUDE+ each gate: where the path crosses it, its direction, speed, the half straight and the height wanted
+    var gp = [];
+    forindex (var i; gates) {
+        var g_ = gates[i];
+        var pt = c.points[i];
+        var xy = course_en(o.lat, o.lon, g_.lat, g_.lon);
+        var u = [math.sin(g_.dir_deg * D2R), math.cos(g_.dir_deg * D2R)];
+        var v = c.legs[i].speed_kt * kts_to_mps;
+        var hs = (g_.type == "pylon" or g_.type == "wp") ? 0.0 : 0.5 * RACE_GATE_STRAIGHT_S * v;
+        var cxy = xy;
+        if (g_.type == "pylon") {
+            var off = RACE_PYLON_R_BASE + 0.5 * span + RACE_PYLON_PASS_M;
+            var sgn = (g_.side == "R") ? 1.0 : -1.0;                   # pylon on the right: the path to its left
+            cxy = [xy[0] - sgn * off * u[1], xy[1] + sgn * off * u[0]];
+        }
+        var n_ok = math.min(turn_g, RACE_STALL_FRAC * qS1 * v * v * CL_MAX * cl_mult_now(self) / weight_N, RACE_N_FRAC * (self.perf["n_max_pos"] or 6.0));
+        var vw = v + wind_mps;
+        append(gp, { g: g_, xy: xy, c: cxy, u: u, v: v, hs: hs, h_ft: pt.alt_ft, R: vw * vw / (g * math.sqrt(math.max(n_ok * n_ok - 1.0, 0.25))), n_ok: n_ok });
+    }
+    var path = [];
+    var loops = [];  var loops_h = {};
+    var vtms = [];  var vtm_bad = [];  var vtm_bad_h = {};           #CLAUDE+ 0.26.0
+    var rmin = 1e9;
+    var mk_line = func(a, u, len, leg, lap, to, pt, sp, gl = 0) {
+        return { kind: "line", ax: a[0], ay: a[1], ux: u[0], uy: u[1], len: len, leg: leg, lap: lap, to: to, speed_mps: sp, pt: pt, floor_ft: -1e9, gl: gl };
+    };
+    var add_dubins = func(a, ua, b, ub, R, leg, lap, to, pt, sp, tag) {
+        var db = race_dubins(a, ua, b, ub, R, sp, RACE_R_MULTS);   #CLAUDE~ 0.25.3: radii from RACE_R_MULTS, the bank costed
+        if (db == nil) return 0;
+        var turned = 0.0;
+        foreach (var sg; db.segs) {
+            if (sg[0] == "arc") {
+                var Ra = sg[6];                                         #CLAUDE+ 0.25.3: each arc its own radius
+                if (sg[5] * Ra < 0.1) continue;
+                turned += sg[5];
+                if (Ra < rmin) rmin = Ra;
+                append(path, { kind: "arc", cx: sg[1], cy: sg[2], R: Ra, a0: sg[3], dir: sg[4], len: sg[5] * Ra, leg: leg, lap: lap, to: to, speed_mps: sp,   #CLAUDE~ 0.25.3: R was the one radius
+                               pt: pt, floor_ft: -1e9 });
+            } elsif (sg[5] > 0.1) append(path, mk_line([sg[1], sg[2]], [sg[3], sg[4]], sg[5], leg, lap, to, pt, sp));
+        }
+        if (turned > 1.5 * math.pi and tag != nil and !contains(loops_h, tag)) { append(loops, tag);  loops_h[tag] = 1; }
+        return 1;
+    };
+    #CLAUDE+ the order: the start gate, then gates 2 to N and the start gate again, laps times
+    var seq = [0];
+    for (var lap = 1; lap <= laps; lap += 1) for (var i = 1; i <= N; i += 1) append(seq, math.mod(i, N));
+    #CLAUDE+ the join
+    var f0 = gp[0];
+    var lead = f0.hs + RACE_JOIN_STRAIGHT_S * f0.v;                 # the join ends on a straight into the start gate
+    var s0 = [f0.c[0] - f0.u[0] * lead, f0.c[1] - f0.u[1] * lead];
+    var k_join = size(path);
+    add_dubins(p0.xy, u0, s0, f0.u, f0.R, 0, 0, 1, f0.c, f0.v, nil);
+    append(path, mk_line(s0, f0.u, lead - f0.hs, 0, 0, 1, f0.c, f0.v));
+    var marks = [];                                                  # the index in path of each gate's crossing, in seq order
+    forindex (var q; seq) {
+        var gi = seq[q];  var f = gp[gi];
+        var lap = (q == 0) ? 1 : int((q - 1) / N) + 1;
+        var nxt = (q + 1 < size(seq)) ? gp[seq[q + 1]] : nil;
+        var leg_in = (q == 0) ? 0 : gp[seq[q - 1]].g.n;
+        var lap_in = (q == 0) ? 0 : lap;
+        if (f.hs > 0.0) append(path, mk_line([f.c[0] - f.u[0] * f.hs, f.c[1] - f.u[1] * f.hs], f.u, f.hs, leg_in, lap_in, f.g.n, f.c, f.v, 1));
+        append(marks, size(path));
+        var lap_out = (q + 1 < size(seq) and math.mod(q, N) == 0 and q > 0) ? lap + 1 : lap;
+        if (q == 0) lap_out = 1;
+        if (nxt == nil) { append(path, mk_line(f.c, f.u, f.hs + RACE_EXIT_M, f.g.n, lap, f.g.n, f.c, f.v, 1));  break; }
+        var e1 = [f.c[0] + f.u[0] * f.hs, f.c[1] + f.u[1] * f.hs];
+        if (f.hs > 0.0) append(path, mk_line(f.c, f.u, f.hs, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, 1));
+        var s1 = [nxt.c[0] - nxt.u[0] * nxt.hs, nxt.c[1] - nxt.u[1] * nxt.hs];
+        #CLAUDE+ 0.26.0: a vertical turning manoeuvre after the gate, then on to the next gate from where it ends
+        var u_from = f.u;
+        if (f.g.man == "vtm") {
+            var vt = race_vtm(self, f, nxt, e1, s1, f.h_ft * 0.3048, nxt.R);
+            if (vt.ok) {
+                foreach (var ve; vt.elems) {
+                    ve.leg = f.g.n;  ve.lap = lap_out;  ve.to = nxt.g.n;  ve.pt = nxt.c;  ve.speed_mps = f.v;  ve.floor_ft = -1e9;
+                    append(path, ve);
+                }
+                if (q <= N) append(vtms, sprintf("gate %d %s: up to %.0f m above it, %.0f kt over the top; pull-up %.0f m, top %.0f m radius; %.0f deg roll at the vertical; out on %03.0f",
+                                                  f.g.n, f.g.name, vt.h_top_m, vt.v_top / kts_to_mps, vt.R1, vt.Rt, vt.roll_deg, vt.hdg_out));
+                e1 = vt.X;  u_from = vt.u_out;
+            } elsif (!contains(vtm_bad_h, f.g.n)) { append(vtm_bad, sprintf("gate %d %s: %s", f.g.n, f.g.name, vt.reason));  vtm_bad_h[f.g.n] = 1; }
+        }
+#CLAUDE-        if (!add_dubins(e1, f.u, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, sprintf("%d to %d", f.g.n, nxt.g.n)))
+#CLAUDE-            append(path, mk_line(e1, f.u, 1.0, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
+        if (!add_dubins(e1, u_from, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, sprintf("%d to %d", f.g.n, nxt.g.n)))   #CLAUDE~ 0.26.0: from u_from
+            append(path, mk_line(e1, u_from, 1.0, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
+    }
+    #CLAUDE+ heights: straight from gate to gate by distance along the path; the join from the aircraft's height
+    var hk = [p0.alt_ft];  var kk = [k_join];
+    forindex (var q; seq) { append(hk, gp[seq[q]].h_ft);  append(kk, marks[q]); }
+    append(kk, size(path));  append(hk, gp[seq[size(seq) - 1]].h_ft);
+    for (var j = 0; j + 1 < size(kk); j += 1) {
+        var tot = 0.0;
+        for (var k = kk[j]; k < kk[j + 1]; k += 1) tot += path[k].len;
+        var run = 0.0;
+        for (var k = kk[j]; k < kk[j + 1]; k += 1) {
+            var e = path[k];
+            e.h_a = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+            run += e.len;
+            e.h_b = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+        }
+    }
+    return { path: path, gp: gp, seq: seq, marks: marks, rmin: rmin, loops: loops, vtms: vtms, vtm_bad: vtm_bad };   #CLAUDE~ 0.26.0: vtms, vtm_bad
+};
+
+var start_race = func(self, opts = nil) {
+    opts = opts or {};
+    var c = opts["race"];
+    if (typeof(c) == "scalar") c = RACES[c];
+    if (c == nil) {
+        print("race refused: no such race" ~ (typeof(opts["race"]) == "scalar" ? " \"" ~ opts.race ~ "\"" : "") ~ "; loaded: " ~ string.join(", ", keys(RACES)));
+        self.last_race = { outcome: "refused" };
+        return nil;
+    }
+    if (self["on_ground"]) { print("race refused: on the ground; take off first");  self.last_race = { outcome: "refused" };  return nil; }
+    var nerr = 0;
+    foreach (var pr; c["problems"] or []) if (pr.level == "error") nerr += 1;
+    if (nerr and !opts["force"]) { print("race refused: the circuit has errors");  self.last_race = { outcome: "refused" };  return nil; }
+    var laps = math.max(int(opts["laps"] or RACE_LAPS), 1);
+    var p0 = course_xy_now(self, c);
+    var vgl = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north);
+    var u0 = (vgl > 1.0) ? [self.v_east / vgl, self.v_north / vgl] : [math.sin(self.hdg * D2R), math.cos(self.hdg * D2R)];
+    var wind = math.sqrt((self["wind_e"] or 0.0) * (self["wind_e"] or 0.0) + (self["wind_n"] or 0.0) * (self["wind_n"] or 0.0));
+    var turn_g = opts["turn_g"] or RACE_TURN_G;
+    var rp = race_path(self, c, { xy: p0, alt_ft: self.alt_ft }, u0, laps, wind, turn_g);
+    var tick = opts["tick_s"] or RACE_TICK_S;
+    var m = {
+        name: "race", phase: "fly", t: 0.0, c: c, path: rp.path, k: 0, laps: laps,
+        lap_t0: nil, lap_times: [], stats: [], st: nil, gate: nil, gate_s: nil,
+        bank_max: 0.0, n_max: 0.0, update: update_course,
+        race: rp, bank_hist: [], q: 0, s_prev: nil, p_prev: nil, h_prev: nil, t_start: nil, t_lap: nil, pens: [], log: [], g_over: 0.0, outcome: nil, reason: "",
+        l1_s: RACE_L1_S, ff: 1, bank_max_deg: math.acos(1.0 / RACE_N_CAP) * R2D, n_cap: RACE_N_CAP, gamma_gain: RACE_GAMMA_GAIN, gamma_g: RACE_GAMMA_G, gamma_g_down: RACE_GAMMA_G_DOWN,
+        span: race_wingspan() or 10.0, tick_s: tick,
+        on_tick: race_tick, on_finish: race_finish,
+        abort: func(self, m) { course_finish(self, m, "aborted"); }
+    };
+    var d1 = 0.0;
+    for (var k = 0; k < rp.marks[0]; k += 1) d1 += rp.path[k].len;
+    var nmin = 99.0;  foreach (var f; rp.gp) nmin = math.min(nmin, f.n_ok);
+    print(sprintf("race phase 0: \"%s\", %d gates, %d laps, %.1f km to the start gate, then %.1f km; turns at %.1f g, tightest %.0f m radius; tick %.0f Hz",
+                  c.name, size(rp.gp), laps, d1 / 1000.0, race_len(rp) / 1000.0, nmin, rp.rmin, 1.0 / tick));
+    foreach (var vl; rp.vtms) print("race phase 0: VTM at " ~ vl);   #CLAUDE+ 0.26.0
+    if (size(rp.vtm_bad) and !opts["force"]) {
+        print("race refused: a VTM cannot be flown: " ~ string.join("; ", rp.vtm_bad));
+        self.last_race = { outcome: "refused", reason: "vtm" };
+        return nil;
+    }
+    #CLAUDE+ a path that circles between two gates means the aircraft cannot turn tightly enough for the circuit at that speed
+    if (size(rp.loops) and !opts["force"]) {
+        print(sprintf("race refused: the circuit is too tight for this aircraft: at %.0f kt it turns at %.1f g, %.0f m radius at the least, and would have to circle round between gates %s",
+                      c.legs[0].speed_kt, nmin, rp.rmin, string.join(", ", rp.loops)));
+        self.last_race = { outcome: "refused", reason: "too tight" };
+        return nil;
+    }
+    m.st = course_stats_new(rp.path[0]);
+    self.last_race = nil;
+    self.aerobatic = 1;
+    self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
+    self.manoeuvre = m;
+    physics_timer.restart(tick);
+    #CLAUDE+ 0.25.2: opts.camera sets the chase camera's mode for the run, put back after; e.g. "head"
+    if (opts["camera"] != nil) { m.camera_was = camera_mode;  camera_track(opts.camera); }
+    return m;
+};
+
+#CLAUDE+ The length of a race path from the start gate to the finish.
+var race_len = func(rp) {
+    var L = 0.0;
+    for (var k = rp.marks[0]; k < rp.marks[size(rp.marks) - 1]; k += 1) L += rp.path[k].len;
+    return L;
+};
+
+#CLAUDE+ The pylon's radius at height h, m.
+var race_pylon_r = func(h) {
+    if (h > RACE_PYLON_H or h < 0.0) return -1.0;
+    return RACE_PYLON_R_BASE - (RACE_PYLON_R_BASE - RACE_PYLON_R_TOP) * h / RACE_PYLON_H;
+};
+
+#CLAUDE+ Ends the run with a DNF or DQ.
+var race_stop = func(self, m, outcome, reason) {
+    m.outcome = outcome;  m.reason = reason;
+    print(sprintf("race: %s at %.1f s: %s", (outcome == "dq") ? "DQ" : "DNF", m.t, reason));
+    course_finish(self, m, outcome);
+};
+
+#CLAUDE+ Each tick of a race: the load, and the next gate's line.
+var race_tick = func(self, m, p, dt) {
+    if (self.manoeuvre != m) return;
+    var n = self.n_load or 0.0;
+    if (n > RACE_G_DQ) { race_stop(self, m, "dq", sprintf("%.1f g, over %.0f g", n, RACE_G_DQ));  return; }
+    if (n > RACE_G) {
+        m.g_over += dt;
+        if (m.g_over > RACE_G_OVER_S) { race_stop(self, m, "dnf", sprintf("over %.0f g for %.1f s", RACE_G, m.g_over));  return; }
+    } else m.g_over = 0.0;
+    var rp = m.race;
+    #CLAUDE+ 0.25.3: the bank over the last RACE_PRE_S, for the most before each gate
+    append(m.bank_hist, [m.t, self.roll]);
+    while (size(m.bank_hist) > 1 and m.bank_hist[0][0] < m.t - RACE_PRE_S) m.bank_hist = subvec(m.bank_hist, 1);
+    if (m.q >= size(rp.seq)) return;
+    var f = rp.gp[rp.seq[m.q]];
+    var g_ = f.g;
+    var h_m = self.alt_ft * 0.3048 - (g_.ground_m or 0.0);
+    var sv = (p[0] - f.xy[0]) * f.u[0] + (p[1] - f.xy[1]) * f.u[1];
+    if (m.s_prev != nil and m.s_prev < 0.0 and sv >= 0.0) {
+        var fr = -m.s_prev / math.max(sv - m.s_prev, 1e-6);
+        var X = [m.p_prev[0] + fr * (p[0] - m.p_prev[0]), m.p_prev[1] + fr * (p[1] - m.p_prev[1])];
+        var x = (X[0] - f.xy[0]) * f.u[1] - (X[1] - f.xy[1]) * f.u[0];     # right of the gate's centre, or of the pylon
+        var h_x = m.h_prev + fr * (h_m - m.h_prev);
+        if (math.abs(x) < 300.0 and h_x < g_.hmax + RACE_OVER_M) { race_transit(self, m, f, x, m.h_prev + fr * (h_m - m.h_prev), m.t - (1.0 - fr) * dt);  m.s_prev = nil;  m.p_prev = p;  m.h_prev = h_m;  return; }
+    }
+    #CLAUDE+ missed: the path has gone two elements past this gate's crossing without it
+    if (m.k > rp.marks[m.q] + 1 and sv > 0.0) {
+        race_stop(self, m, "dnf", sprintf("gate %d %s missed: its line not crossed", g_.n, g_.name));
+        return;
+    }
+    m.s_prev = sv;  m.p_prev = p;  m.h_prev = h_m;
+};
+
+#CLAUDE+ Judges a gate crossing: x m right of its centre, h m above the ground, at time t.
+var race_transit = func(self, m, f, x, h, t) {
+    var g_ = f.g;
+    var rp = m.race;
+    var q = m.q;
+    m.q += 1;
+    var bank = self.roll;
+    var kt = self.speed;
+    var pens = [];
+    var half = math.max(0.5 * m.span * math.abs(math.cos(bank * D2R)), 0.5);   # the wingtip's reach across the gate; in knife-edge the fuselage
+    var r = race_pylon_r(h);
+    var missed = "";
+    if (g_.type == "air" or g_.type == "start" or g_.type == "knife") {
+        var hw = 0.5 * g_.w;
+        if (r >= 0.0 and math.abs(x) - half >= hw + r) missed = sprintf("through outside the pylons, %.1f m from the centre", x);
+        elsif (r < 0.0 and math.abs(x) > hw) missed = sprintf("over the pylons and outside them, %.1f m from the centre", x);
+        elsif (r >= 0.0 and math.abs(x) + half > hw - r) append(pens, ["hit", RACE_PEN_HIT_S]);
+        var tgt = 0.0;
+        if (g_.type == "knife") tgt = (g_.knife == "L") ? -90.0 : 90.0;
+        if (math.abs(wrap180(bank - tgt)) > RACE_LEVEL_TOL_DEG) append(pens, ["level", RACE_PEN_LEVEL_S]);
+    } elsif (g_.type == "pylon") {
+        var sx = (g_.side == "R") ? -x : x;                               # the distance to the side it should be passed on
+        var rr = math.max(r, 0.0);
+        if (sx < -(rr + half)) missed = sprintf("pylon passed on the wrong side, %.1f m", -sx);
+        elsif (r >= 0.0 and sx < rr + half) append(pens, ["hit", RACE_PEN_HIT_S]);
+    }
+    if (g_.type != "wp") {
+        if (h > g_.hmax) append(pens, ["high", RACE_PEN_HEIGHT_S]);
+        elsif (h < g_.hmin) append(pens, ["low", RACE_PEN_HEIGHT_S]);
+        if ((g_.vmax > 0 and kt > g_.vmax and (g_.type != "start" or q == 0)) or (g_.vmin > 0 and kt < g_.vmin)) append(pens, ["speed", RACE_PEN_SPEED_S]);
+    }
+    if (q == 0) m.t_start = t;
+    var rt = (m.t_start != nil) ? t - m.t_start : 0.0;
+    var ps = [];  foreach (var pn; pens) { append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }
+    var pre = 0.0;  var pre_l = 0.0;  var pre_r = 0.0;                     #CLAUDE+ 0.25.3: the most bank, and each way, over RACE_PRE_S before
+    foreach (var bh; m.bank_hist) { pre = math.max(pre, math.abs(bh[1]));  pre_l = math.min(pre_l, bh[1]);  pre_r = math.max(pre_r, bh[1]); }
+    append(m.log, { n: g_.n, name: g_.name, type: g_.type, t: rt, x_m: x, h_m: h, bank_deg: bank, speed_kt: kt, n_g: self.n_load or 0.0, pen: ps,
+                    pre_bank_deg: pre, pre_left_deg: pre_l, pre_right_deg: pre_r });   #CLAUDE~ 0.25.3: pre_bank_deg, pre_left_deg, pre_right_deg
+    var side = (g_.type == "pylon") ? sprintf("%.1f m %s of it", math.abs(x), x > 0 ? "right" : "left") : sprintf("%.1f m %s of centre", math.abs(x), x > 0 ? "right" : "left");
+    print(sprintf("race: gate %d %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,
+                  missed != "" ? "; MISSED" : (size(ps) ? "; " ~ string.join(", ", ps) : "; clean")));
+    if (missed != "") { race_stop(self, m, "dnf", sprintf("gate %d %s %s", g_.n, g_.name, missed));  return; }
+    var N = size(rp.gp);
+    if (q > 0 and math.mod(q, N) == 0) {
+        var lt = t - ((m.t_lap != nil) ? m.t_lap : m.t_start);
+        append(m.lap_times, lt);
+        print(sprintf("race: lap %d of %d in %.2f s", size(m.lap_times), m.laps, lt));
+    }
+    if (q == 0 or math.mod(q, N) == 0) m.t_lap = t;
+    if (m.q >= size(rp.seq)) { m.outcome = "completed";  m.t_finish = t;  course_finish(self, m, "completed"); }
+};
+
+#CLAUDE+ The race's result, and the climb away; the physics tick back to normal.
+var race_finish = func(self, m, outcome) {
+    physics_timer.restart(physics_update_interval);
+    if (m["camera_was"] != nil) camera_track(m.camera_was);   #CLAUDE+ 0.25.2
+    if (m.outcome == nil) m.outcome = outcome;
+    var ps = 0.0;  foreach (var pn; m.pens) ps += pn.s;
+    var tm = (m.t_start != nil and m["t_finish"] != nil) ? m.t_finish - m.t_start : nil;
+    self.last_race = { outcome: m.outcome, race: m.c.name, laps: m.laps, time_s: tm, penalties: m.pens, pen_s: ps, total_s: (tm != nil) ? tm + ps : nil,
+                       gates: m.log, lap_times: m.lap_times, n_max: m.n_max, bank_max_deg: m.bank_max, reason: m.reason };
+    var lr = self.last_race;
+    if (tm != nil) print(sprintf("race \"%s\" %s: %.2f s, %.0f s of penalties, %.2f s; %d laps; up to %.1f g", lr.race, lr.outcome, tm, ps, tm + ps, m.laps, m.n_max));
+    else print(sprintf("race \"%s\" %s%s; up to %.1f g", lr.race, lr.outcome, m.reason != "" ? ": " ~ m.reason : "", m.n_max));
+    #CLAUDE+ climb away, unless aborted: abort holds where it is, as for a course
+    if (outcome != "aborted") {
+        var gm = (m.race.gp[m.race.seq[math.min(m.q, size(m.race.seq) - 1)]].g.ground_m or 0.0) / 0.3048;
+        self.tgt_altitude_ft = gm + RACE_SAFE_FT;
+    }
+};
+
+#CLAUDE+ Places the pylons of race circuit c: one add-model each, at a fixed position on the ground.
+var race_place = func(c) {
+    var n = 0;
+    foreach (var g_; c.race.gates) foreach (var py; g_.pylons) {
+        var path = fsim_model_path(RACE_PYLON_DIR ~ "pylon_" ~ py.colour ~ ".ac");
+        n += 1;
+        var id = sprintf("%s/%d/%d", c.name, g_.n, n);
+        fgcommand("add-model", props.Node.new({
+            "path": path, "latitude-deg": py.lat, "longitude-deg": py.lon, "elevation-ft": g_.ground_m / 0.3048,
+            "heading-deg": g_.dir_deg, "pitch-deg": 0.0, "roll-deg": 0.0, "fsim-pylon": id }));
+        var mm = props.globals.getNode("/models");
+        if (mm != nil) foreach (var ch; mm.getChildren("model")) if (ch.getValue("fsim-pylon") == id) append(race_pylon_nodes, ch);
+    }
+    print(sprintf("race: %d pylons placed for \"%s\"", n, c.name));
+};
+
+#CLAUDE+ Takes down every pylon fSim placed.
+var race_clear = func {
+    var n = size(race_pylon_nodes);
+    foreach (var nd; race_pylon_nodes) call(func { nd.remove(); }, [], nil, nil, var err = []);
+    race_pylon_nodes = [];
+    #CLAUDE+ any left by an earlier copy of fSim, found by their fsim-pylon child
+    var mm = props.globals.getNode("/models");
+    if (mm != nil) foreach (var ch; mm.getChildren("model")) if (ch.getValue("fsim-pylon") != nil) { ch.remove();  n += 1; }
+    if (n) print(sprintf("race: %d pylons taken down", n));
+    return n;
+};
+
+#CLAUDE+ Prints a race circuit's gates: by name, or the circuit itself.
+var race_info = func(c) {
+    if (typeof(c) == "scalar") c = RACES[c];
+    if (c == nil or c["race"] == nil) { print("race_info: no such race; loaded: " ~ string.join(", ", keys(RACES)));  return; }
+    print(sprintf("race \"%s\": %d gates, %.2f km a lap", c.name, size(c.race.gates), c.length_m / 1000.0));
+    print("  gate  name      type    gap m  side  window m   speed kt   dir   then        ground m");
+    foreach (var g_; c.race.gates)
+        print(sprintf("  %4d  %-8s  %-6s  %5.1f  %-4s  %3.0f-%-3.0f    %3s-%-3s    %5.1f %-11s %5.1f", g_.n, substr(g_.name, 0, 8), g_.type, g_.w,
+                      (g_.type == "pylon") ? g_.side : ((g_.type == "knife") ? g_.knife : "-"), g_.hmin, g_.hmax,
+                      (g_.vmin > 0) ? sprintf("%.0f", g_.vmin) : "", (g_.vmax > 0) ? sprintf("%.0f", g_.vmax) : "", g_.dir_deg, g_.man,
+                      (g_.ground_m != nil) ? g_.ground_m : -1));
 };
 
 ########################## flying a course (0.22.0) ###########################
@@ -3761,9 +4572,68 @@ var course_elem_where = func(e, p) {
 
 #CLAUDE+ The point at distance t along element e.
 var course_elem_point = func(e, t) {
+    if (e.kind == "line3" or e.kind == "arc3") { var q = course_elem3(e, t);  return [q.p[0], q.p[1]]; }   #CLAUDE+ 0.26.0
     if (e.kind == "line") return [e.ax + e.ux * t, e.ay + e.uy * t];
     var a = e.a0 + e.dir * t / e.R;
     return [e.cx + e.R * math.cos(a), e.cy + e.R * math.sin(a)];
+};
+
+#CLAUDE+ 0.26.0: elements in three dimensions, for a race's vertical manoeuvres. A line3 runs from a [x, y, z] along unit u3 for len; an arc3 has
+#CLAUDE+ centre c3, radius R, e1 the unit from the centre to its start, e2 the direction at its start, and sweeps len / R. x, y in m from point 1 as
+#CLAUDE+ ever, z in m above sea level. The 2D elements of a race, with their heights h_a to h_b in ft, are seen in 3D too.
+var course_is3 = func(e) { return e.kind == "line3" or e.kind == "arc3"; };
+
+#CLAUDE+ The point, unit tangent and curvature vector, towards the centre, 1/m, at distance t along element e, in 3D.
+var course_elem3 = func(e, t) {
+    if (e.kind == "line3") return { p: v3add(e.a3, v3scale(e.u3, t)), T: e.u3, K: [0.0, 0.0, 0.0] };
+    if (e.kind == "arc3") {
+        var ph = t / e.R;  var c = math.cos(ph);  var s_ = math.sin(ph);
+        var rad = v3add(v3scale(e.e1, c), v3scale(e.e2, s_));
+        return { p: v3add(e.c3, v3scale(rad, e.R)), T: v3add(v3scale(e.e1, -s_), v3scale(e.e2, c)), K: v3scale(rad, -1.0 / e.R) };
+    }
+    var xy = course_elem_point(e, t);
+    var ha = (e["h_a"] != nil) ? e.h_a : 0.0;  var hb = (e["h_b"] != nil) ? e.h_b : ha;
+    var z = (ha + (hb - ha) * math.clamp(t / math.max(e.len, 0.1), 0.0, 1.0)) * 0.3048;
+    var dz = (hb - ha) * 0.3048 / math.max(e.len, 0.1);
+    if (e.kind == "line") return { p: [xy[0], xy[1], z], T: v3unit([e.ux, e.uy, dz]), K: [0.0, 0.0, 0.0] };
+    var a = e.a0 + e.dir * t / e.R;
+    return { p: [xy[0], xy[1], z], T: v3unit([-e.dir * math.sin(a), e.dir * math.cos(a), dz]), K: [-math.cos(a) / e.R, -math.sin(a) / e.R, 0.0] };
+};
+
+#CLAUDE+ Where the 3D point p3 is against a 3D element: { t, xte: 0 }. On an arc3 the angle round it is taken nearest to hint, the distance along it
+#CLAUDE+ last time, as an arc of more than half a turn is otherwise ambiguous.
+var course_elem_where3 = func(e, p3, hint) {
+    if (e.kind == "line3") return { t: v3dot(v3sub(p3, e.a3), e.u3), xte: 0.0 };
+    var d = v3sub(p3, e.c3);
+    var ph = math.atan2(v3dot(d, e.e2), v3dot(d, e.e1));
+    var want = (hint != nil) ? hint / e.R : 0.0;
+    while (ph < want - math.pi) ph += 2.0 * math.pi;
+    while (ph > want + math.pi) ph -= 2.0 * math.pi;
+    return { t: ph * e.R, xte: 0.0 };
+};
+
+#CLAUDE+ The mean curvature vector of a path from distance a to b, measured from the start of element k, sampled RACE_K_SAMPLES times.
+var course_mean_K3 = func(path, k, a, b) {
+    var sum = [0.0, 0.0, 0.0];
+    var n = RACE_K_SAMPLES;
+    for (var i = 0; i < n; i += 1) {
+        var d = a + (b - a) * (i + 0.5) / n;
+        var j = k;  var t0 = 0.0;
+        while (j < size(path) - 1 and d > t0 + path[j].len) { t0 += path[j].len;  j += 1; }
+        sum = v3add(sum, course_elem3(path[j], math.clamp(d - t0, 0.0, path[j].len)).K);
+    }
+    return v3scale(sum, 1.0 / n);
+};
+
+#CLAUDE+ Whether any element from distance a to b, from the start of element k, is in 3D.
+var course_window3 = func(path, k, a, b) {
+    var t0 = 0.0;
+    for (var j = k; j < size(path); j += 1) {
+        if (t0 + path[j].len >= a and course_is3(path[j])) return 1;
+        t0 += path[j].len;
+        if (t0 > b) break;
+    }
+    return 0;
 };
 
 var course_xy_now = func(self, c) {
@@ -3811,7 +4681,7 @@ var start_course = func(self, opts = nil) {
     m.st = course_stats_new(path[0]);
     self.last_course = nil;
     self.aerobatic = 1;
-    self.wa_mu = nil;
+    self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
     self.manoeuvre = m;
     return m;
 };
@@ -3822,6 +4692,8 @@ var course_stats_new = func(e) { return { leg: e.leg, lap: e.lap, to: e.to, pt: 
 #CLAUDE+ The height wanted on element e at distance t along it, ft above sea level. 0.22.1: from the legs, course_leg_h, so a leg set above ground
 #CLAUDE+ follows the ground; the first half of an arc is on the leg coming in, the second half on the leg going out.
 var course_elem_h = func(e, t) {
+    if (e.kind == "line3" or e.kind == "arc3") return course_elem3(e, t).p[2] / 0.3048;   #CLAUDE+ 0.26.0
+    if (e["h_a"] != nil) return e.h_a + (e.h_b - e.h_a) * math.clamp(t / math.max(e.len, 0.1), 0.0, 1.0);   #CLAUDE+ 0.25.1: a race element's own heights, ft
     if (e.kind == "line") return course_leg_h(e.lg, e.s0 + t);
     var half = 0.5 * e.len;
     if (t < half) return course_leg_h(e.lg_in, e.sin0 + e.lead * t / half);
@@ -3855,12 +4727,15 @@ var update_course = func(self, dt) {
     }
 
     #CLAUDE+ the element: move on when the aircraft passes its end
+    var p3 = [p[0], p[1], self.alt_ft * 0.3048];                   #CLAUDE+ 0.26.0
     var e = path[m.k];
-    var w = course_elem_where(e, p);
+#CLAUDE-    var w = course_elem_where(e, p);
+    var w = course_is3(e) ? course_elem_where3(e, p3, m["t_last"]) : course_elem_where(e, p);   #CLAUDE~ 0.26.0
     while (w.t >= e.len and m.k < last) {
         m.k += 1;
         e = path[m.k];
-        w = course_elem_where(e, p);
+#CLAUDE-        w = course_elem_where(e, p);
+        w = course_is3(e) ? course_elem_where3(e, p3, 0.0) : course_elem_where(e, p);   #CLAUDE~ 0.26.0
         if (e.kind == "line" and (e.leg != m.st.leg or e.lap != m.st.lap)) {
             var old = m.st;
             course_seg_close(self, m);
@@ -3870,23 +4745,51 @@ var update_course = func(self, dt) {
         }
     }
     if (m.k == last and w.t >= e.len) { course_finish(self, m, "completed");  return; }
+    m.t_last = w.t;                                                  #CLAUDE+ 0.26.0: the hint for an arc3
     var xte = w.xte;
 
     #CLAUDE+ L1 and the reference point, carried along the elements
-    var L1 = math.max(COURSE_L1_S * vgl, COURSE_L1_R * vgl * vgl / (g * math.tan(COURSE_MAX_BANK_DEG * D2R)));
+    #CLAUDE+ 0.25.1: a race sets its own L1 time, bank limit, load cap and height gains in m; a course uses the COURSE_ constants
+    var bmax = m["bank_max_deg"] or COURSE_MAX_BANK_DEG;
+#CLAUDE-    var L1 = math.max(COURSE_L1_S * vgl, COURSE_L1_R * vgl * vgl / (g * math.tan(COURSE_MAX_BANK_DEG * D2R)));
+    var L1 = math.max((m["l1_s"] or COURSE_L1_S) * vgl, COURSE_L1_R * vgl * vgl / (g * math.tan(bmax * D2R)));   #CLAUDE~ 0.25.1
     var ahead = (math.abs(xte) < L1) ? math.sqrt(L1 * L1 - xte * xte) : 0.0;
     var j = m.k;  var tj = math.clamp(w.t, 0.0, e.len);  var rem = ahead;
-    while (tj + rem > path[j].len and j < last) { rem -= path[j].len - tj;  j += 1;  tj = 0.0; }
+#CLAUDE-    while (tj + rem > path[j].len and j < last) { rem -= path[j].len - tj;  j += 1;  tj = 0.0; }
+    #CLAUDE+ 0.25.1: a race gate's straight, gl, is looked along as if it went on, so the turn after it does not start before the gate
+    while (tj + rem > path[j].len and j < last and !(path[j]["gl"] and !path[j + 1]["gl"])) { rem -= path[j].len - tj;  j += 1;  tj = 0.0; }   #CLAUDE~ 0.25.1
     var ej = path[j];
-    var tr = math.min(tj + rem, ej.len);
+#CLAUDE-    var tr = math.min(tj + rem, ej.len);
+    var tr = ej["gl"] ? tj + rem : math.min(tj + rem, ej.len);   #CLAUDE~ 0.25.1: beyond a gate straight's end, on its line
     var r = course_elem_point(ej, tr);
     var dx = r[0] - p[0];  var dy = r[1] - p[1];
     var dl = math.max(math.sqrt(dx * dx + dy * dy), 1.0);
     #CLAUDE+ eta from the track to the reference point; behind the aircraft, the full turn the shorter way
     var sin_eta = (vg[0] * dy - vg[1] * dx) / (vgl * dl);
     var cos_eta = (vg[0] * dx + vg[1] * dy) / (vgl * dl);
-    var a_max = g * math.tan(COURSE_MAX_BANK_DEG * D2R);
+#CLAUDE-    var a_max = g * math.tan(COURSE_MAX_BANK_DEG * D2R);
+    var a_max = g * math.tan(bmax * D2R);   #CLAUDE~ 0.25.1
     var a_lat = (cos_eta > 0.0) ? 2.0 * vgl * vgl * sin_eta / L1 : ((sin_eta >= 0.0) ? a_max : -a_max);
+    #CLAUDE+ 0.25.1: a race steers by the path's curvature a little ahead, RACE_FF_S, plus a spring and damper on the cross-track and its rate:
+    #CLAUDE+ L1 alone settles in two or three L1 times, too slowly for a gate straight half a second after a turn
+    if (m["ff"]) {
+        var t_now = math.clamp(w.t, 0.0, e.len);
+        var kap = course_mean_kappa(path, m.k, t_now + v * (RACE_FF_S - 0.5 * RACE_FF_WINDOW_S), t_now + v * (RACE_FF_S + 0.5 * RACE_FF_WINDOW_S));
+        var tx = 0.0;  var ty = 0.0;
+        if (e.kind == "arc") { var aa = math.atan2(p[1] - e.cy, p[0] - e.cx);  tx = -e.dir * math.sin(aa);  ty = e.dir * math.cos(aa); }
+        elsif (e.kind == "line") { tx = e.ux;  ty = e.uy; }
+        else { var q2 = course_elem3(e, math.clamp(w.t, 0.0, e.len));  tx = q2.T[0];  ty = q2.T[1]; }   #CLAUDE+ 0.26.0: a 3D element
+        var xdot = vg[0] * ty - vg[1] * tx;                             # moving right of the path, m/s
+        var wn = RACE_TRACK_WN;
+        #CLAUDE+ near a gate the corrections fade out, as a pilot levels the wings for the gate and takes the small error with him: within
+        #CLAUDE+ RACE_LEVEL_IN_S of the gate none, full again RACE_LEVEL_FADE_S further away
+        var fade = 1.0;
+        if (e["gl"]) {
+            var dg = ((m.k + 1 <= last and path[m.k + 1]["gl"]) ? e.len - w.t : w.t) / math.max(vgl, 1.0);
+            fade = math.clamp((dg - RACE_LEVEL_IN_S) / RACE_LEVEL_FADE_S, 0.0, 1.0);
+        }
+        a_lat = vgl * vgl * kap + fade * (wn * wn * xte + 2.0 * RACE_TRACK_ZETA * wn * xdot);
+    }
     a_lat = math.clamp(a_lat, -a_max, a_max);                    # positive to the left
     var left = [-vg[1] / vgl, vg[0] / vgl, 0.0];
 
@@ -3894,8 +4797,11 @@ var update_course = func(self, dt) {
     var h_ref = course_elem_h(ej, tr);
     var gam_cmd = math.clamp(math.atan2((h_ref - self.alt_ft) * 0.3048, dl), -COURSE_MAX_GAMMA_DEG * D2R, COURSE_MAX_GAMMA_DEG * D2R);
     var gam = (self.gamma_deg or 0.0) * D2R;
-    var gl = COURSE_GAMMA_G * g;
-    var a_up = math.clamp(COURSE_GAMMA_GAIN * (gam_cmd - gam) * v, -gl, gl);
+#CLAUDE-    var gl = COURSE_GAMMA_G * g;
+#CLAUDE-    var a_up = math.clamp(COURSE_GAMMA_GAIN * (gam_cmd - gam) * v, -gl, gl);
+    var gl = (m["gamma_g"] or COURSE_GAMMA_G) * g;                                          #CLAUDE~ 0.25.1
+    var gd = (m["gamma_g_down"] != nil) ? m.gamma_g_down * g : gl;                         #CLAUDE+ 0.25.1: a race pushes less, so the lift keeps a direction
+    var a_up = math.clamp((m["gamma_gain"] or COURSE_GAMMA_GAIN) * (gam_cmd - gam) * v, -gd, gl);   #CLAUDE~ 0.25.1
     var va = [self.v_east - (self["wind_e"] or 0.0), self.v_north - (self["wind_n"] or 0.0), self.v_up];
     var vh = v3unit(va);
     var up = v3unit(v3sub([0.0, 0.0, 1.0], v3scale(vh, vh[2])));
@@ -3905,8 +4811,28 @@ var update_course = func(self, dt) {
     var lf = lift_for_accel(va, a);
     var qS = 0.5 * air_density(self.alt_ft * 0.3048) * v * v * self.perf.wing_area_m2;
     var n_lim = math.min(0.9 * (self.perf["n_max_pos"] or 6.0), 0.85 * qS * CL_MAX * cl_mult_now(self) / weight_N);
+    if (m["n_cap"] != nil) n_lim = math.min(n_lim, m.n_cap);   #CLAUDE+ 0.25.1: a race keeps under its g limit
     var n_cmd = math.clamp(lf.n, 0.0, n_lim);
     self.wind_att = { mu: wrap180(lf.roll_deg), alpha: alpha_for_load(self, n_cmd, qS) * R2D };
+    #CLAUDE+ 0.26.0: in three dimensions, for a race on or near a vertical manoeuvre: the path's mean curvature vector ahead, as in 2D, and a spring
+    #CLAUDE+ and damper on the error across the path in every direction; the lift is set as a direction, wind_att.ldir, which works vertically
+    if (m["ff"]) {
+        var t3 = math.clamp(w.t, 0.0, e.len);
+        var wa3 = t3 + v * (RACE_FF_S - 0.5 * RACE_FF_WINDOW_S);  var wb3 = t3 + v * (RACE_FF_S + 0.5 * RACE_FF_WINDOW_S);
+        if (course_is3(e) or course_window3(path, m.k, wa3, wb3)) {
+            var q3 = course_elem3(e, t3);
+            var vg3 = [self.v_east, self.v_north, self.v_up];
+            var vv = v3len(vg3);
+            var err = v3sub(q3.p, p3);  err = v3sub(err, v3scale(q3.T, v3dot(err, q3.T)));
+            var vperp = v3sub(vg3, v3scale(q3.T, v3dot(vg3, q3.T)));
+            var wn3 = RACE_TRACK_WN;
+            var a3 = v3add(v3scale(course_mean_K3(path, m.k, wa3, wb3), vv * vv), v3sub(v3scale(err, wn3 * wn3), v3scale(vperp, 2.0 * RACE_TRACK_ZETA * wn3)));
+            var lf3 = lift_for_accel(va, a3);
+            var n3 = math.clamp(lf3.n, 0.0, n_lim);
+            self.wind_att = { ldir: (lf3.n > 0.05) ? lf3.dir : nil, mu: wrap180(lf3.roll_deg), alpha: alpha_for_load(self, n3, qS) * R2D };
+            if (self.wind_att.ldir == nil) self.wind_att.ldir = self["wa_l"];
+        }
+    }
     hold_speed(self, e.speed_mps);
 
     #CLAUDE+ statistics: cross-track and height on the leg's line; the closest approach to its corner point
@@ -3923,6 +4849,20 @@ var update_course = func(self, dt) {
     if (dp < st.d_point) st.d_point = dp;
     if (math.abs(self.roll) > m.bank_max) m.bank_max = math.abs(self.roll);
     if ((self.n_load or 0.0) > m.n_max) m.n_max = self.n_load;
+    if (m["on_tick"] != nil) m.on_tick(self, m, p, dt);   #CLAUDE+ 0.25.1: a race's gates, penalties and limits
+};
+
+#CLAUDE+ 0.25.1: the mean curvature of a path from distance a to b along it, measured from the start of element k: + to the left, 1/m.
+var course_mean_kappa = func(path, k, a, b) {
+    var turn = 0.0;  var t0 = 0.0;
+    for (var j = k; j < size(path); j += 1) {
+        var e = path[j];
+        var lo = math.max(a, t0);  var hi = math.min(b, t0 + e.len);
+        if (hi > lo and e.kind == "arc") turn += e.dir * (hi - lo) / e.R;
+        t0 += e.len;
+        if (t0 >= b) break;
+    }
+    return turn / math.max(b - a, 0.1);
 };
 
 #CLAUDE+ 0.22.1: one line in the log as each course point is passed, when the line of the next leg begins: the point, how close the aircraft came
@@ -3930,6 +4870,7 @@ var update_course = func(self, dt) {
 #CLAUDE+ line already flown.
 var course_point_log = func(m, old, t) {
     if (old.leg == 0 and old.to == 0) return;
+    if (m["race"] != nil) return;   #CLAUDE+ 0.25.1: a race logs its gates itself
     var c = m.c;
     var pt = c.points[math.mod(old.to - 1, size(c.points))];
     var e = m.path[m.k];
@@ -3964,13 +4905,14 @@ var course_finish = func(self, m, outcome) {
     print(sprintf("course \"%s\" %s in %.0f s%s: cross-track within %.0f m and height within %.0f ft on the straights; bank up to %.0f deg, %.1f g",
                   lc.course, outcome, lc.t, size(lt) ? ", laps " ~ string.join(", ", lt) ~ " s" : "", xm, hm, m.bank_max, m.n_max));
     var sg = m.path[m.k];
-    self.wind_att = nil;  self.wa_mu = nil;  self.aerobatic = 0;
+    self.wind_att = nil;  self.wa_mu = nil;  self.wa_l = nil;  self.aerobatic = 0;   #CLAUDE~ 0.26.0: wa_l cleared too
     normalise_attitude(self);
     self.tgt_heading = (sg.kind == "line") ? wrap360(math.atan2(sg.ux, sg.uy) * R2D) : self.hdg;
     self.tgt_altitude_ft = course_elem_h(sg, sg.len);
     if (outcome == "aborted") { self.tgt_heading = self.hdg;  self.tgt_altitude_ft = self.alt_ft; }   #CLAUDE+ 0.22.2: hold where it is
     self.tgt_speed = sg.speed_mps / kts_to_mps;  self.auto_throttle = 1;
     self.manoeuvre = nil;
+    if (m["on_finish"] != nil) m.on_finish(self, m, outcome);   #CLAUDE+ 0.25.1: a race's results
 };
 
 #CLAUDE~ 0.3.0: new. The base mode, run whenever no manoeuvre is active: heading hold, altitude hold and, if auto_throttle is on,
@@ -4147,7 +5089,7 @@ var roll_estimate = func(st, f, v0, v1, thr, mu, elev_ft) {
     var v = v0;  var t = 0.0;  var x = 0.0;  var dt = 0.05;
     while (t < 600.0) {
         var qS = 0.5 * rho * v * v * S;
-        var a  = (thr * thrust_at(st, v, rho) - qS * cd - mu * math.max(weight_N - qS * CL, 0.0)) / m;
+        var a  = (thrust_net(st, thr, v, rho) - qS * cd - mu * math.max(weight_N - qS * CL, 0.0)) / m;
         var vn = v + a * dt;
         if ((v1 > v0 and vn >= v1) or (v1 < v0 and vn <= v1)) {
             var fr = (v1 - v) / (vn - v);
@@ -6607,7 +7549,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/seafireIII";
+var modelName = "/edge540";
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
@@ -6617,7 +7559,8 @@ if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch
 ###########################################################
 
 if (modelName == "/F15") {
-    var modelPath = "/home/michael-wilkinson/.fgfs/fgdata_2024_1/AI/Aircraft/F-15/Models/F-15.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/.fgfs/fgdata_2024_1/AI/Aircraft/F-15/Models/F-15.xml";
+    var modelPath = "AI/Aircraft/F-15/Models/F-15.xml";   #CLAUDE~ 0.22.3: relative to FG_ROOT, if fgdata_2024_1 is your FG_ROOT
     var perf_profile = {
         climb_rate: 40000.0,            # ft per min
         descent_rate: 30000.0,          # ft per min
@@ -6705,7 +7648,8 @@ if (modelName == "/F15") {
 ###########################################################
 
 elsif (modelName == "/spitfireXVI") {
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
+    var modelPath = "../FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 4745.0,            # ft per min (Max rate of climb at ~10,000 ft)
         descent_rate: 5000.0,          # ft per min (Standard steep tactical descent; max dive limit went much higher)
@@ -6764,7 +7708,8 @@ elsif (modelName == "/spitfireXVI") {
 #CLAUDE+ until a Seafire model is chosen.
 elsif (modelName == "/seafireIII") {
 #CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.18.3: the Seafire III's model, Rob
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.18.3: the Seafire III's model, Rob
+    var modelPath = "../FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 3250.0,            # ft per min   Rob's data, about 3,250
         descent_rate: 5000.0,          # ft per min   as the Spitfire XVI
@@ -6811,7 +7756,8 @@ elsif (modelName == "/seafireIII") {
 }
 
 elsif (modelName == "/fkdr1") {
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/fkdr1-Bombable/Models/dr1.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/fkdr1-Bombable/Models/dr1.xml";
+    var modelPath = "../FGData/AI/Aircraft/fkdr1-Bombable/Models/dr1.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         fixed_pitch_prop: 1,           #      #CLAUDE+ 0.18.3: no governor: the rotary engine's rpm follows its throttle and blip switch
         # https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-055---Fokker-DR-1.pdf
@@ -6868,7 +7814,8 @@ elsif (modelName == "/a6m5") {
     # At airspeeds above ~200 kts (100 m/s), the Zero’s mechanical ailerons stiffened drastically, 
     # dropping its roll rate from top-tier agility to a sluggish rate.
 
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/A6M5-Bombable/Models/a6m5b-green-fSim.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/A6M5-Bombable/Models/a6m5b-green-fSim.xml";
+    var modelPath = "../FGData/AI/Aircraft/A6M5-Bombable/Models/a6m5b-green-fSim.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 3100.0,           # ft/min (Max initial rate of climb near sea level; ~15.7 m/s)
         descent_rate: 4500.0,         # ft/min (Standard operational descent; max dive IAS limit was 740 km/h / 400 kts)
@@ -6917,7 +7864,8 @@ elsif (modelName == "/a6m5") {
 
 elsif (modelName == "/ju87") {
 
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml";
+    var modelPath = "../FGData/AI/Aircraft/Ju87/Models/ju87.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 1450.0,           # ft/min (Max initial rate of climb near sea level; ~7.4 m/s)
         descent_rate: 5500.0,         # ft/min (Steep dive operational descent; terminal dive velocity ~550-600 km/h with dive brakes)
@@ -6967,7 +7915,8 @@ elsif (modelName == "/ju87") {
 
 elsif (modelName == "/bf109g14") {
 
-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/BF109G14_late_war/Models/bf109g14_new.xml";
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/BF109G14_late_war/Models/bf109g14_new.xml";
+    var modelPath = "../FGData/AI/Aircraft/BF109G14_late_war/Models/bf109g14_new.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 3770.0,            # ft per min (~19.2 m/s max initial rate of climb near sea level under emergency boost)
         descent_rate: 6000.0,          # ft per min (High-speed tactical push-over; VNE dive limit reached rapidly up to 850 km/h IAS)
@@ -7013,6 +7962,114 @@ elsif (modelName == "/bf109g14") {
     };
 }
 
+
+#CLAUDE+ 0.23.0 ###########################################################
+#CLAUDE+ de Havilland DH.98 Mosquito FB Mk VI Performance Profile, for fast low-level flying over a course
+#CLAUDE+ ###########################################################
+#CLAUDE+ Sources, public: span 54 ft 2 in, 16.52 m, wing 454 sq ft, 42.18 m^2 (common to the land-based marks); FB VI empty about 14,300 lb, normal
+#CLAUDE+ loaded 20,600 lb, 9,344 kg, maximum 22,300 lb. Two Merlin 25, two-speed single-stage, low altitude rated: 1,620 hp each for take-off at
+#CLAUDE+ 3,000 rpm and +18 lb, about 1,500 hp at 9,500 ft. Pilot's Notes A.P. 2019E (1950): +18 lb 3,000 rpm take-off and combat; +9 lb 2,850 rpm
+#CLAUDE+ climb. A&AEE trial of FB VI HX809, with saxophone exhaust ducts and flame-damper shrouds: 332 mph at sea level at +18 lb, 354 mph at
+#CLAUDE+ +23.9 lb (from 150 octane trials). The often quoted top speed, 378-380 mph at about 13,000 ft, is above the low-level band this profile
+#CLAUDE+ is for, so max_speed_mps is the sea-level figure at +18 lb. Initial climb about 1,870 ft/min at +9 lb.
+#CLAUDE+ Not found in public sources, so estimated and marked: roll and pitch rates, load limits, flap limit speed, Oswald factor, gear drag,
+#CLAUDE+ ground offset. Simulators give +8 g; 6 g is used. The Pilot's Notes allow aerobatics.
+#CLAUDE+ modelPath: set it to a Mosquito model you have; fSim warns at load if it resolves a path to no file.
+elsif (modelName == "/mosquitoFBVI") {
+    var modelPath = "../FGData/AI/Aircraft/Mosquito/Models/mosquito.xml";   #CLAUDE+ placeholder: no Mosquito model chosen yet
+    var perf_profile = {
+        climb_rate: 1870.0,            # ft/min  initial climb, +9 lb 2,850 rpm, FB VI
+        descent_rate: 4000.0,          # ft/min  estimate
+        max_bank_angle: 180.0,         # deg     aerobatics allowed by the Pilot's Notes
+        max_roll_rate: 80.0,           # deg/s   estimate: no flight-test figure found; heavy twin with wing-mounted engines
+        max_pitch_angle: 180.0,        # deg
+        max_pitch_rate: 15.0,          # deg/s   estimate
+
+        # Force-Vector Parameters
+        mass_kg: 9344.0,               # kg      normal loaded weight, 20,600 lb
+        wing_area_m2: 42.18,           # m^2     454 sq ft
+        max_thrust_N: ,                # N       blank: derived from engine_power_kW
+        max_speed_mps: 148.4,          # m/s     332 mph at sea level, +18 lb, HX809 (A&AEE), saxophone exhausts and shrouds
+        thrust_speed_exp: 0.82,        #         as the Spitfire XVI, Merlin and constant-speed propellers
+        engine_power_kW: 2416,         # kW      two Merlin 25 at 1,620 hp each, +18 lb 3,000 rpm
+        static_thrust_N: ,
+        prop_eta: ,                    #         blank = 0.8
+        max_speed_alt_ft: 0,           # ft      sea level
+
+        max_pitch_rate_aero: 20.0,     # deg/s   estimate
+        max_roll_rate_aero: 80.0,      # deg/s   estimate
+        n_max_pos: 6.0,                # g       estimate: no public design figure found; simulators use +8
+        n_max_neg: 3.0,                # g       estimate
+        loop_entry_speed_mps: ,
+        loop_n_bottom: ,
+        loop_min_top_ratio: ,
+        cruise_speed_mps: 145.3,       # m/s     high-speed cruise about 325 mph
+        flap_cl_mult: ,                #         blank = 1.35
+        flap_cd0_mult: ,               #         blank = 2.0
+        flap_max_speed_mps: ,          # m/s     not found: blank = 0.6 x max_speed_mps
+        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        gear_cd0: 0.015,               #         estimate, retractable gear, below the Spitfire's 0.019 for its larger wing
+        gear_max_speed_mps: 80.5,      # m/s     raise the gear below 180 mph
+        ejector_thrust_N: ,
+        aspect_ratio: 6.47,            #         16.52^2 / 42.18
+        oswald_e: 0.80,                #         estimate
+        max_rpm: 3000,                 # rpm     Merlin 25, take-off and combat
+    };
+}
+
+#CLAUDE+ 0.23.0 ###########################################################
+#CLAUDE+ Zivko Edge 540 Performance Profile, Red Bull Air Race trim, Lycoming Thunderbolt AEIO-540-EXP, for pylon racing
+#CLAUDE+ ###########################################################
+#CLAUDE+ Sources, public: span 24 ft 4 in, 7.42 m; wing 98 sq ft, 9.1 m^2 (a symmetrical John Roncz section; some sources give 9.87 m^2); empty
+#CLAUDE+ 531 kg; maximum aerobatic weight 1,550 lb, 703 kg. Red Bull Air Race minimum race weight, pilot and fuel included, 698 kg from 2014.
+#CLAUDE+ The race spec engine, sealed from 2014: Thunderbolt AEIO-540-EXP, 10:1 pistons, cold-air induction, rated 320 hp at 2,950 rpm; Hartzell
+#CLAUDE+ 3-blade composite constant-speed propeller. Top speed 426 km/h, 230 kt, 265 mph; Vne 230 kt; Va 170 kt; climb 3,700 ft/min; roll rate
+#CLAUDE+ 420 deg/s; airframe +-12 g. Race rules: start gate 370 km/h, later 230 mph, and from 2014 a 10 g limit with a penalty over it.
+#CLAUDE+ No flaps, fixed gear: flap multipliers 1, gear drag in C_D0. Vso 51 kt at 703 kg implies CL about 1.8, above fSim's single CL_MAX 1.6.
+#CLAUDE+ Estimated and marked: pitch rates, Oswald factor, ground offset.
+#CLAUDE+ modelPath: set it to an Edge 540 model you have.
+elsif (modelName == "/edge540") {
+#CLAUDE-    var modelPath = "../FGData/AI/Aircraft/Edge540/Models/edge540.xml";   #CLAUDE+ placeholder: no Edge 540 model chosen yet
+    var modelPath = "../FGData/AI/Aircraft/ZivkoEdge/Models/ZivkoEdge1.xml";   #CLAUDE~ 0.25.1: Rob's path for the Zivko Edge model
+    var perf_profile = {
+        climb_rate: 3700.0,            # ft/min
+        descent_rate: 6000.0,          # ft/min  estimate
+        max_bank_angle: 180.0,         # deg
+        max_roll_rate: 420.0,          # deg/s
+        max_pitch_angle: 180.0,        # deg
+        max_pitch_rate: 60.0,          # deg/s   estimate
+
+        # Force-Vector Parameters
+        mass_kg: 698.0,                # kg      Red Bull Air Race minimum race weight, pilot and fuel included
+        wing_area_m2: 9.1,             # m^2     98 sq ft
+        max_thrust_N: ,                # N       blank: derived from engine_power_kW
+        max_speed_mps: 118.3,          # m/s     426 km/h, 230 kt
+        thrust_speed_exp: 0.82,        #         constant-speed propeller, as the Spitfire
+        engine_power_kW: 239,          # kW      320 hp at 2,950 rpm, race spec AEIO-540-EXP
+        static_thrust_N: ,
+        prop_eta: ,                    #         blank = 0.8
+        max_speed_alt_ft: 0,           # ft      sea level assumed
+
+        max_pitch_rate_aero: 120.0,    # deg/s   estimate
+        max_roll_rate_aero: 420.0,     # deg/s
+        n_max_pos: 12.0,               # g       airframe; race rules cap 10 g
+        n_max_neg: 12.0,               # g       airframe
+        loop_entry_speed_mps: ,
+        loop_n_bottom: ,
+        loop_min_top_ratio: ,
+        cruise_speed_mps: 92.5,        # m/s     333 km/h
+        flap_cl_mult: 1.0,             #         no flaps
+        flap_cd0_mult: 1.0,            #         no flaps
+        flap_max_speed_mps: ,
+        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        gear_cd0: ,                    #         fixed gear, in C_D0
+        gear_max_speed_mps: ,
+        ejector_thrust_N: ,
+        aspect_ratio: 6.05,            #         7.42^2 / 9.1
+        oswald_e: 0.80,                #         estimate
+        max_rpm: 2950,                 # rpm     race spec engine
+    };
+}
 
 else {
     die("fSim: no performance profile for model " ~ modelName);   # call error instead of an undefined perf_profile at load
@@ -7384,7 +8441,7 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
 ########################## Initialize location ###########################
 # 3. Initialize Airport & Runway Position Data
 # Using EGOD as default reference airport (or change to your preferred airport ID e.g. "EGLL")
-var airport_id = "none"; 
+var airport_id = "LFML"; 
 var apt = airportinfo(airport_id);
 
 var init_lat = 43.326660 - 16000.0 / m_per_deg_lat; # Fallback latitude 16k south of carrier illustrious
@@ -7406,7 +8463,7 @@ if (apt != nil and size(apt.runways) > 0) {
 }
 
 # Initial flight parameters for level flight
-var init_hdg = 0.0;
+var init_hdg = 315;
 var init_speed = 180.0; # knots
 var init_throttle = 0.5;
 var init_rpm = 2000;
@@ -7442,8 +8499,24 @@ spdNode.setDoubleValue(init_speed);
 engineNode.setDoubleValue(1000);
 
 # 4. Load model via fgcommand
+#CLAUDE+ 0.22.3: modelPath may be relative to the folder fSim.nas is in, when it starts with ./ or ../, e.g. "../FGData/AI/Aircraft/Ju87/Models/ju87.xml"
+#CLAUDE+ for fSim.nas in Bombable/Nasal: fSim makes it absolute from FSIM_FILE, so the add-on folder can be anywhere. Any other path goes to FlightGear as
+#CLAUDE+ it is: absolute; or relative, which FlightGear's resource manager looks for under FG_ROOT (e.g. "AI/Aircraft/F-15/Models/F-15.xml"), under the
+#CLAUDE+ aircraft folders for paths starting "Aircraft/", and in an add-on with "[addon=<add-on id>]path". A file fSim can check and cannot find is
+#CLAUDE+ warned; FlightGear then shows no model.
+var fsim_model_path = func(p) {
+    if (substr(p, 0, 2) != "./" and substr(p, 0, 3) != "../") return p;
+    var s = -1;
+    for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) s = i;
+    var full = substr(FSIM_FILE, 0, s + 1) ~ p;
+    var st = call(func { return io.stat(full); }, [], nil, nil, var err = []);
+    if (!size(err) and st == nil) print("fSim.nas: warning: no model file " ~ full);
+    return full;
+};
+var modelPathFull = fsim_model_path(modelPath);
 var spawn_config = props.Node.new({
-    "path": modelPath,
+#CLAUDE-    "path": modelPath,
+    "path": modelPathFull,   #CLAUDE~ 0.22.3
     "latitude-deg-prop":   modelName ~ "/position/latitude-deg",
     "longitude-deg-prop":  modelName ~ "/position/longitude-deg",
     "elevation-ft-prop":   modelName ~ "/position/altitude-ft",
@@ -7464,7 +8537,8 @@ var fsim_find_model_node = func {
 };
 fsim_model_node = fsim_find_model_node();
 
-print("fSim.nas: Spawned model from " ~ modelPath);
+#CLAUDE-print("fSim.nas: Spawned model from " ~ modelPath);
+print("fSim.nas: Spawned model from " ~ modelPathFull);   #CLAUDE~ 0.22.3
 
 
 ########################## monitorValues ###########################
@@ -7597,6 +8671,21 @@ monitor_timer.simulatedTime = 1;
 var CAMERA_TRACK = "heading";                          # tracking mode at start: "heading" or "full"
 var CAMERA_PROXY = "/sim/views/ai-targets/fsim-proxy"; # view root written by camera_copy
 var camera_mode  = CAMERA_TRACK;
+#CLAUDE+ 0.25.2: mode "head", a pilot's head: the camera takes CAMERA_HEAD_GAIN of the model's pitch and roll, smoothed over CAMERA_HEAD_TAU_S, so a
+#CLAUDE+ hard bank tilts the view part of the way and the horizon stays in sight. fSim.camera_track("head") or camera_track("head", 0.5, 0.4).
+var CAMERA_HEAD_GAIN  = 0.6;    #     the part of the pitch and roll the camera takes in mode "head"
+var CAMERA_HEAD_TAU_S = 0.3;    # s   and how slowly it follows
+var camera_head = { gain: CAMERA_HEAD_GAIN, tau: CAMERA_HEAD_TAU_S, pitch: 0.0, roll: 0.0 };
+#CLAUDE+ 0.25.2: the camera's pitch and roll for the model's, by mode
+var camera_att = func(pitch, roll) {
+    if (camera_mode == "full") return [pitch, roll];
+    if (camera_mode != "head") return [0.0, 0.0];
+    var dt = getprop("/sim/time/delta-sec") or 0.02;
+    var k = math.clamp(dt / math.max(camera_head.tau, 0.01), 0.0, 1.0);
+    camera_head.pitch += k * (camera_head.gain * pitch - camera_head.pitch);
+    camera_head.roll = wrap180(camera_head.roll + k * wrap180(camera_head.gain * wrap180(roll) - camera_head.roll));
+    return [camera_head.pitch, camera_head.roll];
+};
 var camera_nodes = nil;                                # proxy output nodes, created on the first call
 var camera_copy = func {
     if (camera_nodes == nil) {
@@ -7613,8 +8702,11 @@ var camera_copy = func {
     c.alt.setDoubleValue(altNode.getValue() or 0.0);
     c.hdg.setDoubleValue(h);
     c.thdg.setDoubleValue(h);
-    c.pitch.setDoubleValue((camera_mode == "full") ? (pitchNode.getValue() or 0.0) : 0.0);
-    c.roll.setDoubleValue((camera_mode == "full") ? (rollNode.getValue() or 0.0) : 0.0);
+#CLAUDE-    c.pitch.setDoubleValue((camera_mode == "full") ? (pitchNode.getValue() or 0.0) : 0.0);
+#CLAUDE-    c.roll.setDoubleValue((camera_mode == "full") ? (rollNode.getValue() or 0.0) : 0.0);
+    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0);   #CLAUDE~ 0.25.2: by mode, "head" included
+    c.pitch.setDoubleValue(ca[0]);
+    c.roll.setDoubleValue(ca[1]);
 };
 #CLAUDE- var camera_timer = maketimer(0, camera_copy);          # every frame
 #CLAUDE+ 0.8.2.4: the per-frame update, called by the animation manager's on_frame hook with the values it has just written to the model
@@ -7623,8 +8715,11 @@ var camera_frame = func(lat, lon, alt, hdg, pitch, roll) {
     var c = camera_nodes;
     c.lat.setDoubleValue(lat);  c.lon.setDoubleValue(lon);  c.alt.setDoubleValue(alt);
     c.hdg.setDoubleValue(hdg);  c.thdg.setDoubleValue(hdg);
-    c.pitch.setDoubleValue((camera_mode == "full") ? pitch : 0.0);
-    c.roll.setDoubleValue((camera_mode == "full") ? roll : 0.0);
+#CLAUDE-    c.pitch.setDoubleValue((camera_mode == "full") ? pitch : 0.0);
+#CLAUDE-    c.roll.setDoubleValue((camera_mode == "full") ? roll : 0.0);
+    var ca = camera_att(pitch, roll);   #CLAUDE~ 0.25.2: by mode, "head" included
+    c.pitch.setDoubleValue(ca[0]);
+    c.roll.setDoubleValue(ca[1]);
 };
 
 #CLAUDE+ 0.8.2.4: FlightGear re-initialises a view each time it is selected, and the root it then finds is not the proxy: after cycling to the tower
@@ -7653,9 +8748,15 @@ var camera_set_root = func(slot_idx, frame = 0) {
     settimer(func { camera_set_root(slot_idx, frame + 1); }, 0);
 };
 var camera_listener = nil;
-var camera_track = func(mode = "heading") {
-    camera_mode = (mode == "full") ? "full" : "heading";
-    print("fSim: chase camera tracks " ~ ((camera_mode == "full") ? "heading, pitch and roll" : "heading only"));
+#CLAUDE~ 0.25.2: mode "head" added, with its gain and time constant
+var camera_track = func(mode = "heading", gain = nil, tau_s = nil) {
+#CLAUDE-    camera_mode = (mode == "full") ? "full" : "heading";
+#CLAUDE-    print("fSim: chase camera tracks " ~ ((camera_mode == "full") ? "heading, pitch and roll" : "heading only"));
+    camera_mode = (mode == "full" or mode == "head") ? mode : "heading";
+    if (gain != nil) camera_head.gain = math.clamp(gain, 0.0, 1.0);
+    if (tau_s != nil) camera_head.tau = math.max(tau_s, 0.0);
+    print("fSim: chase camera tracks " ~ ((camera_mode == "full") ? "heading, pitch and roll" : ((camera_mode == "head")
+          ? sprintf("heading, and %.0f%% of pitch and roll smoothed over %.2f s, as a pilot's head", 100.0 * camera_head.gain, camera_head.tau) : "heading only")));
     return camera_mode;
 };
 
@@ -7740,6 +8841,15 @@ foreach (var path; paths) {
               }, 0, 0);
           })(name);
       }
+      #CLAUDE+ 0.22.3: an abort switch beside the manoeuvre switches: setting controls/manoeuvres/abort calls abort_manoeuvre()
+      var anode = props.globals.getNode(mName ~ "/controls/manoeuvres/abort", 1);
+      anode.setBoolValue(0);
+      fsim_listen(anode, func(n) {
+          if (n.getBoolValue()) {
+              abort_manoeuvre();
+              n.setBoolValue(0);
+          }
+      }, 0, 0);
   };
 
 ########################## dispatcher ###########################
@@ -7758,7 +8868,7 @@ var abort_manoeuvre = func {
     if (m == nil) { print("abort: no manoeuvre is running");  return 0; }
     print("abort: " ~ m.name ~ (m["phase"] != nil ? " in phase " ~ m.phase : ""));
     if (m["abort"] != nil) { m.abort(self, m);  return 1; }
-    self.wind_att = nil;  self.wa_mu = nil;  self.aerobatic = 0;
+    self.wind_att = nil;  self.wa_mu = nil;  self.wa_l = nil;  self.aerobatic = 0;   #CLAUDE~ 0.26.0: wa_l cleared too
     normalise_attitude(self);
     self.manoeuvre = nil;
     if (self["on_ground"]) { self.throttle = 0.0;  self.auto_throttle = 0;  self.wheel_brake = 1.0;  return 1; }
@@ -7798,6 +8908,7 @@ var start_manoeuvre = func(mname, self, name, opts = nil) {
     else if (name == "chandelle")    ret = start_chandelle(self, opts);   #CLAUDE+ 0.19.0
     else if (name == "barrel_roll")  ret = start_barrel_roll(self, opts);   #CLAUDE+ 0.20.0
     else if (name == "course")       ret = start_course(self, opts);   #CLAUDE+ 0.22.0
+    else if (name == "race")         ret = start_race(self, opts);     #CLAUDE+ 0.25.1
     else {
         print("Unknown manoeuvre: " ~ name);
         return nil;
@@ -7855,7 +8966,7 @@ var series_reset_state = func(base, start) {
         st[k] = fresh[k];
     }
     st.auto_throttle = base.auto_throttle;
-    st.wind_att = nil;  st.wa_mu = nil;   #CLAUDE+ 0.20.0: out of wind-axes mode
+    st.wind_att = nil;  st.wa_mu = nil;  st.wa_l = nil;   #CLAUDE+ 0.20.0: out of wind-axes mode; 0.26.0: wa_l too
     st.hold_f = nil;  st.gamma_gust_f = nil;  st.gamma_ctl_deg = nil;   #CLAUDE+ 0.18.1: the speed hold's and the path angle's filters start again from the new state
     turb_reset();   #CLAUDE+ 0.13.0: the same gusts each run from a manoeuvre start
     #CLAUDE+ 0.12.0: start.speed_kt is the airspeed; the velocity over the earth adds the wind at the start point
@@ -8638,6 +9749,7 @@ var fSim_shutdown = func {
     foreach (var t; FSIM_TIMERS) t.stop();
     foreach (var id; FSIM_LISTENERS) removelistener(id);
     FSIM_TIMERS = [];  FSIM_LISTENERS = [];
+    call(func { race_clear(); }, [], nil, nil, var rerr = []);   #CLAUDE+ 0.25.0: the race pylons go with fSim
     var mn = fsim_model_node or fsim_find_model_node();
     if (mn != nil) mn.remove();
     var tree = props.globals.getNode(modelName);
