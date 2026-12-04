@@ -1942,4 +1942,10 @@ fSim.fly_course("Rognac");
 # looped courses: 
 
 fSim.course_load("Courses/TourDelEtangDeBerre.gpx", { loop: 1, speed_kt: 285 });
-fSim.fly_course("TourDelEtangDeBerre", { laps: 3 })
+fSim.fly_course("TourDelEtangDeBerre", { laps: 3 });
+fSim.course_load("Courses/square_loop.gpx", { alt_ft: 1500, speed_kt: 200, loop: 1, name: "square" });
+fSim.fly_course("square", { laps: 3 });
+
+fSim.course_load("Courses/square_loop.gpx", { alt_ft: 1300, points: { 3: { alt_ft: 2500, alt_ref: "agl" } } });
+fSim.course_load("Courses/square_loop.gpx", { alt_ft: 1300, points: { 3: { alt_ft: 1500, alt_ref: "agl" }, 1: { alt_ft: 1000, alt_ref: "agl" } } });
+fSim.fly_course("Square loop", { laps: 1 });

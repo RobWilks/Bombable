@@ -28,6 +28,11 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.22.2 abort_manoeuvre() and course_abort(); course comments: heights and speeds as lists, most specific first, name tags, the
+#CLAUDE+          course's name, loading again; the return speed now below opts.legs and spd=
+#CLAUDE+   0.22.1 courses: heights above sea level or above the ground (alt_ref, asl=, agl=); a leg between points set above ground follows the
+#CLAUDE+          ground profile from the file; the log gives each course point as it is passed, with the next leg and the distance to the end of
+#CLAUDE+          the lap, and each lap time
 #CLAUDE+   0.22.0 flying a course: fly_course(name, opts), L1 guidance along the legs with fly-by corners, heights and speeds per leg, laps,
 #CLAUDE+          in wind-axes mode; results in last_course
 #CLAUDE+   0.21.1 courses: problems as errors that stop the load, quietly, and warnings kept with the course: no_file, unreadable, too_few_points;
@@ -314,7 +319,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.22.0";   #CLAUDE~ 0.22.0
+var FSIM_VERSION = "0.22.2";   #CLAUDE~ 0.22.2
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -3232,14 +3237,37 @@ var update_barrel_roll = func(self, dt) {
 #CLAUDE+   simplify  a track is simplified, Douglas-Peucker in local metres to COURSE_SIMPLIFY_M: gpx.studio's track of the Sognefjord has a point
 #CLAUDE+             every 50 m, 1289 points, on straight lines between the 4 that were clicked, and the 4 come back. Route points are the points
 #CLAUDE+             clicked and are kept; opts.simplify_m sets the tolerance for either, 0 for none. Points with tags are always kept;
-#CLAUDE+   heights   the height over each point, ft above sea level: opts.alt_ft, then opts.points[n].alt_ft, then alt= in the point's name;
-#CLAUDE+   speeds    the speed on each leg, kt: opts.speed_kt, then opts.legs[n].speed_kt, then spd= in the name of the point the leg starts from;
-#CLAUDE+   loop      opts.loop adds a leg from the last point back to the first, at opts.return_speed_kt or that point's speed;
+#CLAUDE~ 0.22.2: heights and speeds rewritten as lists, most specific first
+#CLAUDE+   heights   the height wanted over each point, ft. Each point takes the first of these that is given, the most specific first:
+#CLAUDE+               1. a tag in the text of the point's <name>: asl=1500 or agl=500, or alt=1200 measured as opts.alt_ref says (see name tags);
+#CLAUDE+               2. opts.points[n], n the point's number, in the opts of the course_load call: { alt_ft: 1500, alt_ref: "agl" }, either key alone;
+#CLAUDE+               3. opts.alt_ft, the default for every point, measured as opts.alt_ref says, "asl" above sea level (the default) or "agl" above
+#CLAUDE+                  the ground;
+#CLAUDE+               4. COURSE_ALT_FT, 1500 ft above sea level.
+#CLAUDE+             So heights may be given for some points only, and the rest take the default. The GPX file gives only the ground, <ele>; the
+#CLAUDE+             height wanted is never read from it except as a name tag. Above ground needs the ground at the point: the file's <ele>, else
+#CLAUDE+             FlightGear's terrain if loaded there, else the error agl_no_ground. A leg between two points set above ground, with a ground
+#CLAUDE+             profile from the file, follows the ground (course_leg_h);
+#CLAUDE+   speeds    the speed on each leg, kt, the first of these that is given:
+#CLAUDE+               1. spd= in the <name> of the point the leg starts from;
+#CLAUDE+               2. opts.legs[n].speed_kt, n the leg's number;
+#CLAUDE+               3. for the leg back to point 1 of a looped course, opts.return_speed_kt;
+#CLAUDE+               4. opts.speed_kt, the default for every leg;
+#CLAUDE+               5. the aircraft's speed when the course is loaded;
+#CLAUDE+   loop      opts.loop adds a leg from the last point back to the first;
 #CLAUDE+   ground    the highest <ele> of the file's points along each leg, before simplifying, so a dense track with elevation gives the terrain
 #CLAUDE+             profile and the flight needs no geo.elev for it. nil when the file has no <ele>.
-#CLAUDE+ Points and legs are numbered from 1, as the map tools name them; leg n runs from point n to point n + 1.
-#CLAUDE+ A name tag is key=value among the words of a point's <name>: alt (ft), spd (kt). "P4 alt=1200 spd=220" is point P4, 1200 ft, 220 kt on
-#CLAUDE+ the leg from it. Other key=value words are kept in the point's tags.
+#CLAUDE+ Points and legs are numbered from 1, in the order of the file; leg n runs from point n to point n + 1.
+#CLAUDE~ 0.22.2: name tags explained
+#CLAUDE+ Point names and name tags: <name> is optional for each point in GPX; a point without one is called by its number. The text of <name> is
+#CLAUDE+ split into words: a word with = in it is a tag, the other words are the point's name. <rtept ...><name>P4 alt=1200 spd=220</name></rtept>
+#CLAUDE+ is the point "P4", 1200 ft, 220 kt on the leg from it; MapKmlTools' "Point 4" is the point "Point 4" with no tags. Tags: alt, asl, agl (ft),
+#CLAUDE+ spd (kt); other key=value words are kept in the point's tags. They are typed into the point's name in the map tool, if it lets you edit
+#CLAUDE+ the name, or into the file with a text editor.
+#CLAUDE+ The course's name, the key in COURSES: opts.name if given, else the <name> of the GPX route or track, else the file's <metadata><name>,
+#CLAUDE+ else the file name.
+#CLAUDE+ Loading again: course_load may be called at any time, e.g. after editing the file. A course loaded under a name already in COURSES replaces
+#CLAUDE+ it. A course being flown keeps the course it started with; the next fly_course takes the new one.
 #CLAUDE+ 0.21.1: problems are collected in course_problems as { level, code, text, leg }, printed one line each, and kept in the course as
 #CLAUDE+ c.problems. Errors stop the load and course_load returns nil, quietly:
 #CLAUDE+   no_file        the file is not there, or FlightGear will not let Nasal read it; io.stat is asked first, so parsexml is not called on a
@@ -3376,6 +3404,31 @@ var course_simplify = func(xy, tol, keep) {
     return out;
 };
 
+#CLAUDE+ 0.22.1: the ground under leg l at s m along it, ft, from its profile; nil without one.
+var course_ground = func(l, s) {
+    var pr = l.profile;
+    var n = size(pr);
+    if (n < 2) return nil;
+    if (s <= pr[0][0]) return pr[0][1];
+    if (s >= pr[n - 1][0]) return pr[n - 1][1];
+    var lo = 0;  var hi = n - 1;
+    while (hi - lo > 1) { var mid = int((lo + hi) / 2);  if (pr[mid][0] <= s) lo = mid; else hi = mid; }
+    var ds = pr[hi][0] - pr[lo][0];
+    return (ds > 0.01) ? pr[lo][1] + (pr[hi][1] - pr[lo][1]) * (s - pr[lo][0]) / ds : pr[lo][1];
+};
+
+#CLAUDE+ 0.22.1: the height wanted over leg l at s m along it, ft above sea level. Between two points set above ground, with a ground profile from
+#CLAUDE+ the file, it follows the ground: the ground there plus the height above ground, run straight from one point's to the next. Otherwise
+#CLAUDE+ it runs straight from one point's height above sea level to the next, a point set above ground taken at its own ground. Never below
+#CLAUDE+ the ground there plus COURSE_MIN_AGL_FT, with a profile, or the leg's highest ground plus that, without one.
+var course_leg_h = func(l, s) {
+    var f = math.clamp(s / math.max(l.length_m, 0.1), 0.0, 1.0);
+    var gr = course_ground(l, s);
+    var h = (l["agl"] and gr != nil) ? gr + l.agl_a + (l.agl_b - l.agl_a) * f : l.alt_a + (l.alt_b - l.alt_a) * f;
+    var fl = (gr != nil) ? gr + COURSE_MIN_AGL_FT : ((l["ground_max_m"] != nil) ? l.ground_max_m / 0.3048 + COURSE_MIN_AGL_FT : -1e9);
+    return math.max(h, fl);
+};
+
 var course_load = func(path, opts = nil) {
     opts = opts or {};
     course_problems = [];
@@ -3414,10 +3467,29 @@ var course_load = func(path, opts = nil) {
     forindex (var k; idx) {
         var p = pts[idx[k]];
         var n = k + 1;
+        #CLAUDE+ 0.22.1: the height wanted and what it is measured from, "asl" or "agl". Each step overrides the one before, so the most specific
+        #CLAUDE+ given wins: the default opts.alt_ft and opts.alt_ref, then opts.points[n], then the name tags alt= (in alt_ref), asl= or agl=
+        var ref = opts["alt_ref"] or "asl";
         var alt = opts["alt_ft"] or COURSE_ALT_FT;
-        if (opts["points"] != nil and opts.points[n] != nil and opts.points[n]["alt_ft"] != nil) alt = opts.points[n].alt_ft;
+        var po = (opts["points"] != nil) ? opts.points[n] : nil;
+        if (po != nil and po["alt_ft"] != nil) alt = po.alt_ft;
+        if (po != nil and po["alt_ref"] != nil) ref = po.alt_ref;
         if (p.tags["alt"] != nil and num(p.tags.alt) != nil) alt = num(p.tags.alt);
-        append(cp, { n: n, lat: p.lat, lon: p.lon, alt_ft: alt, name: (p.name != "") ? p.name : sprintf("%d", n), ele_m: p.ele, tags: p.tags, raw: idx[k] });
+        if (p.tags["asl"] != nil and num(p.tags.asl) != nil) { alt = num(p.tags.asl);  ref = "asl"; }
+        if (p.tags["agl"] != nil and num(p.tags.agl) != nil) { alt = num(p.tags.agl);  ref = "agl"; }
+        #CLAUDE+ the ground at the point: the file's <ele>, else FlightGear's terrain if it is loaded there, else unknown
+        var gnd = (p.ele != nil and !all_zero) ? p.ele / 0.3048 : nil;
+        if (gnd == nil and ref == "agl") {
+            var gi = call(func { return geodinfo(p.lat, p.lon); }, [], nil, nil, var gerr = []);
+            if (!size(gerr) and gi != nil and gi[0] != nil) gnd = gi[0] / 0.3048;
+        }
+        append(cp, { n: n, lat: p.lat, lon: p.lon, alt_set: alt, alt_ref: ref, ground_ft: gnd,
+                     alt_ft: (ref == "agl") ? ((gnd != nil) ? gnd + alt : nil) : alt,
+                     name: (p.name != "") ? p.name : sprintf("%d", n), ele_m: p.ele, tags: p.tags, raw: idx[k] });
+    }
+    foreach (var q; cp) if (q.alt_ft == nil) {
+        course_problem("error", "agl_no_ground", sprintf("point %d %s: %.0f ft above ground was asked for, but the ground there is not known: the file has no elevation and FlightGear has no terrain loaded there", q.n, q.name, q.alt_set));
+        return nil;
     }
     var loop = opts["loop"] ? 1 : 0;
     var legs = [];  var total = 0.0;
@@ -3426,9 +3498,9 @@ var course_load = func(path, opts = nil) {
         var a = cp[i];  var b = cp[math.mod(i + 1, size(cp))];
         var n = i + 1;
         var spd = opts["speed_kt"] or (fS.state.speed or 200.0);
+        if (loop and i == nlegs - 1 and opts["return_speed_kt"] != nil) spd = opts.return_speed_kt;   #CLAUDE~ 0.22.2: below opts.legs and spd=, was above them
         if (opts["legs"] != nil and opts.legs[n] != nil and opts.legs[n]["speed_kt"] != nil) spd = opts.legs[n].speed_kt;
         if (a.tags["spd"] != nil and num(a.tags.spd) != nil) spd = num(a.tags.spd);
-        if (loop and i == nlegs - 1 and opts["return_speed_kt"] != nil) spd = opts.return_speed_kt;
         var e = course_en(a.lat, a.lon, b.lat, b.lon);
         var len = math.sqrt(e[0] * e[0] + e[1] * e[1]);
         var gmax = nil;
@@ -3437,8 +3509,26 @@ var course_load = func(path, opts = nil) {
             for (var r = r0; r <= r1; r += 1) if (pts[r].ele != nil and (gmax == nil or pts[r].ele > gmax)) gmax = pts[r].ele;
             if (i + 1 >= size(cp) and pts[0].ele != nil and (gmax == nil or pts[0].ele > gmax)) gmax = pts[0].ele;
         }
-        append(legs, { n: n, from: a.n, to: b.n, length_m: len, course_deg: wrap360(math.atan2(e[0], e[1]) * R2D), speed_kt: spd,
-                       ground_max_m: gmax, path_deg: math.atan2((b.alt_ft - a.alt_ft) * 0.3048, math.max(len, 1.0)) * R2D, turn_deg: 0.0, lead_m: 0.0 });
+        #CLAUDE+ 0.22.1: the ground profile along the leg, [s m, ground ft] from the file's points before simplifying, in order along the leg
+        var prof = [];
+        if (has_ele and !all_zero) {
+            var ua = xy[a.raw];  var ub = (i + 1 < size(cp)) ? xy[b.raw] : xy[0];
+            var dx = ub[0] - ua[0];  var dy = ub[1] - ua[1];  var dl = math.max(math.sqrt(dx * dx + dy * dy), 0.1);
+            var rr = [];
+            var r1 = (i + 1 < size(cp)) ? b.raw : size(pts) - 1;
+            for (var r = a.raw; r <= r1; r += 1) append(rr, r);
+            if (i + 1 >= size(cp)) append(rr, 0);
+            foreach (var r; rr) if (pts[r].ele != nil) {
+                var sr = ((xy[r][0] - ua[0]) * dx + (xy[r][1] - ua[1]) * dy) / dl * len / dl;
+                append(prof, [math.clamp(sr, 0.0, len), pts[r].ele / 0.3048]);
+            }
+            if (size(prof) < 2) prof = [];
+        }
+        var lg = { n: n, from: a.n, to: b.n, length_m: len, course_deg: wrap360(math.atan2(e[0], e[1]) * R2D), speed_kt: spd,
+                   ground_max_m: gmax, turn_deg: 0.0, lead_m: 0.0, alt_a: a.alt_ft, alt_b: b.alt_ft, profile: prof,
+                   agl: (a.alt_ref == "agl" and b.alt_ref == "agl" and size(prof) >= 2), agl_a: a.alt_set, agl_b: b.alt_set };
+        lg.path_deg = math.atan2((b.alt_ft - a.alt_ft) * 0.3048, math.max(len, 1.0)) * R2D;
+        append(legs, lg);
         total += len;
     }
 
@@ -3472,6 +3562,21 @@ var course_load = func(path, opts = nil) {
         var vs = v_stall_1g({ alt_ft: h_ft, perf: fS.state.perf, flaps: 0.0 });
         var rate_av = excess * v / weight_N;                                   # m/s
         var rate_need = (b.alt_ft - a.alt_ft) * 0.3048 * v / math.max(l.length_m, 1.0);
+        #CLAUDE+ 0.22.1: following the ground, the steepest climb along the profile, over 200 m or more, and the least height over it
+        var clear_min = nil;
+        if (size(l.profile) >= 2) {
+            var pr = l.profile;  var j0 = 0;
+            for (var j = 0; j < size(pr); j += 1) {
+                var hj = course_leg_h(l, pr[j][0]);
+                var cj = hj - pr[j][1];
+                if (clear_min == nil or cj < clear_min) clear_min = cj;
+                while (j0 < j and pr[j][0] - pr[j0][0] > 200.0) {
+                    var r = (hj - course_leg_h(l, pr[j0][0])) * 0.3048 * v / (pr[j][0] - pr[j0][0]);
+                    if (r > rate_need) rate_need = r;
+                    j0 += 1;
+                }
+            }
+        }
         if (v < COURSE_SLOW_VS * vs)
             course_problem("warning", "slow", sprintf("leg %d at %.0f kt is below %.1f x the %.0f kt stall speed at %.0f ft", l.n, l.speed_kt, COURSE_SLOW_VS, vs / kts_to_mps, h_ft), l.n);
         elsif (excess < 0.0)
@@ -3479,7 +3584,11 @@ var course_load = func(path, opts = nil) {
         if (rate_need > 0.0 and excess >= 0.0 and rate_need > COURSE_CLIMB_FRAC * rate_av)   # not again for a leg already too fast
             course_problem("warning", "climb", sprintf("leg %d climbs at %.0f ft/min; at %.0f kt and %.0f ft the aircraft manages %.0f ft/min", l.n,
                            rate_need * 196.85, l.speed_kt, h_ft, math.max(rate_av, 0.0) * 196.85), l.n);
-        if (l.ground_max_m != nil and math.min(a.alt_ft, b.alt_ft) - l.ground_max_m / 0.3048 < COURSE_CLEAR_FT)
+        if (clear_min != nil) {
+            if (clear_min < COURSE_CLEAR_FT)
+                course_problem("warning", "ground", sprintf("leg %d comes within %.0f ft of the ground; less than %.0f ft", l.n, clear_min, COURSE_CLEAR_FT), l.n);
+        }
+        elsif (l.ground_max_m != nil and math.min(a.alt_ft, b.alt_ft) - l.ground_max_m / 0.3048 < COURSE_CLEAR_FT)
             course_problem("warning", "ground", sprintf("leg %d is %.0f ft over the highest ground along it, %.0f ft; less than %.0f ft", l.n,
                            math.min(a.alt_ft, b.alt_ft) - l.ground_max_m / 0.3048, l.ground_max_m / 0.3048, COURSE_CLEAR_FT), l.n);
     }
@@ -3510,8 +3619,9 @@ var course_info = func(c, quiet_warnings = 0) {
     for (var li = 0; li < nrows; li += 1) {
         var l = c.legs[li];
         var b = c.points[math.mod(l.to - 1, size(c.points))];
-        print(sprintf("  %3d  %-8s -> %-8s %6.2f   %5.1f      %+6.1f  %4.0f  %6.0f  %s", l.n, substr(c.points[l.from - 1].name, 0, 8), substr(b.name, 0, 8),
-                      l.length_m / 1000.0, l.course_deg, l.turn_deg, l.speed_kt, b.alt_ft,
+        print(sprintf("  %3d  %-8s -> %-8s %6.2f   %5.1f      %+6.1f  %4.0f  %6.0f%s  %s", l.n, substr(c.points[l.from - 1].name, 0, 8), substr(b.name, 0, 8),
+                      l.length_m / 1000.0, l.course_deg, l.turn_deg, l.speed_kt, b.alt_ft,   #CLAUDE+ 0.22.1: above sea level; a point set above ground at its ground
+                      (b.alt_ref == "agl") ? sprintf(" (%.0f agl%s)", b.alt_set, l.agl ? ", follows the ground" : "") : "",
                       (l.ground_max_m == nil) ? "-" : sprintf("%.0f (%.0f)", l.ground_max_m / 0.3048, l.ground_max_m)));
     }
     if (nrows < size(c.legs)) print(sprintf("  ... and %d more legs", size(c.legs) - nrows));
@@ -3534,7 +3644,8 @@ var course_info = func(c, quiet_warnings = 0) {
 #CLAUDE+ The lateral and vertical accelerations go to lift_for_accel and the wind-axes attitude (section on the barrel roll), so the bank can go
 #CLAUDE+ past the Euler mode's limit.
 #CLAUDE+ The end: a course that is not looped ends at its last point; a looped course after opts.laps laps (default 1), back at point 1. Then cruise,
-#CLAUDE+ on the last segment's course, at its height and speed.
+#CLAUDE+ on the last segment's course, at its height and speed. 0.22.2: fSim.course_abort() ends it where it is, outcome "aborted", results kept;
+#CLAUDE+ cruise then holds the heading and height it has, at the leg's speed.
 #CLAUDE+ Phase 0 refuses on the ground, for a course not loaded, or for a course that has errors; it prints the course's warnings and how far it is
 #CLAUDE+ to point 1.
 #CLAUDE+ opts: course (name or hash), laps (default 1), force
@@ -3604,6 +3715,9 @@ var course_path = func(c, p0, laps, wind_mps) {
         if (ld > ld_max) { ld = ld_max;  R = ld / math.tan(0.5 * math.abs(th)); }
         lead[i] = ld;  rad[i] = R;
     }
+    #CLAUDE+ 0.22.1: the leg each segment flies, for the height wanted; the join is a leg of its own, number 0, straight to point 1's height
+    var join = { n: 0, length_m: sl[0], alt_a: p0.alt_ft, alt_b: c.points[0].alt_ft, profile: [], agl: 0, ground_max_m: nil };
+    var segleg = func(i) { return (vleg[i + 1] != nil) ? vleg[i + 1] : join; };
     #CLAUDE+ the elements: for each segment, its line between the leads, then the arc at its end vertex
     var path = [];
     for (var i = 0; i + 1 < nv; i += 1) {
@@ -3614,7 +3728,7 @@ var course_path = func(c, p0, laps, wind_mps) {
         if (t1 > t0 + 0.1)
             append(path, { kind: "line", ax: vx[i][0] + u[0] * t0, ay: vx[i][1] + u[1] * t0, ux: u[0], uy: u[1], len: t1 - t0,
                            leg: leg_n, lap: vlap[i + 1], to: vto[i + 1], speed_mps: sp(i + 1), alt_a: alt_at(t0), alt_b: alt_at(t1), floor_ft: fl(i + 1),
-                           pt: vx[i + 1] });
+                           pt: vx[i + 1], lg: segleg(i), s0: t0 });
         var k = i + 1;
         if (k + 1 < nv and lead[k] > 0.0) {
             var dir = (turn[k] > 0.0) ? 1.0 : -1.0;
@@ -3624,7 +3738,7 @@ var course_path = func(c, p0, laps, wind_mps) {
             var alt_b = valt[k] + (valt[k + 1] - valt[k]) * math.clamp(lead[k] / sl[k], 0.0, 1.0);
             append(path, { kind: "arc", cx: cx, cy: cy, R: R, a0: math.atan2(sy - cy, sx - cx), dir: dir, len: R * math.abs(turn[k]),
                            leg: leg_n, lap: vlap[k], to: vto[k], speed_mps: sp(k + 1), alt_a: alt_at(t1), alt_b: alt_b,
-                           floor_ft: math.max(fl(k), fl(k + 1)), pt: vx[k] });
+                           floor_ft: math.max(fl(k), fl(k + 1)), pt: vx[k], lg_in: segleg(i), sin0: sl[i] - lead[k], lg_out: segleg(k), lead: lead[k] });
         }
     }
     return path;
@@ -3677,7 +3791,8 @@ var start_course = func(self, opts = nil) {
     var m = {
         name: "course", phase: "fly", t: 0.0, c: c, path: path, k: 0, laps: laps,
         lap_t0: nil, lap_times: [], stats: [], st: nil, gate: nil, gate_s: nil,
-        bank_max: 0.0, n_max: 0.0, update: update_course
+        bank_max: 0.0, n_max: 0.0, update: update_course,
+        abort: func(self, m) { course_finish(self, m, "aborted"); }   #CLAUDE+ 0.22.2
     };
     if (c.loop) {
         var l1 = c.legs[0];  var ln = c.legs[size(c.legs) - 1];
@@ -3690,9 +3805,9 @@ var start_course = func(self, opts = nil) {
     foreach (var e; path) { if (e.lap > 0) break;  d1 += e.len; }
     var rmin = 1e9;
     foreach (var e; path) if (e.kind == "arc" and e.R < rmin) rmin = e.R;
-    print(sprintf("course phase 0: \"%s\", %d legs%s, %.1f km to point 1, then %.1f km; tightest corner %.0f m radius; %d warnings%s",
+    print(sprintf("course phase 0: \"%s\", %d legs%s, %.1f km to point 1, then %.1f km; %s; %d warnings%s",
                   c.name, size(c.legs), c.loop ? sprintf(", %d laps", laps) : "", d1 / 1000.0, c.length_m * (c.loop ? laps : 1) / 1000.0,
-                  (rmin < 1e9) ? rmin : 0.0, size(c.warnings), size(c.warnings) ? ": " ~ c.warnings[0] ~ (size(c.warnings) > 1 ? " ..." : "") : ""));
+                  (rmin < 1e9) ? sprintf("tightest corner %.0f m radius", rmin) : "no corners", size(c.warnings), size(c.warnings) ? ": " ~ c.warnings[0] ~ (size(c.warnings) > 1 ? " ..." : "") : ""));
     m.st = course_stats_new(path[0]);
     self.last_course = nil;
     self.aerobatic = 1;
@@ -3704,10 +3819,13 @@ var start_course = func(self, opts = nil) {
 #CLAUDE+ Statistics per leg: started on the leg's line, closed when the next leg's line starts. On the join, leg 0.
 var course_stats_new = func(e) { return { leg: e.leg, lap: e.lap, to: e.to, pt: e.pt, t0: nil, t: 0.0, xte_max: 0.0, xte_sq: 0.0, n: 0, h_err_max: 0.0, d_point: 1e9 }; };
 
-#CLAUDE+ The height wanted on element e at distance t along it, ft.
-var course_h = func(e, t) {
-    var f = math.clamp(t / e.len, 0.0, 1.0);
-    return math.max(e.alt_a + (e.alt_b - e.alt_a) * f, e.floor_ft);
+#CLAUDE+ The height wanted on element e at distance t along it, ft above sea level. 0.22.1: from the legs, course_leg_h, so a leg set above ground
+#CLAUDE+ follows the ground; the first half of an arc is on the leg coming in, the second half on the leg going out.
+var course_elem_h = func(e, t) {
+    if (e.kind == "line") return course_leg_h(e.lg, e.s0 + t);
+    var half = 0.5 * e.len;
+    if (t < half) return course_leg_h(e.lg_in, e.sin0 + e.lead * t / half);
+    return course_leg_h(e.lg_out, e.lead * (t - half) / half);
 };
 
 var update_course = func(self, dt) {
@@ -3727,7 +3845,10 @@ var update_course = func(self, dt) {
         var gs = p[0] * m.gate[0] + p[1] * m.gate[1];
         var gd = math.abs(p[0] * m.gate[1] - p[1] * m.gate[0]);
         if (m.gate_s != nil and m.gate_s < 0.0 and gs >= 0.0 and gd < 3000.0) {
-            if (m.lap_t0 != nil) append(m.lap_times, m.t - m.lap_t0);
+            if (m.lap_t0 != nil) {
+                append(m.lap_times, m.t - m.lap_t0);
+                print(sprintf("course: lap %d of %d in %.1f s", size(m.lap_times), m.laps, m.t - m.lap_t0));   #CLAUDE+ 0.22.1
+            }
             m.lap_t0 = m.t;
         }
         m.gate_s = gs;
@@ -3741,9 +3862,11 @@ var update_course = func(self, dt) {
         e = path[m.k];
         w = course_elem_where(e, p);
         if (e.kind == "line" and (e.leg != m.st.leg or e.lap != m.st.lap)) {
+            var old = m.st;
             course_seg_close(self, m);
             m.st = course_stats_new(e);
             m.st.t0 = m.t;
+            course_point_log(m, old, w.t);
         }
     }
     if (m.k == last and w.t >= e.len) { course_finish(self, m, "completed");  return; }
@@ -3768,7 +3891,7 @@ var update_course = func(self, dt) {
     var left = [-vg[1] / vgl, vg[0] / vgl, 0.0];
 
     #CLAUDE+ height: the path angle that reaches the height wanted at the reference point
-    var h_ref = course_h(ej, tr);
+    var h_ref = course_elem_h(ej, tr);
     var gam_cmd = math.clamp(math.atan2((h_ref - self.alt_ft) * 0.3048, dl), -COURSE_MAX_GAMMA_DEG * D2R, COURSE_MAX_GAMMA_DEG * D2R);
     var gam = (self.gamma_deg or 0.0) * D2R;
     var gl = COURSE_GAMMA_G * g;
@@ -3790,7 +3913,7 @@ var update_course = func(self, dt) {
     var st = m.st;
     st.t = m.t - st.t0;
     if (e.kind == "line" and e.leg == st.leg) {
-        var he = self.alt_ft - course_h(e, w.t);
+        var he = self.alt_ft - course_elem_h(e, w.t);
         if (math.abs(xte) > st.xte_max) st.xte_max = math.abs(xte);
         if (math.abs(he) > st.h_err_max) st.h_err_max = math.abs(he);
         st.xte_sq += xte * xte;  st.n += 1;
@@ -3802,6 +3925,26 @@ var update_course = func(self, dt) {
     if ((self.n_load or 0.0) > m.n_max) m.n_max = self.n_load;
 };
 
+#CLAUDE+ 0.22.1: one line in the log as each course point is passed, when the line of the next leg begins: the point, how close the aircraft came
+#CLAUDE+ to it in the turn, the next leg and how far it is round the path to the end of the lap, or of the course. t is the distance along the new
+#CLAUDE+ line already flown.
+var course_point_log = func(m, old, t) {
+    if (old.leg == 0 and old.to == 0) return;
+    var c = m.c;
+    var pt = c.points[math.mod(old.to - 1, size(c.points))];
+    var e = m.path[m.k];
+    var rem = e.len - t;
+    for (var j = m.k + 1; j < size(m.path); j += 1) {
+        if (c.loop and m.path[j].lap != e.lap) break;
+        rem += m.path[j].len;
+    }
+    var nl = c.legs[e.leg - 1];
+    var nb = c.points[math.mod(nl.to - 1, size(c.points))];
+    print(sprintf("course: point %d %s reached at %.0f s, %.0f m from it in the turn; next leg %d to %s, %.2f km; %.1f km to the end of %s",
+                  pt.n, pt.name, m.t, old.d_point, nl.n, nb.name, nl.length_m / 1000.0, rem / 1000.0,
+                  c.loop ? sprintf("lap %d of %d", e.lap, m.laps) : "the course"));
+};
+
 var course_seg_close = func(self, m) {
     var st = m.st;
     append(m.stats, { leg: st.leg, lap: st.lap, to: st.to, t: st.t, xte_max_m: st.xte_max, xte_rms_m: (st.n > 0) ? math.sqrt(st.xte_sq / st.n) : 0.0,
@@ -3810,6 +3953,8 @@ var course_seg_close = func(self, m) {
 
 var course_finish = func(self, m, outcome) {
     course_seg_close(self, m);
+    var pe = m.c.points[math.mod(m.st.to - 1, size(m.c.points))];
+    if (outcome == "completed") print(sprintf("course: point %d %s reached at %.0f s, %.0f m from it; end of the course", pe.n, pe.name, m.t, m.st.d_point));   #CLAUDE+ 0.22.1
     var xm = 0.0;  var hm = 0.0;
     foreach (var s; m.stats) if (s.leg > 0) { xm = math.max(xm, s.xte_max_m);  hm = math.max(hm, s.h_err_max_ft); }
     self.last_course = { outcome: outcome, course: m.c.name, laps: m.laps, t: m.t, lap_times: m.lap_times, legs: m.stats,
@@ -3822,7 +3967,8 @@ var course_finish = func(self, m, outcome) {
     self.wind_att = nil;  self.wa_mu = nil;  self.aerobatic = 0;
     normalise_attitude(self);
     self.tgt_heading = (sg.kind == "line") ? wrap360(math.atan2(sg.ux, sg.uy) * R2D) : self.hdg;
-    self.tgt_altitude_ft = course_h(sg, sg.len);
+    self.tgt_altitude_ft = course_elem_h(sg, sg.len);
+    if (outcome == "aborted") { self.tgt_heading = self.hdg;  self.tgt_altitude_ft = self.alt_ft; }   #CLAUDE+ 0.22.2: hold where it is
     self.tgt_speed = sg.speed_mps / kts_to_mps;  self.auto_throttle = 1;
     self.manoeuvre = nil;
 };
@@ -7601,6 +7747,33 @@ foreach (var path; paths) {
 # Returns the manoeuvre hash, or nil if it was refused or one is already running.
 
 var GROUND_MANOEUVRES = { takeoff: 1 };   #CLAUDE+ 0.8.0: manoeuvres that may start on the ground
+#CLAUDE+ 0.22.2: stops the running manoeuvre, from the console: fSim.abort_manoeuvre(), or fSim.course_abort() for a course. A manoeuvre with an
+#CLAUDE+ abort function in its hash ends itself, as a course does with course_finish(..., "aborted"): its results are recorded and it hands over
+#CLAUDE+ to cruise. Any other is ended here: out of wind-axes mode, the attitude normalised, and cruise told to hold the heading, height and
+#CLAUDE+ speed it has now, on auto throttle; on the ground the throttle is closed and the wheel brakes put on. Setting fS.state.manoeuvre to nil
+#CLAUDE+ by hand leaves wind-axes mode on and cruise flying its old targets.
+var abort_manoeuvre = func {
+    var self = fS.state;
+    var m = self.manoeuvre;
+    if (m == nil) { print("abort: no manoeuvre is running");  return 0; }
+    print("abort: " ~ m.name ~ (m["phase"] != nil ? " in phase " ~ m.phase : ""));
+    if (m["abort"] != nil) { m.abort(self, m);  return 1; }
+    self.wind_att = nil;  self.wa_mu = nil;  self.aerobatic = 0;
+    normalise_attitude(self);
+    self.manoeuvre = nil;
+    if (self["on_ground"]) { self.throttle = 0.0;  self.auto_throttle = 0;  self.wheel_brake = 1.0;  return 1; }
+    self.tgt_heading = self.hdg;
+    self.tgt_altitude_ft = self.alt_ft;
+    self.tgt_speed = self.speed;  self.auto_throttle = 1;
+    return 1;
+};
+
+var course_abort = func {
+    var m = fS.state.manoeuvre;
+    if (m == nil or m.name != "course") { print("course_abort: no course is being flown");  return 0; }
+    return abort_manoeuvre();
+};
+
 var start_manoeuvre = func(mname, self, name, opts = nil) {
     if (self.manoeuvre != nil) {
         print("Manoeuvre " ~ self.manoeuvre.name ~ " is already running");
