@@ -1,0 +1,1069 @@
+<?xml version="1.0"?>
+<!-- de Havilland Mosquito by Detlef Faber -->
+<PropertyList>
+  
+  <path>mosquitofb6.ac</path>
+
+  <!-- <nasal>
+    <load><![CDATA[
+      var update = aircraft.overlay_update.new();
+      update.add("Aircraft/MosquitoFB6/Models/AI-Liveries", "sim/model/livery/file");
+
+      var self = cmdarg();
+      var refl_c = self.getNode("sim/model/livery/refl_correction", 1);
+      refl_c.setValue(-0.8);
+      var amb_c = self.getNode("sim/model/livery/amb_correction", 1);
+      amb_c.setValue(0.2);
+
+      # Link the generic multiplayer protocol properties to the remote aircraft's
+      # properties for animations.
+      self.getNode ("controls/doors/door/position-norm", 1).
+        alias(self.getNode ("sim/multiplay/generic/float[0]"));
+      self.getNode ("controls/armament/bombbaydoor/position-norm", 1).
+        alias(self.getNode ("sim/multiplay/generic/float[1]"));
+      self.getNode ("sim/armament/tankL/type", 1).
+        alias(self.getNode ("sim/multiplay/generic/int[0]"));
+      self.getNode ("sim/armament/tankR/type", 1).
+        alias(self.getNode ("sim/multiplay/generic/int[1]"));
+      self.getNode ("sim/armament/bombL/type", 1).
+        alias(self.getNode ("sim/multiplay/generic/int[2]"));
+      self.getNode ("sim/armament/bombR/type", 1).
+        alias(self.getNode ("sim/multiplay/generic/int[3]"));
+      self.getNode ("sim/armament/bombB1/type", 1).
+        alias(self.getNode ("sim/multiplay/generic/int[4]"));
+      self.getNode ("sim/armament/gun[0]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[0]"));
+      self.getNode ("sim/armament/gun[1]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[1]"));
+      self.getNode ("sim/armament/gun[2]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[2]"));
+      self.getNode ("sim/armament/gun[3]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[3]"));
+      self.getNode ("sim/armament/cannon[0]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[4]"));
+      self.getNode ("sim/armament/cannon[1]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[5]"));
+      self.getNode ("sim/armament/cannon[2]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[6]"));
+      self.getNode ("sim/armament/cannon[3]/fire", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[7]"));
+      self.getNode ("engines/engine[0]/startup-smoke", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[8]"));
+      self.getNode ("engines/engine[1]/startup-smoke", 1).
+        alias(self.getNode ("sim/multiplay/generic/bool[9]"));
+
+      io.load_nasal (getprop ("/sim/fg-aircraft") ~ "/MosquitoFB6/Nasal/bombable.nas", "mosquito_bombable");
+      mosquito_bombable.load(self);
+    ]]></load>
+    <unload><![CDATA[
+      update.stop();
+    ]]></unload>
+  </nasal> -->
+
+  <!-- <model> 
+    <path>Aircraft/MosquitoFB6/Models/stores/loads.xml</path>
+    <name>external loads</name>
+  </model> -->
+  
+
+  <effect>
+    <inherits-from>Aircraft/MosquitoFB6/Models/Effects/exterior-glass-reflection</inherits-from>
+    <object-name>canopyglass</object-name>
+    <object-name>fbcanopyglass</object-name>
+    <object-name>topdoorglass</object-name>
+  </effect>
+
+  <effect>
+    <inherits-from>Aircraft/MosquitoFB6/Models/Effects/bumpspec</inherits-from>
+    <object-name>fuselage</object-name>
+    <object-name>front-fb</object-name>
+    <object-name>wing.L</object-name>
+    <object-name>wing.R</object-name>
+    <object-name>aileron.L</object-name>
+    <object-name>aileron.R</object-name>
+    <object-name>flap.L</object-name>
+    <object-name>flap.R</object-name>
+    <object-name>fbengine.L</object-name>
+    <object-name>fbengine.R</object-name>
+    <object-name>fbprophub.L</object-name>
+    <object-name>fbprophub.R</object-name>
+    <object-name>fbbaydoor.L</object-name>
+    <object-name>fbbaydoor.R</object-name>
+    <object-name>door.outside</object-name>
+    <object-name>horstab</object-name>
+    <object-name>stab.L</object-name>
+    <object-name>stab.R</object-name>
+    <object-name>elevator.L</object-name>
+    <object-name>elevator.R</object-name>
+    <object-name>rudder</object-name>
+    <object-name>wheel.R</object-name>
+    <object-name>wheel.L</object-name>
+    <object-name>leftgeardoor.L</object-name>
+    <object-name>rightgeardoor.L</object-name>
+    <object-name>leftgeardoor.R</object-name>
+    <object-name>rightgeardoor.R</object-name>
+    <object-name>bombbaydoor.L</object-name>
+    <object-name>bombbaydoor.R</object-name>
+    <object-name>fbcanopyframe</object-name>
+    <object-name>cooler.L</object-name>
+    <object-name>cooler.R</object-name>
+    <object-name>dinghi</object-name>
+    <object-name>radioeq</object-name>
+    <object-name>coolflap.L</object-name>
+    <object-name>coolflap.R</object-name>
+  </effect>
+
+  <!-- <model>
+    <name>cockpit</name>
+    <path>Aircraft/MosquitoFB6/Models/FBcockpit.xml</path>
+  </model> -->
+
+  <!-- <model>
+    <name>instruments</name>
+    <path>Aircraft/MosquitoFB6/Models/cockpit.xml</path>
+  </model> -->
+
+  <!-- <animation>
+    <object-name>instruments</object-name>
+    <type>range</type>
+    <min-m>0</min-m>
+    <max-m>100</max-m>
+  </animation> -->
+
+  <!--
+      <animation>
+      <type>rotate</type>
+      <object-name>yoke</object-name>
+      <object-name>yokewheel</object-name>
+      <property>controls/flight/elevator</property>
+      <factor>-15</factor>
+      <center>
+      <x-m>1.935</x-m>
+      <y-m>0.230</y-m>
+      <z-m>-0.146</z-m>
+      </center>
+      <axis>
+      <x>0.0</x>
+      <y>1.0</y>
+      <z>0.0</z>
+      </axis>
+      </animation>
+
+<animation>
+<type>rotate</type>
+<object-name>yokewheel</object-name>
+<property>controls/flight/aileron</property>
+<factor>-60</factor>
+<center>
+<x-m>1.956</x-m>
+<y-m>-0.23</y-m>
+<z-m>0.406</z-m>
+</center>
+<axis>
+<x>1.0</x>
+<y>0.0</y>
+<z>0.0</z>
+</axis>
+</animation>
+  -->
+  <!--leftgear -->
+  <animation>
+    <type>rotate</type>
+    <object-name>gear.L</object-name>
+    <object-name>gearleg.L</object-name>
+    <object-name>wheel.L</object-name>
+    <object-name>wheelcover.L</object-name>
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>113.2</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>113.2</dep>
+      </entry>
+
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+
+    </interpolation>
+    <center>
+      <x-m>2.628</x-m>
+      <y-m>-2.943</y-m>
+      <z-m>-0.639</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>-1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>wheelcover.L</object-name>
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>40</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>40</dep>
+      </entry>
+
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>2.766</x-m>
+      <y-m>-2.544</y-m>
+      <z-m>-1.218</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>-1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>gearp1.L</object-name>
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>70</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>70</dep>
+      </entry>
+      
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.912</x-m>
+      <y-m>-2.215</y-m>
+      <z-m>-0.423</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>leftgeardoor.L</object-name>
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0.0</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>-70</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>-70</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.693</x-m>
+      <y-m>-2.819</y-m>
+      <z-m>-0.646</z-m>
+    </center>
+    <axis>
+      <x1-m>2.881</x1-m>
+      <y1-m>-2.966</y1-m>
+      <z1-m>-0.654</z1-m>
+      <x2-m>4.505</x2-m>
+      <y2-m>-2.816</y2-m>
+      <z2-m>-0.637</z2-m>
+    </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>rightgeardoor.L</object-name>
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0.0</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>70</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>70</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.693</x-m>
+      <y-m>-2.167</y-m>
+      <z-m>-0.638</z-m>
+    </center>
+    <axis>
+      <x1-m>2.881</x1-m>
+      <y1-m>-2.080</y1-m>
+      <z1-m>-0.641</z1-m>
+      <x2-m>4.505</x2-m>
+      <y2-m>-2.255</y2-m>
+      <z2-m>-0.636</z2-m>
+    </axis>
+  </animation>
+  <!--rightgear -->
+  <animation>
+    <type>rotate</type>
+    <object-name>gear.R</object-name>
+    <object-name>gearleg.R</object-name>
+    <object-name>wheel.R</object-name>
+    <object-name>wheelcover.R</object-name>
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>113.2</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>113.2</dep>
+      </entry>
+
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+
+    </interpolation>
+    <center>
+      <x-m>2.628</x-m>
+      <y-m>2.943</y-m>
+      <z-m>-0.639</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>-1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>wheelcover.R</object-name>
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>40</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>40</dep>
+      </entry>
+
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>2.766</x-m>
+      <y-m>2.544</y-m>
+      <z-m>-1.218</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>-1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>gearp1.R</object-name>
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>70</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>70</dep>
+      </entry>
+      
+      <entry>
+        <ind>1.0</ind>
+        <dep>0.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.912</x-m>
+      <y-m>2.215</y-m>
+      <z-m>-0.423</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>rightgeardoor.R</object-name>
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0.0</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>70</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>70</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.693</x-m>
+      <y-m>2.819</y-m>
+      <z-m>-0.646</z-m>
+    </center>
+    <axis>
+      <x1-m>2.881</x1-m>
+      <y1-m>2.966</y1-m>
+      <z1-m>-0.654</z1-m>
+      <x2-m>4.505</x2-m>
+      <y2-m>2.816</y2-m>
+      <z2-m>-0.637</z2-m>
+    </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>leftgeardoor.R</object-name>
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0.0</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>-70</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>-70</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>3.693</x-m>
+      <y-m>2.167</y-m>
+      <z-m>-0.638</z-m>
+    </center>
+    <axis>
+      <x1-m>2.881</x1-m>
+      <y1-m>2.080</y1-m>
+      <z1-m>-0.641</z1-m>
+      <x2-m>4.505</x2-m>
+      <y2-m>2.255</y2-m>
+      <z2-m>-0.636</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>tailgear1</object-name>
+    <object-name>tailgear2</object-name>
+    <object-name>tailwheel</object-name>
+    <property>gear/gear[2]/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>80.0</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>0.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>10.6</x-m>
+      <y-m>0.0</y-m>
+      <z-m>0.1</z-m>
+    </center>
+    <axis>
+      <x>0.0</x>
+      <y>-1.0</y>
+      <z>0.0</z>
+    </axis>
+  </animation>
+
+  <!-- bombbaydoors -->
+
+  <!-- <animation>
+    <type>rotate</type>
+    <object-name>fbbaydoor.L</object-name>
+    <property>controls/armament/bombbaydoor/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>00</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>-15.0</dep>
+      </entry>
+      <entry>
+        <ind>1.0</ind>
+        <dep>-90.0</dep>
+      </entry>
+    </interpolation>
+    <axis>
+      <x1-m>3.825</x1-m>
+      <y1-m>-0.52218</y1-m>
+      <z1-m>-0.66975</z1-m>
+      <x2-m>5.761</x2-m>
+      <y2-m>-0.52218</y2-m>
+      <z2-m>-0.58576</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>fbbaydoor.R</object-name>
+    <property>controls/armament/bombbaydoor/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>00</dep>
+      </entry>
+      <entry>
+        <ind>0.2</ind>
+        <dep>15.0</dep>
+      </entry>
+      <entry>
+        <ind>1.0</ind>
+        <dep>90.0</dep>
+      </entry>
+    </interpolation>
+    <axis>
+      <x1-m>3.825</x1-m>
+      <y1-m>0.52218</y1-m>
+      <z1-m>-0.66975</z1-m>
+      <x2-m>5.761</x2-m>
+      <y2-m>0.52218</y2-m>
+      <z2-m>-0.58576</z2-m>
+    </axis>
+  </animation> -->
+
+  <!-- flaps -->
+  <animation>
+    <type>rotate</type>
+    <object-name>flap.L</object-name>
+    <property>surface-positions/flap-pos-norm</property>
+    <factor>-47.0</factor>
+    <axis>
+      <x1-m>4.82</x1-m>
+      <y1-m>-0.7</y1-m>
+      <z1-m>0.12</z1-m>
+      <x2-m>4.52</x2-m>
+      <y2-m>-2.03</y2-m>
+      <z2-m>0.23</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>flap.R</object-name>
+    <property>surface-positions/flap-pos-norm</property>
+    <factor>-47.0</factor>
+    <axis>
+      <x2-m>4.82</x2-m>
+      <y2-m>0.7</y2-m>
+      <z2-m>0.12</z2-m>
+      <x1-m>4.52</x1-m>
+      <y1-m>2.03</y1-m>
+      <z1-m>0.23</z1-m>
+    </axis>
+  </animation>
+
+  <!-- <animation>
+    <type>rotate</type>
+    <object-name>coolflap.L</object-name>
+    <property>surface-positions/cooler-l-pos-norm</property>
+    <factor>30.0</factor>
+    <center>
+      <x-m>2.551</x-m>
+      <y-m>-1.325</y-m>
+      <z-m>-0.099</z-m>
+    </center>
+    <axis>
+      <x1-m>2.541</x1-m>
+      <y1-m>-1.951</y1-m>
+      <z1-m>-0.052</z1-m>
+      <x2-m>2.560</x2-m>
+      <y2-m>-0.698</y2-m>
+      <z2-m>-0.145</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>coolflap.R</object-name>
+    <property>surface-positions/cooler-r-pos-norm</property>
+    <factor>-30.0</factor>
+    <center>
+      <x-m>2.551</x-m>
+      <y-m>1.325</y-m>
+      <z-m>-0.099</z-m>
+    </center>
+    <axis>
+      <x1-m>2.541</x1-m>
+      <y1-m>1.951</y1-m>
+      <z1-m>-0.052</z1-m>
+      <x2-m>2.560</x2-m>
+      <y2-m>0.698</y2-m>
+      <z2-m>-0.145</z2-m>
+    </axis>
+  </animation> -->
+  
+  <!-- bombbaydoors -->
+
+  <animation>
+    <type>rotate</type>
+    <object-name>fbbaydoor.L</object-name>
+    <property>sim/armament/baydoor/position-norm</property>
+    <factor>-80.0</factor>
+
+    <center>
+      <x-m>4.793</x-m>
+      <y-m>-0.522</y-m>
+      <z-m>-0.5</z-m>
+    </center>
+
+    <axis>
+      <x1-m>3.825</x1-m>
+      <y1-m>-0.522</y1-m>
+      <z1-m>-0.669</z1-m>
+      <x2-m>5.761</x2-m>
+      <y2-m>-0.522</y2-m>
+      <z2-m>-0.617</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>fbbaydoor.R</object-name>
+    <property>sim/armament/baydoor/position-norm</property>
+    <factor>80.0</factor>
+
+    <center>
+      <x-m>4.793</x-m>
+      <y-m>0.522</y-m>
+      <z-m>-0.5</z-m>
+    </center>
+
+    <axis>
+      <x1-m>3.825</x1-m>
+      <y1-m>0.522</y1-m>
+      <z1-m>-0.669</z1-m>
+      <x2-m>5.761</x2-m>
+      <y2-m>0.522</y2-m>
+      <z2-m>-0.617</z2-m>
+    </axis>
+  </animation>
+  
+  
+  <!--control-surfaces -->
+  <animation>
+    <type>rotate</type>
+    <object-name>aileron.L</object-name>
+    <property>surface-positions/left-aileron-pos-norm</property>
+    <factor>-30.0</factor>
+
+    <center>
+      <x-m>3.974</x-m>
+      <y-m>-5.839</y-m>
+      <z-m>0.277</z-m>
+    </center>
+
+    <axis>
+      <x1-m>4.418</x1-m>
+      <y1-m>-4.071</y1-m>
+      <z1-m>0.221</z1-m>
+      <x2-m>3.488</x2-m>
+      <y2-m>-7.570</y2-m>
+      <z2-m>0.360</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>aileron.R</object-name>
+    <property>surface-positions/right-aileron-pos-norm</property>
+    <factor>30.0</factor>
+
+    <center>
+      <x-m>3.974</x-m>
+      <y-m>5.839</y-m>
+      <z-m>0.277</z-m>
+    </center>
+
+    <axis>
+      <x1-m>4.418</x1-m>
+      <y1-m>4.071</y1-m>
+      <z1-m>0.221</z1-m>
+      <x2-m>3.488</x2-m>
+      <y2-m>7.570</y2-m>
+      <z2-m>0.360</z2-m>
+    </axis>
+  </animation>
+
+
+  <animation>
+    <type>rotate</type>
+    <object-name>rudder</object-name>
+    <property>surface-positions/rudder-pos-norm</property>
+    <factor>30.0</factor>
+
+    <center>
+      <x-m>10.502</x-m>
+      <y-m>0.000000</y-m>
+      <z-m>1.618</z-m>
+    </center>
+
+    <axis>
+      <x>0.000000</x>
+      <y>0.000000</y>
+      <z>1.000000</z>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>elevator.L</object-name>
+    <property>surface-positions/elevator-pos-norm</property>
+    <interpolation>
+      <entry>
+        <ind>-1.0</ind>
+        <dep>20.0</dep>
+      </entry>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>-20.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>11.358</x-m>
+      <y-m>-1.528</y-m>
+      <z-m>0.455</z-m>
+    </center>
+    <axis>
+      <x1-m>11.324</x1-m>
+      <y1-m>-0.243</y1-m>
+      <z1-m>0.452</z1-m>
+      <x2-m>11.325</x2-m>
+      <y2-m>-2.686</y2-m>
+      <z2-m>0.455</z2-m>
+    </axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>elevator.R</object-name>
+    <property>surface-positions/elevator-pos-norm</property>
+    <interpolation>
+      <entry>
+        <ind>-1.0</ind>
+        <dep>-20.0</dep>
+      </entry>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>20.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>11.358</x-m>
+      <y-m>1.528</y-m>
+      <z-m>0.455</z-m>
+    </center>
+    <axis>
+      <x1-m>11.324</x1-m>
+      <y1-m>0.243</y1-m>
+      <z1-m>0.452</z1-m>
+      <x2-m>11.325</x2-m>
+      <y2-m>2.686</y2-m>
+      <z2-m>0.455</z2-m>
+    </axis>
+  </animation>
+
+  <!-- crew -->
+  <!-- <model> 
+    <path>Aircraft/MosquitoFB6/Models/pilot.xml</path>
+    <name>pilot</name>
+    <offsets> 
+      <x-m>2.16</x-m>
+      <y-m>-0.23</y-m>
+      <z-m>0.135</z-m>
+      <pitch-deg>14</pitch-deg>
+    </offsets>
+  </model>
+
+  <animation>
+    <type>select</type>
+    <object-name>pilot</object-name>
+    <condition>
+      <greater-than>
+        <property>sim/model/crew/pilot/visible</property>
+        <value>0.0</value>
+      </greater-than>
+    </condition>
+  </animation>
+
+  <model> 
+    <path>Aircraft/MosquitoFB6/Models/crew.xml</path>
+    <name>crew</name>
+    <offsets> 
+      <x-m>2.64</x-m>
+      <y-m>0.3</y-m>
+      <z-m>0.14</z-m>
+      <pitch-deg>14</pitch-deg>
+    </offsets>
+  </model>
+  <animation>
+    <type>select</type>
+    <object-name>crew</object-name>
+    <condition>
+      <less-than>
+        <property>sim/current-view/view-number</property>
+        <value>6.0</value>
+      </less-than>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>select</type>
+    <object-name>pilot</object-name>
+    <condition>
+      <greater-than>
+        <property>sim/current-view/view-number</property>
+        <value>0.0</value>
+      </greater-than>
+    </condition>
+  </animation> -->
+
+  <!--prop -->
+
+  <model>
+    <name>pdiskL</name>
+    <nopreview/>
+    <path>Aircraft/MosquitoFB6/Models/pdiskL.xml</path>
+    <offsets>
+      <x-m>0.5</x-m>
+      <y-m>-2.525</y-m>
+      <z-m>0.030</z-m>
+    </offsets>
+  </model>	
+
+  <model>
+    <name>pdiskR</name>
+    <nopreview/>
+    <path>Aircraft/MosquitoFB6/Models/pdiskR.xml</path>
+    <offsets>
+      <x-m>0.5</x-m>
+      <y-m>2.525</y-m>
+      <z-m>0.030</z-m>
+    </offsets>
+  </model>	
+
+  <!-- <animation>
+    <type>material</type>
+    <object-name>canopyglass</object-name>
+    <object-name>fbcanopyglass</object-name>
+    <transparency>
+      <alpha>0.25</alpha>
+    </transparency>
+  </animation> -->
+
+  <animation>
+    <type>material</type>
+    <object-name>fuselage</object-name>
+    <object-name>front-fb</object-name>
+    <object-name>fbbaydoor.L</object-name>
+    <object-name>fbbaydoor.R</object-name>
+    <object-name>door.outside</object-name>
+    <object-name>wing.L</object-name>
+    <object-name>wing.R</object-name>
+    <object-name>aileron.L</object-name>
+    <object-name>aileron.R</object-name>
+    <object-name>flap.L</object-name>
+    <object-name>flap.R</object-name>
+    <object-name>gear.L</object-name>
+    <object-name>gear.R</object-name>
+    <object-name>fbengine.L</object-name>
+    <object-name>fbengine.R</object-name>
+    <object-name>fbprophub.L</object-name>
+    <object-name>fbprophub.R</object-name>
+    <object-name>horstab</object-name>
+    <object-name>stab.L</object-name>
+    <object-name>stab.R</object-name>
+    <object-name>elevator.L</object-name>
+    <object-name>elevator.R</object-name>
+    <object-name>coolflap.L</object-name>
+    <object-name>coolflap.R</object-name>
+    <object-name>cooler.L</object-name>
+    <object-name>cooler.R</object-name>
+    <object-name>leftgeardoor.L</object-name>
+    <object-name>rightgeardoor.L</object-name>
+    <object-name>leftgeardoor.R</object-name>
+    <object-name>rightgeardoor.R</object-name>
+    <object-name>bombbaydoor.L</object-name>
+    <object-name>bombbaydoor.R</object-name>
+    <object-name>crewdoor</object-name>
+    <object-name>fbcanopyframe</object-name>
+    <object-name>topdoor</object-name>
+    <object-name>rudder</object-name>
+    <object-name>dinghi</object-name>
+    <object-name>radioeq</object-name>
+    <property-base>sim/model/livery</property-base>
+    <texture-prop>texture</texture-prop>
+    <texture>mosquito-1.png</texture>
+  </animation>
+
+  <!-- door -->
+
+  <animation>
+    <type>rotate</type>
+    <object-name>door.outside</object-name>
+    <property>controls/doors/door/position-norm</property>
+    <interpolation>
+      <entry>
+        <ind>0.0</ind>
+        <dep>0.0</dep>
+      </entry>
+      <entry>
+        <ind>0.3</ind>
+        <dep>10</dep>
+      </entry>
+      <entry>
+        <ind>1.00</ind>
+        <dep>100.0</dep>
+      </entry>
+    </interpolation>
+    <center>
+      <x-m>1.5176</x-m>
+      <y-m>0.6262</y-m>
+      <z-m>0.1997</z-m>
+    </center>
+    <axis>
+      <x>0</x>
+      <y>0</y>
+      <z>1</z>
+    </axis>
+  </animation>
+
+
+  <!-- <model>
+    <name>contrail</name>
+    <path>Aircraft/MosquitoFB6/Models/Effects/contrail.xml</path>
+    <offsets>
+      <x-m>6.2</x-m>
+      <y-m>0.0</y-m>
+      <z-m>0.181</z-m>
+    </offsets>
+  </model> -->
+
+  <!-- startup smoke left engine -->
+  <!-- <model>
+    <name>startup0-0</name>
+    <path>Aircraft/MosquitoFB6/Models/Effects/startupsmoke.xml</path>
+    <offsets>
+      <x-m>1.96</x-m>
+      <y-m>-3.12</y-m>
+      <z-m>-0.11</z-m>
+      <heading-deg>-20</heading-deg>
+      <pitch-deg>-30</pitch-deg>
+    </offsets>
+  </model>
+  <model>
+    <name>startup0-1</name>
+    <path>Aircraft/MosquitoFB6/Models/Effects/startupsmoke.xml</path>
+    <offsets>
+      <x-m>1.96</x-m>
+      <y-m>-1.9</y-m>
+      <z-m>-0.11</z-m>
+      <heading-deg>20</heading-deg>
+      <pitch-deg>-30</pitch-deg>
+    </offsets>
+  </model>
+
+  <animation>
+    <type>select</type>
+    <object-name>startup0-1</object-name>
+    <object-name>startup0-0</object-name>
+    <condition>
+      <property>engines/engine[0]/startup-smoke</property>
+    </condition>
+  </animation> -->
+
+  <!-- startup smoke right engine -->
+  <!-- <model>
+    <name>startup1-0</name>
+    <path>Aircraft/MosquitoFB6/Models/Effects/startupsmoke.xml</path>
+    <offsets>
+      <x-m>1.96</x-m>
+      <y-m>3.12</y-m>
+      <z-m>-0.11</z-m>
+      <heading-deg>20</heading-deg>
+      <pitch-deg>-30</pitch-deg>
+    </offsets>
+  </model>
+  <model>
+    <name>startup1-1</name>
+    <path>Aircraft/MosquitoFB6/Models/Effects/startupsmoke1.xml</path>
+    <offsets>
+      <x-m>1.96</x-m>
+      <y-m>1.9</y-m>
+      <z-m>-0.11</z-m>
+      <heading-deg>-20</heading-deg>
+      <pitch-deg>-30</pitch-deg>
+    </offsets>
+  </model>
+
+  <animation>
+    <type>select</type>
+    <object-name>startup1-1</object-name>
+    <object-name>startup1-0</object-name>
+    <condition>
+      <property>engines/engine[1]/startup-smoke</property>
+    </condition>
+  </animation> -->
+
+</PropertyList>

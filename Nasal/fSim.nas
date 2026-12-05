@@ -28,6 +28,33 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.27.4 runway height profile: the scenery sampled every RUNWAY_PROFILE_M along a runway once, when its record is made; runway_ground_ft
+#CLAUDE+          interpolates between the samples and runway_slope(rec, along) gives the local slope (LFML 31R is up to 20 ft off a straight line,
+#CLAUDE+          and the Edge came to rest 17 ft above the runway). Profile key ground_pitch_deg: a taildragger's three-point attitude on the ground,
+#CLAUDE+          the tail coming up in the take-off roll; Edge 540 12 deg, an estimate
+#CLAUDE+   0.27.3 Rob's start configuration of 0.27.1 kept (init_back_m, init_agl_ft, init_runway, init_approach_kt, the Heading monitor column);
+#CLAUDE+          m_per_deg_lat and _lon set at the start runway's latitude before the start position is worked out
+#CLAUDE+   0.27.2 the start position on the approach to init_runway (superseded by Rob's version in 0.27.3)
+#CLAUDE+   0.27.1 the side force where it helps: a hammerhead's lines correct across the wings by rudder, rolling only beyond it; the last of the
+#CLAUDE+          line-up at an air gate by rudder, wings level, within RACE_GATE_BETA_DEG; crosswind landings decrab in the flare, the nose yawed
+#CLAUDE+          onto the runway and the upwind wing down, and take-offs keep the nose on the runway after lift-off, yawing into the crab at
+#CLAUDE+          TAKEOFF_DECRAB_DPS: yaw_off in fSim's own mode, steered on the path's heading, the side force's bank added at once
+#CLAUDE+   0.27.0 the rudder's side force: wind_att.beta yaws the nose off the velocity and the physics makes the side force and its drag (SIDE_);
+#CLAUDE+          knife gates flown at knife-edge, the height held by the side force; the quadro in the Red Bull format, two knife-edge passes at
+#CLAUDE+          right angles with a 270 deg turn between, keys turn=, knife=, knife2=
+#CLAUDE+   0.26.5 the hammerhead's pivot about the body's own top; near the vertical the model is not extrapolated between ticks from Euler rates,
+#CLAUDE+          anim_rates, so a jump of heading and roll together, the same attitude, no longer spins the model; the head camera takes its heading
+#CLAUDE+          from the aircraft's top near the vertical, smoothed, and turns no faster than CAMERA_MAX_DPS
+#CLAUDE+   0.26.4 a hammerhead's vertical lines flown in the air with the roll held, corrected by pull or push in the plane of the wings; an error
+#CLAUDE+          across the wings taken out by one slow roll, RACE_LINE_ROLL_DPS, then pull; the rest of the hammerhead re-planned at the pivot for the
+#CLAUDE+          wind's drift, race_hh_replan
+#CLAUDE+   0.26.3 hammerhead in wind: the pivot hands over when the air velocity is down the nose; a roll before an arc that follows a 3D line;
+#CLAUDE+          the pull-out sized for its bottom; after the pivot the nose turns from straight down to the air velocity as the speed grows;
+#CLAUDE+          the angle of attack on a 3D line held within RACE_LINE_ALPHA_DEG
+#CLAUDE+   0.26.2 3D lift signed: small corrections by pull or push, never a roll of more than 90 deg; the hammerhead holds its nose down after
+#CLAUDE+          the pivot until it is falling vertically, and pivots at idle
+#CLAUDE+   0.26.1 the VTM in a tilted plane, RACE_VTM_TILT_DEG or tilt=, lower; the hammerhead, man=hammerhead, with a pivot at the top: pivot=;
+#CLAUDE+          wind_att.euler, an attitude set directly
 #CLAUDE+   0.26.0 pylon racing stage 4a, vertical manoeuvres: man=vtm on a gate flies a vertical turning manoeuvre after it; race paths in three
 #CLAUDE+          dimensions, line3 and arc3, flown by curvature and a 3D spring; wind-axes mode takes a lift direction, ldir, which works vertically
 #CLAUDE+   0.25.3 race path: each turn its own radius, the bank costed, so a small correction before a gate is a gentle turn, not a reversal at 8 g;
@@ -334,7 +361,7 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.26.0";   #CLAUDE~ 0.26.0
+var FSIM_VERSION = "0.27.4";   #CLAUDE~ 0.27.4
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -643,7 +670,8 @@ var hold_speed = func(self, v_tgt) {
 # so phi = atan(V * turn_rate / g).
 
 var update_roll_target = func(self, dt) {
-    var diff = self.tgt_heading - self.hdg;
+#CLAUDE-    var diff = self.tgt_heading - self.hdg;
+    var diff = self.tgt_heading - (self.hdg - (self["yaw_off"] or 0.0));   #CLAUDE~ 0.27.1: the heading of the path, without the nose's yaw off it
     while (diff >  180.0) diff -= 360.0;
     while (diff < -180.0) diff += 360.0;
 
@@ -658,6 +686,9 @@ var update_roll_target = func(self, dt) {
 #CLAUDE-    var v_h = math.sqrt(self.v_east*self.v_east + self.v_north*self.v_north);
     var v_h = air_vh(self);   #CLAUDE~ 0.12.0: horizontal airspeed for the bank for the turn rate; gamma_deg is now through the air
     var phi = math.atan2(v_h * rate_cmd * D2R, g) * R2D;
+    #CLAUDE+ 0.27.1: with the nose yawed off the path, the side force pushes the aircraft sideways; the bank that cancels it, the wing down against it,
+    #CLAUDE+ is added at once rather than waiting for the drift to show in the heading. side_N is along the right wing, so a push right banks left
+    if (self["side_on"] and self["wind_att"] == nil) phi += -math.atan2((self["side_N"] or 0.0) / self.perf.mass_kg, g) * R2D;
 
     self.tgt_roll = math.clamp(phi, -self.perf.max_bank_angle, self.perf.max_bank_angle);
 };
@@ -925,6 +956,13 @@ var update_pitch_target = func(self, dt, v_ref = nil) {
 };
 
 
+#CLAUDE+ 0.27.0: the rudder's side force, for wind-axes manoeuvres that set wind_att.beta; perf keys side_cy_rad, beta_max_deg and max_yaw_rate_aero
+#CLAUDE+ override these defaults. CY per radian of sideslip is referred to the wing area, as CL is
+var SIDE_CY_RAD       = 0.5;    #       side force coefficient per radian of sideslip, an estimate for a conventional fuselage and fin
+var SIDE_BETA_MAX_DEG = 10.0;   # deg   the most sideslip a manoeuvre may ask for
+var SIDE_YAW_RATE_DPS = 30.0;   # deg/s the rate the nose is yawed to it
+var SIDE_K_IND        = 0.4;    #       drag of the side force, SIDE_K_IND x CY^2: a body of aspect ratio about 1
+
 #CLAUDE+ 0.20.0 ########################## wind-axes attitude ###########################
 #CLAUDE+ The Euler attitude, with the heading slaved to the track through the air, makes the angle of attack from pitch alone: alpha is about
 #CLAUDE+ (pitch - path angle) x cos(roll). At knife edge cos(roll) is 0 and no pitch gives any lift; command_load floors |cos| at 0.25 and its offset
@@ -987,6 +1025,18 @@ var wind_axes_attitude = func(self, dt) {
     }
     var f = [math.cos(al) * v[0] + math.sin(al) * l[0], math.cos(al) * v[1] + math.sin(al) * l[1], math.cos(al) * v[2] + math.sin(al) * l[2]];
     var b = [-math.sin(al) * v[0] + math.cos(al) * l[0], -math.sin(al) * v[1] + math.cos(al) * l[1], -math.sin(al) * v[2] + math.cos(al) * l[2]];
+    #CLAUDE+ 0.27.0: sideslip by rudder, wind_att.beta (deg): the nose is yawed about the body's top by wa_sigma towards the right wing, f x b, which
+    #CLAUDE+ follows wind_att.beta at max_yaw_rate_aero; the physics then finds the sideslip and makes the side force (SIDE_ in update_force_physics).
+    #CLAUDE+ With no beta wanted the nose comes back onto the velocity at the same rate. Positive is nose right, which pushes the aircraft right
+    var sgt = (wa["beta"] != nil) ? wa.beta : 0.0;
+    var yrr = self.perf["max_yaw_rate_aero"] or SIDE_YAW_RATE_DPS;
+    self.wa_sigma = (self["wa_sigma"] or 0.0) + math.clamp(sgt - (self["wa_sigma"] or 0.0), -yrr * dt, yrr * dt);
+    self.side_on = (math.abs(self.wa_sigma) > 0.01 or wa["beta"] != nil);
+    if (math.abs(self.wa_sigma) > 1e-4) {
+        var sg_ = self.wa_sigma * D2R;
+        var rw = v3cross(f, b);
+        f = v3add(v3scale(f, math.cos(sg_)), v3scale(rw, math.sin(sg_)));
+    }
     var th = math.asin(math.clamp(f[2], -1.0, 1.0));
     var ps = math.atan2(f[0], f[1]);
     var u0 = [-math.sin(th) * math.sin(ps), -math.sin(th) * math.cos(ps), math.cos(th)];
@@ -1007,15 +1057,28 @@ var update_orientation = func(self, dt) {
     #CLAUDE+ 0.20.0: in wind-axes mode the manoeuvre sets the lift's roll about the velocity, mu, and the angle of attack; the Euler attitude is built
     #CLAUDE+ from them and the velocity through the air, so the nose can be off the track, as at knife edge in a barrel roll (wind_axes_attitude).
     if (self["wind_att"] != nil and !self["on_ground"]) {
+        if (self.wind_att["euler"] != nil) {                           #CLAUDE+ 0.26.1: an attitude set directly, the hammerhead's pivot
+            var ea = self.wind_att.euler;
+            self.side_on = 0;  self.wa_sigma = 0.0;                    #CLAUDE+ 0.27.0
+            var p_o = self.pitch;  var r_o = self.roll;  var h_o = self.hdg;
+            self.pitch = ea[0];  self.roll = ea[1];  self.hdg = ea[2];
+            self.tgt_pitch = self.pitch;  self.tgt_roll = self.roll;
+            if (dt > 0.0) { self.dPitch = wrap180(self.pitch - p_o) / dt;  self.dRoll = wrap180(self.roll - r_o) / dt;  self.dHdg = wrap180(self.hdg - h_o) / dt; }
+            return;
+        }
         wind_axes_attitude(self, dt);
         return;
     }
+#CLAUDE-    self.side_on = 0;  self.wa_sigma = 0.0;                            #CLAUDE+ 0.27.0: side force only in wind-axes mode
+    self.wa_sigma = 0.0;                                              #CLAUDE~ 0.27.1: in fSim's own mode the side force while the nose is yawed
+    self.side_on = (!self["on_ground"] and math.abs(self["yaw_off"] or 0.0) > 0.01);
     if (self["on_ground"]) {                          #CLAUDE+ 0.8.0: on the ground the wings stay level and the nose does not go below the ground attitude, pitch 0
 #CLAUDE-        self.tgt_roll  = 0.0;
 #CLAUDE-        self.tgt_pitch = math.max(self.tgt_pitch, 0.0);
         #CLAUDE~ 0.14.1: the ground attitude is the deck's on a moving carrier deck, 0 on land
         self.tgt_roll  = self["deck_roll"] or 0.0;
-        self.tgt_pitch = math.max(self.tgt_pitch, self["deck_pitch"] or 0.0);
+#CLAUDE-        self.tgt_pitch = math.max(self.tgt_pitch, self["deck_pitch"] or 0.0);
+        self.tgt_pitch = math.max(self.tgt_pitch, (self["deck_pitch"] or 0.0) + ground_pitch_now(self));   #CLAUDE~ 0.27.4: plus a tailwheel aircraft's resting attitude
     }
     if (self.aerobatic) {
         var pr = (!contains(self.perf, "max_pitch_rate_aero")) ? 30.0 : self.perf.max_pitch_rate_aero;
@@ -1059,6 +1122,7 @@ var WIND_TERRAIN_S   = 2.0;      # s    interval between terrain samples for the
 #CLAUDE~ 0.12.4: HDG_SLEW_DPS 20, was 10: in a 15 kt crosswind the Fokker needs about 18 deg of crab after lift-off and drifted 5.6 deg off the runway
 #CLAUDE+ track while turning to it at 10 deg/s
 var HDG_SLEW_DPS     = 20.0;     # deg/s  heading change rate after lift-off and touchdown, between the crabbed heading and the ground track
+var TAKEOFF_DECRAB_DPS = 3.0;     #CLAUDE+ 0.27.1: deg/s  after lift-off the nose yaws from the runway into the crab at this
 var HDG_SLEW_S       = 3.0;      # s    time after lift-off or touchdown during which that rate applies
 var WIND_FG_TRANSITION_FT = 500.0;   # ft   FlightGear's default boundary-transition-ft, used when /environment/config/boundary-transition-ft is unset
 var WIND = { mode: "uniform", from_deg: 0.0, wref_mps: 0.0, ref_ft: WIND_TOP_FT, boundary: [], aloft: [], transition_ft: WIND_FG_TRANSITION_FT,
@@ -1618,6 +1682,25 @@ var update_force_physics = func(self, dt) {
     var CD = cd0_now(self) + K_IND * CL * CL;   #CLAUDE~ 0.6.0: was C_D0
 
     var lift_mag   = qS * CL;
+    #CLAUDE+ 0.27.0: the side force of the fuselage and fin in sideslip, only while a manoeuvre flies the rudder (side_on, wind-axes mode with beta): the
+    #CLAUDE+ sideslip beta is the angle of the air velocity off the nose towards the right wing; the force is -perf.side_cy_rad x beta x qS along the
+    #CLAUDE+ right wing, made square to the velocity, and costs SIDE_K_IND x CY^2 of drag, as lift does. Elsewhere beta is about 0, the nose being put
+    #CLAUDE+ on the velocity, and the force is left out so the other manoeuvres fly as before
+    var side_mag = 0.0;  var sp_e = 0.0;  var sp_n = 0.0;  var sp_u = 0.0;
+    self.beta_deg = 0.0;
+    if (self["side_on"] and speed > 1.0) {
+        var rb_e = cph * r_e - sph * u_e;  var rb_n = cph * r_n - sph * u_n;  var rb_u = -sph * u_u;   # the right wing after bank
+        var bet = math.atan2(ae * rb_e + an * rb_n + au * rb_u, ae * f_e + an * f_n + au * f_u);
+        var bmx = ((self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG) + 5.0) * D2R;
+        var CY = -(self.perf["side_cy_rad"] or SIDE_CY_RAD) * math.clamp(bet, -bmx, bmx);
+        var dr = (ae * rb_e + an * rb_n + au * rb_u) / speed;
+        sp_e = rb_e - dr * ae / speed;  sp_n = rb_n - dr * an / speed;  sp_u = rb_u - dr * au / speed;
+        var spl = math.sqrt(sp_e * sp_e + sp_n * sp_n + sp_u * sp_u);
+        if (spl > 0.01) { sp_e /= spl;  sp_n /= spl;  sp_u /= spl;  side_mag = qS * CY; }
+        CD += SIDE_K_IND * CY * CY;
+        self.beta_deg = bet * R2D;
+    }
+    self.side_N = side_mag;
     var drag_mag   = qS * CD;
 #CLAUDE-    var thrust_mag = self.throttle * thrust_available(self);
     var thrust_mag = thrust_now(self);   #CLAUDE~ 0.24.0: negative at low throttle, the windmilling propeller's drag
@@ -1642,9 +1725,12 @@ var update_force_physics = func(self, dt) {
     self.stalled   = (alpha > A_STALL_POS or alpha < A_STALL_NEG);
 
     var m  = self.perf.mass_kg;
-    var ax = (axial * f_e + lift_mag * lp_e) / m;
-    var ay = (axial * f_n + lift_mag * lp_n) / m;
-    var az = (axial * f_u + lift_mag * lp_u - weight_N) / m;
+#CLAUDE-    var ax = (axial * f_e + lift_mag * lp_e) / m;
+#CLAUDE-    var ay = (axial * f_n + lift_mag * lp_n) / m;
+#CLAUDE-    var az = (axial * f_u + lift_mag * lp_u - weight_N) / m;
+    var ax = (axial * f_e + lift_mag * lp_e + side_mag * sp_e) / m;          #CLAUDE~ 0.27.0: and the side force
+    var ay = (axial * f_n + lift_mag * lp_n + side_mag * sp_n) / m;
+    var az = (axial * f_u + lift_mag * lp_u + side_mag * sp_u - weight_N) / m;
 
     #CLAUDE+ 0.8.0: ground contact. A downward net force on the wheels becomes the normal force, which sets the friction against the horizontal velocity.
     var floor_ft = ground_floor_ft(self);
@@ -1748,10 +1834,25 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ 0.12.0: at lift-off and touchdown the heading changes between the crabbed heading and the ground track; for HDG_SLEW_S it turns at HDG_SLEW_DPS
     if (!gnd and (self["turb_p_dps"] or 0.0) != 0.0) self.roll = wrap180(self.roll + self.turb_p_dps * dt);   #CLAUDE+ 0.13.0: the roll gust; the roll law takes it out
     if (gnd != (self["gnd_prev"] or 0)) self.hdg_slew_t = HDG_SLEW_S;
+    #CLAUDE+ 0.27.1: the nose's yaw off the path through the air in fSim's own mode, yaw_off (deg, positive nose right), flown with the rudder's side
+    #CLAUDE+ force (side_on). It moves to yaw_off_tgt at yaw_rate_dps. At lift-off the nose stays on the runway, as far as beta_max_deg allows, and
+    #CLAUDE+ yaws into the crab at TAKEOFF_DECRAB_DPS as the aircraft climbs away, the wing into wind; the landing's flare sets the decrab (land)
+    var bmy = self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG;
+    if (gnd) { self.yaw_off = 0.0;  self.yaw_off_tgt = 0.0; }
+    elsif ((self["gnd_prev"] or 0) and self["wind_att"] == nil and hvh > 1.0 and floor_ft != nil and self.alt_ft < floor_ft + 50.0) {   # a lift-off, not a reset into the air
+        self.yaw_off = math.clamp(wrap180(self.hdg - math.atan2(hve, hvn) * R2D), -bmy, bmy);
+        self.yaw_off_tgt = 0.0;  self.yaw_rate_dps = TAKEOFF_DECRAB_DPS;
+    } else {
+        var yr0 = self["yaw_rate_dps"] or (self.perf["max_yaw_rate_aero"] or SIDE_YAW_RATE_DPS);
+        var yo0 = self["yaw_off"] or 0.0;
+        self.yaw_off = yo0 + math.clamp(math.clamp(self["yaw_off_tgt"] or 0.0, -bmy, bmy) - yo0, -yr0 * dt, yr0 * dt);
+    }
+    if (self["wind_att"] != nil) self.yaw_off = 0.0;
     self.gnd_prev = gnd;
 #CLAUDE-    if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2)) {
     if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2 and self["wind_att"] == nil)) {   #CLAUDE~ 0.20.0: not in wind-axes mode, which sets the heading itself
-        var dh = wrap180(math.atan2(hve, hvn) * R2D - self.hdg);
+#CLAUDE-        var dh = wrap180(math.atan2(hve, hvn) * R2D - self.hdg);
+        var dh = wrap180(math.atan2(hve, hvn) * R2D + (gnd ? 0.0 : (self["yaw_off"] or 0.0)) - self.hdg);   #CLAUDE~ 0.27.1: plus the yaw in flight
         if (dh > 90.0) dh -= 180.0;
         else if (dh < -90.0) dh += 180.0;
         if ((self["hdg_slew_t"] or 0.0) > 0.0) {   #CLAUDE+ 0.12.0
@@ -2476,6 +2577,15 @@ var update_loop_target = func(self, dt) {
 # Equivalent canonical Euler angles with |pitch| <= 90 (pitch > 90 equals pitch 180-p with
 # heading+180 and roll+180). Use for the property tree if the model misbehaves beyond 90.
 
+#CLAUDE+ 0.26.5: the rates the animation manager extrapolates the model's heading, pitch and roll by between ticks, deg/s: within ANIM_VERT_DEG of
+#CLAUDE+ the vertical none. There heading and roll turn about nearly the same axis, so either can jump by up to 180 deg in a tick while the aircraft
+#CLAUDE+ hardly moves; extrapolated from those rates, the model spun in the frames between ticks, seen from a fixed camera at a hammerhead's pivot
+var anim_rates = func(s, o) {
+    if (math.abs(o.pitch) > 90.0 - ANIM_VERT_DEG) return [0.0, 0.0, 0.0];
+    return [s.dHdg, o.sgn * s.dPitch, s.dRoll];
+};
+
+var ANIM_VERT_DEG = 15.0;   #CLAUDE+ 0.26.5: deg  within this of the vertical the model is not extrapolated between ticks; the head camera's heading comes from its top
 var canonical_euler = func(s) {
     var p = s.pitch;  var h = s.hdg;  var r = s.roll;  var sgn = 1.0;
     if (math.abs(p) > 90.0) {
@@ -3748,11 +3858,14 @@ var course_info = func(c, quiet_warnings = 0) {
 #CLAUDE+   knife   two pylons, flown through in knife-edge, 90 deg of bank, knife=L or R the wing down (the 2006-2010 format)
 #CLAUDE+   pylon   one pylon, flown round on side=L or R: the course point is the pylon itself (the chicane is a row of these)
 #CLAUDE+   quadro  four pylons in a square of side w round the point (the 2006-2010 format); flown in stage 4
+#CLAUDE+           0.27.0: flown in the Red Bull format, through the square twice in knife-edge: on dir=, then a 270 deg turn to turn= (L or R, default R)
+#CLAUDE+           and through again at right angles, on dir - 90 after a turn to the right, dir + 90 to the left
 #CLAUDE+   wp      a turn point with no pylons
 #CLAUDE+ Gate keys, as name tags in the point's <name> or as opts.points[n] in the race_load call, the tag winning; with defaults:
 #CLAUDE+   type=  air (point 1: start)        w=     gap between the pylons, m, opts.w, else RACE_GATE_W_M 13.5
 #CLAUDE+   side=  L or R, for a pylon: the side of the aircraft the pylon passes on; default the inside of the turn there
-#CLAUDE+   knife= L or R, for a knife gate: the wing down
+#CLAUDE+   knife= L or R, for a knife gate: the wing down; 0.27.0 for a quadro, the wing down on its first pass, default the side of its turn
+#CLAUDE+   knife2= L or R, for a quadro: the wing down on its second pass, default knife=     turn= L or R, a quadro's 270 deg turn, default R
 #CLAUDE+   hmin= hmax=  the height window at the gate, m above the ground, RACE_HMIN_M 15 and RACE_HMAX_M 25
 #CLAUDE+   vmin= vmax=  the speed window at the gate, kt; the start gate's vmax RACE_START_VMAX_KT 200
 #CLAUDE+   man=   the manoeuvre for the leg after this gate: turn (default), vtm, hammerhead (stage 4)
@@ -3773,6 +3886,9 @@ var RACE_START_VMAX_KT  = 200.0;  # kt    start gate speed cap
 var RACE_LEVEL_TOL_DEG  = 15.0;   # deg   wings level through an air gate within this
 var RACE_TIP_CLEAR_M    = 2.0;    # m     the least clearance each side between a wingtip and a pylon, for the gate_narrow warning
 var RACE_G              = 10.0;   # g     the race load limit, for the race_leg check
+var RACE_GATE_BETA_DEG  = 5.0;    #CLAUDE+ 0.27.1: deg   the most sideslip for the line-up at an air gate
+var RACE_KNIFE_PAD_S    = 0.3;    #CLAUDE+ 0.27.0: s     a knife crossing's straight: the roll to knife-edge at the roll rate plus this, before it
+var RACE_KNIFE_OUT_S    = 0.1;    #CLAUDE+ 0.27.0: s     and knife-edge held this long past it
 var RACE_GATE_STRAIGHT_S = 1.0;   # s     the straight through each gate, centred on it: room to roll level and steady after a turn; 0.25.1, was 0.5
 var RACE_PYLON_DIR      = "./fSim_pylons/";   # relative to fSim.nas, as modelPath (section 4.6)
 var RACE_TYPES          = { air: 1, start: 1, knife: 1, pylon: 1, quadro: 1, wp: 1 };
@@ -3820,6 +3936,7 @@ var race_load = func(path, opts = nil) {
         var g_ = { n: n, name: p.name, type: type, lat: p.lat, lon: p.lon,
                    w: num(race_key(o, n, tg, "w", o["w"] or RACE_GATE_W_M)) or RACE_GATE_W_M,   #CLAUDE~ 0.25.1: opts.w for every gate
                    side: race_key(o, n, tg, "side", nil), knife: race_key(o, n, tg, "knife", nil),
+                   knife2: race_key(o, n, tg, "knife2", nil), turn: race_key(o, n, tg, "turn", nil),   #CLAUDE+ 0.27.0: a quadro's
                    hmin: num(race_key(o, n, tg, "hmin", RACE_HMIN_M)), hmax: num(race_key(o, n, tg, "hmax", RACE_HMAX_M)),
                    vmin: num(race_key(o, n, tg, "vmin", 0)), vmax: num(race_key(o, n, tg, "vmax", (type == "start") ? RACE_START_VMAX_KT : 0)),
                    man: race_key(o, n, tg, "man", "turn"), dir_deg: nil, ground_m: nil, pylons: [] };
@@ -3827,7 +3944,7 @@ var race_load = func(path, opts = nil) {
         var dd = race_key(o, n, tg, "dir", nil);
         var lin = c.legs[math.mod(i - 1 + size(c.legs), size(c.legs))];  var lout = c.legs[i];
         if (dd != nil and num(dd) != nil) g_.dir_deg = wrap360(num(dd));
-        elsif (g_.man == "vtm") g_.dir_deg = lin.course_deg;               #CLAUDE+ 0.26.0: a VTM gate faces the leg in: the pull-up follows it
+        elsif (g_.man == "vtm" or g_.man == "hammerhead") g_.dir_deg = lin.course_deg;   #CLAUDE+ 0.26.0: a VTM gate faces the leg in: the pull-up follows it; 0.26.1 a hammerhead's too
         else {
             var gx = math.sin(lin.course_deg * D2R) + math.sin(lout.course_deg * D2R);
             var gy = math.cos(lin.course_deg * D2R) + math.cos(lout.course_deg * D2R);
@@ -3842,8 +3959,21 @@ var race_load = func(path, opts = nil) {
             if (g_.side == nil and math.abs(tn) > 1.0) g_.side = (tn > 0.0) ? "R" : "L";
             else { course_problem("error", "race_param", sprintf("point %d %s: a pylon needs side=L or side=R, and there is no turn to take it from", n, p.name));  bad = 1; }
         }
-        if (g_.man != "turn" and g_.man != "vtm") { course_problem("error", "race_param", sprintf("point %d %s: man=%s; turn or vtm (hammerhead is not flown yet)", n, p.name, g_.man));  bad = 1; }   #CLAUDE+ 0.26.0
+        if (g_.man != "turn" and g_.man != "vtm" and g_.man != "hammerhead") { course_problem("error", "race_param", sprintf("point %d %s: man=%s; turn, vtm or hammerhead", n, p.name, g_.man));  bad = 1; }   #CLAUDE+ 0.26.0; 0.26.1 hammerhead
+        #CLAUDE+ 0.26.1: tilt= for a VTM, deg from the vertical, 0 to 75; pivot= L or R for a hammerhead
+        var tl = race_key(o, n, tg, "tilt", nil);
+        if (tl != nil) { g_.tilt = num(tl);  if (g_.tilt == nil or g_.tilt < 0 or g_.tilt > 75) { course_problem("error", "race_param", sprintf("point %d %s: tilt=%s; 0 to 75 deg", n, p.name, tl));  bad = 1; } }
+        var pv = race_key(o, n, tg, "pivot", nil);
+        if (pv != nil) { g_.pivot = pv;  if (pv != "L" and pv != "R") { course_problem("error", "race_param", sprintf("point %d %s: pivot=%s; L or R", n, p.name, pv));  bad = 1; } }
         if (type == "knife" and g_.knife != "L" and g_.knife != "R") { course_problem("error", "race_param", sprintf("point %d %s: a knife gate needs knife=L or knife=R", n, p.name));  bad = 1; }
+        #CLAUDE+ 0.27.0: a quadro's turn and knife sides
+        if (type == "quadro") {
+            if (g_.turn == nil) g_.turn = "R";
+            if (g_.knife == nil) g_.knife = g_.turn;
+            if (g_.knife2 == nil) g_.knife2 = g_.knife;
+            foreach (var kk; [["turn", g_.turn], ["knife", g_.knife], ["knife2", g_.knife2]])
+                if (kk[1] != "L" and kk[1] != "R") { course_problem("error", "race_param", sprintf("point %d %s: a quadro's %s= must be L or R", n, p.name, kk[0]));  bad = 1; }
+        }
         if (g_.hmin != nil and g_.hmin < RACE_HMIN_M and type != "wp")
             course_problem("warning", "gate_low", sprintf("point %d %s: the window's bottom, %.0f m, is below the 15 m the rules allow", n, p.name, g_.hmin), n);
         var span = race_wingspan();
@@ -3950,6 +4080,31 @@ var RACE_VTM_TOP_G     = 4.0;    #CLAUDE+ 0.26.0: g   the load over the top of a
 var RACE_VTM_VMIN      = 1.3;    #CLAUDE+ 0.26.0: the least speed in a VTM, times the stalling speed at 1 g
 var RACE_VTM_ROLL_PAD_S = 0.15;  #CLAUDE+ 0.26.0: s   added to the roll's time at the vertical
 var RACE_VTM_HEADINGS  = 36;     #CLAUDE+ 0.26.0: headings out tried
+var RACE_VTM_TILT_DEG  = 45.0;   #CLAUDE+ 0.26.1: deg  a VTM's climb and dive lean this far from the vertical; gate key tilt=
+#CLAUDE-var RACE_LDIR_HOLD_N   = 0.5;    #CLAUDE+ 0.26.1: g    in 3D, below this much lift wanted the lift keeps its direction
+var RACE_LDIR_HOLD_N   = 0.2;    #CLAUDE~ 0.26.2: g    in 3D, a wanted lift across the wings' normal under this is not rolled for
+var RACE_HH_UP_THR     = 0.0;    #CLAUDE+ 0.26.1:      throttle on a hammerhead's climb: idle, so the climb is as short as gravity and drag make it
+var RACE_HH_VPIV       = 12.0;   #CLAUDE+ 0.26.1: m/s  a hammerhead pivots when the climb has slowed to this
+var RACE_HH_PIVOT_S    = 1.3;    #CLAUDE+ 0.26.1: s    the pivot's time
+#CLAUDE-var RACE_HH_PIVOT_THR  = 0.3;    #CLAUDE+ 0.26.1:      throttle in the pivot
+var RACE_HH_PIVOT_THR  = 0.0;    #CLAUDE~ 0.26.2:      throttle in the pivot: idle; at 0.3 the thrust along the turning nose pushed the aircraft sideways
+var RACE_HH_VEXIT      = 15.0;   #CLAUDE+ 0.26.2: m/s  after the pivot the nose is held down until falling this fast
+#CLAUDE-var RACE_HH_EXIT_DEG   = 15.0;   #CLAUDE+ 0.26.2: deg  and within this of the vertical
+var RACE_HH_EXIT_DEG   = 30.0;   #CLAUDE~ 0.26.3: deg  and the air's velocity within this of the vertical; the nose is on it by then
+var RACE_HH_VBLEND     = 5.0;    #CLAUDE+ 0.26.3: m/s  from this speed the nose turns from straight down towards the air's velocity
+var RACE_HH_FALL_MAX_S = 4.0;    #CLAUDE+ 0.26.2: s    but no longer than this
+var RACE_LINE_DIR_K    = 1.5;    #CLAUDE+ 0.26.4: 1/s  on a hammerhead's vertical lines, the rate the air velocity is turned back to the line's direction
+var RACE_LINE_ROLL_DEG = 1.5;    #CLAUDE+ 0.26.4: deg  and off it across the wings by more than this, the wings are rolled slowly into the error
+var RACE_LINE_ROLL_DPS = 60.0;   #CLAUDE+ 0.26.4: deg/s  that slow roll
+var RACE_LINE_ALPHA_DEG = 3.0;   #CLAUDE+ 0.26.3: deg  the most angle of attack on a 3D line
+var RACE_PREROLL_PAD_S = 0.3;    #CLAUDE+ 0.26.3: s    added to the roll's time before an arc that follows a 3D line
+var RACE_PUSH_MAX_G    = 2.0;    #CLAUDE+ 0.26.2: g    in 3D, a wanted lift under this may be flown as a push
+var RACE_HH_PIVOT_SIDE = "L";    #CLAUDE+ 0.26.1:      the side the nose goes over to; gate key pivot=
+var RACE_HH_DIVE_K     = 0.9;    #CLAUDE+ 0.26.1:      the part of the energy of the dive kept as speed, at idle
+var RACE_HH_PULL_FRAC  = 0.8;    #CLAUDE+ 0.26.1:      a hammerhead's pull-out at this part of the turn load, for the margin of a top higher than planned
+var RACE_HH_STEP_M     = 1.0;    #CLAUDE+ 0.26.1: m    race_climb_len's step
+var RACE_HH_MAX_UP_M   = 1500.0; #CLAUDE+ 0.26.1: m    and its limit
+var RACE_HH_UP_EXTRA_M = 150.0;  #CLAUDE+ 0.26.1: m    the line up may run on this far beyond its planned length while the aircraft is still too fast to pivot
 var RACE_OVER_M        = 30.0;   #CLAUDE+ 0.26.0: m   a gate's line crossed this far above its window is flown over, not through: a VTM over a gate
 var RACE_R_MULTS       = [1.0, 1.5, 2.5, 4.0, 7.0];   #CLAUDE+ 0.25.3: the radii each turn may take, times the least
 var RACE_BANK_COST_S   = 0.6;    #CLAUDE+ 0.25.3: s of flight a turn at the full bank costs, less for a gentler one, so small turns are flown gently
@@ -4052,54 +4207,346 @@ var race_dubins = func(p0, u0, p1, u1, R, v = 0.0, mults = nil) {
 #CLAUDE+ of the stall load at v_t if that is less. The line up is the roll's time
 #CLAUDE+ at the roll rate, plus RACE_VTM_ROLL_PAD_S, at v_q. u_out is chosen from RACE_VTM_HEADINGS headings for the shortest path on to the next gate,
 #CLAUDE+ the turns after costed as in race_dubins. Returns { ok, elems, X, u_out, len, h_top_m, v_top, R1, Rt, reason }.
+#CLAUDE- var race_vtm = func(self, f, nxt, e1, s1, z, R_next) {
+#CLAUDE-     var u0 = f.u;
+#CLAUDE-     var v0 = f.v;
+#CLAUDE-     var vs = math.sqrt(2.0 * weight_N / (air_density(z) * self.perf.wing_area_m2 * CL_MAX * cl_mult_now(self)));
+#CLAUDE-     var R1 = v0 * v0 / (g * math.max(f.n_ok - 1.0, 1.0));
+#CLAUDE-     var vq2 = (v0 * v0 - 2.0 * g * R1) * RACE_VTM_ENERGY;
+#CLAUDE-     if (vq2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs))
+#CLAUDE-         return { ok: 0, reason: sprintf("too slow at the vertical: %.0f m/s from %.0f at the gate, pulling up at %.0f m radius", math.sqrt(math.max(vq2, 0.0)), v0, R1) };
+#CLAUDE-     var rr = (self.perf["max_roll_rate_aero"] or 90.0) * D2R;
+#CLAUDE-     var best = nil;
+#CLAUDE-     for (var i = 0; i < RACE_VTM_HEADINGS; i += 1) {
+#CLAUDE-         var ps = 2.0 * math.pi * i / RACE_VTM_HEADINGS;
+#CLAUDE-         var uo = [math.sin(ps), math.cos(ps)];
+#CLAUDE-         var roll = math.acos(math.clamp(u0[0] * uo[0] + u0[1] * uo[1], -1.0, 1.0));
+#CLAUDE-         var Lu = math.sqrt(vq2) * (roll / rr + RACE_VTM_ROLL_PAD_S);
+#CLAUDE-         #CLAUDE+ the load over the top: RACE_VTM_TOP_G, or less if the stall allows less at the speed there, RACE_STALL_FRAC of (v_t / v_s)^2
+#CLAUDE-         var nt = RACE_VTM_TOP_G;  var vt2 = 0.0;
+#CLAUDE-         for (var it = 0; it < 5; it += 1) {
+#CLAUDE-             vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
+#CLAUDE-             nt = math.min(RACE_VTM_TOP_G, RACE_STALL_FRAC * vt2 / (vs * vs));
+#CLAUDE-         }
+#CLAUDE-         vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
+#CLAUDE-         if (vt2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs)) continue;
+#CLAUDE-         var Rt = vt2 / (g * (nt + 1.0));
+#CLAUDE-         var X = [e1[0] + R1 * u0[0] - (2.0 * Rt - R1) * uo[0], e1[1] + R1 * u0[1] - (2.0 * Rt - R1) * uo[1]];
+#CLAUDE-         var len = math.pi * R1 + 2.0 * Lu + math.pi * Rt;
+#CLAUDE-         var db = race_dubins(X, uo, s1, nxt.u, R_next, nxt.v, RACE_R_MULTS);
+#CLAUDE-         if (db == nil) continue;
+#CLAUDE-         if (best == nil or len + db.cost < best.cost) best = { cost: len + db.cost, uo: uo, Lu: Lu, Rt: Rt, vt: math.sqrt(vt2), X: X, len: len };
+#CLAUDE-     }
+#CLAUDE-     if (best == nil) return { ok: 0, reason: sprintf("too slow over the top for any heading out, %.0f m/s at the vertical", math.sqrt(vq2)) };
+#CLAUDE-     var up = [0.0, 0.0, 1.0];  var dn = [0.0, 0.0, -1.0];
+#CLAUDE-     var u03 = [u0[0], u0[1], 0.0];  var uo3 = [best.uo[0], best.uo[1], 0.0];
+#CLAUDE-     var S = [e1[0], e1[1], z];
+#CLAUDE-     var el = [];
+#CLAUDE-     var cA = v3add(S, v3scale(up, R1));
+#CLAUDE-     append(el, { kind: "arc3", c3: cA, e1: dn, e2: u03, R: R1, len: 0.5 * math.pi * R1 });
+#CLAUDE-     var P = v3add(cA, v3scale(u03, R1));
+#CLAUDE-     if (best.Lu > 0.1) append(el, { kind: "line3", a3: P, u3: up, len: best.Lu });
+#CLAUDE-     var P2 = v3add(P, v3scale(up, best.Lu));
+#CLAUDE-     var cB = v3add(P2, v3scale(uo3, -best.Rt));
+#CLAUDE-     append(el, { kind: "arc3", c3: cB, e1: uo3, e2: up, R: best.Rt, len: math.pi * best.Rt });
+#CLAUDE-     var Q = v3add(P2, v3scale(uo3, -2.0 * best.Rt));
+#CLAUDE-     if (best.Lu > 0.1) append(el, { kind: "line3", a3: Q, u3: dn, len: best.Lu });
+#CLAUDE-     var Q2 = v3add(Q, v3scale(dn, best.Lu));
+#CLAUDE-     append(el, { kind: "arc3", c3: v3add(Q2, v3scale(uo3, R1)), e1: v3scale(uo3, -1.0), e2: dn, R: R1, len: 0.5 * math.pi * R1 });
+#CLAUDE-     return { ok: 1, elems: el, X: best.X, u_out: best.uo, len: best.len, h_top_m: R1 + best.Lu + best.Rt, v_top: best.vt, R1: R1, Rt: best.Rt,
+#CLAUDE-              roll_deg: math.acos(math.clamp(u0[0] * best.uo[0] + u0[1] * best.uo[1], -1.0, 1.0)) * R2D, hdg_out: wrap360(math.atan2(best.uo[0], best.uo[1]) * R2D) };
+#CLAUDE- };
+
+#CLAUDE~ 0.26.1: the VTM in a tilted plane. The climb and the dive lean RACE_VTM_TILT_DEG (gate key tilt=, 0 vertical) from the vertical, to one side,
+#CLAUDE+ which cuts the height by about cos(tilt): w_up = cos(tilt) up + sin(tilt) s, s across the heading in; w_dn the same across the heading out, on
+#CLAUDE+ the side that makes w_dn = w_up for a straight reversal. The top is an arc from w_up to -w_dn, a half loop for a straight reversal. With the
+#CLAUDE+ tilt, gravity is cos(tilt) in the plane and sin(tilt) across it, which the lift also carries: at the bottom n^2 = (v^2/(gR) + cos)^2 + sin^2,
+#CLAUDE+ at the top n^2 = (v^2/(gR) - cos)^2 + sin^2, so R1 = v0^2 / (g (sqrt(n^2 - sin^2) - cos)) and Rt = v_t^2 / (g K), K = cos + sqrt(n_t^2 - sin^2);
+#CLAUDE+ v_q^2 = (v0^2 - 2 g R1 cos) k at the top of the pull-up, v_t^2 = (v_q^2 - 2 g Lu cos) / (1 + 2 cos / K) over the top. The line down is set so the
+#CLAUDE+ pull-out ends at the gate's height. Both sides and RACE_VTM_HEADINGS headings out are tried; the cheapest with the next leg wins.
 var race_vtm = func(self, f, nxt, e1, s1, z, R_next) {
     var u0 = f.u;
     var v0 = f.v;
     var vs = math.sqrt(2.0 * weight_N / (air_density(z) * self.perf.wing_area_m2 * CL_MAX * cl_mult_now(self)));
-    var R1 = v0 * v0 / (g * math.max(f.n_ok - 1.0, 1.0));
-    var vq2 = (v0 * v0 - 2.0 * g * R1) * RACE_VTM_ENERGY;
+    var tilt = ((f.g["tilt"] != nil) ? f.g.tilt : RACE_VTM_TILT_DEG) * D2R;
+    var ct = math.cos(tilt);  var st_ = math.sin(tilt);
+    var n1 = math.max(f.n_ok, st_ + 1.01);
+    var R1 = v0 * v0 / (g * math.max(math.sqrt(n1 * n1 - st_ * st_) - ct, 0.5));
+    var vq2 = (v0 * v0 - 2.0 * g * R1 * ct) * RACE_VTM_ENERGY;
     if (vq2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs))
-        return { ok: 0, reason: sprintf("too slow at the vertical: %.0f m/s from %.0f at the gate, pulling up at %.0f m radius", math.sqrt(math.max(vq2, 0.0)), v0, R1) };
+        return { ok: 0, reason: sprintf("too slow at the top of the pull-up: %.0f m/s from %.0f at the gate, pulling up at %.0f m radius", math.sqrt(math.max(vq2, 0.0)), v0, R1) };
     var rr = (self.perf["max_roll_rate_aero"] or 90.0) * D2R;
+    var up = [0.0, 0.0, 1.0];
+    var u03 = [u0[0], u0[1], 0.0];
+    var best = nil;
+    foreach (var sd; [1.0, -1.0]) for (var i = 0; i < RACE_VTM_HEADINGS; i += 1) {
+        if (tilt < 0.01 and sd < 0.0) break;
+        var ps = 2.0 * math.pi * i / RACE_VTM_HEADINGS;
+        var uo = [math.sin(ps), math.cos(ps)];  var uo3 = [uo[0], uo[1], 0.0];
+        var s3 = [-sd * u0[1], sd * u0[0], 0.0];  var s2 = [sd * uo[1], -sd * uo[0], 0.0];
+        var wup = v3add(v3scale(up, ct), v3scale(s3, st_));  var wdn = v3add(v3scale(up, ct), v3scale(s2, st_));
+        var d1 = wup;  var d2 = v3scale(wdn, -1.0);
+        var nc = v3sub(d2, v3scale(d1, v3dot(d1, d2)));
+        if (v3len(nc) < 1e-3) { var mo = v3scale(uo3, -1.0);  nc = v3sub(mo, v3scale(d1, v3dot(d1, mo))); }
+        nc = v3unit(nc);
+        var sig = math.atan2(v3len(v3cross(d1, d2)), v3dot(d1, d2));
+        if (v3dot(d1, d2) < -0.999) sig = math.pi;
+        var roll = math.acos(math.clamp(v3dot(v3scale(u03, -1.0), nc), -1.0, 1.0));
+        var Lu = math.sqrt(vq2) * (roll / rr + RACE_VTM_ROLL_PAD_S);
+        var A = vq2 - 2.0 * g * Lu * ct;
+        var nt = RACE_VTM_TOP_G;  var vt2 = 0.0;  var K = 1.0;
+        for (var it = 0; it < 5; it += 1) {
+            K = ct + math.sqrt(math.max(nt * nt - st_ * st_, 0.01));
+            vt2 = A / (1.0 + 2.0 * ct / K);
+            nt = math.max(math.min(RACE_VTM_TOP_G, RACE_STALL_FRAC * vt2 / (vs * vs)), st_ + 0.05);
+        }
+        if (vt2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs)) continue;
+        var Rt = vt2 / (g * K);
+        var S = [e1[0], e1[1], z];
+        var cA = v3add(S, v3scale(wup, R1));
+        var P = v3add(cA, v3scale(u03, R1));
+        var P2 = v3add(P, v3scale(wup, Lu));
+        var cB = v3add(P2, v3scale(nc, Rt));
+        var Q = v3add(cB, v3scale(v3add(v3scale(nc, -math.cos(sig)), v3scale(d1, math.sin(sig))), Rt));
+        var Ld = (Q[2] - z - R1 * ct) / math.max(ct, 0.05);
+        if (Ld < 0.0) continue;
+        var Q2 = v3add(Q, v3scale(wdn, -Ld));
+        var cC = v3add(Q2, v3scale(uo3, R1));
+        var X3 = v3add(cC, v3scale(wdn, -R1));
+        var htop = 0.0;
+        for (var k = 0; k <= 8; k += 1) {
+            var ph = sig * k / 8.0;
+            htop = math.max(htop, cB[2] + Rt * (-math.cos(ph) * nc[2] + math.sin(ph) * d1[2]));
+        }
+        var len = math.pi * R1 + Lu + Ld + sig * Rt;
+        var X = [X3[0], X3[1]];
+        var db = race_dubins(X, uo, s1, nxt.u, R_next, nxt.v, RACE_R_MULTS);
+        if (db == nil) continue;
+        if (best == nil or len + db.cost < best.cost)
+            best = { cost: len + db.cost, uo: uo, uo3: uo3, wup: wup, wdn: wdn, nc: nc, sig: sig, d1: d1, cA: cA, P: P, cB: cB, Q: Q, cC: cC, Q2: Q2, Lu: Lu, Ld: Ld,
+                     Rt: Rt, vt: math.sqrt(vt2), X: X, len: len, htop: htop - z, roll: roll * R2D, side: sd };
+    }
+    if (best == nil) return { ok: 0, reason: sprintf("too slow over the top for any heading out, %.0f m/s at the top of the pull-up", math.sqrt(vq2)) };
+    var b = best;
+    var el = [];
+    append(el, { kind: "arc3", c3: b.cA, e1: v3scale(b.wup, -1.0), e2: u03, R: R1, len: 0.5 * math.pi * R1 });
+    if (b.Lu > 0.1) append(el, { kind: "line3", a3: b.P, u3: b.wup, len: b.Lu });
+    append(el, { kind: "arc3", c3: b.cB, e1: v3scale(b.nc, -1.0), e2: b.d1, R: b.Rt, len: b.sig * b.Rt });
+    if (b.Ld > 0.1) append(el, { kind: "line3", a3: b.Q, u3: v3scale(b.wdn, -1.0), len: b.Ld });
+    append(el, { kind: "arc3", c3: b.cC, e1: v3scale(b.uo3, -1.0), e2: v3scale(b.wdn, -1.0), R: R1, len: 0.5 * math.pi * R1 });
+    return { ok: 1, elems: el, X: b.X, u_out: b.uo, len: b.len, h_top_m: b.htop, v_top: b.vt, R1: R1, Rt: b.Rt, roll_deg: b.roll,
+             hdg_out: wrap360(math.atan2(b.uo[0], b.uo[1]) * R2D), tilt_deg: tilt * R2D, side: (b.side > 0) ? "left" : "right" };
+};
+
+#CLAUDE+ 0.26.1: the attitude for a nose direction f and a body-up direction b, both [e, n, u] unit and at right angles: [pitch, roll, heading], deg.
+var att_from_vectors = func(f, b) {
+    var th = math.asin(math.clamp(f[2], -1.0, 1.0));
+    var ps = math.atan2(f[0], f[1]);
+    var u0 = [-math.sin(th) * math.sin(ps), -math.sin(th) * math.cos(ps), math.cos(th)];
+    var r0 = [math.cos(ps), -math.sin(ps), 0.0];
+    var ph = math.atan2(v3dot(b, r0), v3dot(b, u0));
+    return [th * R2D, ph * R2D, wrap360(ps * R2D)];
+};
+
+#CLAUDE+ 0.26.1: the speed after climbing vertically at throttle thr: the height over which the speed falls from v_from to v_to, thrust, the drag
+#CLAUDE+ at no lift and gravity, in steps of RACE_HH_STEP_M; nil if the speed does not fall that far within RACE_HH_MAX_UP_M.
+var race_climb_len = func(self, v_from, v_to, z, thr = 1.0) {
+    var v2 = v_from * v_from;  var h = 0.0;
+    var m = self.perf.mass_kg;
+    while (v2 > v_to * v_to) {
+        var v = math.sqrt(v2);
+        var rho = air_density(z + h);
+        var T = thrust_net(self, thr, v, rho);
+        var D = 0.5 * rho * v2 * self.perf.wing_area_m2 * cd0_now(self);
+        v2 += 2.0 * RACE_HH_STEP_M * ((T - D) / m - g);
+        h += RACE_HH_STEP_M;
+        if (h > RACE_HH_MAX_UP_M) return nil;
+    }
+    return h;
+};
+
+#CLAUDE+ 0.26.1: the hammerhead, man=hammerhead on a gate. After the gate's straight: a quarter loop up at R1 into the vertical, a vertical line up at
+#CLAUDE+ RACE_HH_UP_THR throttle, idle by default to keep it low, until the speed has fallen to RACE_HH_VPIV, the pivot, a cartwheel about the body's up axis through 180 deg in RACE_HH_PIVOT_S,
+#CLAUDE+ nose over to the side pivot= (L or R, default RACE_HH_PIVOT_SIDE), at RACE_HH_PIVOT_THR throttle, then a vertical line down at idle while the
+#CLAUDE+ aircraft rolls to the heading out, and a quarter loop out at full throttle to the gate's height. The line up's length from race_climb_len, with
+#CLAUDE+ the thrust; the line down and the pull-out radius R3 from L_dn + R3 = R1 + L_up, R3 = v_d^2 / (g (n3 - 1)), v_d^2 = 2 g L_dn RACE_HH_DIVE_K, n3
+#CLAUDE+ RACE_HH_PULL_FRAC of the turn load and no more than RACE_STALL_FRAC of the stall load at v_d. The pivot at the top is flown wherever the
+#CLAUDE+ speed falls to RACE_HH_VPIV, and the line down starts from there. RACE_VTM_HEADINGS headings out are tried.
+var race_hh = func(self, f, nxt, e1, s1, z, R_next) {
+    var u0 = f.u;  var v0 = f.v;
+    var vs = math.sqrt(2.0 * weight_N / (air_density(z) * self.perf.wing_area_m2 * CL_MAX * cl_mult_now(self)));
+    var R1 = v0 * v0 / (g * math.max(f.n_ok - 1.0, 1.0));
+    var vq = math.sqrt(math.max((v0 * v0 - 2.0 * g * R1) * RACE_VTM_ENERGY, 0.0));
+    var Lup = race_climb_len(self, vq, RACE_HH_VPIV, z + R1, RACE_HH_UP_THR);
+    if (Lup == nil) return { ok: 0, reason: "the aircraft does not slow down climbing vertically" };
+    var H = R1 + Lup;
+    var n3 = RACE_HH_PULL_FRAC * f.n_ok;  var Ldn = 0.0;  var vd2 = 0.0;
+#CLAUDE-    for (var it = 0; it < 6; it += 1) {
+#CLAUDE-        Ldn = H / (1.0 + 2.0 * RACE_HH_DIVE_K / math.max(n3 - 1.0, 0.2));
+#CLAUDE-        vd2 = 2.0 * g * Ldn * RACE_HH_DIVE_K;
+#CLAUDE-        n3 = math.min(RACE_HH_PULL_FRAC * f.n_ok, RACE_STALL_FRAC * vd2 / (vs * vs));
+#CLAUDE-    }
+#CLAUDE-    if (n3 < 1.5) return { ok: 0, reason: sprintf("too slow to pull out of the dive, %.0f m/s after %.0f m", math.sqrt(vd2), Ldn) };
+#CLAUDE-    var R3 = vd2 / (g * (n3 - 1.0));
+    #CLAUDE~ 0.26.3: the pull-out sized for its bottom, where the speed has grown by the R3 fallen in it: v_b^2 = v_d^2 + 2 g R3 k, n3 = v_b^2 / (g R3) + 1,
+    #CLAUDE+ so R3 = v_d^2 / (g nd), nd = n3 - 1 - 2k; it was sized for the start of the pull-out, and the load at the bottom came to 5.8 g, not 3.7
+    #CLAUDE+ Two limits: at the bottom n_b = v_b^2 / (g R3) + 1 no more than RACE_HH_PULL_FRAC of the turn load, nd = n_b - 1 - 2k; at the start, falling
+    #CLAUDE+ vertically, the lift is all turn, v_d^2 / (g R3), within RACE_STALL_FRAC of the stall load (v_d / v_s)^2, so R3 >= v_s^2 / (RACE_STALL_FRAC g)
+    var nb = RACE_HH_PULL_FRAC * f.n_ok;
+    var nd = nb - 1.0 - 2.0 * RACE_HH_DIVE_K;
+    var Rmin3 = vs * vs / (RACE_STALL_FRAC * g);
+    var R3 = 0.0;
+    if (nd > 0.2) { Ldn = H / (1.0 + 2.0 * RACE_HH_DIVE_K / nd);  R3 = H - Ldn; }
+    if (nd <= 0.2 or R3 < Rmin3) { R3 = Rmin3;  Ldn = H - R3; }
+    if (Ldn < 10.0) return { ok: 0, reason: sprintf("no room to pull out of the dive: %.0f m up, a pull-out of %.0f m at the least", H, Rmin3) };
+    vd2 = 2.0 * g * Ldn * RACE_HH_DIVE_K;
+    n3 = (vd2 + 2.0 * g * R3 * RACE_HH_DIVE_K) / (g * R3) + 1.0;
+    var rr = (self.perf["max_roll_rate_aero"] or 90.0) * D2R;
+    var up = [0.0, 0.0, 1.0];  var dn = [0.0, 0.0, -1.0];
+    var u03 = [u0[0], u0[1], 0.0];
+    var side = (f.g["pivot"] != nil) ? f.g.pivot : RACE_HH_PIVOT_SIDE;
+    var S = [e1[0], e1[1], z];
+    var cA = v3add(S, v3scale(up, R1));
+    var P = v3add(cA, v3scale(u03, R1));
+    var T = v3add(P, v3scale(up, Lup));                                   # the top, where the pivot is planned
     var best = nil;
     for (var i = 0; i < RACE_VTM_HEADINGS; i += 1) {
         var ps = 2.0 * math.pi * i / RACE_VTM_HEADINGS;
-        var uo = [math.sin(ps), math.cos(ps)];
-        var roll = math.acos(math.clamp(u0[0] * uo[0] + u0[1] * uo[1], -1.0, 1.0));
-        var Lu = math.sqrt(vq2) * (roll / rr + RACE_VTM_ROLL_PAD_S);
-        #CLAUDE+ the load over the top: RACE_VTM_TOP_G, or less if the stall allows less at the speed there, RACE_STALL_FRAC of (v_t / v_s)^2
-        var nt = RACE_VTM_TOP_G;  var vt2 = 0.0;
-        for (var it = 0; it < 5; it += 1) {
-            vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
-            nt = math.min(RACE_VTM_TOP_G, RACE_STALL_FRAC * vt2 / (vs * vs));
-        }
-        vt2 = (vq2 - 2.0 * g * Lu) * (nt + 1.0) / (nt + 3.0);
-        if (vt2 < (RACE_VTM_VMIN * vs) * (RACE_VTM_VMIN * vs)) continue;
-        var Rt = vt2 / (g * (nt + 1.0));
-        var X = [e1[0] + R1 * u0[0] - (2.0 * Rt - R1) * uo[0], e1[1] + R1 * u0[1] - (2.0 * Rt - R1) * uo[1]];
-        var len = math.pi * R1 + 2.0 * Lu + math.pi * Rt;
+        var uo = [math.sin(ps), math.cos(ps)];  var uo3 = [uo[0], uo[1], 0.0];
+        var roll = math.acos(math.clamp(-(u0[0] * uo[0] + u0[1] * uo[1]), -1.0, 1.0));   # from the lift behind, -u0, to uo
+        if (math.sqrt(vd2) * 0.5 * (roll / rr + RACE_VTM_ROLL_PAD_S) > Ldn) continue;    # time to roll in the dive, at about half the speed at its end
+        var X = [T[0] + R3 * uo[0], T[1] + R3 * uo[1]];
         var db = race_dubins(X, uo, s1, nxt.u, R_next, nxt.v, RACE_R_MULTS);
         if (db == nil) continue;
-        if (best == nil or len + db.cost < best.cost) best = { cost: len + db.cost, uo: uo, Lu: Lu, Rt: Rt, vt: math.sqrt(vt2), X: X, len: len };
+        if (best == nil or db.cost < best.cost) best = { cost: db.cost, uo: uo, uo3: uo3, X: X, roll: roll * R2D };
     }
-    if (best == nil) return { ok: 0, reason: sprintf("too slow over the top for any heading out, %.0f m/s at the vertical", math.sqrt(vq2)) };
-    var up = [0.0, 0.0, 1.0];  var dn = [0.0, 0.0, -1.0];
-    var u03 = [u0[0], u0[1], 0.0];  var uo3 = [best.uo[0], best.uo[1], 0.0];
-    var S = [e1[0], e1[1], z];
+    if (best == nil) return { ok: 0, reason: "no heading out leaves time to roll in the dive" };
     var el = [];
-    var cA = v3add(S, v3scale(up, R1));
     append(el, { kind: "arc3", c3: cA, e1: dn, e2: u03, R: R1, len: 0.5 * math.pi * R1 });
-    var P = v3add(cA, v3scale(u03, R1));
-    if (best.Lu > 0.1) append(el, { kind: "line3", a3: P, u3: up, len: best.Lu });
-    var P2 = v3add(P, v3scale(up, best.Lu));
-    var cB = v3add(P2, v3scale(uo3, -best.Rt));
-    append(el, { kind: "arc3", c3: cB, e1: uo3, e2: up, R: best.Rt, len: math.pi * best.Rt });
-    var Q = v3add(P2, v3scale(uo3, -2.0 * best.Rt));
-    if (best.Lu > 0.1) append(el, { kind: "line3", a3: Q, u3: dn, len: best.Lu });
-    var Q2 = v3add(Q, v3scale(dn, best.Lu));
-    append(el, { kind: "arc3", c3: v3add(Q2, v3scale(uo3, R1)), e1: v3scale(uo3, -1.0), e2: dn, R: R1, len: 0.5 * math.pi * R1 });
-    return { ok: 1, elems: el, X: best.X, u_out: best.uo, len: best.len, h_top_m: R1 + best.Lu + best.Rt, v_top: best.vt, R1: R1, Rt: best.Rt,
-             roll_deg: math.acos(math.clamp(u0[0] * best.uo[0] + u0[1] * best.uo[1], -1.0, 1.0)) * R2D, hdg_out: wrap360(math.atan2(best.uo[0], best.uo[1]) * R2D) };
+    append(el, { kind: "line3", a3: P, u3: up, len: Lup, hh_up: 1 });
+    append(el, { kind: "pivot", len: 0.0, l3: v3scale(u03, -1.0), side: side, top: T });
+    append(el, { kind: "line3", a3: T, u3: dn, len: Ldn, hh_dn: 1 });
+    var Q2 = v3add(T, v3scale(dn, Ldn));
+    append(el, { kind: "arc3", c3: v3add(Q2, v3scale(best.uo3, R3)), e1: v3scale(best.uo3, -1.0), e2: dn, R: R3, len: 0.5 * math.pi * R3 });
+    return { ok: 1, elems: el, X: best.X, u_out: best.uo, len: math.pi * 0.5 * (R1 + R3) + Lup + Ldn, h_top_m: H, R1: R1, R3: R3, Lup: Lup, Ldn: Ldn,
+             roll_deg: best.roll, hdg_out: wrap360(math.atan2(best.uo[0], best.uo[1]) * R2D), side: side, v_dive: math.sqrt(vd2), n3: n3 };
+};
+
+#CLAUDE+ 0.26.1: the pivot at the top of a hammerhead, each tick: the nose turned from up through the side to down about the body's up axis, which
+#CLAUDE+ stays e.l3, the direction the lift had at the top of the pull-up, in RACE_HH_PIVOT_S, eased in and out; the attitude set directly through
+#CLAUDE+ wind_att.euler, the throttle at RACE_HH_PIVOT_THR. When it is done the lift direction is handed back to wind-axes mode and the line down is
+#CLAUDE+ moved to start where the aircraft is.
+var race_pivot = func(self, m, e, dt) {
+#CLAUDE-    if (m["piv_t"] == nil) { m.piv_t = 0.0;  print(sprintf("race: pivot at %.0f m, %.0f m/s up", self.alt_ft * 0.3048, self.v_up)); }
+    #CLAUDE~ 0.26.5: the pivot turns about the body's own top as it is at the start, levelled, not the top planned at the gate: since 0.26.4 the climb
+    #CLAUDE+ may roll the wings into the wind's lean, and the top swung 49 deg in one tick as the pivot began
+    if (m["piv_t"] == nil) {
+        m.piv_t = 0.0;
+        var wl = self["wa_l"];
+        var lv = (wl != nil) ? [wl[0], wl[1], 0.0] : [0.0, 0.0, 0.0];
+        m.piv_l3 = (v3len(lv) > 0.3) ? v3unit(lv) : e.l3;
+        print(sprintf("race: pivot at %.0f m, %.0f m/s up; its top %.0f deg from the plan", self.alt_ft * 0.3048, self.v_up,
+                      math.acos(math.clamp(v3dot(m.piv_l3, e.l3), -1.0, 1.0)) * R2D));
+    }
+    m.piv_t += dt;
+    var fr = math.clamp(m.piv_t / RACE_HH_PIVOT_S, 0.0, 1.0);
+    var ph = math.pi * (0.02 + 0.96 * 0.5 * (1.0 - math.cos(math.pi * fr)));
+#CLAUDE-    var l = e.l3;
+    var l = m["piv_l3"] or e.l3;                                      #CLAUDE~ 0.26.5
+    var sd = v3cross([0.0, 0.0, 1.0], l);                                   # to the left of a nose-up aircraft whose top faces l
+    if (e.side == "R") sd = v3scale(sd, -1.0);
+    var f = v3add(v3scale([0.0, 0.0, 1.0], math.cos(ph)), v3scale(sd, math.sin(ph)));
+    var at = att_from_vectors(f, l);
+    self.wind_att = { euler: at };
+    self.throttle = RACE_HH_PIVOT_THR;
+    #CLAUDE+ 0.26.2: after the cartwheel the nose is held straight down, the attitude still set directly, until the aircraft is falling at
+    #CLAUDE+ RACE_HH_VEXIT within RACE_HH_EXIT_DEG of the vertical: at a few m/s the velocity's direction means nothing, and handing over at once made
+    #CLAUDE+ the wind-axes mode swing the nose to it, up to 90 deg in a tick
+#CLAUDE-    var vv3 = [self.v_east, self.v_north, self.v_up];
+    #CLAUDE~ 0.26.3: the air's velocity, as the wind-axes mode takes the nose from it: in 10 kt of wind the ground velocity was 4 deg off the vertical
+    #CLAUDE+ at the handover, the air velocity 17, and the nose swung 16 deg
+    var vv3 = [self.v_east - (self["wind_e"] or 0.0), self.v_north - (self["wind_n"] or 0.0), self.v_up];
+    var vl3 = v3len(vv3);
+    var off = (vl3 > 0.1) ? math.acos(math.clamp(-self.v_up / vl3, -1.0, 1.0)) * R2D : 180.0;
+    if (fr >= 1.0 and !(vl3 >= RACE_HH_VEXIT and off <= RACE_HH_EXIT_DEG) and m.piv_t < RACE_HH_PIVOT_S + RACE_HH_FALL_MAX_S) {
+#CLAUDE-        self.wind_att = { euler: att_from_vectors([0.0, 0.0, -1.0], l) };
+        #CLAUDE~ 0.26.3: the nose turns from straight down to the air's velocity as the speed grows from RACE_HH_VBLEND to RACE_HH_VEXIT, so at the
+        #CLAUDE+ handover it is where the wind-axes mode will put it: in wind the air's velocity is off the vertical, and a nose held straight down
+        #CLAUDE+ swung 15 deg at the handover
+        var wb = math.clamp((vl3 - RACE_HH_VBLEND) / (RACE_HH_VEXIT - RACE_HH_VBLEND), 0.0, 1.0);
+        var fd = (vl3 > 0.1) ? v3unit(v3add(v3scale([0.0, 0.0, -1.0], 1.0 - wb), v3scale(vv3, wb / vl3))) : [0.0, 0.0, -1.0];
+        var lb = v3unit(v3sub(l, v3scale(fd, v3dot(l, fd))));
+        self.wind_att = { euler: att_from_vectors(fd, lb) };
+        m.piv_l = lb;
+        self.throttle = 0.0;
+        return;
+    }
+    if (fr >= 1.0) {
+        print(sprintf("race: pivot done, falling at %.0f m/s, %.0f deg off the vertical, after %.1f s", vl3, off, m.piv_t));
+        m.piv_t = nil;  m.piv_l3 = nil;                                 #CLAUDE~ 0.26.5: piv_l3
+        m.k += 1;
+        var dnl = m.path[m.k];
+        var zend = dnl.a3[2] - dnl.len;
+        var z_now = self.alt_ft * 0.3048;
+        dnl.a3 = [dnl.a3[0], dnl.a3[1], z_now];
+        dnl.len = math.max(z_now - zend, 0.1);
+#CLAUDE-        self.wa_l = l;  self.wa_alpha = 0.0;
+#CLAUDE-        self.wind_att = { ldir: l, alpha: 0.0 };
+        var lh = m["piv_l"] or l;  m.piv_l = nil;                       #CLAUDE~ 0.26.3: the body's up as the nose was last set
+        self.wa_l = lh;  self.wa_alpha = 0.0;
+        self.wind_att = { ldir: lh, alpha: 0.0 };
+        m.t_last = 0.0;
+        race_hh_replan(self, m);                                         #CLAUDE+ 0.26.4
+    }
+};
+
+#CLAUDE+ 0.26.4: at the end of a hammerhead's pivot, the rest of it re-planned from where the aircraft is. The vertical lines are flown in the air, so
+#CLAUDE+ the wind has carried the aircraft off the planned top, and will carry it further in the dive, about the wind times the dive's time. The line
+#CLAUDE+ down and the pull-out are moved by that much, and the Dubins turns from the pull-out's end to the next gate's straight are planned again; the
+#CLAUDE+ heading out stays, so the roll in the dive is as planned. If no Dubins path is found, the plan is kept as it was.
+var race_hh_replan = func(self, m) {
+    var path = m.path;  var kd = m.k;  var ka = kd + 1;
+    if (ka + 1 >= size(path) or path[ka].kind != "arc3" or path[kd]["hh_dn"] == nil) return;
+    var dnl = path[kd];  var arc = path[ka];
+    var j = ka + 1;
+    while (j < size(path) and !path[j]["gl"]) j += 1;
+    if (j >= size(path) or j == ka + 1) return;
+    var gl = path[j];  var old = path[ka + 1];
+    var p = course_xy_now(self, m.c);
+    var wv = [self["wind_e"] or 0.0, self["wind_n"] or 0.0];
+    var vd = math.sqrt(RACE_HH_VEXIT * RACE_HH_VEXIT + 2.0 * g * dnl.len * RACE_HH_DIVE_K);
+    var t_dn = dnl.len / (0.5 * (RACE_HH_VEXIT + vd));
+    var xe = [p[0] + wv[0] * t_dn, p[1] + wv[1] * t_dn];                  # where the line down will end, over the ground
+    var D = [xe[0] - dnl.a3[0], xe[1] - dnl.a3[1]];
+    var X = [arc.c3[0] + D[0], arc.c3[1] + D[1]];
+    var uo = v3unit([-arc.e1[0], -arc.e1[1], 0.0]);
+    var R = arc["dub_R"] or 100.0;
+    var sp = old.speed_mps;
+    var db = race_dubins(X, [uo[0], uo[1]], [gl.ax, gl.ay], [gl.ux, gl.uy], R, sp, RACE_R_MULTS);
+    if (db == nil) { print("race: hammerhead not re-planned, no path from the pull-out to the next gate");  return; }
+    var els = [];
+    foreach (var sg; db.segs) {
+        if (sg[0] == "arc") {
+            if (sg[5] * sg[6] < 0.1) continue;
+            append(els, { kind: "arc", cx: sg[1], cy: sg[2], R: sg[6], a0: sg[3], dir: sg[4], len: sg[5] * sg[6] });
+        } elsif (sg[5] > 0.1) append(els, { kind: "line", ax: sg[1], ay: sg[2], ux: sg[3], uy: sg[4], len: sg[5], gl: 0 });
+    }
+    if (!size(els)) return;
+    var h0 = old.h_a;  var h1 = path[j - 1].h_b;
+    var tot = 0.0;  foreach (var ne; els) tot += ne.len;
+    var run = 0.0;
+    foreach (var ne; els) {
+        ne.leg = old.leg;  ne.lap = old.lap;  ne.to = old.to;  ne.pt = old.pt;  ne.speed_mps = sp;  ne.floor_ft = -1e9;
+        ne.h_a = h0 + (h1 - h0) * run / math.max(tot, 0.1);  run += ne.len;  ne.h_b = h0 + (h1 - h0) * run / math.max(tot, 0.1);
+    }
+    dnl.a3 = [xe[0], xe[1], dnl.a3[2]];
+    arc.c3 = [X[0], X[1], arc.c3[2]];
+    var np = subvec(path, 0, ka + 1) ~ els ~ subvec(path, j);
+    var dk = size(els) - (j - ka - 1);
+    var mk = m.race.marks;
+    forindex (var q; mk) if (mk[q] >= j) mk[q] += dk;
+    m.path = np;  m.race.path = np;
+    print(sprintf("race: hammerhead re-planned at the pivot: %.0f m drift by the pull-out", math.sqrt(D[0] * D[0] + D[1] * D[1])));
 };
 
 #CLAUDE+ The path of a race: elements as course_path's, with h_a and h_b heights, ft. Also returns the gates in course coordinates, in the order flown.
@@ -4111,6 +4558,7 @@ var race_path = func(self, c, p0, u0, laps, wind_mps, turn_g) {
     var qS1 = 0.5 * air_density(o.alt_ft * 0.3048) * self.perf.wing_area_m2;
     #CLAUDE+ each gate: where the path crosses it, its direction, speed, the half straight and the height wanted
     var gp = [];
+    var vtms = [];                                                   #CLAUDE+ 0.27.0: here, for the quadros' lines
     forindex (var i; gates) {
         var g_ = gates[i];
         var pt = c.points[i];
@@ -4126,11 +4574,29 @@ var race_path = func(self, c, p0, u0, laps, wind_mps, turn_g) {
         }
         var n_ok = math.min(turn_g, RACE_STALL_FRAC * qS1 * v * v * CL_MAX * cl_mult_now(self) / weight_N, RACE_N_FRAC * (self.perf["n_max_pos"] or 6.0));
         var vw = v + wind_mps;
-        append(gp, { g: g_, xy: xy, c: cxy, u: u, v: v, hs: hs, h_ft: pt.alt_ft, R: vw * vw / (g * math.sqrt(math.max(n_ok * n_ok - 1.0, 0.25))), n_ok: n_ok });
+#CLAUDE-        append(gp, { g: g_, xy: xy, c: cxy, u: u, v: v, hs: hs, h_ft: pt.alt_ft, R: vw * vw / (g * math.sqrt(math.max(n_ok * n_ok - 1.0, 0.25))), n_ok: n_ok });
+        #CLAUDE~ 0.27.0: each entry of gp is a crossing; a quadro gives two, through the square on dir and, after its 270 deg turn, at right angles.
+        #CLAUDE+ A knife crossing has knife, the wing down, and kw, its length through the pylons, and a straight long enough to roll to knife-edge
+        #CLAUDE+ at the roll rate, plus RACE_KNIFE_PAD_S, before it
+        var Rg = vw * vw / (g * math.sqrt(math.max(n_ok * n_ok - 1.0, 0.25)));
+        var rrk = self.perf["max_roll_rate_aero"] or 90.0;
+        var hsk = func(kw) { return math.max(hs, 0.5 * kw + v * (90.0 / rrk + RACE_KNIFE_PAD_S)); };
+        if (g_.type == "quadro") {
+            var d2 = g_.dir_deg + ((g_.turn == "L") ? 90.0 : -90.0);
+            var u2 = [math.sin(d2 * D2R), math.cos(d2 * D2R)];
+            append(gp, { g: g_, xy: xy, c: xy, u: u, v: v, hs: hsk(g_.w), h_ft: pt.alt_ft, R: Rg, n_ok: n_ok, knife: g_.knife, kw: g_.w, pass: "a" });
+            append(gp, { g: g_, xy: xy, c: xy, u: u2, v: v, hs: hsk(g_.w), h_ft: pt.alt_ft, R: Rg, n_ok: n_ok, knife: g_.knife2, kw: g_.w, pass: "b" });
+            append(vtms, sprintf("quadro at gate %d %s: through on %03.0f, knife-edge %s wing down; a 270 deg turn to the %s; through on %03.0f, %s wing down",
+                                 g_.n, g_.name, g_.dir_deg, (g_.knife == "L") ? "left" : "right", (g_.turn == "L") ? "left" : "right", wrap360(d2),
+                                 (g_.knife2 == "L") ? "left" : "right"));
+        } elsif (g_.type == "knife") append(gp, { g: g_, xy: xy, c: cxy, u: u, v: v, hs: hsk(0.0), h_ft: pt.alt_ft, R: Rg, n_ok: n_ok, knife: g_.knife, kw: 0.0, pass: "" });
+        else append(gp, { g: g_, xy: xy, c: cxy, u: u, v: v, hs: hs, h_ft: pt.alt_ft, R: Rg, n_ok: n_ok });
     }
+    N = size(gp);                                                    #CLAUDE+ 0.27.0: the crossings a lap
     var path = [];
     var loops = [];  var loops_h = {};
-    var vtms = [];  var vtm_bad = [];  var vtm_bad_h = {};           #CLAUDE+ 0.26.0
+#CLAUDE-    var vtms = [];  var vtm_bad = [];  var vtm_bad_h = {};           #CLAUDE+ 0.26.0
+    var vtm_bad = [];  var vtm_bad_h = {};                           #CLAUDE~ 0.27.0: vtms declared before the crossings, which add the quadros' lines
     var rmin = 1e9;
     var mk_line = func(a, u, len, leg, lap, to, pt, sp, gl = 0) {
         return { kind: "line", ax: a[0], ay: a[1], ux: u[0], uy: u[1], len: len, leg: leg, lap: lap, to: to, speed_mps: sp, pt: pt, floor_ft: -1e9, gl: gl };
@@ -4170,30 +4636,54 @@ var race_path = func(self, c, p0, u0, laps, wind_mps, turn_g) {
         var leg_in = (q == 0) ? 0 : gp[seq[q - 1]].g.n;
         var lap_in = (q == 0) ? 0 : lap;
         if (f.hs > 0.0) append(path, mk_line([f.c[0] - f.u[0] * f.hs, f.c[1] - f.u[1] * f.hs], f.u, f.hs, leg_in, lap_in, f.g.n, f.c, f.v, 1));
+        if (f.hs > 0.0 and f["knife"] != nil) { path[size(path) - 1].knife = f.knife;  path[size(path) - 1].kw = f.kw; }   #CLAUDE+ 0.27.0
         append(marks, size(path));
         var lap_out = (q + 1 < size(seq) and math.mod(q, N) == 0 and q > 0) ? lap + 1 : lap;
         if (q == 0) lap_out = 1;
         if (nxt == nil) { append(path, mk_line(f.c, f.u, f.hs + RACE_EXIT_M, f.g.n, lap, f.g.n, f.c, f.v, 1));  break; }
         var e1 = [f.c[0] + f.u[0] * f.hs, f.c[1] + f.u[1] * f.hs];
         if (f.hs > 0.0) append(path, mk_line(f.c, f.u, f.hs, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, 1));
+        if (f.hs > 0.0 and f["knife"] != nil) { path[size(path) - 1].knife = f.knife;  path[size(path) - 1].kw = f.kw; }   #CLAUDE+ 0.27.0
         var s1 = [nxt.c[0] - nxt.u[0] * nxt.hs, nxt.c[1] - nxt.u[1] * nxt.hs];
         #CLAUDE+ 0.26.0: a vertical turning manoeuvre after the gate, then on to the next gate from where it ends
         var u_from = f.u;
-        if (f.g.man == "vtm") {
-            var vt = race_vtm(self, f, nxt, e1, s1, f.h_ft * 0.3048, nxt.R);
+        if (f.g.man == "vtm" or f.g.man == "hammerhead") {               #CLAUDE~ 0.26.1: or the hammerhead
+            var vt = (f.g.man == "vtm") ? race_vtm(self, f, nxt, e1, s1, f.h_ft * 0.3048, nxt.R) : race_hh(self, f, nxt, e1, s1, f.h_ft * 0.3048, nxt.R);
             if (vt.ok) {
                 foreach (var ve; vt.elems) {
                     ve.leg = f.g.n;  ve.lap = lap_out;  ve.to = nxt.g.n;  ve.pt = nxt.c;  ve.speed_mps = f.v;  ve.floor_ft = -1e9;
                     append(path, ve);
                 }
-                if (q <= N) append(vtms, sprintf("gate %d %s: up to %.0f m above it, %.0f kt over the top; pull-up %.0f m, top %.0f m radius; %.0f deg roll at the vertical; out on %03.0f",
-                                                  f.g.n, f.g.name, vt.h_top_m, vt.v_top / kts_to_mps, vt.R1, vt.Rt, vt.roll_deg, vt.hdg_out));
+                if (q <= N and f.g.man == "vtm") append(vtms, sprintf("VTM at gate %d %s: tilted %.0f deg to the %s, up to %.0f m above it, %.0f kt over the top; pull-up %.0f m, top %.0f m radius; %.0f deg roll on the climb; out on %03.0f",
+                                                  f.g.n, f.g.name, vt.tilt_deg, vt.side, vt.h_top_m, vt.v_top / kts_to_mps, vt.R1, vt.Rt, vt.roll_deg, vt.hdg_out));   #CLAUDE~ 0.26.1: the tilt
+                if (q <= N and f.g.man == "hammerhead") append(vtms, sprintf("hammerhead at gate %d %s: pull-up %.0f m, %.0f m up to the pivot, %.0f m above the gate, pivot to the %s; %.0f m dive at idle to %.0f kt, pull-out %.0f m at %.1f g; %.0f deg roll in the dive; out on %03.0f",
+                                                  f.g.n, f.g.name, vt.R1, vt.Lup, vt.h_top_m, (vt.side == "L") ? "left" : "right", vt.Ldn, vt.v_dive / kts_to_mps, vt.R3, vt.n3, vt.roll_deg, vt.hdg_out));
+                vt.elems[size(vt.elems) - 1].dub_R = math.min(f.R, nxt.R);   #CLAUDE+ 0.26.4: for the re-plan at the pivot
                 e1 = vt.X;  u_from = vt.u_out;
             } elsif (!contains(vtm_bad_h, f.g.n)) { append(vtm_bad, sprintf("gate %d %s: %s", f.g.n, f.g.name, vt.reason));  vtm_bad_h[f.g.n] = 1; }
         }
 #CLAUDE-        if (!add_dubins(e1, f.u, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, sprintf("%d to %d", f.g.n, nxt.g.n)))
 #CLAUDE-            append(path, mk_line(e1, f.u, 1.0, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
-        if (!add_dubins(e1, u_from, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, sprintf("%d to %d", f.g.n, nxt.g.n)))   #CLAUDE~ 0.26.0: from u_from
+#CLAUDE-        if (!add_dubins(e1, u_from, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, sprintf("%d to %d", f.g.n, nxt.g.n)))   #CLAUDE~ 0.26.0: from u_from
+        #CLAUDE+ 0.27.0: between a quadro's two passes, its 270 deg turn, the Red Bull figure: on past the square by R - hs, a 270 deg arc of R to the side
+        #CLAUDE+ of the turn, and back to the second pass's straight, R the turn radius and at least each pass's half straight. A Dubins path cannot
+        #CLAUDE+ start or end with a straight, and its best, two 225 deg turns the other way, was half as long again
+        if (f.g == nxt.g) {
+            var Rq = math.max(math.min(f.R, nxt.R), f.hs, nxt.hs);
+            var sq = (f.g.turn == "L") ? [-f.u[1], f.u[0]] : [f.u[1], -f.u[0]];    # to the side of the turn
+            var d1 = Rq - f.hs;  var d2 = Rq - nxt.hs;
+            var P0 = [e1[0] + f.u[0] * d1, e1[1] + f.u[1] * d1];
+            if (d1 > 0.1) append(path, mk_line(e1, f.u, d1, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
+            #CLAUDE+ as two arcs of 135 deg: the place along an arc is found from its angle, which cannot tell 270 deg from -90
+            var qd = (f.g.turn == "L") ? 1 : -1;  var qa = math.atan2(-sq[1], -sq[0]);
+            foreach (var hq; [0, 1])
+                append(path, { kind: "arc", cx: P0[0] + sq[0] * Rq, cy: P0[1] + sq[1] * Rq, R: Rq, a0: qa + qd * hq * 0.75 * math.pi, dir: qd,
+                               len: 0.75 * math.pi * Rq, leg: f.g.n, lap: lap_out, to: nxt.g.n, speed_mps: nxt.v, pt: nxt.c, floor_ft: -1e9 });
+            if (Rq < rmin) rmin = Rq;
+            if (d2 > 0.1) append(path, mk_line([f.c[0] + sq[0] * Rq, f.c[1] + sq[1] * Rq], [-sq[0], -sq[1]], d2, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
+            continue;
+        }
+        if (!add_dubins(e1, u_from, s1, nxt.u, math.min(f.R, nxt.R), f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v, (f.g == nxt.g) ? nil : sprintf("%d to %d", f.g.n, nxt.g.n)))
             append(path, mk_line(e1, u_from, 1.0, f.g.n, lap_out, nxt.g.n, nxt.c, nxt.v));
     }
     #CLAUDE+ heights: straight from gate to gate by distance along the path; the join from the aircraft's height
@@ -4250,9 +4740,9 @@ var start_race = func(self, opts = nil) {
     var nmin = 99.0;  foreach (var f; rp.gp) nmin = math.min(nmin, f.n_ok);
     print(sprintf("race phase 0: \"%s\", %d gates, %d laps, %.1f km to the start gate, then %.1f km; turns at %.1f g, tightest %.0f m radius; tick %.0f Hz",
                   c.name, size(rp.gp), laps, d1 / 1000.0, race_len(rp) / 1000.0, nmin, rp.rmin, 1.0 / tick));
-    foreach (var vl; rp.vtms) print("race phase 0: VTM at " ~ vl);   #CLAUDE+ 0.26.0
+    foreach (var vl; rp.vtms) print("race phase 0: " ~ vl);   #CLAUDE+ 0.26.0
     if (size(rp.vtm_bad) and !opts["force"]) {
-        print("race refused: a VTM cannot be flown: " ~ string.join("; ", rp.vtm_bad));
+        print("race refused: a vertical manoeuvre cannot be flown: " ~ string.join("; ", rp.vtm_bad));
         self.last_race = { outcome: "refused", reason: "vtm" };
         return nil;
     }
@@ -4339,13 +4829,15 @@ var race_transit = func(self, m, f, x, h, t) {
     var half = math.max(0.5 * m.span * math.abs(math.cos(bank * D2R)), 0.5);   # the wingtip's reach across the gate; in knife-edge the fuselage
     var r = race_pylon_r(h);
     var missed = "";
-    if (g_.type == "air" or g_.type == "start" or g_.type == "knife") {
+#CLAUDE-    if (g_.type == "air" or g_.type == "start" or g_.type == "knife") {
+    if (g_.type == "air" or g_.type == "start" or g_.type == "knife" or g_.type == "quadro") {   #CLAUDE~ 0.27.0: a quadro's pass, between its pylons
         var hw = 0.5 * g_.w;
         if (r >= 0.0 and math.abs(x) - half >= hw + r) missed = sprintf("through outside the pylons, %.1f m from the centre", x);
         elsif (r < 0.0 and math.abs(x) > hw) missed = sprintf("over the pylons and outside them, %.1f m from the centre", x);
         elsif (r >= 0.0 and math.abs(x) + half > hw - r) append(pens, ["hit", RACE_PEN_HIT_S]);
         var tgt = 0.0;
-        if (g_.type == "knife") tgt = (g_.knife == "L") ? -90.0 : 90.0;
+#CLAUDE-        if (g_.type == "knife") tgt = (g_.knife == "L") ? -90.0 : 90.0;
+        if (f["knife"] != nil) tgt = (f.knife == "L") ? -90.0 : 90.0;   #CLAUDE~ 0.27.0: the crossing's, a quadro's pass its own
         if (math.abs(wrap180(bank - tgt)) > RACE_LEVEL_TOL_DEG) append(pens, ["level", RACE_PEN_LEVEL_S]);
     } elsif (g_.type == "pylon") {
         var sx = (g_.side == "R") ? -x : x;                               # the distance to the side it should be passed on
@@ -4363,10 +4855,11 @@ var race_transit = func(self, m, f, x, h, t) {
     var ps = [];  foreach (var pn; pens) { append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }
     var pre = 0.0;  var pre_l = 0.0;  var pre_r = 0.0;                     #CLAUDE+ 0.25.3: the most bank, and each way, over RACE_PRE_S before
     foreach (var bh; m.bank_hist) { pre = math.max(pre, math.abs(bh[1]));  pre_l = math.min(pre_l, bh[1]);  pre_r = math.max(pre_r, bh[1]); }
-    append(m.log, { n: g_.n, name: g_.name, type: g_.type, t: rt, x_m: x, h_m: h, bank_deg: bank, speed_kt: kt, n_g: self.n_load or 0.0, pen: ps,
-                    pre_bank_deg: pre, pre_left_deg: pre_l, pre_right_deg: pre_r });   #CLAUDE~ 0.25.3: pre_bank_deg, pre_left_deg, pre_right_deg
+    append(m.log, { n: g_.n, pass: f["pass"] or "", name: g_.name, type: g_.type, t: rt, x_m: x, h_m: h, bank_deg: bank, speed_kt: kt, n_g: self.n_load or 0.0, pen: ps,
+                    pre_bank_deg: pre, pre_left_deg: pre_l, pre_right_deg: pre_r, beta_deg: self["beta_deg"] or 0.0 });   #CLAUDE~ 0.25.3: pre_bank_deg, pre_left_deg, pre_right_deg; 0.27.0 beta_deg
     var side = (g_.type == "pylon") ? sprintf("%.1f m %s of it", math.abs(x), x > 0 ? "right" : "left") : sprintf("%.1f m %s of centre", math.abs(x), x > 0 ? "right" : "left");
-    print(sprintf("race: gate %d %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,
+#CLAUDE-    print(sprintf("race: gate %d %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,
+    print(sprintf("race: gate %d%s %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, f["pass"] or "", g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,   #CLAUDE~ 0.27.0: a quadro's pass a or b
                   missed != "" ? "; MISSED" : (size(ps) ? "; " ~ string.join(", ", ps) : "; clean")));
     if (missed != "") { race_stop(self, m, "dnf", sprintf("gate %d %s %s", g_.n, g_.name, missed));  return; }
     var N = size(rp.gp);
@@ -4572,7 +5065,7 @@ var course_elem_where = func(e, p) {
 
 #CLAUDE+ The point at distance t along element e.
 var course_elem_point = func(e, t) {
-    if (e.kind == "line3" or e.kind == "arc3") { var q = course_elem3(e, t);  return [q.p[0], q.p[1]]; }   #CLAUDE+ 0.26.0
+    if (course_is3(e)) { var q = course_elem3(e, t);  return [q.p[0], q.p[1]]; }   #CLAUDE+ 0.26.0
     if (e.kind == "line") return [e.ax + e.ux * t, e.ay + e.uy * t];
     var a = e.a0 + e.dir * t / e.R;
     return [e.cx + e.R * math.cos(a), e.cy + e.R * math.sin(a)];
@@ -4581,11 +5074,12 @@ var course_elem_point = func(e, t) {
 #CLAUDE+ 0.26.0: elements in three dimensions, for a race's vertical manoeuvres. A line3 runs from a [x, y, z] along unit u3 for len; an arc3 has
 #CLAUDE+ centre c3, radius R, e1 the unit from the centre to its start, e2 the direction at its start, and sweeps len / R. x, y in m from point 1 as
 #CLAUDE+ ever, z in m above sea level. The 2D elements of a race, with their heights h_a to h_b in ft, are seen in 3D too.
-var course_is3 = func(e) { return e.kind == "line3" or e.kind == "arc3"; };
+var course_is3 = func(e) { return e.kind == "line3" or e.kind == "arc3" or e.kind == "pivot"; };   #CLAUDE~ 0.26.1: pivot
 
 #CLAUDE+ The point, unit tangent and curvature vector, towards the centre, 1/m, at distance t along element e, in 3D.
 var course_elem3 = func(e, t) {
     if (e.kind == "line3") return { p: v3add(e.a3, v3scale(e.u3, t)), T: e.u3, K: [0.0, 0.0, 0.0] };
+    if (e.kind == "pivot") return { p: e.top, T: [0.0, 0.0, 1.0], K: [0.0, 0.0, 0.0] };   #CLAUDE+ 0.26.1
     if (e.kind == "arc3") {
         var ph = t / e.R;  var c = math.cos(ph);  var s_ = math.sin(ph);
         var rad = v3add(v3scale(e.e1, c), v3scale(e.e2, s_));
@@ -4604,6 +5098,7 @@ var course_elem3 = func(e, t) {
 #CLAUDE+ last time, as an arc of more than half a turn is otherwise ambiguous.
 var course_elem_where3 = func(e, p3, hint) {
     if (e.kind == "line3") return { t: v3dot(v3sub(p3, e.a3), e.u3), xte: 0.0 };
+    if (e.kind == "pivot") return { t: 0.0, xte: 0.0 };                #CLAUDE+ 0.26.1
     var d = v3sub(p3, e.c3);
     var ph = math.atan2(v3dot(d, e.e2), v3dot(d, e.e1));
     var want = (hint != nil) ? hint / e.R : 0.0;
@@ -4692,7 +5187,7 @@ var course_stats_new = func(e) { return { leg: e.leg, lap: e.lap, to: e.to, pt: 
 #CLAUDE+ The height wanted on element e at distance t along it, ft above sea level. 0.22.1: from the legs, course_leg_h, so a leg set above ground
 #CLAUDE+ follows the ground; the first half of an arc is on the leg coming in, the second half on the leg going out.
 var course_elem_h = func(e, t) {
-    if (e.kind == "line3" or e.kind == "arc3") return course_elem3(e, t).p[2] / 0.3048;   #CLAUDE+ 0.26.0
+    if (course_is3(e)) return course_elem3(e, t).p[2] / 0.3048;   #CLAUDE+ 0.26.0
     if (e["h_a"] != nil) return e.h_a + (e.h_b - e.h_a) * math.clamp(t / math.max(e.len, 0.1), 0.0, 1.0);   #CLAUDE+ 0.25.1: a race element's own heights, ft
     if (e.kind == "line") return course_leg_h(e.lg, e.s0 + t);
     var half = 0.5 * e.len;
@@ -4731,11 +5226,15 @@ var update_course = func(self, dt) {
     var e = path[m.k];
 #CLAUDE-    var w = course_elem_where(e, p);
     var w = course_is3(e) ? course_elem_where3(e, p3, m["t_last"]) : course_elem_where(e, p);   #CLAUDE~ 0.26.0
-    while (w.t >= e.len and m.k < last) {
+    if (e.kind == "pivot") w = { t: 0.0, xte: 0.0 };                  #CLAUDE+ 0.26.1
+    #CLAUDE+ 0.26.1: a hammerhead's line up ends when the speed has fallen to RACE_HH_VPIV, wherever that is
+    if (e["hh_up"] != nil and self.v_up < RACE_HH_VPIV) { m.k += 1;  e = path[m.k];  w = { t: 0.0, xte: 0.0 }; }
+    while (w.t >= e.len and m.k < last and e.kind != "pivot"
+           and !(e["hh_up"] != nil and self.v_up >= RACE_HH_VPIV and w.t < e.len + RACE_HH_UP_EXTRA_M)) {   #CLAUDE~ 0.26.1: not past a pivot, nor off the line up too fast
         m.k += 1;
         e = path[m.k];
 #CLAUDE-        w = course_elem_where(e, p);
-        w = course_is3(e) ? course_elem_where3(e, p3, 0.0) : course_elem_where(e, p);   #CLAUDE~ 0.26.0
+        w = course_is3(e) ? course_elem_where3(e, p3, 0.0) : ((e.kind == "pivot") ? { t: 0.0, xte: 0.0 } : course_elem_where(e, p));   #CLAUDE~ 0.26.0; 0.26.1 pivot
         if (e.kind == "line" and (e.leg != m.st.leg or e.lap != m.st.lap)) {
             var old = m.st;
             course_seg_close(self, m);
@@ -4746,6 +5245,12 @@ var update_course = func(self, dt) {
     }
     if (m.k == last and w.t >= e.len) { course_finish(self, m, "completed");  return; }
     m.t_last = w.t;                                                  #CLAUDE+ 0.26.0: the hint for an arc3
+    if (e.kind == "pivot") {                                         #CLAUDE+ 0.26.1: the hammerhead's pivot flies itself
+        race_pivot(self, m, e, dt);
+        if ((self.n_load or 0.0) > m.n_max) m.n_max = self.n_load;
+        if (m["on_tick"] != nil) m.on_tick(self, m, p, dt);
+        return;
+    }
     var xte = w.xte;
 
     #CLAUDE+ L1 and the reference point, carried along the elements
@@ -4770,6 +5275,7 @@ var update_course = func(self, dt) {
 #CLAUDE-    var a_max = g * math.tan(COURSE_MAX_BANK_DEG * D2R);
     var a_max = g * math.tan(bmax * D2R);   #CLAUDE~ 0.25.1
     var a_lat = (cos_eta > 0.0) ? 2.0 * vgl * vgl * sin_eta / L1 : ((sin_eta >= 0.0) ? a_max : -a_max);
+    var rud_a = 0.0;                                                 #CLAUDE+ 0.27.1: m/s^2, positive to the left, for the rudder at a gate
     #CLAUDE+ 0.25.1: a race steers by the path's curvature a little ahead, RACE_FF_S, plus a spring and damper on the cross-track and its rate:
     #CLAUDE+ L1 alone settles in two or three L1 times, too slowly for a gate straight half a second after a turn
     if (m["ff"]) {
@@ -4789,6 +5295,7 @@ var update_course = func(self, dt) {
             fade = math.clamp((dg - RACE_LEVEL_IN_S) / RACE_LEVEL_FADE_S, 0.0, 1.0);
         }
         a_lat = vgl * vgl * kap + fade * (wn * wn * xte + 2.0 * RACE_TRACK_ZETA * wn * xdot);
+        rud_a = (1.0 - fade) * (wn * wn * xte + 2.0 * RACE_TRACK_ZETA * wn * xdot);   #CLAUDE+ 0.27.1: what the fade leaves, for the rudder
     }
     a_lat = math.clamp(a_lat, -a_max, a_max);                    # positive to the left
     var left = [-vg[1] / vgl, vg[0] / vgl, 0.0];
@@ -4814,9 +5321,41 @@ var update_course = func(self, dt) {
     if (m["n_cap"] != nil) n_lim = math.min(n_lim, m.n_cap);   #CLAUDE+ 0.25.1: a race keeps under its g limit
     var n_cmd = math.clamp(lf.n, 0.0, n_lim);
     self.wind_att = { mu: wrap180(lf.roll_deg), alpha: alpha_for_load(self, n_cmd, qS) * R2D };
+    #CLAUDE+ 0.27.0: knife-edge through a knife crossing, a knife gate or a quadro's pass. From where the roll to 90 deg at the roll rate, plus
+    #CLAUDE+ RACE_KNIFE_PAD_S, ends at the pylons until RACE_KNIFE_OUT_S past them, the lift is held level, to the side of the wing down, and the force
+    #CLAUDE+ wanted is split: across the gate by the lift, with the angle of attack; up, against gravity and for the height, by the rudder's side force,
+    #CLAUDE+ with wind_att.beta, within beta_max_deg. Before and after, the race's own steering, so the roll back level and into the turn is as usual
+    #CLAUDE+ 0.27.1: the last of the line-up at an air or start gate by rudder, wings level: near the gate the race's corrections fade out so the wings
+    #CLAUDE+ come level, and since 0.25.3 the error left was taken through the gate; the part faded out is now flown by the side force instead, with
+    #CLAUDE+ sideslip, within beta_max_deg, as a racer lines up with his feet. Positive beta, nose right, pushes right, so a correction left is negative
+    if (m["ff"] and e["gl"] and e["knife"] == nil and rud_a != 0.0) {
+        var bmg = math.min(self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG, RACE_GATE_BETA_DEG);   #CLAUDE~ 0.27.1: a little rudder, not a skid
+        self.wind_att.beta = math.clamp(-rud_a * self.perf.mass_kg / math.max(qS, 1.0) / (self.perf["side_cy_rad"] or SIDE_CY_RAD) * R2D, -bmg, bmg);
+    }
+    var knife_on = 0;
+    if (m["ff"] and e["knife"] != nil) {
+        var bef = (m.k + 1 <= last and path[m.k + 1]["gl"]);
+        var dto = bef ? e.len - w.t : -w.t;                              # to the crossing, along the path
+        var kw2 = 0.5 * (e["kw"] or 0.0);
+        var rrk = self.perf["max_roll_rate_aero"] or 90.0;
+        if (dto <= vgl * (90.0 / rrk + RACE_KNIFE_PAD_S) + kw2 and dto >= -(kw2 + vgl * RACE_KNIFE_OUT_S)) {
+            knife_on = 1;
+            var vhl = math.max(math.sqrt(va[0] * va[0] + va[1] * va[1]), 1.0);
+            var lft = [-va[1] / vhl, va[0] / vhl, 0.0];                  # level, to the left of the air velocity
+            var lk = (e.knife == "L") ? lft : v3scale(lft, -1.0);        # the body's top: to the left with the left wing down
+            var vk = v3unit(va);
+            var sk = v3unit(v3cross(vk, lk));                            # where a nose-right sideslip pushes, the right wing
+            var req = v3add(a, [0.0, 0.0, g]);                           # the force wanted, per kg, against gravity too
+            req = v3sub(req, v3scale(vk, v3dot(req, vk)));
+            var bmk = self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG;
+            var sig = math.clamp(v3dot(req, sk) * self.perf.mass_kg / math.max(qS, 1.0) / (self.perf["side_cy_rad"] or SIDE_CY_RAD) * R2D, -bmk, bmk);
+            self.wind_att = { ldir: lk, alpha: alpha_for_load(self, v3dot(req, lk) / g, qS) * R2D, beta: sig };
+        }
+    }
     #CLAUDE+ 0.26.0: in three dimensions, for a race on or near a vertical manoeuvre: the path's mean curvature vector ahead, as in 2D, and a spring
     #CLAUDE+ and damper on the error across the path in every direction; the lift is set as a direction, wind_att.ldir, which works vertically
-    if (m["ff"]) {
+#CLAUDE-    if (m["ff"]) {
+    if (m["ff"] and !knife_on) {                                     #CLAUDE~ 0.27.0: not at knife-edge
         var t3 = math.clamp(w.t, 0.0, e.len);
         var wa3 = t3 + v * (RACE_FF_S - 0.5 * RACE_FF_WINDOW_S);  var wb3 = t3 + v * (RACE_FF_S + 0.5 * RACE_FF_WINDOW_S);
         if (course_is3(e) or course_window3(path, m.k, wa3, wb3)) {
@@ -4827,13 +5366,101 @@ var update_course = func(self, dt) {
             var vperp = v3sub(vg3, v3scale(q3.T, v3dot(vg3, q3.T)));
             var wn3 = RACE_TRACK_WN;
             var a3 = v3add(v3scale(course_mean_K3(path, m.k, wa3, wb3), vv * vv), v3sub(v3scale(err, wn3 * wn3), v3scale(vperp, 2.0 * RACE_TRACK_ZETA * wn3)));
+#CLAUDE- var lf3 = lift_for_accel(va, a3);
+#CLAUDE- var n3 = math.clamp(lf3.n, 0.0, n_lim);
+#CLAUDE- #CLAUDE+ 0.26.1: on a 3D line with no turn coming, the lift keeps its direction and only the part of the correction along it is flown, as a
+#CLAUDE- #CLAUDE+ pilot holds the wings still on a vertical line: otherwise each small correction across the line rolls the aircraft round it
+#CLAUDE- var ff3 = v3len(course_mean_K3(path, m.k, wa3, wb3)) * vv * vv;
+#CLAUDE- if (e.kind == "line3" and ff3 < RACE_LDIR_HOLD_N * g and self["wa_l"] != nil) {
+#CLAUDE- n3 = math.clamp(lf3.n * v3dot(lf3.dir, self.wa_l), 0.0, n_lim);
+#CLAUDE- lf3.n = 0.0;
+#CLAUDE- }
+#CLAUDE- #CLAUDE+ 0.26.1: when little lift is wanted, under RACE_LDIR_HOLD_N, its direction is noise: the lift keeps the direction it has, so the
+#CLAUDE- #CLAUDE+ aircraft does not roll about on a vertical line
+#CLAUDE- self.wind_att = { ldir: (lf3.n > RACE_LDIR_HOLD_N or self["wa_l"] == nil) ? lf3.dir : self.wa_l, mu: wrap180(lf3.roll_deg), alpha: alpha_for_load(self, n3, qS) * R2D };   #CLAUDE~ 0.26.1
+#CLAUDE- if (self.wind_att.ldir == nil) self.wind_att.ldir = self["wa_l"];
             var lf3 = lift_for_accel(va, a3);
-            var n3 = math.clamp(lf3.n, 0.0, n_lim);
-            self.wind_att = { ldir: (lf3.n > 0.05) ? lf3.dir : nil, mu: wrap180(lf3.roll_deg), alpha: alpha_for_load(self, n3, qS) * R2D };
-            if (self.wind_att.ldir == nil) self.wind_att.ldir = self["wa_l"];
+            #CLAUDE~ 0.26.2: the lift may be signed. Up to 0.26.1 the lift was always pulled towards its wanted direction, so on a vertical line each small
+            #CLAUDE+ correction that changed side swung the aircraft through 180 deg about its own vertical axis, and the hold of 0.26.1 flew only the
+            #CLAUDE+ part along the wings' normal, so an error across it was not corrected and a climb a few degrees off the vertical curved over.
+            #CLAUDE+ Now: a small wanted lift, under RACE_PUSH_MAX_G, is flown by pull or push along whichever of +-dir is nearer where the lift is, so
+            #CLAUDE+ the roll is never more than 90 deg; a part across the wings' normal under RACE_LDIR_HOLD_N g is not rolled for, only the part along
+            #CLAUDE+ the normal is flown. A large lift is always a pull, rolling to it.
+            var n_pos3 = n_lim;
+            var n_neg3 = math.min(0.9 * math.abs(self.perf["n_max_neg"] or 3.0), n_lim);
+            var ldir3 = lf3.dir;  var n3 = math.clamp(lf3.n, 0.0, n_pos3);
+            var cur3 = self["wa_l"];
+            #CLAUDE+ 0.26.4: a hammerhead's vertical lines are flown in the air, not over the ground. The roll is held and the air velocity is turned back
+            #CLAUDE+ to the line's direction at RACE_LINE_DIR_K by pull or push in the plane of the wings; an error across the wings is left unless it
+            #CLAUDE+ grows past RACE_LINE_ROLL_DEG, which a wind does not do. Held to the ground line, in 10 kt of wind the aircraft rolled 330 deg about
+            #CLAUDE+ the climb, as the correction the wind needed went round the line. The wind's drift is taken out by the re-plan at the pivot
+            var air3 = (e.kind == "line3" and (e["hh_up"] != nil or e["hh_dn"] != nil) and cur3 != nil);
+            var sig3 = nil;                                              #CLAUDE+ 0.27.1: the sideslip on a hammerhead's line
+            if (air3) {
+                var vh3 = v3unit(va);  var va3 = v3len(va);
+                if (m["line_k"] != m.k or m["line_l"] == nil) { m.line_k = m.k;  m.line_l = cur3;  m.line_roll = 0; }
+                var lh3 = v3unit(v3sub(m.line_l, v3scale(vh3, v3dot(m.line_l, vh3))));
+                var dv3 = v3sub(e.u3, v3scale(vh3, v3dot(e.u3, vh3)));            # the direction error, sin of the angle, across the velocity
+                var ein3 = v3dot(dv3, lh3);
+                var eout3 = v3len(v3sub(dv3, v3scale(lh3, ein3)));
+                #CLAUDE+ an error across the wings cannot be pulled out, and gravity makes it grow as the speed falls, so the wings are rolled into it at
+                #CLAUDE+ RACE_LINE_ROLL_DPS, the shorter way; once it lies in the plane of the wings it stays there, and only pull or push is needed
+                #CLAUDE+ while rolling there is no pull for the error, only for gravity: pulling out the part in the plane of the wings as they turn left the
+                #CLAUDE+ rest across them, and the error went round the line with the wings after it. The roll goes on until the error is in their plane
+                #CLAUDE+ 0.27.1: the rudder first. The error across the wings is turned back at RACE_LINE_DIR_K by the side force, with sideslip along the
+                #CLAUDE+ right wing, v x top, gravity's part across the wings included; only when that needs more than beta_max_deg, slow near the top, is the
+                #CLAUDE+ roll below used. Fast, early in the climb, the rudder takes out what the wind left across the wings, so gravity has nothing to grow
+                var sk3 = v3unit(v3cross(vh3, lh3));
+                var eside3 = v3dot(dv3, sk3);
+                var bmx3 = self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG;
+                var sw3 = (RACE_LINE_DIR_K * va3 * eside3 + g * sk3[2]) * self.perf.mass_kg / math.max(qS, 1.0) / (self.perf["side_cy_rad"] or SIDE_CY_RAD) * R2D;
+                sig3 = math.clamp(sw3, -bmx3, bmx3);
+#CLAUDE-                if (m["line_k"] == m.k and !m["line_roll"] and eout3 > math.sin(RACE_LINE_ROLL_DEG * D2R)) m.line_roll = 1;
+                if (m["line_k"] == m.k and !m["line_roll"] and eout3 > math.sin(RACE_LINE_ROLL_DEG * D2R) and math.abs(sw3) > bmx3) m.line_roll = 1;   #CLAUDE~ 0.27.1: and beyond the rudder
+                if (m["line_roll"] and eout3 < math.sin(0.2 * RACE_LINE_ROLL_DEG * D2R)) m.line_roll = 0;
+                if (m["line_roll"]) {
+                    var tg3 = v3unit(dv3);
+                    if (v3dot(tg3, lh3) < 0.0) tg3 = v3scale(tg3, -1.0);
+                    var an3 = math.acos(math.clamp(v3dot(tg3, lh3), -1.0, 1.0));
+                    var st3 = math.min(an3, RACE_LINE_ROLL_DPS * D2R * dt);
+                    var pp3 = v3sub(tg3, v3scale(lh3, v3dot(tg3, lh3)));
+                    if (v3len(pp3) > 1e-6) lh3 = v3unit(v3add(v3scale(lh3, math.cos(st3)), v3scale(v3unit(pp3), math.sin(st3))));
+                    m.line_l = lh3;
+                    ein3 = 0.0;
+                }
+                lf3 = lift_for_accel(va, v3scale(lh3, RACE_LINE_DIR_K * va3 * ein3));
+                ldir3 = lh3;  n3 = math.clamp(lf3.n * v3dot(lf3.dir, lh3), -n_neg3, n_pos3);
+            }
+            if (!air3 and cur3 != nil and lf3.n < RACE_PUSH_MAX_G) {    #CLAUDE~ 0.26.4: not on a hammerhead's line
+                var c3 = v3dot(lf3.dir, cur3);
+                var perp3 = lf3.n * math.sqrt(math.max(1.0 - c3 * c3, 0.0));
+                if (perp3 < RACE_LDIR_HOLD_N) { ldir3 = cur3;  n3 = math.clamp(lf3.n * c3, -n_neg3, n_pos3); }
+                elsif (c3 < 0.0) { ldir3 = v3scale(lf3.dir, -1.0);  n3 = math.clamp(-lf3.n, -n_neg3, n_pos3); }
+            }
+            #CLAUDE+ 0.26.3: on a 3D line before an arc, the aircraft rolls to the arc's lift, towards its centre, in time: within the distance the roll
+            #CLAUDE+ takes at the roll rate, plus RACE_PREROLL_PAD_S, of the arc. Only the part of the correction along that direction is flown meanwhile.
+            #CLAUDE+ Before this the roll waited for the pull to pass RACE_PUSH_MAX_G and came in the pull-out itself: 145 deg in 1.5 s in a hammerhead in wind
+            if (e.kind == "line3" and m.k + 1 <= last and path[m.k + 1].kind == "arc3" and cur3 != nil) {
+                var cdir = v3scale(path[m.k + 1].e1, -1.0);
+                var ang3 = math.acos(math.clamp(v3dot(cur3, cdir), -1.0, 1.0));
+                var lead3 = vv * (ang3 / ((self.perf["max_roll_rate_aero"] or 90.0) * D2R) + RACE_PREROLL_PAD_S);
+#CLAUDE-                if (e.len - t3 < lead3) { ldir3 = cdir;  n3 = math.clamp(lf3.n * v3dot(lf3.dir, cdir), -n_neg3, n_pos3); }
+                if (e.len - t3 < lead3) { ldir3 = cdir;  n3 = math.clamp(lf3.n * v3dot(lf3.dir, cdir), -n_neg3, n_pos3);  sig3 = nil; }   #CLAUDE~ 0.27.1: no rudder while rolling to the pull-out
+            }
+#CLAUDE-            self.wind_att = { ldir: ldir3, mu: wrap180(lf3.roll_deg), alpha: alpha_for_load(self, n3, qS) * R2D };
+            #CLAUDE~ 0.26.3: on a 3D line the angle of attack is held within RACE_LINE_ALPHA_DEG: slow, near the top of a hammerhead's climb, a correction
+            #CLAUDE+ of a tenth of a g took 7 deg of alpha and the nose jumped about at the pitch rate
+            var al3 = alpha_for_load(self, n3, qS) * R2D;
+            if (e.kind == "line3") al3 = math.clamp(al3, -RACE_LINE_ALPHA_DEG, RACE_LINE_ALPHA_DEG);
+#CLAUDE-            self.wind_att = { ldir: ldir3, mu: wrap180(lf3.roll_deg), alpha: al3 };
+            self.wind_att = { ldir: ldir3, mu: wrap180(lf3.roll_deg), alpha: al3 };
+            if (sig3 != nil) self.wind_att.beta = sig3;                    #CLAUDE+ 0.27.1
         }
     }
-    hold_speed(self, e.speed_mps);
+#CLAUDE-    hold_speed(self, e.speed_mps);
+    if (e["hh_dn"] != nil) self.throttle = 0.0;                      #CLAUDE~ 0.26.1: idle in a hammerhead's dive
+    elsif (e["hh_up"] != nil) self.throttle = RACE_HH_UP_THR;        #CLAUDE+ 0.26.1: and RACE_HH_UP_THR on its climb
+    else hold_speed(self, e.speed_mps);
 
     #CLAUDE+ statistics: cross-track and height on the leg's line; the closest approach to its corner point
     var st = m.st;
@@ -4988,10 +5615,73 @@ var runway_record = func(apt, rwy) {
     var src_far = "airport";                                              #CLAUDE+ 0.8.1.2
     var gf = geodinfo(far.lat, far.lon);
     if (gf != nil and gf[0] != nil) { elev_far = gf[0] * 3.28084;  src_far = "terrain"; }   #CLAUDE~ 0.8.1.2: src_far set
-    return { icao: apt.id, id: rwy.id, heading: rwy.heading, length_m: rwy.length, width_m: rwy.width or 0.0,   #CLAUDE~ 0.8.0.1: was rwy["width"]
+#CLAUDE-    return { icao: apt.id, id: rwy.id, heading: rwy.heading, length_m: rwy.length, width_m: rwy.width or 0.0,   #CLAUDE~ 0.8.0.1: was rwy["width"]
+    var rec = { icao: apt.id, id: rwy.id, heading: rwy.heading, length_m: rwy.length, width_m: rwy.width or 0.0,   #CLAUDE~ 0.27.4: kept as rec, was returned at once
              displaced_m: disp, avail_m: rwy.length - disp, lat: rwy.lat, lon: rwy.lon, land_lat: ld.lat, land_lon: ld.lon, elev_ft: elev_ft,
              far_lat: far.lat, far_lon: far.lon, elev_far_ft: elev_far,   #CLAUDE~ 0.8.1: far_lat, far_lon, elev_far_ft added
              elev_src: src, elev_far_src: src_far, retry_t: -99.0 };      #CLAUDE+ 0.8.1.2: height sources and the time of the last terrain retry
+    runway_profile_sample(rec);                                       #CLAUDE+ 0.27.4: the height profile along the runway
+    return rec;                                                       #CLAUDE+ 0.27.4
+};
+
+#CLAUDE+ 0.27.4 ########################## runway height profile ###########################
+#CLAUDE+ Up to 0.27.3 the ground under a runway was a straight line between the heights at its two ends. FlightGear's scenery is not straight:
+#CLAUDE+ Rob's profile of LFML 31R falls 50 ft in its first 2 km and 9 ft in the last 1.5 km, so the straight line stood up to 20 ft above the
+#CLAUDE+ runway and the Edge 540 came to rest 17 ft above it. FlightGear's airport data has no height per runway end, so the scenery is sampled
+#CLAUDE+ with geodinfo every RUNWAY_PROFILE_M along the centreline once, when the runway record is made: about 36 calls for a 3.5 km runway,
+#CLAUDE+ none per tick. runway_ground_ft interpolates between the samples and runway_slope(rec, along) gives the local slope.
+#CLAUDE+ A sample where the scenery is not loaded is filled from the straight line between the nearest known samples, or the ends, and is
+#CLAUDE+ retried by runway_refresh with the ends. prof_missing counts them.
+var RUNWAY_PROFILE_M = 100.0;   # m  spacing of the height samples along a runway
+
+var runway_profile_sample = func(rec, only_missing = 0) {
+    var L = math.max(rec.length_m, 1.0);
+    var n = math.max(int(math.ceil(L / RUNWAY_PROFILE_M)), 1);
+    var step = L / n;
+    var h = rec.heading * D2R;
+    if (!only_missing or rec["prof"] == nil) { rec.prof = setsize([], n + 1);  rec.prof_known = setsize([], n + 1);  rec.prof_step = step; }
+    for (var i = 0; i <= n; i += 1) {
+        if (only_missing and rec.prof_known[i]) continue;
+        var d = i * step;
+        var ll = lat_lon_at(rec.lat, rec.lon, d * math.sin(h), d * math.cos(h));
+        var gi = geodinfo(ll.lat, ll.lon);
+        if (gi != nil and gi[0] != nil) { rec.prof[i] = gi[0] * 3.28084;  rec.prof_known[i] = 1; }
+        else rec.prof_known[i] = 0;
+    }
+    # fill the samples not loaded from the known ones either side, else from the end heights
+    var missing = 0;
+    for (var i = 0; i <= n; i += 1) {
+        if (rec.prof_known[i]) continue;
+        missing += 1;
+        var a = i;  while (a >= 0 and !rec.prof_known[a]) a -= 1;
+        var b = i;  while (b <= n and !rec.prof_known[b]) b += 1;
+        var ha = (a >= 0) ? rec.prof[a] : rec.elev_ft;       var ia = (a >= 0) ? a : 0;
+        var hb = (b <= n) ? rec.prof[b] : rec.elev_far_ft;   var ib = (b <= n) ? b : n;
+        rec.prof[i] = (ib == ia) ? ha : ha + (hb - ha) * (i - ia) / (ib - ia);
+    }
+    rec.prof_missing = missing;
+    return missing;
+};
+
+#CLAUDE+ 0.27.4: the nose-up attitude on the ground, deg: the profile key ground_pitch_deg, a tailwheel aircraft's three-point attitude, 0 by default.
+#CLAUDE+ Until 0.27.3 the ground attitude was level, so a taildragger dropped its nose from about 9 deg to 0 at touchdown and sat tail-up.
+#CLAUDE+ In the take-off roll the tail comes up as the speed builds, level from TAKEOFF_TAIL_UP_FRAC x Vr, ready for the rotation.
+var TAKEOFF_TAIL_UP_FRAC = 0.6;   #      of Vr: a tailwheel aircraft's tail is fully up from this speed in the take-off roll
+var ground_pitch_now = func(self) {
+    var gp = self.perf["ground_pitch_deg"] or 0.0;
+    if (gp == 0.0) return 0.0;
+    var m = self["manoeuvre"];
+    if (m != nil and m["name"] == "takeoff" and (m["vr"] or 0.0) > 0.0)
+        gp *= math.clamp(1.0 - (self.speed or 0.0) * kts_to_mps / (TAKEOFF_TAIL_UP_FRAC * m.vr), 0.0, 1.0);
+    return gp;
+};
+
+#CLAUDE+ 0.27.4: the sample index and fraction at along_m, held at the ends.
+var runway_profile_at = func(rec, along_m) {
+    var n = size(rec.prof) - 1;
+    var x = math.clamp(along_m / rec.prof_step, 0.0, n);
+    var i = math.min(int(x), math.max(n - 1, 0));
+    return { i: i, f: x - i, n: n };
 };
 
 # The runway end with this id, as a record, or nil.
@@ -5031,6 +5721,10 @@ var runway_along = func(self, rec) {
 
 #CLAUDE+ 0.8.1: ground height in ft MSL at along_m from the runway end, interpolated between the two ends and held at the end values beyond them.
 var runway_ground_ft = func(rec, along_m) {
+    if (rec["prof"] != nil and size(rec.prof) >= 2) {                 #CLAUDE+ 0.27.4: from the height profile
+        var p = runway_profile_at(rec, along_m);
+        return rec.prof[p.i] + p.f * (rec.prof[p.i + 1] - rec.prof[p.i]);
+    }
     var f = math.clamp(along_m / math.max(rec.length_m, 1.0), 0.0, 1.0);
     return rec.elev_ft + f * ((rec["elev_far_ft"] or rec.elev_ft) - rec.elev_ft);
 };
@@ -5039,7 +5733,8 @@ var RUNWAY_TERRAIN_RETRY_S = 1.0;   # s  how often runway_refresh retries geodin
 
 #CLAUDE+ 0.8.1.2: 1 when both ends of the runway have terrain heights.
 var runway_terrain_known = func(rec) {
-    return (rec["elev_src"] == "terrain" and rec["elev_far_src"] == "terrain");
+#CLAUDE-    return (rec["elev_src"] == "terrain" and rec["elev_far_src"] == "terrain");
+    return (rec["elev_src"] == "terrain" and rec["elev_far_src"] == "terrain" and (rec["prof_missing"] or 0) == 0);   #CLAUDE~ 0.27.4: and the profile
 };
 
 #CLAUDE+ 0.8.1.2: retries geodinfo for an end whose height is still the airport elevation, at most every RUNWAY_TERRAIN_RETRY_S of sim time.
@@ -5058,8 +5753,15 @@ var runway_refresh = func(rec) {
         var gf = geodinfo(rec.far_lat, rec.far_lon);
         if (gf != nil and gf[0] != nil) { rec.elev_far_ft = gf[0] * 3.28084;  rec.elev_far_src = "terrain";  changed = 1; }
     }
-    if (changed) print(sprintf("fSim: runway %s %s terrain heights: %.0f ft %s, far end %.0f ft %s", rec.icao, rec.id,
-                               rec.elev_ft, rec.elev_src, rec.elev_far_ft, rec.elev_far_src));
+    if (rec["prof"] != nil and (changed or (rec["prof_missing"] or 0) > 0)) {   #CLAUDE+ 0.27.4: the profile samples still missing
+        var before = rec.prof_missing;
+        runway_profile_sample(rec, 1);
+        if (rec.prof_missing != before) changed = 1;
+    }
+#CLAUDE-    if (changed) print(sprintf("fSim: runway %s %s terrain heights: %.0f ft %s, far end %.0f ft %s", rec.icao, rec.id,
+#CLAUDE-                               rec.elev_ft, rec.elev_src, rec.elev_far_ft, rec.elev_far_src));
+    if (changed) print(sprintf("fSim: runway %s %s terrain heights: %.0f ft %s, far end %.0f ft %s, profile samples missing %d", rec.icao, rec.id,
+                               rec.elev_ft, rec.elev_src, rec.elev_far_ft, rec.elev_far_src, rec["prof_missing"] or 0));   #CLAUDE~ 0.27.4: profile
     return changed;
 };
 
@@ -5070,12 +5772,14 @@ var runway_follow_ground = func(self, rec) {
     self.surface_vE = 0.0;  self.surface_vN = 0.0;                      #CLAUDE+ 0.9.0
     self.deck_pitch = 0.0;  self.deck_roll = 0.0;                       #CLAUDE+ 0.14.1: no deck attitude on land
     runway_refresh(rec);                                              #CLAUDE+ 0.8.1.2: pick up the terrain heights once the scenery has loaded
-    var gf = runway_ground_ft(rec, runway_along(self, rec));
+#CLAUDE-    var gf = runway_ground_ft(rec, runway_along(self, rec));
+    var al = runway_along(self, rec);                                 #CLAUDE+ 0.27.4
+    var gf = runway_ground_ft(rec, al);                               #CLAUDE~ 0.27.4: al
     if (self.on_ground) self.alt_ft = gf + (self.perf["model_ground_offset_ft"] or 0.0);
     self.ground_ft = gf;
     #CLAUDE+ 0.8.2.8: the speed along the runway times its slope, so the touchdown sink is measured onto the runway, not through the air
     var h = rec.heading * D2R;
-    self.ground_rate_mps = ((self.v_east or 0.0) * math.sin(h) + (self.v_north or 0.0) * math.cos(h)) * runway_slope(rec);
+    self.ground_rate_mps = ((self.v_east or 0.0) * math.sin(h) + (self.v_north or 0.0) * math.cos(h)) * runway_slope(rec, al);   #CLAUDE~ 0.27.4: the local slope
 };
 
 #CLAUDE+ 0.8.1: time and distance of a ground roll from v0 to v1 in m/s at pitch 0: flap fraction f, throttle thr, friction mu, ground height elev_ft.
@@ -6276,7 +6980,8 @@ var LAND_FLARE_TAU_S    = 3.0;     # s    flare time constant: commanded sink ra
 var LAND_FLARE_MAX_FT   = 60.0;    # ft   the flare starts no higher than this above the runway
 var LAND_TD_SINK_MPS    = 1.0;     # m/s  sink rate the flare ends on and holds to the touchdown
 var LAND_K_GAMMA        = 1.5;     # 1/s  flare: path-angle error -> rate of change of the path angle
-var LAND_FLARE_BANK_DEG = 5.0;     # deg  largest bank in the flare
+var LAND_FLARE_BANK_DEG = 5.0;
+var LAND_DECRAB_BANK_DEG = 10.0;   #CLAUDE+ 0.27.1: deg  largest bank in the flare while the nose is yawed onto the runway: the upwind wing down     # deg  largest bank in the flare
 var LAND_FUNNEL_XT_M    = 10.0;    # m    final: cross-track error allowed at the end of the glide path
 var LAND_FUNNEL_DEG     = 1.0;     # deg  final: the cross-track allowance widens at this half-angle back towards the gate, 61 m at 2.9 km
 var LAND_FUNNEL_DH_FT   = 20.0;    # ft   final: height error allowed at the end of the glide path
@@ -6315,7 +7020,12 @@ var land_flare_shift_m = func(v, glide_deg, slope = 0.0) {
 };
 
 #CLAUDE+ 0.8.2.1: rise of the runway per metre along its heading, negative downhill, from the ground heights at its two ends.
-var runway_slope = func(rec) {
+#CLAUDE+ 0.27.4: with along_m, the local slope of the height profile there.
+var runway_slope = func(rec, along_m = nil) {   #CLAUDE~ 0.27.4: along_m
+    if (along_m != nil and rec["prof"] != nil and size(rec.prof) >= 2) {   #CLAUDE+ 0.27.4
+        var p = runway_profile_at(rec, along_m);
+        return (rec.prof[p.i + 1] - rec.prof[p.i]) / (rec.prof_step * 3.28084);
+    }
     return ((rec["elev_far_ft"] or rec.elev_ft) - rec.elev_ft) / (math.max(rec.length_m, 1.0) * 3.28084);
 };
 
@@ -6384,7 +7094,7 @@ var start_landing = func(self, opts = nil) {
     var why_v = land_entry_speed_check(self, sp.vref);   #CLAUDE+ 0.11.1
     if (why0 == "") why0 = why_v;
     print(sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",
-                  rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec)), gate_m, gate_h,
+                  rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec, rec.displaced_m + aim)), gate_m, gate_h,
                   (why0 == "") ? "OK" : (opts["force"] ? "FORCED: " : "REFUSED: ") ~ why0));   #CLAUDE~ 0.8.2.1: slope; 0.8.2.7: why0 and FORCED
     if (!runway_terrain_known(rec))
         print("Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");
@@ -6397,7 +7107,7 @@ var start_landing = func(self, opts = nil) {
                            why: !ok ? sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) : ((why0 == why_v) ? why0 : "aim point: " ~ why0) };   #CLAUDE~ 0.11.1: the speed reason as it is
         return nil;
     }
-    var shift  = land_flare_shift_m(v_app, glide, runway_slope(rec));   #CLAUDE~ 0.8.2.1: slope
+    var shift  = land_flare_shift_m(v_app, glide, runway_slope(rec, rec.displaced_m + aim));   #CLAUDE~ 0.8.2.1: slope; 0.27.4: at the aim point
     var lo = { ref: land_aim_spec(self, rec, rec.displaced_m + aim - shift), course_rel: 1, course_deg: 0.0, glide_deg: glide, gate_m: gate_m,
                speed_mps: v_app, flaps: f, on_abort: opts["on_abort"] or "goaround",
                then: "land", then_opts: { rec: rec, aim_m: aim, glide_deg: glide, speed_mps: v_app, flaps: f, speed_after_kt: opts["speed_after_kt"] },
@@ -6433,7 +7143,7 @@ var start_land = func(self, opts = nil) {
     var aim_along = rec.displaced_m + aim;
     var v_app = opts["speed_mps"] or sp.vref;
     var glide = opts["glide_deg"] or RUNWAY_GLIDE_DEG;
-    var glide_along = aim_along - land_flare_shift_m(v_app, glide, runway_slope(rec));   # where the glide path meets the ground   #CLAUDE~ 0.8.2.1: slope
+    var glide_along = aim_along - land_flare_shift_m(v_app, glide, runway_slope(rec, aim_along));   #CLAUDE~ 0.27.4: at the aim point   # where the glide path meets the ground   #CLAUDE~ 0.8.2.1: slope
     #CLAUDE+ 0.9.0: no flare on a carrier deck by default: the glide path is flown into the deck at the aim point
     var flare = (opts["flare"] != nil) ? opts["flare"] : (rec["deck"] ? 0 : 1);
     if (rec["deck"] and opts["aim_m"] == nil) { aim = rec.cs.aim_along_m;  aim_along = aim; }
@@ -6511,6 +7221,7 @@ var land_lateral = func(self, hdg, dt, lim) {
 
 var land_start_goaround = func(self, m, why) {
     m.phase = "goaround";  m.ga_stage = "climb";  m.ga_why = why;  m.t = 0.0;
+    self.yaw_off_tgt = 0.0;                                          #CLAUDE+ 0.27.1: back into the crab
     if ((self.flaps_cmd or 0.0) > FLAPS_TAKEOFF) self.flaps_cmd = FLAPS_TAKEOFF;
     self.wheel_brake = 0.0;
     self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;   # the climb law starts from the path flown
@@ -6604,6 +7315,7 @@ var update_land = func(self, dt) {
     if (m.t_all > m.timeout_s) { land_start_goaround(self, m, sprintf("not on the ground after %.0f s", m.timeout_s));  return; }   #CLAUDE~ 0.8.2.6: m.timeout_s
 
     if (m.phase == "final") {
+        self.yaw_off_tgt = 0.0;  self.yaw_rate_dps = nil;              #CLAUDE+ 0.27.1: crabbed on the approach
         nav_steer(self, nl.psi_deg, nl.alt_cmd_ft, dt);
         hold_speed(self, m.v_app);
         var fu = land_funnel(nl);
@@ -6626,7 +7338,7 @@ var update_land = func(self, dt) {
 #CLAUDE-        if (agl_ft <= LAND_FLARE_MAX_FT and agl_ft * 0.3048 <= LAND_FLARE_TAU_S * math.max(sink, LAND_TD_SINK_MPS)) {
         #CLAUDE~ 0.8.2.1: the sink rate relative to the sloping runway, and the start height of the smooth flare law, tau x sqrt(sink^2 - td^2), not below 1 m
         var v_hf = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north);
-        var sink = v_hf * runway_slope(rec) - self.v_up;
+        var sink = v_hf * runway_slope(rec, runway_along(self, rec)) - self.v_up;   #CLAUDE~ 0.27.4: the local slope
         var h_f  = LAND_FLARE_TAU_S * math.sqrt(math.max(sink * sink - LAND_TD_SINK_MPS * LAND_TD_SINK_MPS, 0.0));
 #CLAUDE-        if (agl_ft <= LAND_FLARE_MAX_FT and agl_ft * 0.3048 <= math.max(h_f, 1.0)) {
         if (m.flare and agl_ft <= LAND_FLARE_MAX_FT and agl_ft * 0.3048 <= math.max(h_f, 1.0)) {   #CLAUDE~ 0.9.0: m.flare 0 flies the glide path to the touchdown
@@ -6641,7 +7353,16 @@ var update_land = func(self, dt) {
     if (m.phase == "flare") {
         var h    = math.max(agl_ft * 0.3048, 0.0);
         self.throttle = m.thr_flare * math.clamp(h / m.h_flare, 0.0, 1.0);   # closed in step with the height, idle at the touchdown
-        land_lateral(self, nl.psi_deg, dt, LAND_FLARE_BANK_DEG);
+#CLAUDE-        land_lateral(self, nl.psi_deg, dt, LAND_FLARE_BANK_DEG);
+        #CLAUDE~ 0.27.1: the decrab. In the flare the rudder yaws the nose from the crab onto the runway heading, within beta_max_deg, at the yaw rate;
+        #CLAUDE+ the side force of the sideslip then pushes the aircraft downwind, and the lateral steering holds the centreline with the upwind wing
+        #CLAUDE+ down, allowed up to LAND_DECRAB_BANK_DEG while the nose is yawed. It touches down straight, and the heading no longer swings onto the
+        #CLAUDE+ runway at HDG_SLEW_DPS after the wheels are down. Not on a deck, which has no flare
+        if (!rec["deck"]) {
+            #CLAUDE+ the steady wind's crab, wind_crab_hdg, not the heading of the moment, which follows every gust in turbulence
+            self.yaw_off_tgt = wrap180(rec.heading - wind_crab_hdg(self, rec.heading));  self.yaw_rate_dps = nil;
+        }
+        land_lateral(self, nl.psi_deg, dt, (math.abs(self["yaw_off"] or 0.0) > 1.0) ? LAND_DECRAB_BANK_DEG : LAND_FLARE_BANK_DEG);
         var v_h  = math.max(math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north), 1.0);
 #CLAUDE-        var expo = (h / LAND_FLARE_TAU_S > LAND_TD_SINK_MPS);
 #CLAUDE-        var s_cmd = expo ? h / LAND_FLARE_TAU_S : LAND_TD_SINK_MPS;
@@ -6655,7 +7376,7 @@ var update_land = func(self, dt) {
 #CLAUDE-        var ff    = h / (LAND_FLARE_TAU_S * LAND_FLARE_TAU_S * v_h);         # rate at which the flare flattens the path
         #CLAUDE~ 0.12.0: the vertical speed wanted is over the ground, v_h, but gamma_deg is the path through the air, so the angle uses the airspeed
         var v_ha  = math.max(air_vh(self), 1.0);
-        var gcmd  = math.atan2(v_h * runway_slope(rec) - s_cmd, v_ha);
+        var gcmd  = math.atan2(v_h * runway_slope(rec, runway_along(self, rec)) - s_cmd, v_ha);   #CLAUDE~ 0.27.4: the local slope
         var ff    = h / (LAND_FLARE_TAU_S * LAND_FLARE_TAU_S * v_ha);        # rate at which the flare flattens the path
         var gdot = math.clamp(ff + LAND_K_GAMMA * (gcmd - (self.gamma_deg or 0.0) * D2R), -0.5, 0.5);
         command_path(self, math.max(v, 1.0), gdot, 0, dt, 0);
@@ -7377,9 +8098,11 @@ var run_flight_physics = func(mName) {
         anim.dLat   = state.dLat;
         anim.dLon   = state.dLon;
         anim.dAlt   = state.dAlt;
-        anim.dHdg   = state.dHdg;
-        anim.dPitch = o.sgn * state.dPitch;
-        anim.dRoll  = state.dRoll;
+#CLAUDE-        anim.dHdg   = state.dHdg;
+#CLAUDE-        anim.dPitch = o.sgn * state.dPitch;
+#CLAUDE-        anim.dRoll  = state.dRoll;
+        var ar = anim_rates(state, o);                                 #CLAUDE~ 0.26.5: the frame rates, held at 0 near the vertical
+        anim.dHdg = ar[0];  anim.dPitch = ar[1];  anim.dRoll = ar[2];
         anim.hdgNode.setDoubleValue(o.hdg);
         anim.pitchNode.setDoubleValue(o.pitch);
         anim.rollNode.setDoubleValue(o.roll);
@@ -8052,6 +8775,10 @@ elsif (modelName == "/edge540") {
 
         max_pitch_rate_aero: 120.0,    # deg/s   estimate
         max_roll_rate_aero: 420.0,     # deg/s
+        ground_pitch_deg: 12.0,        #CLAUDE+ 0.27.4: deg  three-point attitude on the ground, estimate: Rob to check against the model
+        side_cy_rad: 1.0,              #CLAUDE+ 0.27.0: per rad  side force per radian of sideslip, estimate: knife edge held at 1 g with 8 deg at 180 kt, 20 deg at 115 kt
+        beta_max_deg: 20.0,            #CLAUDE+ 0.27.0: deg      estimate, large rudder and fuselage side area
+        max_yaw_rate_aero: 120.0,      #CLAUDE+ 0.27.0: deg/s    estimate
         n_max_pos: 12.0,               # g       airframe; race rules cap 10 g
         n_max_neg: 12.0,               # g       airframe
         loop_entry_speed_mps: ,
@@ -8061,7 +8788,7 @@ elsif (modelName == "/edge540") {
         flap_cl_mult: 1.0,             #         no flaps
         flap_cd0_mult: 1.0,            #         no flaps
         flap_max_speed_mps: ,
-        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        model_ground_offset_ft: 3.91867,      # ft      set when the model is chosen
         gear_cd0: ,                    #         fixed gear, in C_D0
         gear_max_speed_mps: ,
         ejector_thrust_N: ,
@@ -8444,29 +9171,35 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
 var airport_id = "LFML"; 
 var apt = airportinfo(airport_id);
 
-var init_lat = 43.326660 - 16000.0 / m_per_deg_lat; # Fallback latitude 16k south of carrier illustrious
-var init_lon = 5.202022; # Fallback longitude
-var init_alt_ft = 1200.0; # Fallback altitude
 
+
+var init_back_m = 12000.0;
+var init_lat = 43.326660 - init_back_m / m_per_deg_lat; # Fallback latitude south of carrier illustrious
+var init_lon = 5.202022; # Fallback longitude
+var init_agl_ft = 800.0;
+var init_runway = "31R";
+var init_approach_kt = 100.0;
+var init_hdg = 315;
+var init_speed = 105.0; # knots
+var init_throttle = 0.2;
+
+var init_alt_ft = init_agl_ft;
 if (apt != nil and size(apt.runways) > 0) {
     var runways_list = values(apt.runways);
-    var first_rwy = runways_list[0];
-    
-    init_lat = first_rwy.lat;
-    init_lon = first_rwy.lon;
+    var first_rwy = contains(apt.runways, init_runway) ? apt.runways[init_runway] : runways_list[0];
+    update_m_per_deg_at(first_rwy.lat);                              #CLAUDE+ 0.27.3: the scales at the runway, not at FlightGear's main aircraft
+    var back_rad = (first_rwy.heading + 180.0) * D2R;
+    init_lat = first_rwy.lat + init_back_m * math.cos(back_rad) / m_per_deg_lat;
+    init_lon = first_rwy.lon + init_back_m * math.sin(back_rad) / m_per_deg_lon;
+    init_hdg = first_rwy.heading;    
 
     var apt_elev_ft = apt.elevation * 3.28084 or 0.0;
-    init_alt_ft = apt_elev_ft + 1200.0;
+    init_alt_ft = apt_elev_ft + init_agl_ft;
     print("fSim.nas: Initialized position from " ~ airport_id ~ " Runway threshold at Lat: " ~ init_lat ~ ", Lon: " ~ init_lon);
 } else {
-    print("fSim.nas: Warning - Could not load airport " ~ airport_id ~ ", using default fallback coordinates.");
+    print("fSim.nas: Warning - Could not load airport " ~ airport_id ~ ", using default fallback coordinates and alt_ft.");
 }
 
-# Initial flight parameters for level flight
-var init_hdg = 315;
-var init_speed = 180.0; # knots
-var init_throttle = 0.5;
-var init_rpm = 2000;
 #CLAUDE+ 0.17.0: after switch_aircraft, the new aircraft starts where the old one was
 var FSIM_SWITCHING = getprop("/fsim/switch/active") ? 1 : 0;
 if (FSIM_SWITCHING) {
@@ -8552,7 +9285,7 @@ var monitorTick = func {
     if (fS.state["manoeuvre"] != nil) var mPhase = fS.state.manoeuvre["phase"] else var mPhase = "";
     # print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f Stalled %d Speed_mps: %.1f Alt_ft: %.1f Heading %.1f Roll %.1f Throttle %.1f Tick_interval %.3f",
     #CLAUDE-    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.2.1: Flaps added
-    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f Roll %.1f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.3: Roll added, for the 1.7 g low-start line-ups
+    print(sprintf("Phase: %s Gamma: %.2f Pitch %.2f Alpha: %.2f Drag: %.2f Load: %.2f Roll %.1f v_stall_1g %.1f Speed_mps: %.1f Alt_ft: %.1f Heading %.1f v_up %.1f best_climb_speed %.1f Throttle %.1f Brake %.1f Flaps %.2f Tick_interval %.3f",   #CLAUDE~ 0.8.3: Roll added, for the 1.7 g low-start line-ups
     mPhase,
     fS.state.gamma_deg,
     fS.state.pitch,
@@ -8564,7 +9297,7 @@ var monitorTick = func {
     v_stall_1g(fS.state),
     fS.state.speed * kts_to_mps,
     fS.state.alt_ft,
-    # fS.state.hdg,
+    fS.state.hdg,
     fS.state.v_up,
     # fS.state.roll,
     (fS.state.climb_cache != nil) ? fS.state.climb_cache["v"] : 0.0,
@@ -8675,16 +9408,45 @@ var camera_mode  = CAMERA_TRACK;
 #CLAUDE+ hard bank tilts the view part of the way and the horizon stays in sight. fSim.camera_track("head") or camera_track("head", 0.5, 0.4).
 var CAMERA_HEAD_GAIN  = 0.6;    #     the part of the pitch and roll the camera takes in mode "head"
 var CAMERA_HEAD_TAU_S = 0.3;    # s   and how slowly it follows
+var CAMERA_MAX_DPS = 300.0;   #CLAUDE+ 0.26.5: deg/s  the head camera turns no faster than this on each axis; 60% of the Edge's 420 deg/s roll is 250
+var CAMERA_VERT_DEG = 5.0;   #CLAUDE+ 0.26.5: deg  within this of the vertical the head camera's heading is wholly from the aircraft's top
+#CLAUDE-var ANIM_VERT_DEG = 15.0;   #CLAUDE+ 0.26.5: deg  within this of the vertical the model is not extrapolated between ticks; the head camera's roll follows heading jumps from twice this
 var camera_head = { gain: CAMERA_HEAD_GAIN, tau: CAMERA_HEAD_TAU_S, pitch: 0.0, roll: 0.0 };
 #CLAUDE+ 0.25.2: the camera's pitch and roll for the model's, by mode
-var camera_att = func(pitch, roll) {
+#CLAUDE-var camera_att = func(pitch, roll) {
+var camera_att = func(pitch, roll, hdg = nil) {                      #CLAUDE~ 0.26.5: hdg
     if (camera_mode == "full") return [pitch, roll];
     if (camera_mode != "head") return [0.0, 0.0];
     var dt = getprop("/sim/time/delta-sec") or 0.02;
     var k = math.clamp(dt / math.max(camera_head.tau, 0.01), 0.0, 1.0);
-    camera_head.pitch += k * (camera_head.gain * pitch - camera_head.pitch);
-    camera_head.roll = wrap180(camera_head.roll + k * wrap180(camera_head.gain * wrap180(roll) - camera_head.roll));
-    return [camera_head.pitch, camera_head.roll];
+    #CLAUDE+ 0.26.5: near the vertical the model's heading means little, and it can jump by up to 180 deg with its roll while the aircraft hardly moves;
+    #CLAUDE+ followed as they were, the view rolled and yawed through 180 deg. The camera takes its heading there from where the aircraft's top points,
+    #CLAUDE+ away from it nose up and towards it nose down, which moves smoothly and is the heading it will have when it levels out; from the nose's
+    #CLAUDE+ heading below CAMERA_VERT_DEG from the vertical, blended over ANIM_VERT_DEG. The roll it follows is the model's taken from that heading
+    if (hdg != nil) {
+        var th = pitch * D2R;  var ps = hdg * D2R;  var ph = roll * D2R;
+        var u0 = [-math.sin(th) * math.sin(ps), -math.sin(th) * math.cos(ps), math.cos(th)];
+        var r0 = [math.cos(ps), -math.sin(ps), 0.0];
+        var bt = v3add(v3scale(u0, math.cos(ph)), v3scale(r0, math.sin(ph)));      # the aircraft's top
+        var wv = math.clamp((math.abs(pitch) - (90.0 - CAMERA_VERT_DEG - ANIM_VERT_DEG)) / ANIM_VERT_DEG, 0.0, 1.0);
+        var sg = (pitch < 0.0) ? 1.0 : -1.0;
+        var hx = (1.0 - wv) * math.sin(ps) + wv * sg * bt[0];
+        var hy = (1.0 - wv) * math.cos(ps) + wv * sg * bt[1];
+        var pc = (hx * hx + hy * hy > 1e-8) ? math.atan2(hx, hy) : ps;
+        var u1 = [-math.sin(th) * math.sin(pc), -math.sin(th) * math.cos(pc), math.cos(th)];
+        var r1 = [math.cos(pc), -math.sin(pc), 0.0];
+        roll = math.atan2(v3dot(bt, r1), v3dot(bt, u1)) * R2D;
+        #CLAUDE+ the heading smoothed as the pitch and roll are, and each no faster than CAMERA_MAX_DPS
+        if (camera_head["hdg"] == nil) camera_head.hdg = wrap360(pc * R2D);
+        var cm = CAMERA_MAX_DPS * dt;
+        camera_head.hdg = wrap360(camera_head.hdg + math.clamp(k * wrap180(pc * R2D - camera_head.hdg), -cm, cm));
+    }
+#CLAUDE-    camera_head.pitch += k * (camera_head.gain * pitch - camera_head.pitch);
+#CLAUDE-    camera_head.roll = wrap180(camera_head.roll + k * wrap180(camera_head.gain * wrap180(roll) - camera_head.roll));
+    var cm2 = CAMERA_MAX_DPS * dt;                                   #CLAUDE~ 0.26.5: no faster than CAMERA_MAX_DPS
+    camera_head.pitch += math.clamp(k * (camera_head.gain * pitch - camera_head.pitch), -cm2, cm2);
+    camera_head.roll = wrap180(camera_head.roll + math.clamp(k * wrap180(camera_head.gain * wrap180(roll) - camera_head.roll), -cm2, cm2));
+    return [camera_head.pitch, camera_head.roll, (hdg != nil) ? camera_head.hdg : nil];   #CLAUDE~ 0.26.5: and its heading
 };
 var camera_nodes = nil;                                # proxy output nodes, created on the first call
 var camera_copy = func {
@@ -8704,7 +9466,9 @@ var camera_copy = func {
     c.thdg.setDoubleValue(h);
 #CLAUDE-    c.pitch.setDoubleValue((camera_mode == "full") ? (pitchNode.getValue() or 0.0) : 0.0);
 #CLAUDE-    c.roll.setDoubleValue((camera_mode == "full") ? (rollNode.getValue() or 0.0) : 0.0);
-    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0);   #CLAUDE~ 0.25.2: by mode, "head" included
+#CLAUDE-    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0);   #CLAUDE~ 0.25.2: by mode, "head" included
+    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0, h);   #CLAUDE~ 0.26.5: the heading too
+    if (size(ca) > 2 and ca[2] != nil) { c.hdg.setDoubleValue(ca[2]);  c.thdg.setDoubleValue(ca[2]); }   #CLAUDE+ 0.26.5: the head camera's own heading
     c.pitch.setDoubleValue(ca[0]);
     c.roll.setDoubleValue(ca[1]);
 };
@@ -8755,6 +9519,7 @@ var camera_track = func(mode = "heading", gain = nil, tau_s = nil) {
     camera_mode = (mode == "full" or mode == "head") ? mode : "heading";
     if (gain != nil) camera_head.gain = math.clamp(gain, 0.0, 1.0);
     if (tau_s != nil) camera_head.tau = math.max(tau_s, 0.0);
+    camera_head.hdg = nil;                                           #CLAUDE+ 0.26.5: the head camera's own heading starts again from the model's
     print("fSim: chase camera tracks " ~ ((camera_mode == "full") ? "heading, pitch and roll" : ((camera_mode == "head")
           ? sprintf("heading, and %.0f%% of pitch and roll smoothed over %.2f s, as a pilot's head", 100.0 * camera_head.gain, camera_head.tau) : "heading only")));
     return camera_mode;
@@ -9654,7 +10419,7 @@ var test_landing_aborts_cases = func(st, opts) {
     var vref  = sp.vref;
     var cruise = st.perf["cruise_speed_mps"] or 0.6 * st.perf.max_speed_mps;
     var glide = RUNWAY_GLIDE_DEG;
-    var gend  = rec.displaced_m + RUNWAY_AIM_M - land_flare_shift_m(vref, glide, runway_slope(rec));   # glide path end, m from the runway end
+    var gend  = rec.displaced_m + RUNWAY_AIM_M - land_flare_shift_m(vref, glide, runway_slope(rec, rec.displaced_m + RUNWAY_AIM_M));   #CLAUDE~ 0.27.4   # glide path end, m from the runway end
     var g_ft  = runway_ground_ft(rec, gend) - rec.elev_ft;                                              # its ground height above the runway end
     var path_agl = func(d) { return g_ft + d * nav_tan(glide) * 3.28084; };                             # glide path height d m before its end
     var ldg  = { icao: rec.icao, runway: rec.id, monitor_rows: 1 };

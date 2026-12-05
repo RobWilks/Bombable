@@ -1981,3 +1981,18 @@ fSim.camera_track("heading");
 # fSim.camera_track("head");
 # fSim.camera_track("head", 0.5, 0.4);
 # fSim.fly_race("Berre race", { laps: 2, camera: "head" });
+
+
+=======================================
+fSim.race_load("./Courses/race_test_hh.gpx", { speed_kt: 180 });
+fSim.fly_race("Berre hammerhead", { laps: 1, camera: "head" });
+
+
+=======================================
+fSim.race_load("./Courses/race_test_kq.gpx", { speed_kt: 180 });
+fSim.fly_race("Berre knife", { laps: 1, camera: "head" });
+
+=======================================
+fSim.landing({ icao: "LFML", runway: "31R" });
+fSim.landing({ icao: "LFML", runway: "31R", glide_deg: 3.5, aim_m: 400, preview: 1 });
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "land", { icao: "LFML", runway: "31R" });
