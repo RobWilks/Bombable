@@ -1917,6 +1917,7 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 # fSim.switch_aircraft("/spitfireXVI");
 # fSim.switch_aircraft("/fkdr1");
 # fSim.switch_aircraft("/edge540");
+# fSim.switch_aircraft("/mosquitoFBVI");
 
 
 =======================================
@@ -1996,3 +1997,192 @@ fSim.fly_race("Berre knife", { laps: 1, camera: "head" });
 fSim.landing({ icao: "LFML", runway: "31R" });
 fSim.landing({ icao: "LFML", runway: "31R", glide_deg: 3.5, aim_m: 400, preview: 1 });
 fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "land", { icao: "LFML", runway: "31R" });
+
+=======================================
+# watch for console
+var w = maketimer(1, func { var p = "/edge540"; print(sprintf("WATCH fps %.0f dt %.3f lat %s lon %s alt %s hdg %s pit %s roll %s",
+    getprop("/sim/frame-rate") or 0, getprop("/sim/time/delta-realtime-sec") or 0, getprop(p ~ "/position/latitude-deg"),
+    getprop(p ~ "/position/longitude-deg"), getprop(p ~ "/position/altitude-ft"), getprop(p ~ "/orientation/true-heading-deg"),
+    getprop(p ~ "/orientation/pitch-deg"), getprop(p ~ "/orientation/roll-deg"))); }); w.start();
+
+=======================================
+# runway profiler
+var a = [43.42727, 5.22846]; var b = [43.44921, 5.19735];
+for (var i = 0; i <= 14; i += 1) { var f = i / 14; var la = a[0] + f * (b[0] - a[0]); var lo = a[1] + f * (b[1] - a[1]);
+    var g = geodinfo(la, lo); print(sprintf("PROFILE %4.0f m  scenery %s ft  line %.1f ft", f * 3501,
+    (g == nil) ? "nil" : sprintf("%.1f", g[0] * 3.28084), 71.05 + f * (0.98 - 71.05))); }
+
+
+=======================================
+abu_dhabi          24.4800    54.3300  Abu Dhabi, Corniche                      UAE          2005-2010, 2014-2019
+barcelona          41.3930     2.2050  Barcelona, off Bogatell beach            Spain        2006, 2009
+berlin             52.4730    13.4030  Berlin, Tempelhof Airport                Germany      2006
+budapest           47.5065    19.0430  Budapest, Danube                         Hungary      2003-2010, 2015, 2017, 2018  course budapest.gpx
+cannes             43.5470     7.0280  Cannes, the bay                          France       2018
+cashel             52.5200    -7.8906  Rock of Cashel                           Ireland      2005
+chiba              35.6440   140.0360  Chiba, Makuhari beach                    Japan        2015-2019
+detroit            42.3270   -83.0420  Detroit River, Detroit                   USA          2008
+fort_worth         33.0372   -97.2811  Fort Worth, Texas Motor Speedway         USA          2014, 2015, 2018
+gdynia             54.5200    18.5600  Gdynia                                   Poland       2014
+indianapolis       39.7950   -86.2350  Indianapolis Motor Speedway              USA          2016-2018
+interlaken         46.6760     7.8790  Interlaken airfield                      Switzerland  2007
+istanbul           41.0250    28.9650  Istanbul, Golden Horn                    Turkey       2006, 2007
+kazan              55.7981    49.0928  Kazan, Kazanka River                     Russia       2017-2019
+kemble             51.6681    -2.0569  Kemble, Cotswold Airport                 UK           2004
+las_vegas          36.2723  -115.0110  Las Vegas Motor Speedway                 USA          2014, 2015
+lausitz            51.5325    13.9250  Lausitz, EuroSpeedway                    Germany      2010, 2016, 2017
+london             51.5030     0.0050  London, Thames by the O2                 UK           2007, 2008
+longleat           51.1862    -2.2765  Longleat                                 UK           2005, 2006
+monument_valley    36.9830  -110.1000  Monument Valley                          USA          2007
+new_york           40.7050   -74.0280  New York, Hudson                         USA          2010
+perth             -31.9620   115.8660  Perth, Swan River                        Australia    2006-2008, 2010
+porto              41.1430    -8.6200  Porto / Gaia, Douro                      Portugal     2007-2009, 2017
+putrajaya           2.9350   101.6950  Putrajaya, lake                          Malaysia     2014
+reno               39.6680  -119.8756  Reno, Stead                              USA          2004
+rio               -22.9450   -43.1750  Rio de Janeiro, Botafogo                 Brazil       2007, 2010
+rotterdam          51.9075     4.4880  Rotterdam, Maas                          Netherlands  2005, 2008
+rovinj             45.0800    13.6350  Rovinj                                   Croatia      2014, 2015
+san_diego          32.7160  -117.1780  San Diego Bay                            USA          2007-2009, 2017
+san_francisco      37.8080  -122.4480  San Francisco Bay, off the Marina        USA          2005, 2006
+st_petersburg      59.9470    30.3150  St Petersburg, Neva                      Russia       2006
+wiener_neustadt    47.8430    16.2600  Wiener Neustadt Ost airfield             Austria      2018
+windsor            42.3190   -83.0350  Detroit River, Windsor                   Canada       2009, 2010
+zamardi            46.8920    17.9500  Zamardi, Lake Balaton                    Hungary      2019
+zeltweg            47.2197    14.7647  Zeltweg / Spielberg, Red Bull Ring       Austria      2003, 2005, 2014-2016
+abu_dhabi          24.4800    54.3300  Abu Dhabi, Corniche                      UAE          2005-2010, 2014-2019
+barcelona          41.3930     2.2050  Barcelona, off Bogatell beach            Spain        2006, 2009
+berlin             52.4730    13.4030  Berlin, Tempelhof Airport                Germany      2006
+budapest           47.5065    19.0430  Budapest, Danube                         Hungary      2003-2010, 2015, 2017, 2018  course budapest.gpx
+cannes             43.5470     7.0280  Cannes, the bay                          France       2018
+cashel             52.5200    -7.8906  Rock of Cashel                           Ireland      2005
+chiba              35.6440   140.0360  Chiba, Makuhari beach                    Japan        2015-2019
+detroit            42.3270   -83.0420  Detroit River, Detroit                   USA          2008
+fort_worth         33.0372   -97.2811  Fort Worth, Texas Motor Speedway         USA          2014, 2015, 2018
+gdynia             54.5200    18.5600  Gdynia                                   Poland       2014
+indianapolis       39.7950   -86.2350  Indianapolis Motor Speedway              USA          2016-2018
+interlaken         46.6760     7.8790  Interlaken airfield                      Switzerland  2007
+istanbul           41.0250    28.9650  Istanbul, Golden Horn                    Turkey       2006, 2007
+kazan              55.7981    49.0928  Kazan, Kazanka River                     Russia       2017-2019
+kemble             51.6681    -2.0569  Kemble, Cotswold Airport                 UK           2004
+las_vegas          36.2723  -115.0110  Las Vegas Motor Speedway                 USA          2014, 2015
+lausitz            51.5325    13.9250  Lausitz, EuroSpeedway                    Germany      2010, 2016, 2017
+london             51.5030     0.0050  London, Thames by the O2                 UK           2007, 2008
+longleat           51.1862    -2.2765  Longleat                                 UK           2005, 2006
+monument_valley    36.9830  -110.1000  Monument Valley                          USA          2007
+new_york           40.7050   -74.0280  New York, Hudson                         USA          2010
+perth             -31.9620   115.8660  Perth, Swan River                        Australia    2006-2008, 2010
+porto              41.1430    -8.6200  Porto / Gaia, Douro                      Portugal     2007-2009, 2017
+putrajaya           2.9350   101.6950  Putrajaya, lake                          Malaysia     2014
+reno               39.6680  -119.8756  Reno, Stead                              USA          2004
+rio               -22.9450   -43.1750  Rio de Janeiro, Botafogo                 Brazil       2007, 2010
+rotterdam          51.9075     4.4880  Rotterdam, Maas                          Netherlands  2005, 2008
+rovinj             45.0800    13.6350  Rovinj                                   Croatia      2014, 2015
+san_diego          32.7160  -117.1780  San Diego Bay                            USA          2007-2009, 2017
+san_francisco      37.8080  -122.4480  San Francisco Bay, off the Marina        USA          2005, 2006
+st_petersburg      59.9470    30.3150  St Petersburg, Neva                      Russia       2006
+wiener_neustadt    47.8430    16.2600  Wiener Neustadt Ost airfield             Austria      2018
+windsor            42.3190   -83.0350  Detroit River, Windsor                   Canada       2009, 2010
+zamardi            46.8920    17.9500  Zamardi, Lake Balaton                    Hungary      2019
+zeltweg            47.2197    14.7647  Zeltweg / Spielberg, Red Bull Ring       Austria      2003, 2005, 2014-2016
+abu_dhabi          24.4800    54.3300  Abu Dhabi, Corniche                      UAE          2005-2010, 2014-2019
+barcelona          41.3930     2.2050  Barcelona, off Bogatell beach            Spain        2006, 2009
+berlin             52.4730    13.4030  Berlin, Tempelhof Airport                Germany      2006
+budapest           47.5065    19.0430  Budapest, Danube                         Hungary      2003-2010, 2015, 2017, 2018  course budapest.gpx
+cannes             43.5470     7.0280  Cannes, the bay                          France       2018
+cashel             52.5200    -7.8906  Rock of Cashel                           Ireland      2005
+chiba              35.6440   140.0360  Chiba, Makuhari beach                    Japan        2015-2019
+detroit            42.3270   -83.0420  Detroit River, Detroit                   USA          2008
+fort_worth         33.0372   -97.2811  Fort Worth, Texas Motor Speedway         USA          2014, 2015, 2018
+gdynia             54.5200    18.5600  Gdynia                                   Poland       2014
+indianapolis       39.7950   -86.2350  Indianapolis Motor Speedway              USA          2016-2018
+interlaken         46.6760     7.8790  Interlaken airfield                      Switzerland  2007
+istanbul           41.0250    28.9650  Istanbul, Golden Horn                    Turkey       2006, 2007
+kazan              55.7981    49.0928  Kazan, Kazanka River                     Russia       2017-2019
+kemble             51.6681    -2.0569  Kemble, Cotswold Airport                 UK           2004
+las_vegas          36.2723  -115.0110  Las Vegas Motor Speedway                 USA          2014, 2015
+lausitz            51.5325    13.9250  Lausitz, EuroSpeedway                    Germany      2010, 2016, 2017
+london             51.5030     0.0050  London, Thames by the O2                 UK           2007, 2008
+longleat           51.1862    -2.2765  Longleat                                 UK           2005, 2006
+monument_valley    36.9830  -110.1000  Monument Valley                          USA          2007
+new_york           40.7050   -74.0280  New York, Hudson                         USA          2010
+perth             -31.9620   115.8660  Perth, Swan River                        Australia    2006-2008, 2010
+porto              41.1430    -8.6200  Porto / Gaia, Douro                      Portugal     2007-2009, 2017
+putrajaya           2.9350   101.6950  Putrajaya, lake                          Malaysia     2014
+reno               39.6680  -119.8756  Reno, Stead                              USA          2004
+rio               -22.9450   -43.1750  Rio de Janeiro, Botafogo                 Brazil       2007, 2010
+rotterdam          51.9075     4.4880  Rotterdam, Maas                          Netherlands  2005, 2008
+rovinj             45.0800    13.6350  Rovinj                                   Croatia      2014, 2015
+san_diego          32.7160  -117.1780  San Diego Bay                            USA          2007-2009, 2017
+san_francisco      37.8080  -122.4480  San Francisco Bay, off the Marina        USA          2005, 2006
+wiener_neustadt    47.8430    16.2600  Wiener Neustadt Ost airfield             Austria      2018
+windsor            42.3190   -83.0350  Detroit River, Windsor                   Canada       2009, 2010
+zamardi            46.8920    17.9500  Zamardi, Lake Balaton                    Hungary      2019
+zeltweg            47.2197    14.7647  Zeltweg / Spielberg, Red Bull Ring       Austria      2003, 2005, 2014-2016
+
+
+=======================================
+
+# fSim.venues();                                          # the list, with coordinates
+# fSim.venue_go("budapest");                              # UFO direct
+# fSim.venue_go("interlaken");                              # UFO direct
+# fSim.venue_go("porto");                              # UFO direct
+# fSim.venue_go("perth");                              # UFO direct
+# fSim.venue_go("st_petersburg");                              # UFO direct
+# fSim.venue_go("monument_valley");                              # UFO direct
+# fSim.venue_go("cannes");                              # UFO direct
+# fSim.venue_go("san_francisco");                              # UFO direct
+# fSim.venue_go("istanbul");                              # UFO direct
+# fSim.venue_go("kazan", { mode: "reposition" });         # for a JSBSim or YASim aircraft
+# fSim.fly_race("Budapest", { laps: 2 });
+
+=======================================
+
+# fSim.venue_go("london");                              # UFO direct
+# fSim.venue_go("barcelona");                              # UFO direct
+# fSim.venue_go("abu_dhabi");                              # UFO direct
+# fSim.venue_go("new_york");                              # UFO direct
+fSim.venue_go("rovinj");                              # UFO direct
+fSim.venue_go("rio");                              # UFO direct
+props.dump(props.globals.getNode("/sim/terrasync"));
+
+geo.put_model("Aircraft/ufo/Models/cursor.ac", 47.49889, 19.04361, 126.0);
+
+
+=======================================
+fSim.water_scan(47.4995, 47.5140, 16, 19.0360, 19.0520, 5, 1.0);
+# fSim.survey();
+# fSim.water_scan(47.4930, 47.4995, 8, 19.0400, 19.0540, 5, 1.0);
+
+
+var v = {
+    lat: 43.54699999999999,
+    lon: 7.027999999999999,
+};
+var gi = geodinfo(v.lat, v.lon);
+print (sprintf("lat %.6f lon %.6f  scenery %.1f ft ", v.lat, v.lon, (gi == nil) ? 0 : gi[0] * 3.28084));
+=======================================
+fSim.survey("london");
+fSim.venue_go("barcelona");                              # UFO direct
+fSim.fly_race("Barcelona", { laps: 2 });
+fSim.venue_go("interlaken");                              # UFO direct
+fSim.fly_race("Interlaken", { laps: 2 });
+# fSim.venue_go("cannes");                              # UFO direct
+# fSim.fly_race("Cannes", { laps: 2 });
+# fSim.venue_go("san_francisco");                              # UFO direct
+# fSim.fly_race("San Francisco", { laps: 2 });
+# fSim.venue_go("monument_valley");                              # UFO direct
+# fSim.fly_race("Monument Valley", { laps: 2 });
+# fSim.venue_go("london");                              # UFO direct
+# fSim.fly_race("London", { laps: 2 });
+
+=======================================
+# list every model FlightGear has placed
+foreach (var m; props.globals.getNode("/models").getChildren("model")) print(m.getIndex(), " ", m.getValue("path"), " ", m.getValue("latitude-deg"), " ", m.getValue("longitude-deg"));
+setprop("position/latitude-deg", 36.99655971153327);
+setprop("position/longitude-deg", -110.0920157823899);
+
+# Rather than upload a cloned model for the ghost the memory efficient approach is to use the same model with a texture switch in the two animations at the end of the model config file (attached)
+# Note I have removed most of the functionality of the model which is intended as a main aircraft
+# What is your view?
+
+--terrasync-dir=TerraSync2

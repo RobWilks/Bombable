@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim course (0.28.6): Budapest, the Danube from below the Chain Bridge to short of Margaret Bridge, laid on FlightGear's river from
+     Rob's water_scan: the lanes 12 m either side of a straight line inside all of it (the scenery's river is 70-320 m wide).
+     Northbound on the Pest side: start, G2, a three-pylon chicane and a VTM at G6. Southbound on the Buda side: G7, G8, under the Chain Bridge
+     (BS, a bridge gate: window 4-9 m under the deck, whose top is 13.5 m above the water, flown at 21 ft = 6.4 m), a VTM at G9 below the
+     bridge, and back under it northbound (BN) to the start: twice under the bridge a lap, as the early races flew it. G9 stands on the
+     middle of the water from Rob's south scan (it was 35 m east of it, on the Pest bank). No elevations: the ground is FlightGear's scenery, the bridge gates the water's. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte><name>Budapest</name>
+    <rtept lat="47.5035000" lon="19.0424796"><name>Start type=start</name></rtept>
+    <rtept lat="47.5054000" lon="19.0424796"><name>G2</name></rtept>
+    <rtept lat="47.5074000" lon="19.0426392"><name>P3 type=pylon</name></rtept>
+    <rtept lat="47.5093000" lon="19.0423200"><name>P4 type=pylon</name></rtept>
+    <rtept lat="47.5112000" lon="19.0426392"><name>P5 type=pylon</name></rtept>
+    <rtept lat="47.5130000" lon="19.0424796"><name>G6 man=vtm</name></rtept>
+    <rtept lat="47.5100000" lon="19.0421604"><name>G7</name></rtept>
+    <rtept lat="47.5060000" lon="19.0421604"><name>G8</name></rtept>
+    <rtept lat="47.4990000" lon="19.0445404"><name>BS type=bridge hmin=4 hmax=9 agl=21</name></rtept>
+    <rtept lat="47.4955000" lon="19.0455989"><name>G9 man=vtm</name></rtept>
+    <rtept lat="47.4990000" lon="19.0448596"><name>BN type=bridge hmin=4 hmax=9 agl=21</name></rtept>
+  </rte>
+</gpx>

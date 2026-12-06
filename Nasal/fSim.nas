@@ -28,6 +28,37 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.29.1 venue_go waits until the tiles round the venue are in TerraSync's folder (or are open sea), and reloads if one arrived: Rob's
+#CLAUDE+          Cannes race over an empty tile, from an empty TerraSync folder; the Edge's ghost in Rob's Red Bull livery, ZivkoEdge2.xml (ghostModelPath)
+#CLAUDE+   0.29.0 the race on screen as well as in the console: a line per gate, the laps, the result and the judge's sheet (race_say, RACE_SCREEN);
+#CLAUDE+          the ghost: each run recorded, the best kept in a file, and flown against in the next run of that race (RACE_GHOST, ghost_info)
+#CLAUDE+   0.28.8 a VTM's pull-out ends at the height blended along the leg, and the height after it runs from there to the next gate, not over
+#CLAUDE+          the VTM too: Rob's three DQs at Monument Valley's G7; its G7 and G9 moved 100 m further from their VTMs, for room; fly_race typed
+#CLAUDE+          straight after venue_go waits for it
+#CLAUDE+   0.28.7 the London course on Blackwall Reach, laid from Rob's London scan; Budapest's G9 moved onto the river from his south scan
+#CLAUDE+   0.28.6 venue_go and survey wait on view 0, FlightGear's aircraft's, as the scenery loads round the view (Rob's finding); the view goes back
+#CLAUDE+          once the fSim aircraft is at the venue, or at the end of a survey; water_scan leaves out the samples not loaded, not the row;
+#CLAUDE+          the courses of Cannes, Interlaken, Barcelona, San Francisco and Monument Valley, laid from Rob's survey
+#CLAUDE+   0.28.5 venue_go looks for the ground round the venue and under FlightGear's aircraft when geodinfo gives nothing at the venue, and
+#CLAUDE+          reports what each source gives; Rob's Mosquito FB.VI model path
+#CLAUDE+   0.28.4 venue_go waits for TerraSync VENUE_TS_MAX_S at most once the ground is in, and reports the wait every VENUE_REPORT_S; then;
+#CLAUDE+          ground_grid and survey for laying the next six courses (SURVEY_RECT)
+#CLAUDE+   0.28.3 type=bridge, a gate under a bridge's deck, the 15 m and pull-up rules off from the gate before it to the gate after; venue_go
+#CLAUDE+          waits for TerraSync to go quiet and reloads the tiles if it downloaded (VENUE_TS_BUSY gone); VENUE_COURSE_DIR "Courses/";
+#CLAUDE+          budapest.gpx laid on FlightGear's river from Rob's water_scan, with the Chain Bridge flown under both ways
+#CLAUDE+   0.28.2 venue_go: the clock set to 14:00 local solar time on the venue's race date (VENUES date), the ground's material printed, reload and
+#CLAUDE+          VENUE_TS_BUSY for the ocean-tile placeholder, fly to start the course once placed; St Petersburg dropped, not a venue. The race's
+#CLAUDE+          safety rules judge the height above the ground blended along the leg; race_load warns of a gate whose ground is off the course's;
+#CLAUDE+          a DNF or DQ gives the race time from the start gate; water_scan for laying courses on water from the scenery; a taildragger
+#CLAUDE+          held on the ground after a landing takes its ground attitude, not the deck's pitch alone
+#CLAUDE+   0.28.1 stage 3 begins: VENUES, the Red Bull Air Race venues but Ascot; fSim.venues() lists them, fSim.venue_go(id, opts) moves the UFO
+#CLAUDE+          there, waits for the scenery and places the fSim aircraft to fly in, and loads the venue's course; budapest.gpx the first course;
+#CLAUDE+          race_load's leg check takes no room for the turn back at a VTM or hammerhead gate
+#CLAUDE+   0.28.0 pylon racing stage 2, the rule judge: rule sets RACE_RULES 2018 (default) and 2009, chosen with rules= on the start gate,
+#CLAUDE+          opts.rules in race_load or in fly_race; incorrect level flying within 10 deg (was RACE_LEVEL_TOL_DEG 15), climbing or sinking in
+#CLAUDE+          the gate, the start gate's 1 s and DQ bands, over-g a 2 s penalty in 2018, the third pylon hit a DQ; the safety rules as DQs:
+#CLAUDE+          below 15 m between the gates, a close-to-ground pull-up from a descent, a negative-g turn round a pylon, the start gate entered
+#CLAUDE+          more than 45 deg off, the safety line (opts.safety in race_load); the judge's sheet printed at the end, last_race.rules and h_min_m
 #CLAUDE+   0.27.4 runway height profile: the scenery sampled every RUNWAY_PROFILE_M along a runway once, when its record is made; runway_ground_ft
 #CLAUDE+          interpolates between the samples and runway_slope(rec, along) gives the local slope (LFML 31R is up to 20 ft off a straight line,
 #CLAUDE+          and the Edge came to rest 17 ft above the runway). Profile key ground_pitch_deg: a taildragger's three-point attitude on the ground,
@@ -361,7 +392,8 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-var FSIM_VERSION = "0.27.4";   #CLAUDE~ 0.27.4
+#CLAUDE- var FSIM_VERSION = "0.29.0";
+var FSIM_VERSION = "0.29.1";   #CLAUDE~ 0.29.1
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -1078,7 +1110,13 @@ var update_orientation = func(self, dt) {
         #CLAUDE~ 0.14.1: the ground attitude is the deck's on a moving carrier deck, 0 on land
         self.tgt_roll  = self["deck_roll"] or 0.0;
 #CLAUDE-        self.tgt_pitch = math.max(self.tgt_pitch, self["deck_pitch"] or 0.0);
-        self.tgt_pitch = math.max(self.tgt_pitch, (self["deck_pitch"] or 0.0) + ground_pitch_now(self));   #CLAUDE~ 0.27.4: plus a tailwheel aircraft's resting attitude
+#CLAUDE-        self.tgt_pitch = math.max(self.tgt_pitch, (self["deck_pitch"] or 0.0) + ground_pitch_now(self));   #CLAUDE~ 0.27.4: plus a tailwheel aircraft's resting attitude
+        #CLAUDE~ 0.28.2: the ground attitude is the target on the ground, not only the least, except in a take-off, whose rotation pitches up from
+        #CLAUDE~ it; as a least, a taildragger dropped onto a deck at 15 deg stayed there, 3.6 deg above its 12 deg
+        var gpa = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);
+        var mto = self["manoeuvre"];
+        if (mto != nil and mto["name"] == "takeoff") self.tgt_pitch = math.max(self.tgt_pitch, gpa);
+        else self.tgt_pitch = gpa;
     }
     if (self.aerobatic) {
         var pr = (!contains(self.perf, "max_pitch_rate_aero")) ? 30.0 : self.perf.max_pitch_rate_aero;
@@ -3891,7 +3929,16 @@ var RACE_KNIFE_PAD_S    = 0.3;    #CLAUDE+ 0.27.0: s     a knife crossing's stra
 var RACE_KNIFE_OUT_S    = 0.1;    #CLAUDE+ 0.27.0: s     and knife-edge held this long past it
 var RACE_GATE_STRAIGHT_S = 1.0;   # s     the straight through each gate, centred on it: room to roll level and steady after a turn; 0.25.1, was 0.5
 var RACE_PYLON_DIR      = "./fSim_pylons/";   # relative to fSim.nas, as modelPath (section 4.6)
-var RACE_TYPES          = { air: 1, start: 1, knife: 1, pylon: 1, quadro: 1, wp: 1 };
+#CLAUDE-var RACE_TYPES          = { air: 1, start: 1, knife: 1, pylon: 1, quadro: 1, wp: 1 };
+var RACE_TYPES          = { air: 1, start: 1, knife: 1, pylon: 1, quadro: 1, wp: 1, bridge: 1 };   #CLAUDE~ 0.28.3: bridge
+#CLAUDE+ 0.28.3: type=bridge, a gate under a bridge's deck, as the 2003-2010 Budapest races flew the Chain Bridge (Rob's decision). It has no
+#CLAUDE+ pylons: w, default RACE_BRIDGE_W_M 40, is the channel between the piers to fly through; hmin and hmax, the window under the deck, must
+#CLAUDE+ be given, and agl= the height to fly at. Its ground is the water's: the lowest of geodinfo at the point and RACE_BRIDGE_PROBE_M before and
+#CLAUDE+ after it, as at the deck geodinfo answers the deck's top; the point's height is taken from there. Through the channel above hmax the
+#CLAUDE+ aircraft has struck the deck, outside it a pier: a DNF each. Below hmin it is too low, by the rule set. The wings level and the climb
+#CLAUDE+ rules hold as at an air gate. The 15 m rule and the pull-up rule are not judged from the gate before a bridge to the gate after it.
+var RACE_BRIDGE_W_M     = 40.0;   # m     a bridge gate's channel, unless w= is given
+var RACE_BRIDGE_PROBE_M = 40.0;   # m     before and after a bridge gate, where the water is looked for
 var RACES = {};
 var race_pylon_nodes = [];        # the /models/model nodes of the pylons placed
 
@@ -3974,7 +4021,13 @@ var race_load = func(path, opts = nil) {
             foreach (var kk; [["turn", g_.turn], ["knife", g_.knife], ["knife2", g_.knife2]])
                 if (kk[1] != "L" and kk[1] != "R") { course_problem("error", "race_param", sprintf("point %d %s: a quadro's %s= must be L or R", n, p.name, kk[0]));  bad = 1; }
         }
-        if (g_.hmin != nil and g_.hmin < RACE_HMIN_M and type != "wp")
+        #CLAUDE+ 0.28.3: a bridge gate's window and channel
+        if (type == "bridge") {
+            if (race_key(o, n, tg, "hmin", nil) == nil or race_key(o, n, tg, "hmax", nil) == nil) { course_problem("error", "race_param", sprintf("point %d %s: a bridge gate needs hmin= and hmax=, its window under the deck", n, p.name));  bad = 1; }
+            if (race_key(o, n, tg, "w", nil) == nil and o["w"] == nil) g_.w = RACE_BRIDGE_W_M;
+        }
+#CLAUDE-        if (g_.hmin != nil and g_.hmin < RACE_HMIN_M and type != "wp")
+        if (g_.hmin != nil and g_.hmin < RACE_HMIN_M and type != "wp" and type != "bridge")   #CLAUDE~ 0.28.3: not a bridge's
             course_problem("warning", "gate_low", sprintf("point %d %s: the window's bottom, %.0f m, is below the 15 m the rules allow", n, p.name, g_.hmin), n);
         var span = race_wingspan();
         if (span != nil and (type == "air" or type == "start" or type == "knife") and g_.w < span + 2.0 * RACE_TIP_CLEAR_M)
@@ -3984,6 +4037,21 @@ var race_load = func(path, opts = nil) {
         if (g_.ground_m == nil) {
             var gi = call(func { return geodinfo(p.lat, p.lon); }, [], nil, nil, var gerr = []);
             if (!size(gerr) and gi != nil and gi[0] != nil) g_.ground_m = gi[0];
+        }
+        #CLAUDE+ 0.28.3: a bridge gate's ground is the water's, the lowest at the point and before and after it, and its height is from there
+        if (type == "bridge" and p.ele_m == nil) {
+            var hd0 = g_.dir_deg * D2R;
+            foreach (var dd; [-RACE_BRIDGE_PROBE_M, RACE_BRIDGE_PROBE_M]) {
+                var lp = race_offset(p.lat, p.lon, dd * math.sin(hd0), dd * math.cos(hd0));
+                var gb = call(func { return geodinfo(lp[0], lp[1]); }, [], nil, nil, var gerr2 = []);
+                if (!size(gerr2) and gb != nil and gb[0] != nil and (g_.ground_m == nil or gb[0] < g_.ground_m)) g_.ground_m = gb[0];
+            }
+        }
+        if (type == "bridge" and g_.ground_m != nil and p.alt_ref == "agl") {
+            p.ground_ft = g_.ground_m / 0.3048;
+            p.alt_ft = p.ground_ft + p.alt_set;
+            var hb = p.alt_set * 0.3048;
+            if (hb < g_.hmin or hb > g_.hmax) course_problem("warning", "race_param", sprintf("point %d %s: flown at %.1f m, outside its window %.0f-%.0f m under the deck", n, p.name, hb, g_.hmin, g_.hmax), n);
         }
         if (g_.ground_m == nil and type != "wp") { course_problem("error", "no_ground", sprintf("point %d %s: the ground there is not known, so the pylons cannot be placed", n, p.name));  bad = 1; }
         #CLAUDE+ the pylons: across the direction of flight for a gate, at the point for a pylon, a square for a quadro
@@ -4008,11 +4076,36 @@ var race_load = func(path, opts = nil) {
         var nx = c.legs[math.mod(i + 1, size(c.legs))];  var pv = c.legs[math.mod(i - 1 + size(c.legs), size(c.legs))];
         var v = l.speed_kt * kts_to_mps;
         var R = v * v / (g * math.sqrt(RACE_G * RACE_G - 1.0));
-        var need = R * math.tan(0.5 * math.abs(pv.turn_deg) * D2R) + R * math.tan(0.5 * math.abs(l.turn_deg) * D2R) + 2.0 * RACE_GATE_STRAIGHT_S * v;
+#CLAUDE-        var need = R * math.tan(0.5 * math.abs(pv.turn_deg) * D2R) + R * math.tan(0.5 * math.abs(l.turn_deg) * D2R) + 2.0 * RACE_GATE_STRAIGHT_S * v;
+        #CLAUDE+ 0.28.1: a VTM or a hammerhead turns back in the vertical, so its gate's turn takes no room on the leg
+        var vert = func(gg) { return gg.man == "vtm" or gg.man == "hammerhead"; };
+        var t0 = vert(gates[i]) ? 0.0 : pv.turn_deg;
+        var t1 = vert(gates[math.mod(i + 1, size(gates))]) ? 0.0 : l.turn_deg;
+        var need = R * math.tan(0.5 * math.abs(t0) * D2R) + R * math.tan(0.5 * math.abs(t1) * D2R) + 2.0 * RACE_GATE_STRAIGHT_S * v;   #CLAUDE~ 0.28.1: t0, t1
         if (need > l.length_m)
             course_problem("warning", "race_leg", sprintf("leg %d, %.0f m: the turns at its ends at %.0f g and %.0f kt and the straights through its gates need %.0f m", l.n, l.length_m, RACE_G, l.speed_kt, need), l.n);
     }
-    c.race = { gates: gates };
+#CLAUDE-    c.race = { gates: gates };
+    #CLAUDE+ 0.28.2: a gate whose ground stands RACE_GROUND_ODD_M or more off the course's median: at a water venue, a gate over a bank, a quay
+    #CLAUDE+ or a moored boat rather than the water. A warning only: a course over hills may mean it.
+    var gms = [];  foreach (var gg; gates) if (gg.ground_m != nil and gg.type != "wp") append(gms, gg.ground_m);
+    if (size(gms) >= 3) {
+        var srt = sort(gms, func(a, b) { return a - b; });
+        var med = srt[int(size(srt) / 2)];
+        foreach (var gg; gates) {
+            if (gg.ground_m == nil or gg.type == "wp") continue;
+            var dg = gg.ground_m - med;
+            if (math.abs(dg) >= RACE_GROUND_ODD_M)
+                course_problem("warning", "race_ground", sprintf("gate %d %s: its ground %.1f m is %+.1f m off the course's %.1f m; over the water, a bank, a quay or a boat?", gg.n, gg.name, gg.ground_m, dg, med));
+        }
+    }
+    #CLAUDE+ 0.28.0: the rule set, rules= on the start gate or opts.rules; and the safety line, opts.safety
+    var rules = c.points[0].tags["rules"] or o["rules"] or RACE_RULES_DEFAULT;
+    if (!contains(RACE_RULES, rules)) { course_problem("error", "race_param", sprintf("rules=%s; one of %s", rules, string.join(", ", sort(keys(RACE_RULES), cmp))));  print("race: not loaded, the circuit has errors");  return nil; }
+    var safety = [];
+    foreach (var sp; o["safety"] or []) append(safety, course_en(c.points[0].lat, c.points[0].lon, sp[0], sp[1]));
+    c.race = { gates: gates, rules: rules, safety: [] };   #CLAUDE~ 0.28.0: rules and safety
+    foreach (var sxy; safety) append(c.race.safety, [sxy[0], sxy[1]]);
     c.problems = course_problems;
     race_clear();
     race_place(c);
@@ -4044,6 +4137,8 @@ var race_load = func(path, opts = nil) {
 #CLAUDE+   missed  through outside the pylons, a pylon passed on the wrong side, or the gate's line not crossed before the path has gone on: DNF
 #CLAUDE+   g       over RACE_G 10 g for more than RACE_G_OVER_S 0.6 s: DNF; over RACE_G_DQ 12 g at all: DQ
 #CLAUDE+ A DNF or DQ ends the run. At the end the aircraft climbs to RACE_SAFE_FT above the ground on the last gate's direction, at the race speed.
+#CLAUDE+ 0.28.0: the level tolerance, the times, the start speed, the pylon hits and the load are now judged by the rule set (the rule judge
+#CLAUDE+ below RACE_PRE_S); RACE_LEVEL_TOL_DEG and RACE_PEN_HIT_S are no longer read.
 #CLAUDE+ Result in fS.state.last_race: outcome (completed, dnf, dq, aborted), race, laps, time_s, penalties [{ gate, n, kind, s }], pen_s, total_s,
 #CLAUDE+ gates [{ n, name, type, t, x_m, h_m, bank_deg, speed_kt, n_g, pen }], n_max, reason.
 var RACE_LAPS          = 2;
@@ -4073,6 +4168,193 @@ var RACE_PEN_SPEED_S   = 1.0;
 var RACE_G_OVER_S      = 0.6;    # s
 var RACE_G_DQ          = 12.0;   # g
 var RACE_SAFE_FT       = 500.0;  # ft  above the ground after the run
+#CLAUDE+ 0.29.0: the race on screen, as well as in the console: FlightGear's screen.window, text over the view, no dialog. opts.screen 0 in
+#CLAUDE+ fly_race turns it off for a run; RACE_SCREEN 0 for all. A line per gate, each lap's time, the result and the judge's sheet, which stays
+#CLAUDE+ RACE_SCREEN_HOLD_S after the finish. Where there is no screen module, as in the harness without its stub, it stays off.
+var RACE_SCREEN         = 1;      #       1: the race on screen too
+var RACE_SCREEN_X       = 20;     # px    from the left
+var RACE_SCREEN_Y       = -110;   # px    from the top, negative
+var RACE_SCREEN_LINES   = 14;     #       lines shown; the oldest falls off
+var RACE_SCREEN_HOLD_S  = 30.0;   # s     the result stays this long
+var RACE_SCREEN_COL = { text: [1.0, 1.0, 1.0], good: [0.4, 1.0, 0.4], pen: [1.0, 0.75, 0.2], out: [1.0, 0.3, 0.3], head: [0.6, 0.85, 1.0] };
+var race_screen_win = nil;
+var race_screen_gen = 0;          #       counts the runs, so that an old run's clearing timer leaves a new run's lines alone
+#CLAUDE+ 0.29.0: the window, made the first time it is needed; nil where FlightGear's screen module is not there
+var race_screen = func {
+    if (race_screen_win != nil) return race_screen_win;
+    var err = [];
+    var w = call(func { return screen.window.new(RACE_SCREEN_X, RACE_SCREEN_Y, RACE_SCREEN_LINES, 0); }, [], nil, nil, err);
+    if (size(err) or w == nil) return nil;
+    w.fg = [1.0, 1.0, 1.0, 1.0];  w.bg = [0.0, 0.0, 0.0, 0.35];  w.align = "left";
+    race_screen_win = w;
+    return w;
+};
+#CLAUDE+ 0.29.0: a line on screen for run m, in colour kind of RACE_SCREEN_COL; nothing if the run has the screen off
+var race_say = func(m, text, kind = "text") {
+    if (m != nil and !m["screen"]) return;
+    var w = race_screen();
+    if (w == nil) return;
+    var c = RACE_SCREEN_COL[kind] or RACE_SCREEN_COL.text;
+    call(func { w.write(text, c[0], c[1], c[2], 1.0); }, [], nil, nil, var err = []);
+};
+var race_screen_clear = func {
+    var w = race_screen();
+    if (w != nil) call(func { w.clear(); }, [], nil, nil, var err = []);
+};
+
+#CLAUDE+ 0.29.0: the ghost. Each completed run is recorded from the start gate to the finish, RACE_GHOST_DT apart: the fSim aircraft's position and
+#CLAUDE+ attitude as its model shows them. The best total, time plus penalties, for each race and number of laps is kept in GHOSTS and in a file,
+#CLAUDE+ fSim_ghost_<race>_<laps>.txt in RACE_GHOST_DIR, FlightGear's FG_HOME/Export/ where nil, so it outlasts the session. The next run of that race
+#CLAUDE+ and laps flies against it: a second model, RACE_GHOST_MODEL or the fSim aircraft's own, starts when the fSim aircraft crosses the start
+#CLAUDE+ gate and flies the recording; each gate on screen shows the time against the ghost's there, - ahead, + behind. opts.ghost 0 in fly_race
+#CLAUDE+ flies without it and keeps no recording; RACE_GHOST 0 for all. fSim.ghost_info() lists the ghosts, fSim.ghost_forget(name, laps) drops one.
+var RACE_GHOST          = 1;      #       1: record each run and fly against the best
+var RACE_GHOST_DT       = 0.05;   # s     between samples, 20 a second
+var RACE_GHOST_MODEL    = nil;    #       the ghost's model, a path as modelPath takes; nil: the aircraft profile's ghostModelPath, else the fSim aircraft's own
+var ghostModelPath      = nil;    #       0.29.1: set by an aircraft profile, beside its modelPath: the Edge's, Rob's Red Bull livery
+var RACE_GHOST_DIR      = nil;    #       where the ghosts' files are kept, ending in /; nil: FG_HOME/Export/
+var RACE_GHOST_ROOT     = "/fsim-ghost";   # the properties the ghost's model is placed by
+var GHOSTS = {};                  #       "race|laps": { race, laps, total_s, time_s, pen_s, rules, aircraft, gates: [time at each gate], s: [[t, lat, lon, alt_ft, hdg, pitch, roll]] }
+var ghost_node = nil;             #       the ghost model's /models/model node while it flies
+
+var race_ghost_key = func(name, laps) { return name ~ "|" ~ laps; };
+var race_ghost_file = func(name, laps) {
+    var dir = RACE_GHOST_DIR;
+    if (dir == nil) { var h = getprop("/sim/fg-home");  if (h == nil) return nil;  dir = h ~ "/Export/"; }
+    var nm = "";
+    for (var i = 0; i < size(name); i += 1) {
+        var ch = name[i];
+        nm ~= ((ch >= `a` and ch <= `z`) or (ch >= `A` and ch <= `Z`) or (ch >= `0` and ch <= `9`)) ? chr(ch) : "_";
+    }
+    return sprintf("%sfSim_ghost_%s_%d.txt", dir, nm, laps);
+};
+
+#CLAUDE+ Writes ghost g to its file: a header line, the gate times, then a sample a line
+var race_ghost_save = func(g) {
+    var path = race_ghost_file(g.race, g.laps);
+    if (path == nil) return 0;
+    var err = [];
+    call(func {
+        var f = io.open(path, "w");
+        io.write(f, sprintf("fSim ghost 1|%s|%d|%.3f|%.3f|%.1f|%s|%s\n", g.race, g.laps, g.total_s, g.time_s, g.pen_s, g.rules, g.aircraft));
+        var gl = "gates";  foreach (var t; g.gates) gl ~= sprintf(" %.3f", t);
+        io.write(f, gl ~ "\n");
+        foreach (var q; g.s) io.write(f, sprintf("%.3f %.7f %.7f %.2f %.2f %.2f %.2f\n", q[0], q[1], q[2], q[3], q[4], q[5], q[6]));
+        io.close(f);
+    }, [], nil, nil, err);
+    if (size(err)) { print("race: the ghost not saved to " ~ path ~ ": " ~ err[0]);  return 0; }
+    return 1;
+};
+
+#CLAUDE+ The ghost for race name and laps: from GHOSTS, else from its file; nil if none
+var race_ghost_load = func(name, laps) {
+    var k = race_ghost_key(name, laps);
+    if (GHOSTS[k] != nil) return GHOSTS[k];
+    var path = race_ghost_file(name, laps);
+    if (path == nil) return nil;
+    var txt = call(func { return (io.stat(path) != nil) ? io.readfile(path) : nil; }, [], nil, nil, var err = []);
+    if (size(err) or txt == nil) return nil;
+    var lines = split("\n", txt);
+    if (size(lines) < 3) return nil;
+    var h = split("|", lines[0]);
+    if (size(h) < 8 or h[0] != "fSim ghost 1") return nil;
+    var g = { race: h[1], laps: num(h[2]), total_s: num(h[3]), time_s: num(h[4]), pen_s: num(h[5]), rules: h[6], aircraft: h[7], gates: [], s: [] };
+    foreach (var w; split(" ", lines[1])) if (w != "gates" and w != "") append(g.gates, num(w));
+    for (var i = 2; i < size(lines); i += 1) {
+        var w = split(" ", lines[i]);
+        if (size(w) < 7) continue;
+        append(g.s, [num(w[0]), num(w[1]), num(w[2]), num(w[3]), num(w[4]), num(w[5]), num(w[6])]);
+    }
+    if (size(g.s) < 2) return nil;
+    GHOSTS[k] = g;
+    return g;
+};
+
+#CLAUDE+ Places the ghost's model, moved by the properties under RACE_GHOST_ROOT
+var race_ghost_show = func {
+    race_ghost_hide();
+#CLAUDE-    var path = fsim_model_path(RACE_GHOST_MODEL or modelPath);
+    var path = fsim_model_path(RACE_GHOST_MODEL or ghostModelPath or modelPath);   #CLAUDE~ 0.29.1: the profile's ghost model
+    var R = RACE_GHOST_ROOT;
+    fgcommand("add-model", props.Node.new({ "path": path,
+        "latitude-deg-prop": R ~ "/position/latitude-deg", "longitude-deg-prop": R ~ "/position/longitude-deg", "elevation-ft-prop": R ~ "/position/altitude-ft",
+        "heading-deg-prop": R ~ "/orientation/true-heading-deg", "pitch-deg-prop": R ~ "/orientation/pitch-deg", "roll-deg-prop": R ~ "/orientation/roll-deg",
+        "fsim-ghost": 1 }));
+    var mm = props.globals.getNode("/models");
+    if (mm != nil) foreach (var ch; mm.getChildren("model")) if (ch.getValue("fsim-ghost") != nil) ghost_node = ch;
+};
+var race_ghost_hide = func {
+    ghost_play = nil;  if (ghost_timer != nil) ghost_timer.stop();
+    if (ghost_node != nil) call(func { ghost_node.remove(); }, [], nil, nil, var err = []);
+    ghost_node = nil;
+    var mm = props.globals.getNode("/models");
+    if (mm != nil) foreach (var ch; mm.getChildren("model")) if (ch.getValue("fsim-ghost") != nil) ch.remove();
+};
+
+#CLAUDE+ The angle from a to b the short way round, deg
+var race_ghost_dang = func(a, b) { var d = math.mod(b - a + 540.0, 360.0) - 180.0;  return d; };
+
+#CLAUDE+ Each race tick: the sample recorded, from the fSim aircraft's state at the race time; and, at the start gate, the ghost set flying. The
+#CLAUDE+ ghost moves every frame on its own timer, by FlightGear's clock from the start gate, so that it is as smooth as the fSim aircraft's model,
+#CLAUDE+ which is moved every frame between the physics ticks
+var ghost_timer = nil;
+var ghost_play = nil;             #       { g, t0: FlightGear's elapsed time at the start gate, k: the sample reached, m: the run }
+var race_ghost_tick = func(self, m, dt = 0.0) {
+    if (m.t_start == nil or !m["ghost_on"]) return;
+    var rt = m.t - m.t_start - dt;    # the state is the last physics step's, dt before the manoeuvre's clock
+    if (m.rec_t == nil or rt - m.rec_t >= RACE_GHOST_DT - 1e-6) {
+        m.rec_t = rt;
+        var pos = own_position(self);
+        append(m.rec, [rt, pos.lat, pos.lon, self.alt_ft, self.hdg, self["pitch"] or 0.0, self.roll]);
+    }
+    if (m["ghost"] != nil and !m.ghost_shown) {
+        m.ghost_shown = 1;
+        race_ghost_show();
+        ghost_play = { g: m.ghost, t0: getprop("/sim/time/elapsed-sec") - rt, k: 0, m: m };
+        if (ghost_timer == nil) ghost_timer = maketimer(0.0, race_ghost_frame);
+        ghost_timer.start();
+        race_ghost_frame();
+    }
+};
+var race_ghost_frame = func {
+    var gp = ghost_play;
+    if (gp == nil) { if (ghost_timer != nil) ghost_timer.stop();  return; }
+    var S = gp.g.s;  var nS = size(S);
+    var rt = getprop("/sim/time/elapsed-sec") - gp.t0;
+    if (rt > S[nS - 1][0]) {
+        race_ghost_hide();
+        race_say(gp.m, sprintf("the ghost has finished: %.2f s", gp.g.time_s), "head");
+        return;
+    }
+    while (gp.k < nS - 2 and S[gp.k + 1][0] <= rt) gp.k += 1;
+    var a = S[gp.k];  var b = S[gp.k + 1];
+    var u = math.clamp((rt - a[0]) / math.max(b[0] - a[0], 1e-3), 0.0, 1.0);
+    var R = RACE_GHOST_ROOT;
+    setprop(R ~ "/position/latitude-deg", a[1] + (b[1] - a[1]) * u);
+    setprop(R ~ "/position/longitude-deg", a[2] + (b[2] - a[2]) * u);
+    setprop(R ~ "/position/altitude-ft", a[3] + (b[3] - a[3]) * u);
+    setprop(R ~ "/orientation/true-heading-deg", a[4] + race_ghost_dang(a[4], b[4]) * u);
+    setprop(R ~ "/orientation/pitch-deg", a[5] + (b[5] - a[5]) * u);
+    setprop(R ~ "/orientation/roll-deg", a[6] + race_ghost_dang(a[6], b[6]) * u);
+};
+
+#CLAUDE+ Lists the ghosts held, and the files of those not yet loaded are found when their race is flown
+var ghost_info = func {
+    if (!size(GHOSTS)) print("ghost: none loaded; a race's ghost is read from its file when the race is flown");
+    foreach (var k; sort(keys(GHOSTS), cmp)) {
+        var g = GHOSTS[k];
+        print(sprintf("ghost: %s, %d lap%s: %.2f s + %.0f s = %.2f s, rules %s, %s; %d samples; %s", g.race, g.laps, (g.laps == 1) ? "" : "s", g.time_s, g.pen_s, g.total_s,
+                      g.rules, g.aircraft, size(g.s), race_ghost_file(g.race, g.laps) or "no file"));
+    }
+};
+#CLAUDE+ Drops the ghost of race name and laps, and its file
+var ghost_forget = func(name, laps = nil) {
+    laps = laps or RACE_LAPS;
+    delete(GHOSTS, race_ghost_key(name, laps));
+    var path = race_ghost_file(name, laps);
+    if (path != nil) call(func { if (io.stat(path) != nil) { var f = io.open(path, "w");  io.close(f); } }, [], nil, nil, var err = []);
+    print(sprintf("ghost: %s, %d laps, forgotten", name, laps));
+};
 var RACE_EXIT_M        = 600.0;  # m   the path runs on this far beyond the finish
 var RACE_K_SAMPLES     = 5;      #CLAUDE+ 0.26.0: samples for the mean curvature vector in 3D
 var RACE_VTM_ENERGY    = 0.85;   #CLAUDE+ 0.26.0: the part of the kinetic energy a VTM's climb keeps against drag, beyond the climb itself
@@ -4109,10 +4391,57 @@ var RACE_OVER_M        = 30.0;   #CLAUDE+ 0.26.0: m   a gate's line crossed this
 var RACE_R_MULTS       = [1.0, 1.5, 2.5, 4.0, 7.0];   #CLAUDE+ 0.25.3: the radii each turn may take, times the least
 var RACE_BANK_COST_S   = 0.6;    #CLAUDE+ 0.25.3: s of flight a turn at the full bank costs, less for a gentler one, so small turns are flown gently
 var RACE_PRE_S         = 1.5;    #CLAUDE+ 0.25.3: s before a gate over which the most bank is logged, pre_bank_deg
+
+#CLAUDE+ 0.28.0 ########################## pylon racing: the rule judge ###########################
+#CLAUDE+ Each run is judged by a rule set, chosen with rules= on the start gate in the GPX, opts.rules in race_load, or opts.rules in fly_race,
+#CLAUDE+ the last winning; RACE_RULES_DEFAULT 2018 otherwise. The sets come from the Red Bull Air Race research doc (Rob's stage 2 brief):
+#CLAUDE+   2018  the FAI speed-track rules: pylon hit 3 s, the third hit DQ; incorrect level flying (bank over 10 deg) 2 s; climbing or sinking in
+#CLAUDE+         the gate 2 s; too high or too low 2 s; start gate 1 s from 1 kt over its cap, DQ from 2 kt over (the 201-201.99 kt and 202 kt
+#CLAUDE+         bands of a 200 kt cap); over 10 g for more than 0.6 s 2 s, 12 g or more DQ
+#CLAUDE+   2009  the knife-and-level era: touching a gate 6 s; wrong knife, wrong angle or too high 2 s; too low DQ. No start speed rule, no
+#CLAUDE+         climb rule, and the 10 g band unknown: only the 12 g DQ, an fSim assumption, as the airframe limit
+#CLAUDE+ The safety rules of the FAI list are judged in both, each a DQ, fSim's definitions where the rules give no figure:
+#CLAUDE+   low     below RACE_LOW_BETWEEN_M 15 m above the ground anywhere between the start and the finish
+#CLAUDE+   pull-up a descent from which a pull at RACE_G would bottom out below RACE_PULLUP_MIN_M 15 m: the close-to-ground pull-up from a descent
+#CLAUDE+   neg-g   a load under RACE_NEG_G 0 g within RACE_NEG_G_S 1.5 s of a pylon: a negative-g turn round a pylon
+#CLAUDE+   entry   the start gate crossed more than RACE_ENTRY_MAX_DEG 45 deg off its direction of flight
+#CLAUDE+   safety  the safety line crossed: opts.safety in race_load, a list of [lat, lon] points, the line between them
+#CLAUDE+ Climbing or sinking in the gate: the path angle over the ground at the gate line beyond RACE_CLIMB_TOL_DEG 5 deg; the rules give no figure.
+#CLAUDE+ The gate's speed window vmin and vmax, fSim's own, costs RACE_PEN_SPEED_S 1 s in both sets. Smoke and weight are not judged.
+#CLAUDE+ fSim plans inside the limits it is judged by: turns at RACE_TURN_G 8 g, the guidance capped at RACE_N_CAP 9.5 g, wings level through
+#CLAUDE+ each gate's straight, and a VTM's pull-up after its gate.
+var RACE_RULES_DEFAULT  = "2018";
+var RACE_CLIMB_TOL_DEG  = 5.0;    # deg  climbing or sinking in a gate beyond this path angle over the ground
+var RACE_LOW_BETWEEN_M  = 15.0;   # m    the least height above the ground between the gates
+var RACE_PULLUP_MIN_M   = 15.0;   # m    a pull at RACE_PULLUP_G from the descent must bottom out above this
+var RACE_PULLUP_G       = nil;    # g    the pull judged possible from a descent; nil: RACE_G
+var RACE_NEG_G          = 0.0;    # g    a load under this near a pylon is a negative-g turn round it
+var RACE_NEG_G_S        = 1.5;    # s    near: within this of the pylon's crossing
+var RACE_ENTRY_MAX_DEG  = 45.0;   # deg  the start gate's entry angle
+var RACE_GROUND_ODD_M   = 3.0;    # m    #CLAUDE+ 0.28.2: a gate's ground this far off the course's median is warned of
+#CLAUDE+ Each set: s values are penalty seconds, 0 not judged; *_out is the outcome that ends the run, dq or dnf; g_over and g_out nil take
+#CLAUDE+ RACE_G and RACE_G_DQ, so a test can lower them.
+var RACE_RULES = {
+    "2018": { hit_s: 3.0, hit_out_n: 3, hit_out: "dq", level_s: 2.0, level_tol_deg: 10.0, climb_s: 2.0, high_s: 2.0, low_s: 2.0, low_out: "",
+              start_pen_kt: 1.0, start_s: 1.0, start_out_kt: 2.0, start_out: "dq",
+              g_over: nil, g_over_t: 0.6, g_over_s: 2.0, g_out: nil, g_out_kind: "dq" },
+    "2009": { hit_s: 6.0, hit_out_n: 0, hit_out: "", level_s: 2.0, level_tol_deg: 10.0, climb_s: 0.0, high_s: 2.0, low_s: 0.0, low_out: "dq",
+              start_pen_kt: 0.0, start_s: 0.0, start_out_kt: 0.0, start_out: "",
+              g_over: 99.0, g_over_t: 0.6, g_over_s: 0.0, g_out: nil, g_out_kind: "dq" },
+};
 var RACE_JOIN_STRAIGHT_S = 3.0;  # s   the join ends on a straight this long into the start gate
 
 var fly_race = func(name, opts = nil) {
     opts = opts or {};
+    #CLAUDE+ 0.28.8: called while venue_go waits for the scenery, the race waits too and starts once the fSim aircraft is at the venue and the
+    #CLAUDE+ course loaded: fSim.venue_go("budapest"); fSim.fly_race("Budapest") then works typed together. Before, the race started at once,
+    #CLAUDE+ wherever the fSim aircraft was, or was refused as the course was not yet loaded
+    if (venue_waiting) {
+        venue_fly_after = { name: name, opts: opts };
+        print("race \"" ~ name ~ "\": waiting for venue_go; it starts once the fSim aircraft is at the venue");
+        if ((opts["screen"] != nil) ? opts.screen : RACE_SCREEN) { race_screen_clear();  race_say(nil, name ~ ": waiting for the scenery", "head"); }   #CLAUDE+ 0.29.0
+        return nil;
+    }
     opts.race = name;
     return start_manoeuvre(modelName, fS.state, "race", opts);
 };
@@ -4264,6 +4593,15 @@ var race_dubins = func(p0, u0, p1, u1, R, v = 0.0, mults = nil) {
 #CLAUDE+ at the top n^2 = (v^2/(gR) - cos)^2 + sin^2, so R1 = v0^2 / (g (sqrt(n^2 - sin^2) - cos)) and Rt = v_t^2 / (g K), K = cos + sqrt(n_t^2 - sin^2);
 #CLAUDE+ v_q^2 = (v0^2 - 2 g R1 cos) k at the top of the pull-up, v_t^2 = (v_q^2 - 2 g Lu cos) / (1 + 2 cos / K) over the top. The line down is set so the
 #CLAUDE+ pull-out ends at the gate's height. Both sides and RACE_VTM_HEADINGS headings out are tried; the cheapest with the next leg wins.
+#CLAUDE+ 0.28.8: the height, m, for the point X3 on the leg from gate f to gate nxt: their heights blended by how far along the line between them X3
+#CLAUDE+ lies, as race_safety blends their ground; z, gate f's height, where either's is not known
+var race_vtm_z_out = func(f, nxt, X3, z) {
+    if (nxt == nil or nxt["h_ft"] == nil or f["h_ft"] == nil) return z;
+    var lx = nxt.xy[0] - f.xy[0];  var ly = nxt.xy[1] - f.xy[1];
+    var tt = math.clamp(((X3[0] - f.xy[0]) * lx + (X3[1] - f.xy[1]) * ly) / math.max(lx * lx + ly * ly, 1.0), 0.0, 1.0);
+    return z + (nxt.h_ft - f.h_ft) * 0.3048 * tt;
+};
+
 var race_vtm = func(self, f, nxt, e1, s1, z, R_next) {
     var u0 = f.u;
     var v0 = f.v;
@@ -4308,11 +4646,23 @@ var race_vtm = func(self, f, nxt, e1, s1, z, R_next) {
         var P2 = v3add(P, v3scale(wup, Lu));
         var cB = v3add(P2, v3scale(nc, Rt));
         var Q = v3add(cB, v3scale(v3add(v3scale(nc, -math.cos(sig)), v3scale(d1, math.sin(sig))), Rt));
-        var Ld = (Q[2] - z - R1 * ct) / math.max(ct, 0.05);
+#CLAUDE-        var Ld = (Q[2] - z - R1 * ct) / math.max(ct, 0.05);
+#CLAUDE-        if (Ld < 0.0) continue;
+#CLAUDE-        var Q2 = v3add(Q, v3scale(wdn, -Ld));
+#CLAUDE-        var cC = v3add(Q2, v3scale(uo3, R1));
+#CLAUDE-        var X3 = v3add(cC, v3scale(wdn, -R1));
+        #CLAUDE+ 0.28.8: the pull-out ends at the height for where it ends, the gates' heights blended along the leg as the judge blends their ground,
+        #CLAUDE+ not at this gate's: a tilted VTM ends well along the leg, and at Monument Valley, the ground rising 4.6 m from G9 to the start, the
+        #CLAUDE+ pull-out ended 15.6 m above the blended ground. The line down is made longer or shorter for it; twice, as the end moves with it
+        var Ld = 0.0;  var Q2 = nil;  var cC = nil;  var X3 = nil;  var z_out = z;
+        for (var zi = 0; zi < 2; zi += 1) {
+            Ld = (Q[2] - z_out - R1 * ct) / math.max(ct, 0.05);
+            Q2 = v3add(Q, v3scale(wdn, -Ld));
+            cC = v3add(Q2, v3scale(uo3, R1));
+            X3 = v3add(cC, v3scale(wdn, -R1));
+            z_out = race_vtm_z_out(f, nxt, X3, z);
+        }
         if (Ld < 0.0) continue;
-        var Q2 = v3add(Q, v3scale(wdn, -Ld));
-        var cC = v3add(Q2, v3scale(uo3, R1));
-        var X3 = v3add(cC, v3scale(wdn, -R1));
         var htop = 0.0;
         for (var k = 0; k <= 8; k += 1) {
             var ph = sig * k / 8.0;
@@ -4690,18 +5040,35 @@ var race_path = func(self, c, p0, u0, laps, wind_mps, turn_g) {
     var hk = [p0.alt_ft];  var kk = [k_join];
     forindex (var q; seq) { append(hk, gp[seq[q]].h_ft);  append(kk, marks[q]); }
     append(kk, size(path));  append(hk, gp[seq[size(seq) - 1]].h_ft);
+    #CLAUDE+ 0.28.8: a VTM or hammerhead's 3D elements have their own heights, so they take no share of the change from gate to gate: before the
+    #CLAUDE+ manoeuvre the 2D elements hold the gate's height, where it starts, and after it they run from where it ends to the next gate's height.
+    #CLAUDE+ Counted over the VTM too, the line after it started metres below the pull-out at Monument Valley, where the gates' ground differs
     for (var j = 0; j + 1 < size(kk); j += 1) {
+        var k3 = -1;  for (var k = kk[j]; k < kk[j + 1]; k += 1) if (course_is3(path[k])) k3 = k;   #CLAUDE+ 0.28.8
+        var h0 = hk[j];  var kf = kk[j];                                                              #CLAUDE+ 0.28.8
+        if (k3 >= 0) { h0 = course_elem3(path[k3], path[k3].len).p[2] / 0.3048;  kf = k3 + 1; }     #CLAUDE+ 0.28.8
+        for (var k = kk[j]; k < kf; k += 1) if (!course_is3(path[k])) { path[k].h_a = hk[j];  path[k].h_b = hk[j]; }   #CLAUDE+ 0.28.8
         var tot = 0.0;
-        for (var k = kk[j]; k < kk[j + 1]; k += 1) tot += path[k].len;
+#CLAUDE-        for (var k = kk[j]; k < kk[j + 1]; k += 1) tot += path[k].len;
+        for (var k = kf; k < kk[j + 1]; k += 1) tot += path[k].len;      #CLAUDE~ 0.28.8: from the manoeuvre's end
         var run = 0.0;
-        for (var k = kk[j]; k < kk[j + 1]; k += 1) {
+#CLAUDE-        for (var k = kk[j]; k < kk[j + 1]; k += 1) {
+        for (var k = kf; k < kk[j + 1]; k += 1) {                        #CLAUDE~ 0.28.8
             var e = path[k];
-            e.h_a = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+#CLAUDE-            e.h_a = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+            e.h_a = h0 + (hk[j + 1] - h0) * run / math.max(tot, 0.1);    #CLAUDE~ 0.28.8: from h0
             run += e.len;
-            e.h_b = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+#CLAUDE-            e.h_b = hk[j] + (hk[j + 1] - hk[j]) * run / math.max(tot, 0.1);
+            e.h_b = h0 + (hk[j + 1] - h0) * run / math.max(tot, 0.1);    #CLAUDE~ 0.28.8
         }
     }
     return { path: path, gp: gp, seq: seq, marks: marks, rmin: rmin, loops: loops, vtms: vtms, vtm_bad: vtm_bad };   #CLAUDE~ 0.26.0: vtms, vtm_bad
+};
+
+#CLAUDE+ 0.29.0: a refusal, in the console and on screen unless opts.screen is 0
+var race_refused = func(opts, text) {
+    print(text);
+    if (((opts or {})["screen"] != nil) ? opts.screen : RACE_SCREEN) { race_screen_clear();  race_say(nil, text, "out"); }
 };
 
 var start_race = func(self, opts = nil) {
@@ -4709,15 +5076,21 @@ var start_race = func(self, opts = nil) {
     var c = opts["race"];
     if (typeof(c) == "scalar") c = RACES[c];
     if (c == nil) {
-        print("race refused: no such race" ~ (typeof(opts["race"]) == "scalar" ? " \"" ~ opts.race ~ "\"" : "") ~ "; loaded: " ~ string.join(", ", keys(RACES)));
+#CLAUDE- print("race refused: no such race" ~ (typeof(opts["race"]) == "scalar" ? " \"" ~ opts.race ~ "\"" : "") ~ "; loaded: " ~ string.join(", ", keys(RACES)));
+        race_refused(opts, "race refused: no such race" ~ (typeof(opts["race"]) == "scalar" ? " \"" ~ opts.race ~ "\"" : "") ~ "; loaded: " ~ string.join(", ", keys(RACES)));   #CLAUDE~ 0.29.0: on screen too
         self.last_race = { outcome: "refused" };
         return nil;
     }
-    if (self["on_ground"]) { print("race refused: on the ground; take off first");  self.last_race = { outcome: "refused" };  return nil; }
+#CLAUDE- if (self["on_ground"]) { print("race refused: on the ground; take off first");  self.last_race = { outcome: "refused" };  return nil; }
+    if (self["on_ground"]) { race_refused(opts, "race refused: on the ground; take off first");  self.last_race = { outcome: "refused" };  return nil; }   #CLAUDE~ 0.29.0: on screen too
     var nerr = 0;
     foreach (var pr; c["problems"] or []) if (pr.level == "error") nerr += 1;
-    if (nerr and !opts["force"]) { print("race refused: the circuit has errors");  self.last_race = { outcome: "refused" };  return nil; }
+#CLAUDE- if (nerr and !opts["force"]) { print("race refused: the circuit has errors");  self.last_race = { outcome: "refused" };  return nil; }
+    if (nerr and !opts["force"]) { race_refused(opts, "race refused: the circuit has errors");  self.last_race = { outcome: "refused" };  return nil; }   #CLAUDE~ 0.29.0: on screen too
     var laps = math.max(int(opts["laps"] or RACE_LAPS), 1);
+    var rules = opts["rules"] or c.race["rules"] or RACE_RULES_DEFAULT;   #CLAUDE+ 0.28.0: the rule set
+#CLAUDE- if (!contains(RACE_RULES, rules)) { print("race refused: no rule set \"" ~ rules ~ "\"; " ~ string.join(", ", sort(keys(RACE_RULES), cmp)));  self.last_race = { outcome: "refused", reason: "rules" };  return nil; }
+    if (!contains(RACE_RULES, rules)) { race_refused(opts, "race refused: no rule set \"" ~ rules ~ "\"; " ~ string.join(", ", sort(keys(RACE_RULES), cmp)));  self.last_race = { outcome: "refused", reason: "rules" };  return nil; }   #CLAUDE~ 0.29.0: on screen too
     var p0 = course_xy_now(self, c);
     var vgl = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north);
     var u0 = (vgl > 1.0) ? [self.v_east / vgl, self.v_north / vgl] : [math.sin(self.hdg * D2R), math.cos(self.hdg * D2R)];
@@ -4732,23 +5105,28 @@ var start_race = func(self, opts = nil) {
         race: rp, bank_hist: [], q: 0, s_prev: nil, p_prev: nil, h_prev: nil, t_start: nil, t_lap: nil, pens: [], log: [], g_over: 0.0, outcome: nil, reason: "",
         l1_s: RACE_L1_S, ff: 1, bank_max_deg: math.acos(1.0 / RACE_N_CAP) * R2D, n_cap: RACE_N_CAP, gamma_gain: RACE_GAMMA_GAIN, gamma_g: RACE_GAMMA_G, gamma_g_down: RACE_GAMMA_G_DOWN,
         span: race_wingspan() or 10.0, tick_s: tick,
+        rules_id: rules, rules: RACE_RULES[rules], hits: 0, g_pen: 0, h_min: 999.0, t_pylon: -99.0,   #CLAUDE+ 0.28.0: the judge's state
         on_tick: race_tick, on_finish: race_finish,
         abort: func(self, m) { course_finish(self, m, "aborted"); }
     };
     var d1 = 0.0;
     for (var k = 0; k < rp.marks[0]; k += 1) d1 += rp.path[k].len;
     var nmin = 99.0;  foreach (var f; rp.gp) nmin = math.min(nmin, f.n_ok);
-    print(sprintf("race phase 0: \"%s\", %d gates, %d laps, %.1f km to the start gate, then %.1f km; turns at %.1f g, tightest %.0f m radius; tick %.0f Hz",
-                  c.name, size(rp.gp), laps, d1 / 1000.0, race_len(rp) / 1000.0, nmin, rp.rmin, 1.0 / tick));
+#CLAUDE-    print(sprintf("race phase 0: \"%s\", %d gates, %d laps, %.1f km to the start gate, then %.1f km; turns at %.1f g, tightest %.0f m radius; tick %.0f Hz",
+#CLAUDE-                  c.name, size(rp.gp), laps, d1 / 1000.0, race_len(rp) / 1000.0, nmin, rp.rmin, 1.0 / tick));
+    print(sprintf("race phase 0: \"%s\", %d gates, %d laps, %.1f km to the start gate, then %.1f km; turns at %.1f g, tightest %.0f m radius; tick %.0f Hz; rules %s",
+                  c.name, size(rp.gp), laps, d1 / 1000.0, race_len(rp) / 1000.0, nmin, rp.rmin, 1.0 / tick, rules));   #CLAUDE~ 0.28.0: rules
     foreach (var vl; rp.vtms) print("race phase 0: " ~ vl);   #CLAUDE+ 0.26.0
     if (size(rp.vtm_bad) and !opts["force"]) {
-        print("race refused: a vertical manoeuvre cannot be flown: " ~ string.join("; ", rp.vtm_bad));
+#CLAUDE- print("race refused: a vertical manoeuvre cannot be flown: " ~ string.join("; ", rp.vtm_bad));
+        race_refused(opts, "race refused: a vertical manoeuvre cannot be flown: " ~ string.join("; ", rp.vtm_bad));   #CLAUDE~ 0.29.0: on screen too
         self.last_race = { outcome: "refused", reason: "vtm" };
         return nil;
     }
     #CLAUDE+ a path that circles between two gates means the aircraft cannot turn tightly enough for the circuit at that speed
     if (size(rp.loops) and !opts["force"]) {
-        print(sprintf("race refused: the circuit is too tight for this aircraft: at %.0f kt it turns at %.1f g, %.0f m radius at the least, and would have to circle round between gates %s",
+#CLAUDE- print(sprintf("race refused: the circuit is too tight for this aircraft: at %.0f kt it turns at %.1f g, %.0f m radius at the least, and would have to circle round between gates %s",
+        race_refused(opts, sprintf("race refused: the circuit is too tight for this aircraft: at %.0f kt it turns at %.1f g, %.0f m radius at the least, and would have to circle round between gates %s",   #CLAUDE~ 0.29.0: on screen too
                       c.legs[0].speed_kt, nmin, rp.rmin, string.join(", ", rp.loops)));
         self.last_race = { outcome: "refused", reason: "too tight" };
         return nil;
@@ -4759,6 +5137,25 @@ var start_race = func(self, opts = nil) {
     self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
     self.manoeuvre = m;
     physics_timer.restart(tick);
+    #CLAUDE+ 0.29.0: on screen: the header
+    m.screen = (opts["screen"] != nil) ? opts.screen : RACE_SCREEN;
+    if (m.screen) {
+        race_screen_gen += 1;
+        race_screen_clear();
+        race_say(m, sprintf("%s: %d gates, %d lap%s, rules %s", c.name, size(rp.gp), laps, (laps == 1) ? "" : "s", rules), "head");
+        race_say(m, sprintf("%.1f km to the start gate", d1 / 1000.0));
+    }
+    #CLAUDE+ 0.29.0: the ghost to fly against, and the recording of this run
+    m.ghost_on = (opts["ghost"] != nil) ? opts.ghost : RACE_GHOST;
+    m.rec = [];  m.rec_t = nil;  m.ghost = nil;  m.gk = 0;  m.ghost_shown = 0;
+    race_ghost_hide();
+    if (m.ghost_on) {
+        m.ghost = race_ghost_load(c.name, laps);
+        if (m.ghost != nil) {
+            print(sprintf("race: flying against the ghost of %.2f s + %.0f s = %.2f s, %s", m.ghost.time_s, m.ghost.pen_s, m.ghost.total_s, m.ghost.aircraft));
+            race_say(m, sprintf("ghost to beat: %.2f s + %.0f s = %.2f s, %s", m.ghost.time_s, m.ghost.pen_s, m.ghost.total_s, m.ghost.aircraft), "head");
+        }
+    }
     #CLAUDE+ 0.25.2: opts.camera sets the chase camera's mode for the run, put back after; e.g. "head"
     if (opts["camera"] != nil) { m.camera_was = camera_mode;  camera_track(opts.camera); }
     return m;
@@ -4779,20 +5176,536 @@ var race_pylon_r = func(h) {
 
 #CLAUDE+ Ends the run with a DNF or DQ.
 var race_stop = func(self, m, outcome, reason) {
+    if (self.manoeuvre != m) return;                                  #CLAUDE+ 0.28.0: once
     m.outcome = outcome;  m.reason = reason;
-    print(sprintf("race: %s at %.1f s: %s", (outcome == "dq") ? "DQ" : "DNF", m.t, reason));
+#CLAUDE-    print(sprintf("race: %s at %.1f s: %s", (outcome == "dq") ? "DQ" : "DNF", m.t, reason));
+    #CLAUDE~ 0.28.2: the race time from the start gate, as the gate lines give it; the time since the manoeuvre began, with the join, before it
+    if (m.t_start != nil) print(sprintf("race: %s at %.2f s: %s", (outcome == "dq") ? "DQ" : "DNF", m.t - m.t_start, reason));
+    else print(sprintf("race: %s %.1f s into the join, before the start gate: %s", (outcome == "dq") ? "DQ" : "DNF", m.t, reason));
+    race_say(m, sprintf("%s: %s", (outcome == "dq") ? "DQ" : "DNF", reason), "out");   #CLAUDE+ 0.29.0
     course_finish(self, m, outcome);
+};
+
+#CLAUDE+ 0.28.1 ########################## pylon racing: the venues ###########################
+#CLAUDE+ The Red Bull Air Race venues, Ascot left out, for stage 3: a point on each race site, the track's direction where it follows a river or
+#CLAUDE+ a shore, and the courses made so far. The points are to about a kilometre, from the venues' maps and the sources in the research doc,
+#CLAUDE+ enough to fly there and lay a course; Budapest and Kazan are closer. fSim.venues() lists them; fSim.venue_go(id) flies there.
+#CLAUDE+ hdg is the direction a course's start runs, 0 where not known.
+#CLAUDE+ 0.28.2: date, the last race day there, from the results pages (whel.de): venue_go sets FlightGear's clock to it. St Petersburg dropped.
+var VENUES = {
+    zeltweg:         { name: "Zeltweg / Spielberg, Red Bull Ring", country: "Austria",     lat: 47.2197, lon:  14.7647, hdg:   0, date: "2016-04-24", seasons: "2003, 2005, 2014-2016" },
+    budapest:        { name: "Budapest, Danube",                   country: "Hungary",     lat: 47.5065, lon:  19.0430, hdg:   0, date: "2018-06-24", seasons: "2003-2010, 2015, 2017, 2018", course: "budapest.gpx" },
+    kemble:          { name: "Kemble, Cotswold Airport",           country: "UK",          lat: 51.6681, lon:  -2.0569, hdg:   0, date: "2004-06-20", seasons: "2004" },
+    reno:            { name: "Reno, Stead",                        country: "USA",         lat: 39.6680, lon: -119.8756, hdg:  0, date: "2004-09-18", seasons: "2004" },
+    rotterdam:       { name: "Rotterdam, Maas",                    country: "Netherlands", lat: 51.9075, lon:   4.4880, hdg:  90, date: "2008-07-20", seasons: "2005, 2008" },
+    cashel:          { name: "Rock of Cashel",                     country: "Ireland",     lat: 52.5200, lon:  -7.8906, hdg:   0, date: "2005-07-27", seasons: "2005" },
+    longleat:        { name: "Longleat",                           country: "UK",          lat: 51.1862, lon:  -2.2765, hdg:   0, date: "2006-09-02", seasons: "2005, 2006" },
+    san_francisco:   { name: "San Francisco Bay, off the Marina",  country: "USA",         lat: 37.8080, lon: -122.4480, hdg: 90, date: "2006-10-07", seasons: "2005, 2006", course: "san_francisco.gpx" },   #CLAUDE~ 0.28.6: its course
+    abu_dhabi:       { name: "Abu Dhabi, Corniche",                country: "UAE",         lat: 24.4800, lon:  54.3300, hdg:  50, date: "2019-02-09", seasons: "2005-2010, 2014-2019" },
+    perth:           { name: "Perth, Swan River",                  country: "Australia",   lat: -31.9620, lon: 115.8660, hdg: 60, date: "2010-04-18", seasons: "2006-2008, 2010" },
+    berlin:          { name: "Berlin, Tempelhof Airport",          country: "Germany",     lat: 52.4730, lon:  13.4030, hdg:  90, date: "2006-05-27", seasons: "2006" },
+    barcelona:       { name: "Barcelona, off Bogatell beach",      country: "Spain",       lat: 41.3930, lon:   2.2050, hdg:  45, date: "2009-10-04", seasons: "2006, 2009", course: "barcelona.gpx" },   #CLAUDE~ 0.28.6: its course
+#CLAUDE-    st_petersburg:   { name: "St Petersburg, Neva",                country: "Russia",      lat: 59.9470, lon:  30.3150, hdg:  90, seasons: "2006" },   #CLAUDE- 0.28.2: not a venue: the 2006 results list no race there; the 2006 calendar of 0.28.1 was wrong
+    istanbul:        { name: "Istanbul, Golden Horn",              country: "Turkey",      lat: 41.0250, lon:  28.9650, hdg: 300, date: "2007-06-02", seasons: "2006, 2007" },
+    rio:             { name: "Rio de Janeiro, Botafogo",           country: "Brazil",      lat: -22.9450, lon: -43.1750, hdg:  0, date: "2010-05-09", seasons: "2007, 2010" },
+    porto:           { name: "Porto / Gaia, Douro",                country: "Portugal",    lat: 41.1430, lon:  -8.6200, hdg: 270, date: "2017-09-03", seasons: "2007-2009, 2017" },
+    interlaken:      { name: "Interlaken airfield",                country: "Switzerland", lat: 46.6760, lon:   7.8790, hdg: 45.8, date: "2007-07-15", seasons: "2007", course: "interlaken.gpx" },   #CLAUDE~ 0.28.6: its course and the course's direction
+#CLAUDE-    london:          { name: "London, Thames by the O2",           country: "UK",          lat: 51.5030, lon:   0.0050, hdg:   0, date: "2008-08-03", seasons: "2007, 2008" },
+    london:          { name: "London, Thames by the O2",           country: "UK",          lat: 51.5010, lon:  -0.0040, hdg:   0, date: "2008-08-03", seasons: "2007, 2008", course: "london.gpx" },   #CLAUDE~ 0.28.7: its course, and the point on Blackwall Reach, not on the O2
+    monument_valley: { name: "Monument Valley",                    country: "USA",         lat: 36.9830, lon: -110.1000, hdg: 90, date: "2007-05-12", seasons: "2007", course: "monument_valley.gpx" },   #CLAUDE~ 0.28.6: its course and the course's direction
+    san_diego:       { name: "San Diego Bay",                      country: "USA",         lat: 32.7160, lon: -117.1780, hdg:  0, date: "2017-04-16", seasons: "2007-2009, 2017" },
+    detroit:         { name: "Detroit River, Detroit",             country: "USA",         lat: 42.3270, lon: -83.0420, hdg:  60, date: "2008-06-01", seasons: "2008" },
+    windsor:         { name: "Detroit River, Windsor",             country: "Canada",      lat: 42.3190, lon: -83.0350, hdg:  60, date: "2010-06-06", seasons: "2009, 2010" },
+    lausitz:         { name: "Lausitz, EuroSpeedway",              country: "Germany",     lat: 51.5325, lon:  13.9250, hdg:   0, date: "2017-09-17", seasons: "2010, 2016, 2017" },
+    new_york:        { name: "New York, Hudson",                   country: "USA",         lat: 40.7050, lon: -74.0280, hdg:   0, date: "2010-06-20", seasons: "2010" },
+    rovinj:          { name: "Rovinj",                             country: "Croatia",     lat: 45.0800, lon:  13.6350, hdg:   0, date: "2015-05-31", seasons: "2014, 2015" },
+    putrajaya:       { name: "Putrajaya, lake",                    country: "Malaysia",    lat:  2.9350, lon: 101.6950, hdg:   0, date: "2014-05-18", seasons: "2014" },
+    gdynia:          { name: "Gdynia",                             country: "Poland",      lat: 54.5200, lon:  18.5600, hdg:   0, date: "2014-07-27", seasons: "2014" },
+    fort_worth:      { name: "Fort Worth, Texas Motor Speedway",   country: "USA",         lat: 33.0372, lon: -97.2811, hdg:   0, date: "2018-11-18", seasons: "2014, 2015, 2018" },
+    las_vegas:       { name: "Las Vegas Motor Speedway",           country: "USA",         lat: 36.2723, lon: -115.0110, hdg:  0, date: "2015-10-18", seasons: "2014, 2015" },
+    chiba:           { name: "Chiba, Makuhari beach",              country: "Japan",       lat: 35.6440, lon: 140.0360, hdg: 320, date: "2019-09-08", seasons: "2015-2019" },
+    indianapolis:    { name: "Indianapolis Motor Speedway",        country: "USA",         lat: 39.7950, lon: -86.2350, hdg:   0, date: "2018-10-07", seasons: "2016-2018" },
+    kazan:           { name: "Kazan, Kazanka River",               country: "Russia",      lat: 55.79806, lon: 49.09278, hdg:  0, date: "2019-06-16", seasons: "2017-2019" },
+    cannes:          { name: "Cannes, the bay",                    country: "France",      lat: 43.5470, lon:   7.0280, hdg:  90, date: "2018-04-22", seasons: "2018", course: "cannes.gpx" },   #CLAUDE~ 0.28.6: its course
+    wiener_neustadt: { name: "Wiener Neustadt Ost airfield",       country: "Austria",     lat: 47.8430, lon:  16.2600, hdg:   0, date: "2018-09-16", seasons: "2018" },
+    zamardi:         { name: "Zamardi, Lake Balaton",              country: "Hungary",     lat: 46.8920, lon:  17.9500, hdg:  45, date: "2019-07-14", seasons: "2019" },
+};
+
+var venues = func {
+    var ids = sort(keys(VENUES), cmp);
+    foreach (var id; ids) {
+        var v = VENUES[id];
+#CLAUDE-        print(sprintf("%-16s %9.4f %10.4f  %-40s %-12s %s%s", id, v.lat, v.lon, v.name, v.country, v.seasons, (v["course"] != nil) ? "  course " ~ v.course : ""));
+        print(sprintf("%-16s %9.4f %10.4f  %-40s %-12s %s  %s%s", id, v.lat, v.lon, v.name, v.country, v.date, v.seasons, (v["course"] != nil) ? "  course " ~ v.course : ""));   #CLAUDE~ 0.28.2: the date
+    }
+    return ids;
+};
+
+#CLAUDE+ venue_go: FlightGear's main aircraft, the UFO, to the venue, and the fSim aircraft placed to fly in.
+#CLAUDE+ The UFO's position properties are written directly; the UFO takes them as they are, where a JSBSim or YASim aircraft's flight model would
+#CLAUDE+ overwrite them, so mode "reposition" uses FlightGear's own reset through /sim/presets and fgcommand("reposition"), as its Location dialog
+#CLAUDE+ does. Either way the scenery comes by itself: FlightGear's tile manager loads the tiles round the view, and TerraSync, if on, downloads
+#CLAUDE+ those it does not have. Until they are in there is no ground, so the UFO waits VENUE_HIGH_FT up, and a timer asks geodinfo for the ground
+#CLAUDE+ at the venue every VENUE_POLL_S, for up to VENUE_WAIT_S; when it answers, the UFO goes down to agl_ft and the fSim aircraft is placed
+#CLAUDE+ back_m short of the venue along hdg, fsim_agl_ft up, heading hdg at speed_kt, under fSim's own control; any manoeuvre is ended first.
+#CLAUDE+ opts: agl_ft 1000, mode "direct" or "reposition", fsim 1 to move the fSim aircraft, back_m 3000, fsim_agl_ft 500, speed_kt 180,
+#CLAUDE+ course: a GPX path to race_load once there (a venue with a course: its file in VENUE_COURSE_DIR).
+var VENUE_HIGH_FT    = 15000.0;   # ft  where the UFO waits for the scenery
+var VENUE_POLL_S     = 0.5;       # s
+var VENUE_WAIT_S     = 180.0;     # s   TerraSync can take minutes for a new area
+#CLAUDE-var VENUE_COURSE_DIR = "";        # the folder of the venues' GPX files, ending in /; Rob to set
+var VENUE_COURSE_DIR = "Courses/";        # the folder of the venues' GPX files, ending in /; Rob to set   #CLAUDE~ 0.28.3: Rob's "/Courses" as a path from fSim.nas's folder, his Nasal/Courses: course_load reads a leading / as the filesystem's root, and the file name is added straight after, so the folder needs its closing /
+#CLAUDE+ 0.28.2: the clock, the scenery check and the race.
+#CLAUDE+ time: "race" (default) sets FlightGear's clock to VENUE_HOUR local solar time on the venue's race date, opts.date ("YYYY-MM-DD") and
+#CLAUDE+ opts.hour overriding; "keep" leaves it. FlightGear's time is the real time plus /sim/time/warp, s, so the warp is the target UTC less
+#CLAUDE+ the real UTC now; local solar time is UTC plus the longitude / 15 h, so no time zone is needed, and the sun stands where it stood.
+#CLAUDE+ The scenery: geodinfo's first answer can come from the sea-level ocean tile FlightGear makes where it has no terrain yet; TerraSync
+#CLAUDE+ then brings the real tile, which the tile manager does not load over it (Rob's Porto at -1 ft, then 45 ft on a second visit). So the
+#CLAUDE+ ground's material is printed, VENUE_TS_BUSY, a property true while TerraSync is downloading (Rob to name it), holds the wait while it
+#CLAUDE+ is true, and reload: 1 asks the tile manager to reload once the ground is in, then reads the ground again (FlightGear's reinit
+#CLAUDE+ command with subsystem VENUE_TILE_SUBSYSTEM, a name to confirm in FlightGear).
+#CLAUDE+ fly: a hash of fly_race options; the venue's course is flown once the fSim aircraft is placed, so the race starts from there and not
+#CLAUDE+ from wherever the aircraft was when venue_go was called.
+var VENUE_HOUR = 14.0;               # h    local solar time set on arrival
+#CLAUDE-var VENUE_TS_BUSY = "";              # property true while TerraSync downloads; "" not checked
+#CLAUDE+ 0.28.3: Rob's dumps of /sim/terrasync at Rio show no flag for the download: busy stayed 0, and at the teleport pending-kbytes was 0 as
+#CLAUDE+ the sync had not been queued yet; it started 0.06 s later, and the venue's tile was made an ocean tile 0.5 s before TerraSync reached
+#CLAUDE+ its folder and was not loaded again after. So TerraSync counts as quiet when pending-kbytes is 0 and downloaded-kbytes and update-count
+#CLAUDE+ have not changed for VENUE_TS_QUIET_S, and not before VENUE_TS_MIN_S after the teleport. If it downloaded anything while venue_go
+#CLAUDE+ waited, a tile may be an ocean placeholder, so reload "auto" (the default) reloads the tiles; 1 always, 0 never. With TerraSync off
+#CLAUDE+ (/sim/terrasync/enabled false) there is nothing to wait for.
+var VENUE_TS_MIN_S   = 3.0;          # s    the least wait for TerraSync to take up the new place
+var VENUE_TS_QUIET_S = 3.0;          # s    no change in its counts for this long: quiet
+#CLAUDE+ 0.28.4: Rob's Budapest, its scenery already on disk, timed out after 180 s with the tiles loaded: TerraSync's counts never went quiet,
+#CLAUDE+ whatever kept them moving. So once the ground answers, TerraSync is waited for VENUE_TS_MAX_S at most; and every VENUE_REPORT_S the
+#CLAUDE+ wait prints what it is waiting for: the ground, and TerraSync's pending kB, downloaded kB, update count and the time since they changed.
+var VENUE_TS_MAX_S   = 20.0;         # s    the longest wait for TerraSync once the ground is in
+var VENUE_REPORT_S   = 15.0;         # s    the wait's report
+#CLAUDE+ 0.28.5: Rob's survey at Cannes: the tile loaded at once, TerraSync quiet, and geodinfo at the venue's point gave nothing for 90 s and
+#CLAUDE+ more (in 0.28.1 it answered at once, then likely from an ocean placeholder). So the ground is looked for in three places, the first
+#CLAUDE+ to answer used: geodinfo at the point; geodinfo at VENUE_RING_M in eight directions round it, the lowest; and, from VENUE_GROUND_ALT_S
+#CLAUDE+ after the teleport, /position/ground-elev-ft, FlightGear's own ground under its aircraft, which stands over the point. The report
+#CLAUDE+ says what each gave.
+var VENUE_RING_M        = 300.0;     # m
+var VENUE_GROUND_ALT_S  = 10.0;      # s
+#CLAUDE+ 0.28.3: the waits run on FlightGear's elapsed time, so they hold while the simulation is paused and keep pace with it
+var venue_now = func { return getprop("/sim/time/elapsed-sec") or systime(); };
+var venue_ts_counts = func {
+    return [getprop("/sim/terrasync/pending-kbytes") or 0, getprop("/sim/terrasync/downloaded-kbytes") or 0, getprop("/sim/terrasync/update-count") or 0];
+};
+var VENUE_TILE_SUBSYSTEM = "tile-manager";
+#CLAUDE+ 0.29.1: the tiles the race needs, on disk. Rob's Cannes from an empty TerraSync folder: the race started over an empty tile, the ones
+#CLAUDE+ round it loaded. Before its tile arrives FlightGear shows the place as plain sea, and geodinfo answers from it, so the ground was "in" at
+#CLAUDE+ once; and TerraSync, busy with a new area, was given up on 20 s later. Now venue_go also waits, up to VENUE_WAIT_S, until the tile of each
+#CLAUDE+ place it looks at, the venue, VENUE_TILE_RING_M round it and where the fSim aircraft starts, is in TerraSync's folder; or TerraSync's
+#CLAUDE+ index for the tile's degree square says it has no terrain file, a tile of open sea. A tile that arrived during the wait reloads the tiles.
+var VENUE_TILE_RING_M = 1500.0;      # m    the places round the venue whose tiles are waited for
+#CLAUDE+ The tile at lat, lon, as FlightGear's SGBucket numbers it: { dir: "e000n40/e007n43", index: 3072352 }
+var venue_tile = func(lat, lon) {
+    var al = math.abs(lat);
+    var span = (al >= 89.0) ? 12.0 : (al >= 86.0) ? 4.0 : (al >= 83.0) ? 2.0 : (al >= 76.0) ? 1.0 : (al >= 62.0) ? 0.5 : (al >= 22.0) ? 0.25 : 0.125;
+    var by = math.floor(lat);  var y = int((lat - by) * 8.0);
+    var bx = 0;  var x = 0;
+    if (span <= 1.0) { bx = math.floor(lon);  x = int((lon - bx) / span); }
+    else { bx = math.floor(math.floor((lon + 1e-11) / span) * span);  x = 0; }
+    var idx = (bx + 180) * 16384 + (by + 90) * 64 + y * 8 + x;
+    var dx = math.floor(bx / 10.0) * 10;  var dy = math.floor(by / 10.0) * 10;
+    var ew = func(v) { return sprintf("%s%03d", (v >= 0) ? "e" : "w", math.abs(v)); };
+    var ns = func(v) { return sprintf("%s%02d", (v >= 0) ? "n" : "s", math.abs(v)); };
+    return { dir: ew(dx) ~ ns(dy) ~ "/" ~ ew(bx) ~ ns(by), index: idx };
+};
+#CLAUDE+ Tile t in TerraSync's folder: "in", its .stg there; "sea", the degree square's .dirindex there without it; "pending"; "unknown", no folder
+var venue_tile_state = func(t) {
+    var sd = getprop("/sim/terrasync/scenery-dir");
+    if (sd == nil or sd == "") return "unknown";
+    var base = sd ~ "/Terrain/" ~ t.dir ~ "/";
+    var st_ = call(func { return io.stat(base ~ t.index ~ ".stg"); }, [], nil, nil, var e1 = []);
+    if (!size(e1) and st_ != nil) return "in";
+    var di = call(func { return (io.stat(base ~ ".dirindex") != nil) ? io.readfile(base ~ ".dirindex") : nil; }, [], nil, nil, var e2 = []);
+    if (!size(e2) and di != nil and find(t.index ~ ".stg", di) < 0) return "sea";
+    return "pending";
+};
+
+#CLAUDE+ 0.28.2: days from 1970-01-01 to the civil date y-m-d (H. Hinnant's days_from_civil).
+var days_from_civil = func(y, mo, d) {
+    y -= (mo <= 2) ? 1 : 0;
+    var era = math.floor(y / 400);
+    var yoe = y - era * 400;
+    var mp = math.mod(mo + 9, 12);
+    var doy = int((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+};
+
+#CLAUDE+ 0.28.2: FlightGear's clock to hour local solar time on date "YYYY-MM-DD" at longitude lon; returns the warp, s.
+var venue_clock = func(date, hour, lon) {
+    var pt = split("-", date);
+    var utc_h = hour - lon / 15.0;
+    var t = days_from_civil(num(pt[0]), num(pt[1]), num(pt[2])) * 86400.0 + utc_h * 3600.0;
+    var warp = int(t - systime());
+    setprop("/sim/time/warp", warp);
+    return warp;
+};
+var venue_timer = nil;
+var venue_waiting = 0;        #CLAUDE+ 0.28.8: 1 while venue_go waits for the scenery
+var venue_fly_after = nil;    #CLAUDE+ 0.28.8: a fly_race asked for meanwhile, { name, opts }
+var venue_go = func(id, opts = nil) {
+    opts = opts or {};
+    var v = VENUES[id];
+    if (v == nil) { print("venue: no venue \"" ~ id ~ "\"; fSim.venues() lists them");  return nil; }
+    var agl = opts["agl_ft"] or 1000.0;
+    var mode = opts["mode"] or "direct";
+    if (mode == "direct" and (getprop("/sim/flight-model") or "ufo") != "ufo")
+        print("venue: FlightGear's main aircraft flies with " ~ getprop("/sim/flight-model") ~ ", which may not take a new position written to it; mode \"reposition\" resets it there");
+    if (mode == "reposition") {
+        setprop("/sim/presets/airport-id", "");  setprop("/sim/presets/runway", "");  setprop("/sim/presets/parkpos", "");
+        setprop("/sim/presets/offset-distance-nm", 0);  setprop("/sim/presets/onground", 0);
+        setprop("/sim/presets/latitude-deg", v.lat);  setprop("/sim/presets/longitude-deg", v.lon);
+        setprop("/sim/presets/altitude-ft", VENUE_HIGH_FT);  setprop("/sim/presets/heading-deg", v.hdg);
+        fgcommand("reposition");
+    } else {
+        setprop("/position/latitude-deg", v.lat);  setprop("/position/longitude-deg", v.lon);  setprop("/position/altitude-ft", VENUE_HIGH_FT);
+        setprop("/orientation/heading-deg", v.hdg);
+    }
+    print(sprintf("venue: %s, %s: %.4f %.4f; waiting for the scenery", v.name, v.country, v.lat, v.lon));
+    #CLAUDE+ 0.28.6: FlightGear loads the scenery round the view, not round its aircraft. With the view on the fSim aircraft, left behind, Rob's
+    #CLAUDE+ survey loaded at each venue only the tile under the UFO (for its own ground), and geodinfo found nothing anywhere: the tile manager
+    #CLAUDE+ stayed at Marseille. So the wait switches to view 0, FlightGear's aircraft's, and puts the view back once the fSim aircraft is placed
+    #CLAUDE+ at the venue; with fsim: 0 it stays on view 0, as going back would leave the venue. view: "keep" leaves the view alone.
+    var view_prev = nil;
+    if ((opts["view"] or "") != "keep") {
+        view_prev = getprop("/sim/current-view/view-number-raw");
+        if (view_prev == nil) view_prev = getprop("/sim/current-view/view-number");
+        if (view_prev != nil and view_prev != 0) view.setViewByIndex(0);
+    }
+    var t0 = venue_now();   #CLAUDE~ 0.28.3: FlightGear's elapsed time, was systime()
+    var reloaded = 0;                                                 #CLAUDE+ 0.28.2
+    var ts_on = getprop("/sim/terrasync/enabled") ? 1 : 0;            #CLAUDE+ 0.28.3: TerraSync's counts at the teleport, and when they last changed
+    var ts0 = venue_ts_counts();  var ts_last = ts0;  var ts_t = venue_now();
+    var t_ground = nil;  var t_rep = venue_now();
+    #CLAUDE+ 0.29.1: the tiles to wait for, and which of them were not yet on disk
+    var tiles = [];  var tkeys = {};
+    var back0 = opts["back_m"] or 3000.0;  var hb = (v.hdg + 180.0) * D2R;
+    foreach (var off; [[0.0, 0.0], [VENUE_TILE_RING_M, 0.0], [-VENUE_TILE_RING_M, 0.0], [0.0, VENUE_TILE_RING_M], [0.0, -VENUE_TILE_RING_M],
+                       [back0 * math.sin(hb), back0 * math.cos(hb)]]) {
+        var ll0 = lat_lon_at(v.lat, v.lon, off[0], off[1]);
+        var tl = venue_tile(ll0.lat, ll0.lon);
+        if (!contains(tkeys, tl.index ~ "")) { tkeys[tl.index ~ ""] = 1;  append(tiles, tl); }
+    }
+    var tiles_new = {};
+    if (ts_on) foreach (var tl; tiles) if (venue_tile_state(tl) == "pending") tiles_new[tl.index ~ ""] = 1;                  #CLAUDE+ 0.28.4: when the ground first answered; the last report
+    var tick = func {
+        var gi = geodinfo(v.lat, v.lon);
+        #CLAUDE+ 0.28.5: else the ring round the point, else FlightGear's ground under its aircraft
+        var g_src = "geodinfo at the venue";
+        if (gi == nil or gi[0] == nil) {
+            var rmin = nil;
+            for (var a = 0; a < 360; a += 45) {
+                var ll = lat_lon_at(v.lat, v.lon, VENUE_RING_M * math.sin(a * D2R), VENUE_RING_M * math.cos(a * D2R));
+                var gr = geodinfo(ll.lat, ll.lon);
+                if (gr != nil and gr[0] != nil and (rmin == nil or gr[0] < rmin[0])) rmin = gr;
+            }
+            gi = rmin;  g_src = sprintf("the lowest %.0f m round the venue, geodinfo giving nothing at it", VENUE_RING_M);
+        }
+        if ((gi == nil or gi[0] == nil) and venue_now() - t0 >= VENUE_GROUND_ALT_S and mode != "reposition") {
+            var gef = getprop("/position/ground-elev-ft");
+            if (gef != nil) { gi = [gef * 0.3048, nil];  g_src = "FlightGear's ground under its aircraft, geodinfo giving nothing"; }
+        }
+#CLAUDE-        if (VENUE_TS_BUSY != "" and getprop(VENUE_TS_BUSY)) gi = nil;   #CLAUDE+ 0.28.2: TerraSync still downloading
+#CLAUDE-        if (ts_on) {                                                  #CLAUDE+ 0.28.3: wait for TerraSync to go quiet
+#CLAUDE-            var tc = venue_ts_counts();
+#CLAUDE-            if (tc[0] != ts_last[0] or tc[1] != ts_last[1] or tc[2] != ts_last[2]) { ts_last = tc;  ts_t = venue_now(); }
+#CLAUDE-            if (venue_now() - t0 < VENUE_TS_MIN_S or tc[0] > 0 or venue_now() - ts_t < VENUE_TS_QUIET_S) gi = nil;
+#CLAUDE-        }
+#CLAUDE-        if (gi == nil or gi[0] == nil) {
+#CLAUDE-            if (venue_now() - t0 > (opts["wait_s"] or VENUE_WAIT_S)) { venue_timer.stop();  print("venue: no scenery at " ~ id ~ " after " ~ int(venue_now() - t0) ~ " s: is TerraSync on?"); }
+#CLAUDE-            return;
+#CLAUDE-        }
+        #CLAUDE~ 0.28.4: the ground first; then TerraSync quiet, or VENUE_TS_MAX_S since the ground answered
+        var now = venue_now();
+        var g_ok = (gi != nil and gi[0] != nil);
+        if (g_ok and t_ground == nil) t_ground = now;
+        var tc = venue_ts_counts();
+        if (tc[0] != ts_last[0] or tc[1] != ts_last[1] or tc[2] != ts_last[2]) { ts_last = tc;  ts_t = now; }
+        var ts_quiet = !ts_on or (now - t0 >= VENUE_TS_MIN_S and tc[0] <= 0 and now - ts_t >= VENUE_TS_QUIET_S);
+        var ts_done = ts_quiet or (t_ground != nil and now - t_ground >= VENUE_TS_MAX_S);
+        #CLAUDE+ 0.29.1: every tile on disk, or known to be open sea
+        var t_in = 0;  var t_pend = [];
+        foreach (var tl; tiles) { var ts_ = ts_on ? venue_tile_state(tl) : "unknown";  if (ts_ == "pending") append(t_pend, tl.index ~ "");  else t_in += 1; }
+        var tiles_ok = !size(t_pend);
+#CLAUDE-        if (!g_ok or !ts_done) {
+        if (!g_ok or !ts_done or !tiles_ok) {                            #CLAUDE~ 0.29.1: and the tiles
+            if (now - t_rep >= VENUE_REPORT_S) {
+                t_rep = now;
+                var gp = geodinfo(v.lat, v.lon);                     #CLAUDE+ 0.28.5: what each ground source gives
+                print(sprintf("venue: waiting %.0f s: ground %s (geodinfo at the venue %s, FlightGear's ground under its aircraft %s ft); TerraSync %s, pending %d kB, downloaded %d kB, %d updates, last change %.0f s ago",
+                              now - t0, g_ok ? "in" : "not yet", (gp != nil and gp[0] != nil) ? sprintf("%.1f m", gp[0]) : "nothing",
+                              (getprop("/position/ground-elev-ft") != nil) ? sprintf("%.0f", getprop("/position/ground-elev-ft")) : "none",
+                              ts_on ? "on" : "off", tc[0], tc[1] - ts0[1], tc[2] - ts0[2], now - ts_t));
+                if (!tiles_ok) print(sprintf("venue: tiles on disk %d of %d; waiting for %s", t_in, size(tiles), string.join(", ", t_pend)));   #CLAUDE+ 0.29.1
+            }
+            if (now - t0 > (opts["wait_s"] or VENUE_WAIT_S)) {
+                venue_timer.stop();
+                venue_waiting = 0;                                       #CLAUDE+ 0.28.8
+                if (venue_fly_after != nil) { print("race \"" ~ venue_fly_after.name ~ "\" not started: no scenery at the venue");  venue_fly_after = nil; }   #CLAUDE+ 0.28.8
+                if (view_prev != nil and view_prev != 0) view.setViewByIndex(view_prev);   #CLAUDE+ 0.28.6
+                print(sprintf("venue: no scenery at %s after %d s: the ground %s, TerraSync pending %d kB%s", id, now - t0, g_ok ? "in" : "never answered", tc[0],
+                              size(t_pend) ? ", tiles not on disk " ~ string.join(", ", t_pend) : ""));   #CLAUDE~ 0.29.1: the tiles
+            }
+            return;
+        }
+        if (!ts_quiet) print(sprintf("venue: TerraSync not quiet %.0f s after the ground answered (pending %d kB, last change %.0f s ago); going on", now - t_ground, tc[0], now - ts_t));
+        #CLAUDE+ 0.28.2: reload: once the ground is in, the tile manager reloads, and the ground is read again on the next poll
+#CLAUDE-        if (opts["reload"] and !reloaded) {
+        var rl = (opts["reload"] != nil) ? opts.reload : "auto";      #CLAUDE+ 0.28.3: auto: if TerraSync downloaded while waiting
+        var dl = ts_on ? (venue_ts_counts()[1] - ts0[1]) : 0;
+        var t_arr = 0;  foreach (var k; keys(tiles_new)) t_arr += 1;     #CLAUDE+ 0.29.1: tiles that arrived during the wait
+#CLAUDE-        if (!reloaded and (rl == 1 or (rl == "auto" and dl > 0))) {   #CLAUDE~ 0.28.3
+        if (!reloaded and (rl == 1 or (rl == "auto" and (dl > 0 or t_arr > 0)))) {   #CLAUDE~ 0.29.1: or a tile arrived
+            reloaded = 1;
+            var okc = fgcommand("reinit", props.Node.new({ subsystem: VENUE_TILE_SUBSYSTEM }));
+#CLAUDE-            print("venue: scenery in after " ~ int(venue_now() - t0) ~ " s; reloading the tiles");
+            print(sprintf("venue: scenery in after %d s, TerraSync brought %d kB and %d tile%s; reloading the tiles (%s)", venue_now() - t0, dl, t_arr, (t_arr == 1) ? "" : "s", okc ? "done" : "the command failed"));   #CLAUDE~ 0.29.1: and the tiles
+            return;
+        }
+        venue_timer.stop();
+        venue_waiting = 0;                                               #CLAUDE+ 0.28.8
+        var gft = gi[0] * 3.28084;
+        var mat = (gi[1] != nil and gi[1]["names"] != nil and size(gi[1].names)) ? gi[1].names[0] : "unknown";   #CLAUDE+ 0.28.2
+#CLAUDE-        print(sprintf("venue: scenery in after %.0f s; the ground at the venue %s", venue_now() - t0, mat));   #CLAUDE+ 0.28.2
+        print(sprintf("venue: scenery in after %.0f s; the ground from %s, %s", venue_now() - t0, g_src, mat));   #CLAUDE~ 0.28.5: and where from
+        if ((opts["time"] or "race") == "race") {                     #CLAUDE+ 0.28.2: the clock
+            var dt_ = opts["date"] or v["date"];
+            var hr = (opts["hour"] != nil) ? opts.hour : VENUE_HOUR;
+            if (dt_ != nil) { var wp = venue_clock(dt_, hr, v.lon);  print(sprintf("venue: clock set to %s, %05.2f local solar time (warp %d s)", dt_, hr, wp)); }
+        }
+        if (mode != "reposition") setprop("/position/altitude-ft", gft + agl);
+        var msg = sprintf("venue: %s ground %.0f ft; FlightGear's aircraft %.0f ft above it", id, gft, agl);
+        if (opts["fsim"] == nil or opts.fsim) {
+            var st = fS.state;
+            if (st.manoeuvre != nil) abort_manoeuvre();
+            var back = opts["back_m"] or 3000.0;
+            var h = (v.hdg + 180.0) * D2R;
+            var ll = lat_lon_at(v.lat, v.lon, back * math.sin(h), back * math.cos(h));
+            var alt = gft + (opts["fsim_agl_ft"] or 500.0);
+            var spd = opts["speed_kt"] or 180.0;
+            series_reset_state({ auto_throttle: 1 }, { lat: ll.lat, lon: ll.lon, alt_ft: alt, hdg: v.hdg, speed_kt: spd, throttle: 0.6 });
+            st.tgt_altitude_ft = alt;  st.tgt_heading = v.hdg;  st.tgt_speed = spd;
+            msg ~= sprintf("; the fSim aircraft %.0f m short of it, %.0f ft, heading %03d", back, alt, v.hdg);
+        }
+        print(msg);
+        var cpath = opts["course"] or ((v["course"] != nil) ? VENUE_COURSE_DIR ~ v.course : nil);
+        if (cpath != nil) {
+            var c = race_load(cpath, opts["race"] or {});
+#CLAUDE-            if (c != nil) print("venue: course \"" ~ c.name ~ "\" loaded; fSim.fly_race(\"" ~ c.name ~ "\") to fly it");
+            if (c != nil and opts["fly"] != nil) { print("venue: course \"" ~ c.name ~ "\" loaded; flying it");  fly_race(c.name, opts.fly); }   #CLAUDE+ 0.28.2: fly
+            elsif (c != nil and venue_fly_after == nil) print("venue: course \"" ~ c.name ~ "\" loaded; fSim.fly_race(\"" ~ c.name ~ "\") to fly it");   #CLAUDE~ 0.28.8: unless a race waits
+        }
+        #CLAUDE+ 0.28.8: the race asked for while waiting
+        if (venue_fly_after != nil and opts["fly"] == nil) {
+            var vf = venue_fly_after;  venue_fly_after = nil;
+            print("venue: starting the race \"" ~ vf.name ~ "\" asked for while waiting");
+            fly_race(vf.name, vf.opts);
+        }
+        venue_fly_after = nil;
+        #CLAUDE+ 0.28.6: the view back, if the fSim aircraft is here to be seen
+        if (view_prev != nil and view_prev != 0 and (opts["fsim"] == nil or opts.fsim)) view.setViewByIndex(view_prev);
+        if (opts["then"] != nil) opts.then(v);                       #CLAUDE+ 0.28.4: then, a function of the venue, once there
+    };
+    #CLAUDE+ its own timer, not one of fSim's: it stops itself when the scenery is in or after wait_s, and an aircraft switch's count of
+    #CLAUDE+ fSim's timers stays as it was
+    if (venue_timer != nil) venue_timer.stop();
+    venue_waiting = 1;  venue_fly_after = nil;                         #CLAUDE+ 0.28.8
+    venue_timer = maketimer(VENUE_POLL_S, tick);
+    venue_timer.start();
+    return v;
+};
+
+#CLAUDE+ 0.28.2: water_scan, for laying a course on a river, a lake or a shore from FlightGear's own scenery. Rows of geodinfo samples, rows
+#CLAUDE+ from lat0 to lat1, each from lon0 to lon1 every step_m metres. In each row the water's level is the lowest ground found; the water is
+#CLAUDE+ where the ground is within tol_m of it. Each row prints its water spans, west to east, with their width and middle, the material at the
+#CLAUDE+ widest span's middle. A short gap between two spans is something standing in the water more than tol_m above it: a moored boat, a
+#CLAUDE+ pontoon, a bridge pier. At Budapest the Pest-side pylons stood on ground 2-6 m above the water. The rows come back as a vector:
+#CLAUDE+ { lat, level_m, spans: [{ lon0, lon1, mid, width_m }], material }, the spans west to east. Run it where the scenery is loaded: a row
+#CLAUDE+ with any sample not loaded is skipped and said so.
+var water_scan = func(lat0, lat1, rows, lon0, lon1, step_m = 5.0, tol_m = 1.0) {
+    var out = [];
+    var mlon = m_per_deg_lat * math.cos(0.5 * (lat0 + lat1) * D2R);
+    var n = math.max(int((lon1 - lon0) * mlon / step_m), 1);
+    for (var r = 0; r < math.max(rows, 1); r += 1) {
+        var lat = (rows > 1) ? lat0 + (lat1 - lat0) * r / (rows - 1) : lat0;
+        #CLAUDE~ 0.28.6: a sample geodinfo gives nothing for is left out, not the whole row: Rob's London scan, across the 0 deg meridian and
+        #CLAUDE~ so two tiles, lost every row; a row is skipped only if no sample answered, and the missing ones are counted
+        var el = [];  var miss = 0;
+        for (var i = 0; i <= n; i += 1) {
+            var gi = geodinfo(lat, lon0 + (lon1 - lon0) * i / n);
+            if (gi == nil or gi[0] == nil) { miss += 1;  append(el, nil); }
+            else append(el, gi[0]);
+        }
+        if (miss > n) { print(sprintf("water_scan %.5f: the scenery is not loaded here", lat));  continue; }
+        var lv = nil;  foreach (var e; el) if (e != nil and (lv == nil or e < lv)) lv = e;
+        var spans = [];  var i0 = -1;
+        for (var i = 0; i <= n + 1; i += 1) {
+            var w = (i <= n and el[i] != nil and el[i] <= lv + tol_m);   #CLAUDE~ 0.28.6: a missing sample is not water
+            if (w and i0 < 0) i0 = i;
+            if (!w and i0 >= 0) {
+                var a = lon0 + (lon1 - lon0) * i0 / n;  var b = lon0 + (lon1 - lon0) * (i - 1) / n;
+                append(spans, { lon0: a, lon1: b, mid: 0.5 * (a + b), width_m: (b - a) * mlon, i0: i0, i1: i - 1 });
+                i0 = -1;
+            }
+        }
+        var wide = nil;  foreach (var sp; spans) if (wide == nil or sp.width_m > wide.width_m) wide = sp;
+        var txt = "";
+        foreach (var sp; spans) txt ~= sprintf(" %.5f-%.5f (%.0f m, middle %.5f)", sp.lon0, sp.lon1, sp.width_m, sp.mid);
+        var mat = "";
+        if (wide != nil) {
+            var gm = geodinfo(lat, wide.mid);
+            mat = (gm != nil and gm[1] != nil and gm[1]["names"] != nil and size(gm[1].names)) ? gm[1].names[0] : "";
+        }
+#CLAUDE-        print(sprintf("water_scan %.5f: water at %.1f m%s%s", lat, lv, txt, (mat != "") ? "; " ~ mat ~ " mid-river" : ""));
+        print(sprintf("water_scan %.5f: water at %.1f m%s%s%s", lat, lv, txt, (mat != "") ? "; " ~ mat ~ " mid-river" : "",
+                      miss ? sprintf("; %d of %d samples not loaded", miss, n + 1) : ""));   #CLAUDE~ 0.28.6: the missing samples
+        append(out, { lat: lat, level_m: lv, spans: spans, material: mat, missing: miss });   #CLAUDE~ 0.28.6: missing
+    }
+    return out;
+};
+
+#CLAUDE+ 0.28.4: ground_grid, the scenery's heights on a grid, for a course over land: rows from lat0 (south) to lat1, cols from lon0 to lon1,
+#CLAUDE+ each row printed north first as heights in m, "-" where the scenery is not loaded, with the material at the middle.
+var ground_grid = func(lat0, lat1, rows, lon0, lon1, cols) {
+    var out = [];
+    for (var r = math.max(rows, 1) - 1; r >= 0; r -= 1) {
+        var lat = (rows > 1) ? lat0 + (lat1 - lat0) * r / (rows - 1) : lat0;
+        var line = sprintf("ground_grid %.5f:", lat);  var row = [];
+        for (var k = 0; k < math.max(cols, 1); k += 1) {
+            var lon = (cols > 1) ? lon0 + (lon1 - lon0) * k / (cols - 1) : lon0;
+            var gi = geodinfo(lat, lon);
+            if (gi == nil or gi[0] == nil) { line ~= "     -";  append(row, nil); }
+            else { line ~= sprintf(" %5.0f", gi[0]);  append(row, gi[0]); }
+        }
+        print(line);
+        append(out, { lat: lat, h: row });
+    }
+    var gm = geodinfo(0.5 * (lat0 + lat1), 0.5 * (lon0 + lon1));
+    print(sprintf("ground_grid: lon %.5f to %.5f in %d columns; the middle is %s", lon0, lon1, cols,
+                  (gm != nil and gm[1] != nil and gm[1]["names"] != nil and size(gm[1].names)) ? gm[1].names[0] : "unknown"));
+    return out;
+};
+
+#CLAUDE+ 0.28.4: survey, the scenery at several venues in one run, for laying their courses: each item { venue, scan: [lat0, lat1, rows, lon0,
+#CLAUDE+ lon1, step_m], grid: [lat0, lat1, rows, lon0, lon1, cols], airport: "ICAO" }, any of the last three; venue_go takes FlightGear's aircraft
+#CLAUDE+ to each in turn (fsim: 0, the fSim aircraft left where it is) and, once the scenery is in, runs the scan, the grid and prints the
+#CLAUDE+ airport's runways, then goes on to the next. SURVEY_RECT, Rob's six next venues; fSim.survey() runs it.
+var SURVEY_RECT = [
+    { venue: "cannes",          scan: [43.5380, 43.5520, 15, 7.0050, 7.0450, 10] },
+    { venue: "interlaken",      airport: "LSMI", grid: [46.6650, 46.6870, 12, 7.8600, 7.9000, 16] },
+    { venue: "london",          scan: [51.4950, 51.5120, 18, -0.0250, 0.0250, 10] },
+    { venue: "barcelona",       scan: [41.3830, 41.4010, 19, 2.1850, 2.2200, 10] },
+    { venue: "san_francisco",   scan: [37.8020, 37.8160, 15, -122.4600, -122.4150, 10] },
+    { venue: "monument_valley", grid: [36.9600, 37.0100, 16, -110.1400, -110.0600, 21] },
+];
+var survey = func(items = nil, k = 0, view_prev = nil) {   #CLAUDE~ 0.28.6: view_prev
+    items = items or SURVEY_RECT;
+    if (k == 0) {                                                     #CLAUDE+ 0.28.6: on view 0 throughout, the first view back at the end
+        view_prev = getprop("/sim/current-view/view-number-raw");
+        if (view_prev == nil) view_prev = getprop("/sim/current-view/view-number");
+        if (view_prev != nil and view_prev != 0) view.setViewByIndex(0);
+    }
+    if (k >= size(items)) {
+        print("survey: done, " ~ size(items) ~ " venues");
+        if (view_prev != nil and view_prev != 0) view.setViewByIndex(view_prev);   #CLAUDE+ 0.28.6
+        return;
+    }
+    var it = items[k];
+    print(sprintf("survey %d of %d: %s", k + 1, size(items), it.venue));
+    venue_go(it.venue, { fsim: 0, time: "keep", view: "keep", then: func(v) {   #CLAUDE~ 0.28.6: view keep
+        if (it["scan"] != nil) { var a = it.scan;  water_scan(a[0], a[1], a[2], a[3], a[4], a[5], 1.0); }
+        if (it["grid"] != nil) { var b = it.grid;  ground_grid(b[0], b[1], b[2], b[3], b[4], b[5]); }
+        if (it["airport"] != nil) {
+            var ap = airportinfo(it.airport);
+            if (ap == nil) print("survey: no airport " ~ it.airport);
+            else foreach (var rid; sort(keys(ap.runways), cmp)) {
+                var rw = ap.runways[rid];
+                print(sprintf("survey: %s runway %s: threshold %.6f %.6f, heading %.1f, %.0f m long, %.0f m wide", it.airport, rid, rw.lat, rw.lon, rw.heading, rw.length, rw.width or 0));
+            }
+        }
+        survey(items, k + 1, view_prev);                              #CLAUDE~ 0.28.6: view_prev
+    } });
+};
+
+#CLAUDE+ 0.28.0: the gate number the aircraft is at or flying to, for a DNF or DQ's reason.
+var race_gate_near = func(m) {
+    var rp = m.race;
+    return rp.gp[rp.seq[math.min(m.q, size(rp.seq) - 1)]].g.n;
+};
+
+#CLAUDE+ 0.28.0: a penalty not tied to a gate crossing, logged against the gate being flown to.
+var race_penalty = func(m, kind, sec, why) {
+    var gn = race_gate_near(m);
+    append(m.pens, { gate: m.q, n: gn, kind: kind, s: sec, why: why });
+    print(sprintf("race: penalty %s +%.0f s near gate %d: %s", kind, sec, gn, why));
+};
+
+#CLAUDE+ 0.28.0: the safety rules, each tick between the start and the finish; 1 when the run has been stopped. f is the next gate's crossing,
+#CLAUDE+ p the position, h_m the height above that gate's ground, n the load, sv the distance along the gate's direction, negative before it.
+var race_safety = func(self, m, f, p, h_m, n, sv) {
+    if (m.t_start == nil) return 0;
+    var gn = f.g.n;
+    #CLAUDE+ 0.28.3: from the gate before a bridge to the gate after it, the 15 m and pull-up rules are not judged
+    var rp_ = m.race;
+    var by_bridge = (f.g.type == "bridge") or (m.q > 0 and rp_.gp[rp_.seq[m.q - 1]].g.type == "bridge");
+    if (!by_bridge) m.h_min = math.min(m.h_min, h_m);
+    if (!by_bridge and h_m < RACE_LOW_BETWEEN_M) { race_stop(self, m, "dq", sprintf("gate %d: %.1f m above the ground, below %.0f m between the gates", gn, h_m, RACE_LOW_BETWEEN_M));  return 1; }
+    #CLAUDE+ the pull-up: from a descent at sink w and speed v, a pull at RACE_G on a circle of radius v^2 / (g (RACE_G - 1)) loses r (1 - cos th),
+    #CLAUDE+ th the path angle below the horizon
+    var v = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north + self.v_up * self.v_up);
+    if (!by_bridge and self.v_up < 0.0 and v > 1.0) {   #CLAUDE~ 0.28.3: not by a bridge
+        var th = math.asin(math.clamp(-self.v_up / v, 0.0, 1.0));
+        var gp = (RACE_PULLUP_G != nil) ? RACE_PULLUP_G : RACE_G;
+        var r = v * v / (g * math.max(gp - 1.0, 0.1));
+        var bottom = h_m - r * (1.0 - math.cos(th));
+        if (bottom < RACE_PULLUP_MIN_M) { race_stop(self, m, "dq", sprintf("gate %d: close-to-ground pull-up from a descent: %.0f deg down at %.1f m, a %.1f g pull bottoms at %.1f m", gn, th * R2D, h_m, gp, bottom));  return 1; }
+    }
+    #CLAUDE+ negative g round a pylon: near the next pylon's crossing, or after the last
+    var near = (f.g.type == "pylon" and sv > -RACE_NEG_G_S * math.max(v, 1.0)) or (m.t - m.t_pylon < RACE_NEG_G_S);
+    if (near and n < RACE_NEG_G) { race_stop(self, m, "dq", sprintf("gate %d: a negative-g turn round a pylon, %.1f g", gn, n));  return 1; }
+    #CLAUDE+ the safety line, crossed between the last position and this one
+    var sl = m.c.race["safety"] or [];
+    if (m.p_prev != nil) for (var i = 0; i + 1 < size(sl); i += 1) {
+        if (race_segs_cross(m.p_prev, p, sl[i], sl[i + 1])) { race_stop(self, m, "dq", sprintf("gate %d: the safety line crossed", gn));  return 1; }
+    }
+    return 0;
+};
+
+#CLAUDE+ 0.28.0: 1 when segment a-b crosses segment c-d, in the plane.
+var race_segs_cross = func(a, b, c, d) {
+    var o = func(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+    var d1 = o(c, d, a);  var d2 = o(c, d, b);  var d3 = o(a, b, c);  var d4 = o(a, b, d);
+    return ((d1 > 0.0) != (d2 > 0.0)) and ((d3 > 0.0) != (d4 > 0.0));
 };
 
 #CLAUDE+ Each tick of a race: the load, and the next gate's line.
 var race_tick = func(self, m, p, dt) {
     if (self.manoeuvre != m) return;
+    race_ghost_tick(self, m, dt);                                     #CLAUDE+ 0.29.0: the recording and the ghost
     var n = self.n_load or 0.0;
-    if (n > RACE_G_DQ) { race_stop(self, m, "dq", sprintf("%.1f g, over %.0f g", n, RACE_G_DQ));  return; }
-    if (n > RACE_G) {
+#CLAUDE-    if (n > RACE_G_DQ) { race_stop(self, m, "dq", sprintf("%.1f g, over %.0f g", n, RACE_G_DQ));  return; }
+#CLAUDE-    if (n > RACE_G) {
+#CLAUDE-        m.g_over += dt;
+#CLAUDE-        if (m.g_over > RACE_G_OVER_S) { race_stop(self, m, "dnf", sprintf("over %.0f g for %.1f s", RACE_G, m.g_over));  return; }
+#CLAUDE-    } else m.g_over = 0.0;
+    #CLAUDE~ 0.28.0: the load by the rule set: g_out ends the run; over g_over for longer than g_over_t a penalty once per excursion, or a DNF where the set has no penalty
+    var R = m.rules;
+    var g_out = (R.g_out != nil) ? R.g_out : RACE_G_DQ;
+    var g_ovr = (R.g_over != nil) ? R.g_over : RACE_G;
+    if (n >= g_out) { race_stop(self, m, R.g_out_kind, sprintf("gate %d: %.1f g, %.0f g or more", race_gate_near(m), n, g_out));  return; }
+    if (n > g_ovr) {
         m.g_over += dt;
-        if (m.g_over > RACE_G_OVER_S) { race_stop(self, m, "dnf", sprintf("over %.0f g for %.1f s", RACE_G, m.g_over));  return; }
-    } else m.g_over = 0.0;
+        if (m.g_over > R.g_over_t and !m.g_pen) {
+            if (R.g_over_s > 0.0) { race_penalty(m, "g", R.g_over_s, sprintf("over %.0f g for %.1f s", g_ovr, m.g_over));  m.g_pen = 1; }
+            else { race_stop(self, m, "dnf", sprintf("gate %d: over %.0f g for %.1f s", race_gate_near(m), g_ovr, m.g_over));  return; }
+        }
+    } else { m.g_over = 0.0;  m.g_pen = 0; }
     var rp = m.race;
     #CLAUDE+ 0.25.3: the bank over the last RACE_PRE_S, for the most before each gate
     append(m.bank_hist, [m.t, self.roll]);
@@ -4802,6 +5715,21 @@ var race_tick = func(self, m, p, dt) {
     var g_ = f.g;
     var h_m = self.alt_ft * 0.3048 - (g_.ground_m or 0.0);
     var sv = (p[0] - f.xy[0]) * f.u[0] + (p[1] - f.xy[1]) * f.u[1];
+#CLAUDE-    if (race_safety(self, m, f, p, h_m, n, sv)) return;              #CLAUDE+ 0.28.0: the safety rules
+    #CLAUDE+ 0.28.2: the safety rules judge the height above the ground blended along the leg, from the last gate's ground to the next's, by how far
+    #CLAUDE+ along the leg the aircraft is; the next gate's ground alone made a step at a gate line, and at Budapest a DQ 0.05 s after the start
+    #CLAUDE+ gate, 18 m over the water but 14.4 m above the next gate's ground, 4 m higher
+    var h_s = h_m;
+    if (m.q > 0 and g_.ground_m != nil) {
+        var fp = rp.gp[rp.seq[m.q - 1]];
+        if (fp.g.ground_m != nil) {
+            var lx = f.xy[0] - fp.xy[0];  var ly = f.xy[1] - fp.xy[1];
+            var ll2 = math.max(lx * lx + ly * ly, 1.0);
+            var tt = math.clamp(((p[0] - fp.xy[0]) * lx + (p[1] - fp.xy[1]) * ly) / ll2, 0.0, 1.0);
+            h_s = self.alt_ft * 0.3048 - (fp.g.ground_m + tt * (g_.ground_m - fp.g.ground_m));
+        }
+    }
+    if (race_safety(self, m, f, p, h_s, n, sv)) return;              #CLAUDE~ 0.28.2: h_s, the height above the blended ground
     if (m.s_prev != nil and m.s_prev < 0.0 and sv >= 0.0) {
         var fr = -m.s_prev / math.max(sv - m.s_prev, 1e-6);
         var X = [m.p_prev[0] + fr * (p[0] - m.p_prev[0]), m.p_prev[1] + fr * (p[1] - m.p_prev[1])];
@@ -4822,6 +5750,8 @@ var race_transit = func(self, m, f, x, h, t) {
     var g_ = f.g;
     var rp = m.race;
     var q = m.q;
+    var R = m.rules;                                                  #CLAUDE+ 0.28.0
+    var stop = "";  var stop_kind = "";                               #CLAUDE+ 0.28.0: a rule that ends the run at this gate
     m.q += 1;
     var bank = self.roll;
     var kt = self.speed;
@@ -4834,25 +5764,63 @@ var race_transit = func(self, m, f, x, h, t) {
         var hw = 0.5 * g_.w;
         if (r >= 0.0 and math.abs(x) - half >= hw + r) missed = sprintf("through outside the pylons, %.1f m from the centre", x);
         elsif (r < 0.0 and math.abs(x) > hw) missed = sprintf("over the pylons and outside them, %.1f m from the centre", x);
-        elsif (r >= 0.0 and math.abs(x) + half > hw - r) append(pens, ["hit", RACE_PEN_HIT_S]);
+#CLAUDE-        elsif (r >= 0.0 and math.abs(x) + half > hw - r) append(pens, ["hit", RACE_PEN_HIT_S]);
+        elsif (r >= 0.0 and math.abs(x) + half > hw - r) append(pens, ["hit", R.hit_s]);   #CLAUDE~ 0.28.0: the rule set's
         var tgt = 0.0;
 #CLAUDE-        if (g_.type == "knife") tgt = (g_.knife == "L") ? -90.0 : 90.0;
         if (f["knife"] != nil) tgt = (f.knife == "L") ? -90.0 : 90.0;   #CLAUDE~ 0.27.0: the crossing's, a quadro's pass its own
-        if (math.abs(wrap180(bank - tgt)) > RACE_LEVEL_TOL_DEG) append(pens, ["level", RACE_PEN_LEVEL_S]);
+#CLAUDE-        if (math.abs(wrap180(bank - tgt)) > RACE_LEVEL_TOL_DEG) append(pens, ["level", RACE_PEN_LEVEL_S]);
+        if (math.abs(wrap180(bank - tgt)) > R.level_tol_deg) append(pens, ["level", R.level_s]);   #CLAUDE~ 0.28.0: the rule set's tolerance and time
+        #CLAUDE+ 0.28.0: climbing or sinking in the gate, the path angle over the ground
+        var vh = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north);
+        var gam = math.atan2(self.v_up, math.max(vh, 1.0)) * R2D;
+        if (R.climb_s > 0.0 and math.abs(gam) > RACE_CLIMB_TOL_DEG) append(pens, [(gam > 0.0) ? "climb" : "sink", R.climb_s]);
+        #CLAUDE+ 0.28.0: the start gate's entry angle
+        if (q == 0) {
+            var ent = math.abs(math.atan2(self.v_east * f.u[1] - self.v_north * f.u[0], self.v_east * f.u[0] + self.v_north * f.u[1])) * R2D;
+            if (ent > RACE_ENTRY_MAX_DEG) { stop = sprintf("entered the course at %.1f deg, over %.1f", ent, RACE_ENTRY_MAX_DEG);  stop_kind = "dq"; }
+        }
+    } elsif (g_.type == "bridge") {                                   #CLAUDE+ 0.28.3: under the deck, between the piers
+        if (math.abs(x) + half > 0.5 * g_.w) { stop = sprintf("struck a pier, %.1f m from the channel's middle", x);  stop_kind = "dnf"; }
+        elsif (h > g_.hmax) { stop = sprintf("struck the deck, %.1f m up under a %.0f m window", h, g_.hmax);  stop_kind = "dnf"; }
+        if (math.abs(wrap180(bank)) > R.level_tol_deg) append(pens, ["level", R.level_s]);
+        var vhb = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north);
+        var gab = math.atan2(self.v_up, math.max(vhb, 1.0)) * R2D;
+        if (R.climb_s > 0.0 and math.abs(gab) > RACE_CLIMB_TOL_DEG) append(pens, [(gab > 0.0) ? "climb" : "sink", R.climb_s]);
     } elsif (g_.type == "pylon") {
         var sx = (g_.side == "R") ? -x : x;                               # the distance to the side it should be passed on
         var rr = math.max(r, 0.0);
         if (sx < -(rr + half)) missed = sprintf("pylon passed on the wrong side, %.1f m", -sx);
-        elsif (r >= 0.0 and sx < rr + half) append(pens, ["hit", RACE_PEN_HIT_S]);
+#CLAUDE-        elsif (r >= 0.0 and sx < rr + half) append(pens, ["hit", RACE_PEN_HIT_S]);
+        elsif (r >= 0.0 and sx < rr + half) append(pens, ["hit", R.hit_s]);   #CLAUDE~ 0.28.0: the rule set's
+        m.t_pylon = m.t;                                              #CLAUDE+ 0.28.0: for the negative-g rule
     }
-    if (g_.type != "wp") {
-        if (h > g_.hmax) append(pens, ["high", RACE_PEN_HEIGHT_S]);
-        elsif (h < g_.hmin) append(pens, ["low", RACE_PEN_HEIGHT_S]);
-        if ((g_.vmax > 0 and kt > g_.vmax and (g_.type != "start" or q == 0)) or (g_.vmin > 0 and kt < g_.vmin)) append(pens, ["speed", RACE_PEN_SPEED_S]);
+#CLAUDE-    if (g_.type != "wp") {
+#CLAUDE-        if (h > g_.hmax) append(pens, ["high", RACE_PEN_HEIGHT_S]);
+#CLAUDE-        elsif (h < g_.hmin) append(pens, ["low", RACE_PEN_HEIGHT_S]);
+#CLAUDE-        if ((g_.vmax > 0 and kt > g_.vmax and (g_.type != "start" or q == 0)) or (g_.vmin > 0 and kt < g_.vmin)) append(pens, ["speed", RACE_PEN_SPEED_S]);
+#CLAUDE-    }
+    if (g_.type != "wp") {   #CLAUDE~ 0.28.0: the heights, and the start gate's speed bands, by the rule set
+        if (h > g_.hmax and R.high_s > 0.0 and g_.type != "bridge") append(pens, ["high", R.high_s]);   #CLAUDE~ 0.28.3: a bridge's top is its deck
+        elsif (h < g_.hmin) {
+            if (R.low_out != "") { stop = sprintf("%.1f m up, below the window's %.0f m", h, g_.hmin);  stop_kind = R.low_out; }
+            elsif (R.low_s > 0.0) append(pens, ["low", R.low_s]);
+        }
+        if (g_.type == "start" and q == 0 and g_.vmax > 0) {
+            var over = kt - g_.vmax;
+            if (R.start_out != "" and over >= R.start_out_kt) { stop = sprintf("%.1f kt at the start gate, %.0f kt or more over its %.0f kt", kt, R.start_out_kt, g_.vmax);  stop_kind = R.start_out; }
+            elsif (R.start_s > 0.0 and over >= R.start_pen_kt) append(pens, ["speed", R.start_s]);
+        }
+        elsif (g_.type != "start" and ((g_.vmax > 0 and kt > g_.vmax) or (g_.vmin > 0 and kt < g_.vmin))) append(pens, ["speed", RACE_PEN_SPEED_S]);
+        elsif (g_.type == "start" and g_.vmin > 0 and kt < g_.vmin) append(pens, ["speed", RACE_PEN_SPEED_S]);
     }
+    #CLAUDE+ 0.28.0: the pylon hits so far; the rule set's last one ends the run
+    foreach (var pn; pens) if (pn[0] == "hit") m.hits += 1;
+    if (R.hit_out_n > 0 and m.hits >= R.hit_out_n and stop == "") { stop = sprintf("pylon hit %d", m.hits);  stop_kind = R.hit_out; }
     if (q == 0) m.t_start = t;
     var rt = (m.t_start != nil) ? t - m.t_start : 0.0;
-    var ps = [];  foreach (var pn; pens) { append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }
+#CLAUDE-    var ps = [];  foreach (var pn; pens) { append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }
+    var ps = [];  foreach (var pn; pens) { if (stop == "") append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }   #CLAUDE~ 0.28.0: none counted at a gate whose rule ends the run
     var pre = 0.0;  var pre_l = 0.0;  var pre_r = 0.0;                     #CLAUDE+ 0.25.3: the most bank, and each way, over RACE_PRE_S before
     foreach (var bh; m.bank_hist) { pre = math.max(pre, math.abs(bh[1]));  pre_l = math.min(pre_l, bh[1]);  pre_r = math.max(pre_r, bh[1]); }
     append(m.log, { n: g_.n, pass: f["pass"] or "", name: g_.name, type: g_.type, t: rt, x_m: x, h_m: h, bank_deg: bank, speed_kt: kt, n_g: self.n_load or 0.0, pen: ps,
@@ -4861,12 +5829,18 @@ var race_transit = func(self, m, f, x, h, t) {
 #CLAUDE-    print(sprintf("race: gate %d %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,
     print(sprintf("race: gate %d%s %s %s at %.2f s: %s, %.1f m up, bank %.0f, %.0f kt, %.1f g%s", g_.n, f["pass"] or "", g_.name, g_.type, rt, side, h, bank, kt, self.n_load or 0.0,   #CLAUDE~ 0.27.0: a quadro's pass a or b
                   missed != "" ? "; MISSED" : (size(ps) ? "; " ~ string.join(", ", ps) : "; clean")));
+    #CLAUDE+ 0.29.0: on screen: the gate, its time and what it cost
+    if (missed == "" and stop == "")
+        race_say(m, sprintf("%-3s %-6s %7.2f s  %s%s", g_.name ~ (f["pass"] or ""), g_.type, rt, size(ps) ? string.join(", ", ps) : "clean",
+                            (m["ghost"] != nil and q < size(m.ghost.gates)) ? sprintf("  %+.2f", rt - m.ghost.gates[q]) : ""), size(ps) ? "pen" : "text");   #CLAUDE+ 0.29.0: against the ghost
     if (missed != "") { race_stop(self, m, "dnf", sprintf("gate %d %s %s", g_.n, g_.name, missed));  return; }
+    if (stop != "") { race_stop(self, m, stop_kind, sprintf("gate %d %s: %s", g_.n, g_.name, stop));  return; }   #CLAUDE+ 0.28.0
     var N = size(rp.gp);
     if (q > 0 and math.mod(q, N) == 0) {
         var lt = t - ((m.t_lap != nil) ? m.t_lap : m.t_start);
         append(m.lap_times, lt);
         print(sprintf("race: lap %d of %d in %.2f s", size(m.lap_times), m.laps, lt));
+        race_say(m, sprintf("lap %d of %d: %.2f s", size(m.lap_times), m.laps, lt), "good");   #CLAUDE+ 0.29.0
     }
     if (q == 0 or math.mod(q, N) == 0) m.t_lap = t;
     if (m.q >= size(rp.seq)) { m.outcome = "completed";  m.t_finish = t;  course_finish(self, m, "completed"); }
@@ -4880,10 +5854,44 @@ var race_finish = func(self, m, outcome) {
     var ps = 0.0;  foreach (var pn; m.pens) ps += pn.s;
     var tm = (m.t_start != nil and m["t_finish"] != nil) ? m.t_finish - m.t_start : nil;
     self.last_race = { outcome: m.outcome, race: m.c.name, laps: m.laps, time_s: tm, penalties: m.pens, pen_s: ps, total_s: (tm != nil) ? tm + ps : nil,
-                       gates: m.log, lap_times: m.lap_times, n_max: m.n_max, bank_max_deg: m.bank_max, reason: m.reason };
+                       gates: m.log, lap_times: m.lap_times, n_max: m.n_max, bank_max_deg: m.bank_max, reason: m.reason,
+                       rules: m.rules_id, h_min_m: m.h_min };   #CLAUDE+ 0.28.0: the rule set and the lowest height between the gates
     var lr = self.last_race;
     if (tm != nil) print(sprintf("race \"%s\" %s: %.2f s, %.0f s of penalties, %.2f s; %d laps; up to %.1f g", lr.race, lr.outcome, tm, ps, tm + ps, m.laps, m.n_max));
     else print(sprintf("race \"%s\" %s%s; up to %.1f g", lr.race, lr.outcome, m.reason != "" ? ": " ~ m.reason : "", m.n_max));
+    #CLAUDE+ 0.28.0: the judge's sheet: each penalty with its gate, as the results pages list them
+    var LBL = { hit: "pylon hit", level: "incorrect level flying", climb: "climbing in the gate", sink: "sinking in the gate", high: "too high",
+                low: "too low", speed: "speed", g: "over-g" };
+    foreach (var pn; m.pens) print(sprintf("race:   gate %d: %s +%.0f s", pn.n, LBL[pn.kind] or pn.kind, pn.s));
+    print(sprintf("race:   rules %s; lowest between the gates %.1f m", m.rules_id, (m.h_min < 900.0) ? m.h_min : 0.0));
+    #CLAUDE+ 0.29.0: on screen: the result and the judge's sheet, cleared RACE_SCREEN_HOLD_S later unless another run has begun
+    if (m["screen"]) {
+        if (tm != nil) race_say(m, sprintf("%s: %.2f s + %.0f s = %.2f s", m.outcome, tm, ps, tm + ps), (ps > 0.0) ? "pen" : "good");
+        elsif (m.outcome == "aborted") race_say(m, "aborted", "out");
+        foreach (var pn; m.pens) race_say(m, sprintf("  gate %d: %s +%.0f s", pn.n, LBL[pn.kind] or pn.kind, pn.s), "pen");
+        race_say(m, sprintf("  lowest %.1f m, up to %.1f g", (m.h_min < 900.0) ? m.h_min : 0.0, m.n_max));
+        var gen = race_screen_gen;
+        settimer(func { if (gen == race_screen_gen) race_screen_clear(); }, RACE_SCREEN_HOLD_S);
+    }
+    #CLAUDE+ 0.29.0: the ghost: the result against it, and this run kept as the new ghost if it is the best
+    race_ghost_hide();
+    if (m["ghost_on"] and tm != nil) {
+        var gh = m["ghost"];
+        if (gh != nil) {
+            var dg = tm + ps - gh.total_s;
+            print(sprintf("race:   against the ghost: %+.2f s", dg));
+            race_say(m, sprintf("  against the ghost: %+.2f s", dg), (dg < 0.0) ? "good" : "pen");
+        }
+        if (gh == nil or tm + ps < gh.total_s) {
+            var gates = [];  foreach (var lg; m.log) append(gates, lg.t);
+            var ng = { race: m.c.name, laps: m.laps, total_s: tm + ps, time_s: tm, pen_s: ps, rules: m.rules_id, aircraft: substr(modelName, 1), gates: gates, s: m.rec };
+            GHOSTS[race_ghost_key(ng.race, ng.laps)] = ng;
+            var saved = race_ghost_save(ng);
+            print(sprintf("race:   the new ghost for \"%s\", %d laps: %.2f s%s", ng.race, ng.laps, ng.total_s, saved ? ", saved to " ~ race_ghost_file(ng.race, ng.laps) : ""));
+            race_say(m, "  the new ghost to beat", "good");
+        }
+    }
+    m.rec = [];
     #CLAUDE+ climb away, unless aborted: abort holds where it is, as for a course
     if (outcome != "aborted") {
         var gm = (m.race.gp[m.race.seq[math.min(m.q, size(m.race.seq) - 1)]].g.ground_m or 0.0) / 0.3048;
@@ -4909,6 +5917,7 @@ var race_place = func(c) {
 
 #CLAUDE+ Takes down every pylon fSim placed.
 var race_clear = func {
+    race_ghost_hide();                                                #CLAUDE+ 0.29.0
     var n = size(race_pylon_nodes);
     foreach (var nd; race_pylon_nodes) call(func { nd.remove(); }, [], nil, nil, var err = []);
     race_pylon_nodes = [];
@@ -5560,7 +6569,8 @@ var cruise = func(self, dt) {
         var rw = self["runway"];
         if (rw != nil and rw["deck"]) carrier_follow_deck(self, rw);
         else { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }
-        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
+#CLAUDE-        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
+        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);   #CLAUDE~ 0.28.2: plus a taildragger's ground attitude
         return;
     }
     update_roll_target(self, dt);
@@ -7265,7 +8275,8 @@ var land_touchdown = func(self, m, nl, along) {
 var land_rollout = func(self, m, v, along) {
     var rec = m.rec;
     if (rec["deck"] and !carrier_rollout(self, m, v, along)) return;   #CLAUDE+ 0.9.0: full power until a wire engages
-    self.throttle = 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;  self.tgt_roll = self["deck_roll"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
+#CLAUDE-    self.throttle = 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;  self.tgt_roll = self["deck_roll"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
+    self.throttle = 0.0;  self.tgt_pitch = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);  self.tgt_roll = self["deck_roll"] or 0.0;   #CLAUDE~ 0.28.2: plus a taildragger's ground attitude
     self.wheel_brake = (m.t >= LAND_BRAKE_DELAY_S) ? 1.0 : 0.0;
     if (!m.overrun and along > rec.length_m) {
         m.overrun = 1;
@@ -8699,7 +9710,8 @@ elsif (modelName == "/bf109g14") {
 #CLAUDE+ ground offset. Simulators give +8 g; 6 g is used. The Pilot's Notes allow aerobatics.
 #CLAUDE+ modelPath: set it to a Mosquito model you have; fSim warns at load if it resolves a path to no file.
 elsif (modelName == "/mosquitoFBVI") {
-    var modelPath = "../FGData/AI/Aircraft/Mosquito/Models/mosquito.xml";   #CLAUDE+ placeholder: no Mosquito model chosen yet
+#CLAUDE-    var modelPath = "../FGData/AI/Aircraft/Mosquito/Models/mosquito.xml";   #CLAUDE+ placeholder: no Mosquito model chosen yet
+    var modelPath = "../FGData/AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml";   #CLAUDE~ 0.28.5: Rob's Mosquito FB.VI model
     var perf_profile = {
         climb_rate: 1870.0,            # ft/min  initial climb, +9 lb 2,850 rpm, FB VI
         descent_rate: 4000.0,          # ft/min  estimate
@@ -8754,6 +9766,7 @@ elsif (modelName == "/mosquitoFBVI") {
 elsif (modelName == "/edge540") {
 #CLAUDE-    var modelPath = "../FGData/AI/Aircraft/Edge540/Models/edge540.xml";   #CLAUDE+ placeholder: no Edge 540 model chosen yet
     var modelPath = "../FGData/AI/Aircraft/ZivkoEdge/Models/ZivkoEdge1.xml";   #CLAUDE~ 0.25.1: Rob's path for the Zivko Edge model
+    ghostModelPath = "../FGData/AI/Aircraft/ZivkoEdge/Models/ZivkoEdge2.xml";   #CLAUDE+ 0.29.1: Rob's Red Bull livery, for the ghost
     var perf_profile = {
         climb_rate: 3700.0,            # ft/min
         descent_rate: 6000.0,          # ft/min  estimate
@@ -8788,7 +9801,7 @@ elsif (modelName == "/edge540") {
         flap_cl_mult: 1.0,             #         no flaps
         flap_cd0_mult: 1.0,            #         no flaps
         flap_max_speed_mps: ,
-        model_ground_offset_ft: 3.91867,      # ft      set when the model is chosen
+        model_ground_offset_ft: ,      # ft      set when the model is chosen
         gear_cd0: ,                    #         fixed gear, in C_D0
         gear_max_speed_mps: ,
         ejector_thrust_N: ,

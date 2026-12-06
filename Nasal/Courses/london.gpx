@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim course (0.28.7): London, Blackwall Reach, the Thames between Canary Wharf and the Greenwich Peninsula, where the 2007 and 2008 races
+     flew past the O2. Laid on FlightGear's river from Rob's water_scan: Ocean at 0 m, 370-480 m wide from 51.495 to 51.505 N. A straight axis
+     due north at -0.0040; northbound 50 m east of it: start, G2, a chicane, a VTM at G6 in the bend off the O2's tip; southbound 50 m west of it:
+     G7, G8, a VTM at G9 off Blackwall Point. No elevations: the river's surface. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte><name>London</name>
+    <rtept lat="51.4973200" lon="-0.0032785"><name>Start type=start</name></rtept>
+    <rtept lat="51.4992547" lon="-0.0032785"><name>G2</name></rtept>
+    <rtept lat="51.5010993" lon="-0.0034517"><name>P3 type=pylon</name></rtept>
+    <rtept lat="51.5029890" lon="-0.0031054"><name>P4 type=pylon</name></rtept>
+    <rtept lat="51.5048786" lon="-0.0034517"><name>P5 type=pylon</name></rtept>
+    <rtept lat="51.5066783" lon="-0.0032785"><name>G6 man=vtm</name></rtept>
+    <rtept lat="51.5043387" lon="-0.0047215"><name>G7</name></rtept>
+    <rtept lat="51.5001995" lon="-0.0047215"><name>G8</name></rtept>
+    <rtept lat="51.4951604" lon="-0.0047215"><name>G9 man=vtm</name></rtept>
+  </rte>
+</gpx>

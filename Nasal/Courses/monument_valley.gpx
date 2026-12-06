@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim course (0.28.6): Monument Valley, the valley floor east of the buttes, as the 2007 race. Laid from Rob's ground_grid of FlightGear's scenery: the floor 1550-1610 m between -110.092 and -110.068 W, the buttes rising to 1900-2000 m to the west and south-west, and lone points of 1668-1754 m at 36.990 N, -110.096 and -110.068 W, 370 m south of the course. Eastbound at 36.9965: start, G2, a chicane, a VTM at G6; westbound 165 m south: G7, G8, a VTM at G9. The ground from the scenery. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte><name>Monument Valley</name>
+    <rtept lat="36.9965000" lon="-110.0920000"><name>Start type=start</name></rtept>
+    <rtept lat="36.9965000" lon="-110.0889632"><name>G2</name></rtept>
+    <rtept lat="36.9966080" lon="-110.0864887"><name>P3 type=pylon</name></rtept>
+    <rtept lat="36.9963920" lon="-110.0841267"><name>P4 type=pylon</name></rtept>
+    <rtept lat="36.9966080" lon="-110.0817647"><name>P5 type=pylon</name></rtept>
+    <rtept lat="36.9965000" lon="-110.0779406"><name>G6 man=vtm</name></rtept>
+    <rtept lat="36.9950153" lon="-110.0821022"><name>G7</name></rtept>
+    <rtept lat="36.9950153" lon="-110.0859826"><name>G8</name></rtept>
+    <rtept lat="36.9950153" lon="-110.0961616"><name>G9 man=vtm</name></rtept>
+  </rte>
+</gpx>

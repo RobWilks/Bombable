@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim course (0.28.6): Barcelona, off the Bogatell and Nova Icaria beaches, as the 2006 and 2009 races. Laid on FlightGear's sea from Rob's water_scan: the coast from 41.389 2.2015 to 41.401 2.2153, about 045, the course on a 045 line from the 41.392 shore. North-east 250 m off the line: start, G2, a chicane, a VTM at G6; back south-west 370 m off it: G7, G8, a VTM at G9. No elevations: the sea's surface. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <rte><name>Barcelona</name>
+    <rtept lat="41.3894549" lon="2.2065467"><name>Start type=start</name></rtept>
+    <rtept lat="41.3913637" lon="2.2090868"><name>G2</name></rtept>
+    <rtept lat="41.3930308" lon="2.2111020"><name>P3 type=pylon</name></rtept>
+    <rtept lat="41.3942142" lon="2.2130833"><name>P4 type=pylon</name></rtept>
+    <rtept lat="41.3957031" lon="2.2146582"><name>P5 type=pylon</name></rtept>
+    <rtept lat="41.3970902" lon="2.2167072"><name>G6 man=vtm</name></rtept>
+    <rtept lat="41.3940997" lon="2.2147598"><name>G7</name></rtept>
+    <rtept lat="41.3909183" lon="2.2105262"><name>G8</name></rtept>
+    <rtept lat="41.3865916" lon="2.2047686"><name>G9 man=vtm</name></rtept>
+  </rte>
+</gpx>
