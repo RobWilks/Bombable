@@ -28,6 +28,18 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.31.0 steering round high ground: the terrain follower looks 2 km either side within 15 km ahead and chooses its track by dynamic
+#CLAUDE+          programming, on the line at the waypoints (tf_steer_new, tf_steer_update, tf_steer_plan, tf_offset); tf: { steer: 0 } turns it off. The cost
+#CLAUDE+          counts the climb and descent a ridge needs down each offset's line; the planned offset is smoothed over 600 m either side; an unknown station
+#CLAUDE+          is probed with one call first; in a push-over the bank is held to 45 deg (TF_BANK_MAX_DEG)
+#CLAUDE+   0.30.1 the roll held at a low load, not swung by the lift's direction near 0 g (Rob's Mosquito rolling past 45 deg beyond a ridge), and
+#CLAUDE+          the terrain follower's push-over to 0.3 g; a date beyond FlightGear's 68-year clock moved forward by leap cycles (the Oslo raid in 1958)
+#CLAUDE+   0.30.0 terrain following: fly_course(name, { tf: { ... } }) takes the height from the ground ahead, sampled along the path as it comes
+#CLAUDE+          (tf_new, tf_update, tf_heights); course_load's ele "ignore", from and to; the score: time, mean and least height, exposure, collision
+#CLAUDE+   0.29.3 the tiles reloaded only when a tile with terrain arrived during the wait; the gates' odd-ground warning only on a course over water;
+#CLAUDE+          a warning at the finish when the race's time and the wall clock's differ, with the reasons it can measure
+#CLAUDE+   0.29.2 the tiles reloaded with reinit scenery, FlightGear's name since 2017, not tile-manager, which Rob's log showed not found, so the
+#CLAUDE+          plain sea built before Cannes's tile arrived stayed; tile-cache-reload if that fails; the wait goes on until /sim/sceneryloaded
 #CLAUDE+   0.29.1 venue_go waits until the tiles round the venue are in TerraSync's folder (or are open sea), and reloads if one arrived: Rob's
 #CLAUDE+          Cannes race over an empty tile, from an empty TerraSync folder; the Edge's ghost in Rob's Red Bull livery, ZivkoEdge2.xml (ghostModelPath)
 #CLAUDE+   0.29.0 the race on screen as well as in the console: a line per gate, the laps, the result and the judge's sheet (race_say, RACE_SCREEN);
@@ -392,8 +404,8 @@
 #CLAUDE+          auto_throttle, speed hold) runs after every manoeuvre and restores the pre-manoeuvre throttle mode; set_targets gains spd
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
-#CLAUDE- var FSIM_VERSION = "0.29.0";
-var FSIM_VERSION = "0.29.1";   #CLAUDE~ 0.29.1
+#CLAUDE- var FSIM_VERSION = "0.30.1";
+var FSIM_VERSION = "0.31.0";   #CLAUDE~ 0.31.0
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -3697,6 +3709,18 @@ var course_load = func(path, opts = nil) {
     var gp = read_gpx(full);   # not g, which is gravity
     if (gp == nil) return nil;
     var raw = gp.points;
+    #CLAUDE+ 0.30.0: opts.ele "ignore": the file's <ele> left out, for a file whose <ele> is a planned altitude, not the ground, as the Oslo raid's;
+    #CLAUDE+ opts.from and opts.to: only the points from the one so named to the one so named, a name matching its whole or its first word, so
+    #CLAUDE+ "WP3" is "WP3 - Skudesnes Landfall (Karmoy)" and not "WP30"
+    if (opts["ele"] == "ignore") foreach (var p; raw) p.ele = nil;
+    if (opts["from"] != nil or opts["to"] != nil) {
+        var nm_is = func(p, w) { var nm = p.name or "";  return nm == w or (size(nm) > size(w) and substr(nm, 0, size(w) + 1) == w ~ " "); };
+        var i0 = 0;  var i1 = size(raw) - 1;
+        if (opts["from"] != nil) { i0 = -1;  forindex (var i; raw) if (nm_is(raw[i], opts.from)) { i0 = i;  break; } }
+        if (opts["to"] != nil and i0 >= 0) { i1 = -1;  for (var i = i0 + 1; i < size(raw); i += 1) if (nm_is(raw[i], opts.to)) { i1 = i;  break; } }
+        if (i0 < 0 or i1 < 0) { course_problem("error", "from_to", sprintf("%s: no point named %s", full, (i0 < 0) ? opts.from : opts.to));  return nil; }
+        raw = subvec(raw, i0, i1 - i0 + 1);
+    }
     if (size(raw) < 2) { course_problem("error", "too_few_points", sprintf("%s has %d route and %d track points; a course needs 2", full, gp.count_rte, gp.count_trk));  return nil; }
 
     #CLAUDE+ drop duplicates, split the names into words and tags, local metres from the first point
@@ -4089,7 +4113,17 @@ var race_load = func(path, opts = nil) {
     #CLAUDE+ 0.28.2: a gate whose ground stands RACE_GROUND_ODD_M or more off the course's median: at a water venue, a gate over a bank, a quay
     #CLAUDE+ or a moored boat rather than the water. A warning only: a course over hills may mean it.
     var gms = [];  foreach (var gg; gates) if (gg.ground_m != nil and gg.type != "wp") append(gms, gg.ground_m);
-    if (size(gms) >= 3) {
+    #CLAUDE+ 0.29.3: only on a course mostly over water. Over land, as Monument Valley's floor, 1572 to 1596 m, the ground differs from gate to
+    #CLAUDE+ gate as it is, and the warning was only noise. Water is what geodinfo calls not solid; where it tells neither, as in the harness, warned as before
+    var n_wat = 0;  var n_land = 0;
+    foreach (var gg; gates) {
+        if (gg.type == "wp") continue;
+        var gw = call(func { return geodinfo(gg.lat, gg.lon); }, [], nil, nil, var gwe = []);
+        if (size(gwe) or gw == nil or gw[1] == nil or gw[1]["solid"] == nil) continue;
+        if (gw[1].solid) n_land += 1;  else n_wat += 1;
+    }
+#CLAUDE-    if (size(gms) >= 3) {
+    if (size(gms) >= 3 and n_land <= n_wat) {                          #CLAUDE~ 0.29.3: not a land course
         var srt = sort(gms, func(a, b) { return a - b; });
         var med = srt[int(size(srt) / 2)];
         foreach (var gg; gates) {
@@ -4172,6 +4206,9 @@ var RACE_SAFE_FT       = 500.0;  # ft  above the ground after the run
 #CLAUDE+ fly_race turns it off for a run; RACE_SCREEN 0 for all. A line per gate, each lap's time, the result and the judge's sheet, which stays
 #CLAUDE+ RACE_SCREEN_HOLD_S after the finish. Where there is no screen module, as in the harness without its stub, it stays off.
 var RACE_SCREEN         = 1;      #       1: the race on screen too
+var RACE_CLOCK_TOL_S    = 0.5;    # s     0.29.3: the race clock and the wall clock may differ this much, or
+var RACE_CLOCK_TOL_FRAC = 0.02;   #       this fraction of the race's time, before the finish says so
+var race_wall_now = func { return systime(); };   # 0.29.3: the wall clock; the harness, which runs faster than the wall, puts its own
 var RACE_SCREEN_X       = 20;     # px    from the left
 var RACE_SCREEN_Y       = -110;   # px    from the top, negative
 var RACE_SCREEN_LINES   = 14;     #       lines shown; the oldest falls off
@@ -5213,6 +5250,11 @@ var VENUES = {
 #CLAUDE-    london:          { name: "London, Thames by the O2",           country: "UK",          lat: 51.5030, lon:   0.0050, hdg:   0, date: "2008-08-03", seasons: "2007, 2008" },
     london:          { name: "London, Thames by the O2",           country: "UK",          lat: 51.5010, lon:  -0.0040, hdg:   0, date: "2008-08-03", seasons: "2007, 2008", course: "london.gpx" },   #CLAUDE~ 0.28.7: its course, and the point on Blackwall Reach, not on the O2
     monument_valley: { name: "Monument Valley",                    country: "USA",         lat: 36.9830, lon: -110.1000, hdg: 90, date: "2007-05-12", seasons: "2007", course: "monument_valley.gpx" },   #CLAUDE~ 0.28.6: its course and the course's direction
+    #CLAUDE+ 0.30.0: not a race: the 105 Squadron Mosquito raid on Oslo, 25 September 1942, from landfall at Skudesnes over the mountains to Oslo and
+    #CLAUDE+ out by Lista, flown with terrain following; kind "tf", the course loaded with copts; hour, local solar time, about 17:00 by the clock
+    oslo_raid:       { name: "Oslo raid, 105 Sqn, Skudesnes to Lista", country: "Norway",    lat: 59.1450, lon:   5.2600, hdg: 69, date: "1942-09-25", seasons: "1942", hour: 15.5,
+                       course: "1942_09_25_Oslo_Raid_v2.gpx", kind: "tf", copts: { ele: "ignore", speed_kt: 280, name: "Oslo raid" } },
+                    #    course: "oslo-mosquito-raid-1942-09-25.gpx", kind: "tf", copts: { from: "WP3", to: "WP9", ele: "ignore", speed_kt: 280, name: "Oslo raid" } },
     san_diego:       { name: "San Diego Bay",                      country: "USA",         lat: 32.7160, lon: -117.1780, hdg:  0, date: "2017-04-16", seasons: "2007-2009, 2017" },
     detroit:         { name: "Detroit River, Detroit",             country: "USA",         lat: 42.3270, lon: -83.0420, hdg:  60, date: "2008-06-01", seasons: "2008" },
     windsor:         { name: "Detroit River, Windsor",             country: "Canada",      lat: 42.3190, lon: -83.0350, hdg:  60, date: "2010-06-06", seasons: "2009, 2010" },
@@ -5293,7 +5335,9 @@ var venue_now = func { return getprop("/sim/time/elapsed-sec") or systime(); };
 var venue_ts_counts = func {
     return [getprop("/sim/terrasync/pending-kbytes") or 0, getprop("/sim/terrasync/downloaded-kbytes") or 0, getprop("/sim/terrasync/update-count") or 0];
 };
-var VENUE_TILE_SUBSYSTEM = "tile-manager";
+#CLAUDE- var VENUE_TILE_SUBSYSTEM = "tile-manager";
+var VENUE_TILE_SUBSYSTEM = "scenery";   #CLAUDE~ 0.29.2: Rob's log: "Subsystem tile-manager not found"; FlightGear renamed it in 2017, and its Debug menu's Reload Scenery is reinit scenery
+var VENUE_RELOAD_WAIT_S = 30.0;   #CLAUDE+ 0.29.2: s, the longest wait for /sim/sceneryloaded after the reload
 #CLAUDE+ 0.29.1: the tiles the race needs, on disk. Rob's Cannes from an empty TerraSync folder: the race started over an empty tile, the ones
 #CLAUDE+ round it loaded. Before its tile arrives FlightGear shows the place as plain sea, and geodinfo answers from it, so the ground was "in" at
 #CLAUDE+ once; and TerraSync, busy with a new area, was given up on 20 s later. Now venue_go also waits, up to VENUE_WAIT_S, until the tile of each
@@ -5338,11 +5382,22 @@ var days_from_civil = func(y, mo, d) {
 };
 
 #CLAUDE+ 0.28.2: FlightGear's clock to hour local solar time on date "YYYY-MM-DD" at longitude lon; returns the warp, s.
+#CLAUDE+ 0.30.1: FlightGear's warp is a 32-bit whole number of seconds, so it reaches back 68 years at most: Rob's Oslo raid, set for 1942,
+#CLAUDE+ came out at 19 November 1958, the warp stuck at its least. A date further back is moved forward by whole leap cycles, 4 years at a time,
+#CLAUDE+ to the first year in reach: the same day of the year in the same place in the leap cycle, so the sun stands as it stood within a minute.
+#CLAUDE+ venue_clock_year holds the year used.
+var venue_clock_year = nil;
 var venue_clock = func(date, hour, lon) {
     var pt = split("-", date);
     var utc_h = hour - lon / 15.0;
-    var t = days_from_civil(num(pt[0]), num(pt[1]), num(pt[2])) * 86400.0 + utc_h * 3600.0;
-    var warp = int(t - systime());
+    var y = num(pt[0]);
+#CLAUDE-    var t = days_from_civil(num(pt[0]), num(pt[1]), num(pt[2])) * 86400.0 + utc_h * 3600.0;
+    var now = systime();
+    var t = days_from_civil(y, num(pt[1]), num(pt[2])) * 86400.0 + utc_h * 3600.0;   #CLAUDE~ 0.30.1
+    while (t - now < -2147000000.0) { y += 4;  t = days_from_civil(y, num(pt[1]), num(pt[2])) * 86400.0 + utc_h * 3600.0; }   #CLAUDE+ 0.30.1
+    venue_clock_year = y;                                              #CLAUDE+ 0.30.1
+#CLAUDE-    var warp = int(t - systime());
+    var warp = int(t - now);                                           #CLAUDE~ 0.30.1
     setprop("/sim/time/warp", warp);
     return warp;
 };
@@ -5383,6 +5438,7 @@ var venue_go = func(id, opts = nil) {
     var ts_on = getprop("/sim/terrasync/enabled") ? 1 : 0;            #CLAUDE+ 0.28.3: TerraSync's counts at the teleport, and when they last changed
     var ts0 = venue_ts_counts();  var ts_last = ts0;  var ts_t = venue_now();
     var t_ground = nil;  var t_rep = venue_now();
+    var t_reload = nil;                                                #CLAUDE+ 0.29.2: when the tiles were reloaded
     #CLAUDE+ 0.29.1: the tiles to wait for, and which of them were not yet on disk
     var tiles = [];  var tkeys = {};
     var back0 = opts["back_m"] or 3000.0;  var hb = (v.hdg + 180.0) * D2R;
@@ -5459,13 +5515,29 @@ var venue_go = func(id, opts = nil) {
 #CLAUDE-        if (opts["reload"] and !reloaded) {
         var rl = (opts["reload"] != nil) ? opts.reload : "auto";      #CLAUDE+ 0.28.3: auto: if TerraSync downloaded while waiting
         var dl = ts_on ? (venue_ts_counts()[1] - ts0[1]) : 0;
-        var t_arr = 0;  foreach (var k; keys(tiles_new)) t_arr += 1;     #CLAUDE+ 0.29.1: tiles that arrived during the wait
+#CLAUDE-        var t_arr = 0;  foreach (var k; keys(tiles_new)) t_arr += 1;     #CLAUDE+ 0.29.1: tiles that arrived during the wait
+        #CLAUDE+ 0.29.3: only a tile with terrain that arrived during the wait needs the reload. Rob's logs show FlightGear building the tile under
+        #CLAUDE+ its aircraft at once, as plain sea if its file is not there, a moment before TerraSync starts on its square; the tiles round it it
+        #CLAUDE+ holds back until their square is in. A tile that turned out to be open sea was right as built, and TerraSync's downloads alone,
+        #CLAUDE+ objects and models, need no reload: each reload costs seconds and FlightGear's splash screen. Where the tiles cannot be checked,
+        #CLAUDE+ no TerraSync folder, a download still reloads as before
+        var t_arr = 0;  foreach (var tl; tiles) if (tiles_new[tl.index ~ ""] and venue_tile_state(tl) == "in") t_arr += 1;
+        var tiles_known = ts_on and getprop("/sim/terrasync/scenery-dir") != nil and getprop("/sim/terrasync/scenery-dir") != "";
 #CLAUDE-        if (!reloaded and (rl == 1 or (rl == "auto" and dl > 0))) {   #CLAUDE~ 0.28.3
-        if (!reloaded and (rl == 1 or (rl == "auto" and (dl > 0 or t_arr > 0)))) {   #CLAUDE~ 0.29.1: or a tile arrived
+#CLAUDE-        if (!reloaded and (rl == 1 or (rl == "auto" and (dl > 0 or t_arr > 0)))) {   #CLAUDE~ 0.29.1: or a tile arrived
+        if (!reloaded and (rl == 1 or (rl == "auto" and (t_arr > 0 or (!tiles_known and dl > 0))))) {   #CLAUDE~ 0.29.3: a tile with terrain arrived
             reloaded = 1;
             var okc = fgcommand("reinit", props.Node.new({ subsystem: VENUE_TILE_SUBSYSTEM }));
+            if (!okc) okc = fgcommand("tile-cache-reload");              #CLAUDE+ 0.29.2: FlightGear 2024's own command, should the reinit fail
+            t_reload = now;                                              #CLAUDE+ 0.29.2
 #CLAUDE-            print("venue: scenery in after " ~ int(venue_now() - t0) ~ " s; reloading the tiles");
             print(sprintf("venue: scenery in after %d s, TerraSync brought %d kB and %d tile%s; reloading the tiles (%s)", venue_now() - t0, dl, t_arr, (t_arr == 1) ? "" : "s", okc ? "done" : "the command failed"));   #CLAUDE~ 0.29.1: and the tiles
+            return;
+        }
+        #CLAUDE+ 0.29.2: after the reload, the tiles loaded again before going on: FlightGear sets /sim/sceneryloaded false while it reloads
+        var sl_ = getprop("/sim/sceneryloaded");
+        if (t_reload != nil and sl_ != nil and !sl_ and now - t_reload < VENUE_RELOAD_WAIT_S) {
+            if (now - t_rep >= VENUE_REPORT_S) { t_rep = now;  print(sprintf("venue: waiting %.0f s for the tiles to load again", now - t_reload)); }
             return;
         }
         venue_timer.stop();
@@ -5476,8 +5548,15 @@ var venue_go = func(id, opts = nil) {
         print(sprintf("venue: scenery in after %.0f s; the ground from %s, %s", venue_now() - t0, g_src, mat));   #CLAUDE~ 0.28.5: and where from
         if ((opts["time"] or "race") == "race") {                     #CLAUDE+ 0.28.2: the clock
             var dt_ = opts["date"] or v["date"];
-            var hr = (opts["hour"] != nil) ? opts.hour : VENUE_HOUR;
-            if (dt_ != nil) { var wp = venue_clock(dt_, hr, v.lon);  print(sprintf("venue: clock set to %s, %05.2f local solar time (warp %d s)", dt_, hr, wp)); }
+#CLAUDE-            var hr = (opts["hour"] != nil) ? opts.hour : VENUE_HOUR;
+            var hr = (opts["hour"] != nil) ? opts.hour : ((v["hour"] != nil) ? v.hour : VENUE_HOUR);   #CLAUDE~ 0.30.0: a venue's own hour
+#CLAUDE-            if (dt_ != nil) { var wp = venue_clock(dt_, hr, v.lon);  print(sprintf("venue: clock set to %s, %05.2f local solar time (warp %d s)", dt_, hr, wp)); }
+            if (dt_ != nil) {                                          #CLAUDE~ 0.30.1: and the year used, where FlightGear's clock cannot reach the date's
+                var wp = venue_clock(dt_, hr, v.lon);
+                var yd = num(split("-", dt_)[0]);
+                print(sprintf("venue: clock set to %s, %05.2f local solar time (warp %d s)%s", dt_, hr, wp,
+                              (venue_clock_year != yd) ? sprintf("; FlightGear's clock reaches back only 68 years, so %d, the same day and sun", venue_clock_year) : ""));
+            }
         }
         if (mode != "reposition") setprop("/position/altitude-ft", gft + agl);
         var msg = sprintf("venue: %s ground %.0f ft; FlightGear's aircraft %.0f ft above it", id, gft, agl);
@@ -5488,14 +5567,26 @@ var venue_go = func(id, opts = nil) {
             var h = (v.hdg + 180.0) * D2R;
             var ll = lat_lon_at(v.lat, v.lon, back * math.sin(h), back * math.cos(h));
             var alt = gft + (opts["fsim_agl_ft"] or 500.0);
-            var spd = opts["speed_kt"] or 180.0;
+#CLAUDE-            var spd = opts["speed_kt"] or 180.0;
+            var spd = opts["speed_kt"] or (v["copts"] != nil ? v.copts["speed_kt"] : nil) or 180.0;   #CLAUDE~ 0.30.0: a terrain-following venue's speed
             series_reset_state({ auto_throttle: 1 }, { lat: ll.lat, lon: ll.lon, alt_ft: alt, hdg: v.hdg, speed_kt: spd, throttle: 0.6 });
             st.tgt_altitude_ft = alt;  st.tgt_heading = v.hdg;  st.tgt_speed = spd;
             msg ~= sprintf("; the fSim aircraft %.0f m short of it, %.0f ft, heading %03d", back, alt, v.hdg);
         }
         print(msg);
         var cpath = opts["course"] or ((v["course"] != nil) ? VENUE_COURSE_DIR ~ v.course : nil);
-        if (cpath != nil) {
+#CLAUDE-        if (cpath != nil) {
+        if (cpath != nil and v["kind"] == "tf") {                    #CLAUDE+ 0.30.0: a terrain-following venue: the course, not a race
+            var co = course_load(cpath, opts["course_opts"] or v["copts"] or {});
+            if (co != nil and opts["fly"] != nil) {
+                var fo = {};  foreach (var k; keys(opts.fly)) fo[k] = opts.fly[k];
+                if (fo["tf"] == nil) fo.tf = {};
+                print("venue: course \"" ~ co.name ~ "\" loaded; flying it, following the terrain");
+                fly_course(co.name, fo);
+            }
+            elsif (co != nil and venue_fly_after == nil) print("venue: course \"" ~ co.name ~ "\" loaded; fSim.fly_course(\"" ~ co.name ~ "\", { tf: {} }) to fly it");
+        }
+        elsif (cpath != nil) {                                         #CLAUDE~ 0.30.0: a race venue, as before
             var c = race_load(cpath, opts["race"] or {});
 #CLAUDE-            if (c != nil) print("venue: course \"" ~ c.name ~ "\" loaded; fSim.fly_race(\"" ~ c.name ~ "\") to fly it");
             if (c != nil and opts["fly"] != nil) { print("venue: course \"" ~ c.name ~ "\" loaded; flying it");  fly_race(c.name, opts.fly); }   #CLAUDE+ 0.28.2: fly
@@ -5505,7 +5596,8 @@ var venue_go = func(id, opts = nil) {
         if (venue_fly_after != nil and opts["fly"] == nil) {
             var vf = venue_fly_after;  venue_fly_after = nil;
             print("venue: starting the race \"" ~ vf.name ~ "\" asked for while waiting");
-            fly_race(vf.name, vf.opts);
+#CLAUDE-            fly_race(vf.name, vf.opts);
+            if (vf["course"]) fly_course(vf.name, vf.opts);  else fly_race(vf.name, vf.opts);   #CLAUDE~ 0.30.0: or a course
         }
         venue_fly_after = nil;
         #CLAUDE+ 0.28.6: the view back, if the fSim aircraft is here to be seen
@@ -5817,7 +5909,11 @@ var race_transit = func(self, m, f, x, h, t) {
     #CLAUDE+ 0.28.0: the pylon hits so far; the rule set's last one ends the run
     foreach (var pn; pens) if (pn[0] == "hit") m.hits += 1;
     if (R.hit_out_n > 0 and m.hits >= R.hit_out_n and stop == "") { stop = sprintf("pylon hit %d", m.hits);  stop_kind = R.hit_out; }
-    if (q == 0) m.t_start = t;
+#CLAUDE-    if (q == 0) m.t_start = t;
+    if (q == 0) {                                                      #CLAUDE~ 0.29.3: and the clocks, to check the race's time by at the finish
+        m.t_start = t;
+        m.wall0 = race_wall_now();  m.el0 = getprop("/sim/time/elapsed-sec") or 0.0;  m.clamp0 = m["clamped_s"] or 0.0;
+    }
     var rt = (m.t_start != nil) ? t - m.t_start : 0.0;
 #CLAUDE-    var ps = [];  foreach (var pn; pens) { append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }
     var ps = [];  foreach (var pn; pens) { if (stop == "") append(m.pens, { gate: q, n: g_.n, kind: pn[0], s: pn[1] });  append(ps, sprintf("%s +%.0f s", pn[0], pn[1])); }   #CLAUDE~ 0.28.0: none counted at a gate whose rule ends the run
@@ -5872,6 +5968,17 @@ var race_finish = func(self, m, outcome) {
         race_say(m, sprintf("  lowest %.1f m, up to %.1f g", (m.h_min < 900.0) ? m.h_min : 0.0, m.n_max));
         var gen = race_screen_gen;
         settimer(func { if (gen == race_screen_gen) race_screen_clear(); }, RACE_SCREEN_HOLD_S);
+    }
+    #CLAUDE+ 0.29.3: the race's time by its own clock, the simulated time, against the wall clock's from the start gate. Rob asked for a report when they
+    #CLAUDE+ differ, not two clocks in every message: a pause, FlightGear holding its clock while scenery loads, a speed-up, or frames longer than
+    #CLAUDE+ MAX_DT, whose excess is not simulated, would each make the time something other than the flight's
+    if (tm != nil and m["wall0"] != nil) {
+        var wall = race_wall_now() - m.wall0;
+        var el = (getprop("/sim/time/elapsed-sec") or 0.0) - m.el0;
+        var lost = (m["clamped_s"] or 0.0) - m.clamp0;
+        if (math.abs(wall - tm) > math.max(RACE_CLOCK_TOL_S, RACE_CLOCK_TOL_FRAC * tm))
+            print(sprintf("race:   warning: %.2f s by the race clock but %.2f s by the wall clock; FlightGear's clock ran %.2f s%s, and %.2f s went unsimulated in frames longer than %.2f s",
+                          tm, wall, el, ((getprop("/sim/speed-up") or 1.0) != 1.0) ? sprintf(" at speed-up %.2f", getprop("/sim/speed-up")) : "", lost, MAX_DT));
     }
     #CLAUDE+ 0.29.0: the ghost: the result against it, and this run kept as the new ghost if it is the best
     race_ghost_hide();
@@ -5976,6 +6083,12 @@ var COURSE_GAMMA_G      = 1.0;   # g     the most load the height guidance adds 
 
 var fly_course = func(name, opts = nil) {
     opts = opts or {};
+    #CLAUDE+ 0.30.0: typed straight after venue_go, it waits as fly_race does
+    if (venue_waiting) {
+        venue_fly_after = { name: name, opts: opts, course: 1 };
+        print("course \"" ~ name ~ "\": waiting for venue_go; it starts once the fSim aircraft is at the venue");
+        return nil;
+    }
     opts.course = name;
     return start_manoeuvre(modelName, fS.state, "course", opts);
 };
@@ -6145,6 +6258,464 @@ var course_xy_now = func(self, c) {
     return course_en(c.points[0].lat, c.points[0].lon, pos.lat, pos.lon);
 };
 
+########################## terrain following (0.30.0) ##########################
+#CLAUDE+ 0.30.0: a course flown low over the ground, as the Mosquito crews flew their daylight raids. fly_course(name, { tf: { ... } }) keeps the
+#CLAUDE+ course's path for the direction and takes the height from the terrain ahead, sampled along that path as it comes:
+#CLAUDE+  - coarse: a sample every TF_COARSE_M as far as TF_COARSE_S of flight ahead, the ground the highest of three points across the track,
+#CLAUDE+    the path and TF_LATERAL_M either side of it, for the wingspan and the drift;
+#CLAUDE+  - fine: within TF_FINE_S, each coarse interval split where the ground between its ends is not a straight line within TF_REFINE_M, down
+#CLAUDE+    to TF_FINE_M; a flat fjord costs nothing more, a ridge gets its shape.
+#CLAUDE+ Every point is asked of geodinfo once and kept, for both windows and every later tick. The height wanted, from the samples:
+#CLAUDE+  - the ground plus the clearance, TF_CLEAR_FT over land, TF_CLEAR_WATER_FT over water (geodinfo's not solid);
+#CLAUDE+  - backwards from the far end, never below what the climb angle can reach in time: the climb starts early enough;
+#CLAUDE+  - forwards, never falling faster than the descent angle: the aircraft does not dive into the valley beyond a ridge;
+#CLAUDE+  - the highest of the next pull-up's length, so the climb begins before the angle is reached.
+#CLAUDE+ A point geodinfo does not answer, its scenery not loaded, is taken as TF_UNKNOWN_FT above the highest ground known, and asked again.
+#CLAUDE+ The course guidance follows that height at its reference point, as it follows a leg's. Rob measured geodinfo at 9 microseconds a call in
+#CLAUDE+ FlightGear, so the budget, TF_MAX_CALLS a tick, is generous; it is there so that a burst of refinement never stalls a frame.
+var TF_CLEAR_FT        = 150.0;   # ft    over land
+var COURSE_ROLL_HOLD_N  = 0.35;   #       0.30.1: below this load the roll is held, not taken from the lift's direction
+var COURSE_ROLL_EASE_DPS = 30.0;  # deg/s and eased back towards wings level at this rate
+var TF_CLEAR_WATER_FT  = 50.0;    # ft    over water
+var TF_COARSE_S        = 60.0;    # s     the coarse window, as time of flight ahead
+var TF_FINE_S          = 20.0;    # s     the fine window
+var TF_COARSE_M        = 200.0;   # m     between coarse samples
+var TF_FINE_M          = 25.0;    # m     the finest refinement
+var TF_REFINE_M        = 3.0;     # m     an interval is split where its middle is further than this from the line between its ends
+var TF_LATERAL_M       = 50.0;    # m     the two side points of each sample
+var TF_CLIMB_MULT      = 1.5;     #       the climb angle: the aircraft's steady climb angle at its speed, times up to this, for a zoom on the speed it has
+var TF_CLIMB_MIN_DEG   = 3.0;     # deg   and at least this
+var TF_CLIMB_MAX_DEG   = 12.0;    # deg   and at most this
+var TF_DESCENT_DEG     = 6.0;     # deg   the steepest planned descent
+var TF_PULL_G          = 3.0;     # g     the pull-up the plan allows for
+#CLAUDE-var TF_PUSH_G          = 0.0;     # g     the push-over: none below this, as a pilot would accept
+var TF_BANK_MAX_DEG    = 45.0;    # deg   following the terrain, the most bank the guidance asks for in a push-over   #CLAUDE+ 0.31.0
+var TF_PUSH_G          = 0.3;     # g     the push-over: none below this, as a pilot of a heavy twin would accept   #CLAUDE~ 0.30.1: 0.3, not 0, away from the load where the lift has no direction
+var TF_UNKNOWN_FT      = 500.0;   # ft    over the highest known ground, where the ground is not yet known
+var TF_MAX_CALLS       = 60;      #       geodinfo calls a tick, at most
+var TF_KEEP_BEHIND_M   = 500.0;   # m     samples kept behind the aircraft
+var TF_RETRY_S         = 1.0;     # s     an unanswered point is asked again no sooner than this
+var TF_SCORE_S         = 0.5;     # s     between the height checks for the score
+var TF_EXPOSE_FT       = 500.0;   # ft    above the ground counts as exposed, seen by radar
+var TF_SCREEN_S        = 30.0;    # s     between the progress lines on screen
+
+#CLAUDE+ lat, lon of the point x east, y north metres from (lat0, lon0): course_en the other way
+var course_ll = func(lat0, lon0, x, y) {
+    var lat = lat0 + y / (110574.0 + 1000.0 * math.sin(lat0 * D2R) * math.sin(lat0 * D2R));
+    return { lat: lat, lon: lon0 + x / (111320.0 * math.cos(0.5 * (lat0 + lat) * D2R)) };
+};
+
+#CLAUDE+ 0.31.0: steering round high ground (D). Within TF_STEER_RANGE_M ahead the follower also looks either side of the path, at offsets of
+#CLAUDE+ TF_STEER_STEP_Y_M out to TF_STEER_MAX_M, every TF_STEER_STEP_M along it, and chooses the offset at each station by dynamic programming:
+#CLAUDE+ the cheapest track through the grid, its cost at each station the height it would need there, the ground plus the clearance as the
+#CLAUDE+ climb and descent angles shape it down that offset's line (the height samples along the track chosen take care of the drift), plus TF_STEER_DEV_FT_PER_KM for each km off the line and
+#CLAUDE+ TF_STEER_MOVE_FT for each step across. A track may move one step across per station, 250 m in 1000 m, 14 deg off the line at most, so
+#CLAUDE+ that a heavy aircraft can fly it without steep banks; and it must be on the line within TF_STEER_WP_M of a waypoint and at the end, so the waypoints and the target are still crossed.
+#CLAUDE+ It leaves the line only where the ground off it is low enough for long enough to pay for the distance; a ridge with a col beside it is
+#CLAUDE+ crossed at the col, a valley running beside the line is followed, and a wall right across, the head of a fjord, is climbed. The plan
+#CLAUDE+ nearer than TF_STEER_COMMIT_M is kept, so the track flown does not change under the aircraft; beyond it, the plan is made again as the
+#CLAUDE+ window moves on. The offset goes to the course guidance as a cross-track target, and the height samples are taken along the offset track.
+var TF_STEER_RANGE_M       = 15000.0;   # m     the window ahead
+var TF_STEER_STEP_M        = 1000.0;    # m     between stations along the path
+var TF_STEER_STEP_Y_M      = 250.0;     # m     between offsets across it
+var TF_STEER_MAX_M         = 2000.0;    # m     the farthest off the line
+var TF_STEER_DEV_FT_PER_KM = 150.0;     # ft    the cost of each km off the line, at each station, against the height saved there
+var TF_STEER_MOVE_FT       = 20.0;      # ft    the cost of each step across, against weaving
+var TF_STEER_COMMIT_M      = 3000.0;    # m     the plan nearer than this is kept
+var TF_STEER_WP_M          = 1500.0;    # m     on the line this near a waypoint
+var TF_STEER_RESAMPLE_M    = 40.0;      # m     a height sample taken this far from the track now planned is taken again
+
+#CLAUDE+ The path's unit tangent at element e, distance t
+var tf_tangent = func(e, t) {
+    if (e.kind == "line") return [e.ux, e.uy];
+    if (e.kind == "arc") { var a = e.a0 + e.dir * t / e.R;  return [-e.dir * math.sin(a), e.dir * math.cos(a)]; }
+    return [1.0, 0.0];
+};
+
+#CLAUDE+ The point at path distance s, y m to the right of the path
+var tf_point_off = func(tf, s, y) {
+    var kt = tf_at(tf, s);
+    var e = tf.path[kt[0]];
+    var p = course_elem_point(e, kt[1]);
+    var u = tf_tangent(e, kt[1]);
+    return [p[0] + u[1] * y, p[1] - u[0] * y];
+};
+
+#CLAUDE+ The steering set up for tf: the offsets, and the waypoints' distances along the path, where the track must be on the line
+var tf_steer_new = func(tf, c) {
+    tf.Y = [];
+    for (var y = -TF_STEER_MAX_M; y <= TF_STEER_MAX_M + 1.0; y += TF_STEER_STEP_Y_M) append(tf.Y, y);
+    tf.j0 = int(size(tf.Y) / 2);
+    tf.ST = [];  tf.st_front = 0.0;  tf.plan_changed = 0;  tf.y_max = 0.0;  tf.y_sum = 0.0;  tf.y_t = 0.0;
+    #CLAUDE+ each waypoint where the path comes closest to it, sampled every 100 m
+    tf.s_wp = [];
+    var pts = [];  foreach (var cp; c.points) { var en = course_en(tf.lat0, tf.lon0, cp.lat, cp.lon);  append(pts, [en[0], en[1]]); }
+    var best = setsize([], size(pts));  var bs = setsize([], size(pts));
+    for (var s = 0.0; s <= tf.total; s += 100.0) {
+        var kt = tf_at(tf, s);
+        var p = course_elem_point(tf.path[kt[0]], kt[1]);
+        forindex (var i; pts) {
+            var d2 = (p[0] - pts[i][0]) * (p[0] - pts[i][0]) + (p[1] - pts[i][1]) * (p[1] - pts[i][1]);
+            if (best[i] == nil or d2 < best[i]) { best[i] = d2;  bs[i] = s; }
+        }
+    }
+    foreach (var s; bs) append(tf.s_wp, s);
+    append(tf.s_wp, tf.total);
+};
+
+#CLAUDE+ One station at path distance s: the height needed, ft, at each offset; nil where the ground is not known
+var tf_steer_station = func(tf, s) {
+    var need = setsize([], size(tf.Y));  var ok = 1;
+    forindex (var j; tf.Y) {
+        var pq = tf_point_off(tf, s, tf.Y[j]);
+        var ll = course_ll(tf.lat0, tf.lon0, pq[0], pq[1]);
+        tf.calls += 1;  tf.steer_calls = (tf["steer_calls"] or 0) + 1;
+        var gi = call(func { return geodinfo(ll.lat, ll.lon); }, [], nil, nil, var err = []);
+        if (size(err) or gi == nil or gi[0] == nil) { ok = 0;  continue; }
+        var wat = (gi[1] != nil and gi[1]["solid"] != nil and !gi[1].solid);
+        need[j] = gi[0] / 0.3048 + (wat ? tf.clear_w : tf.clear);
+    }
+    return { s: s, need: need, ok: ok, t_ask: tf.t };
+};
+
+#CLAUDE+ Whether the track must be on the line at s
+var tf_steer_pinned = func(tf, s) {
+    foreach (var sw; tf.s_wp) if (math.abs(s - sw) < TF_STEER_WP_M) return 1;
+    return 0;
+};
+
+#CLAUDE+ Each tick: the stations moved on, the unknown asked again, the plan made again from the commit point when anything changed
+var tf_steer_update = func(tf, s_now, budget) {
+    var c0 = tf.calls;
+    var changed = 0;
+    var far = math.min(tf.total, s_now + TF_STEER_RANGE_M);
+    if (tf.st_front < s_now) tf.st_front = TF_STEER_STEP_M * math.ceil(s_now / TF_STEER_STEP_M);
+    while (tf.st_front <= far and tf.calls - c0 + size(tf.Y) <= budget) {
+        append(tf.ST, tf_steer_station(tf, tf.st_front));  changed = 1;
+        tf.st_front += TF_STEER_STEP_M;
+    }
+    #CLAUDE+ the unknown again, nearest first; one that is still unknown holds every retry back TF_RETRY_S, as the scenery loads outwards
+    if (tf.t >= (tf["st_retry_t"] or 0.0)) forindex (var i; tf.ST) {
+        var q = tf.ST[i];
+        if (q.ok or q.s < s_now) continue;
+        if (tf.calls - c0 + size(tf.Y) > budget) break;
+        #CLAUDE+ a probe first, the farthest offset's point that was unknown: one call, not a station's worth, while the scenery is not yet there
+        var jp = -1;  forindex (var jj; q.need) if (q.need[jj] == nil and (jp < 0 or math.abs(tf.Y[jj]) > math.abs(tf.Y[jp]))) jp = jj;
+        if (jp >= 0) {
+            var pp = tf_point_off(tf, q.s, tf.Y[jp]);  var lp = course_ll(tf.lat0, tf.lon0, pp[0], pp[1]);
+            tf.calls += 1;  tf.steer_calls = (tf["steer_calls"] or 0) + 1;
+            var gp = call(func { return geodinfo(lp.lat, lp.lon); }, [], nil, nil, var ep = []);
+            if (size(ep) or gp == nil or gp[0] == nil) { tf.st_retry_t = tf.t + TF_RETRY_S;  break; }
+        }
+        var r = tf_steer_station(tf, q.s);
+        tf.ST[i] = r;  changed = 1;
+        if (!r.ok) { tf.st_retry_t = tf.t + TF_RETRY_S;  break; }
+    }
+    var cut = 0;  while (cut < size(tf.ST) and tf.ST[cut].s < s_now - TF_STEER_STEP_M) cut += 1;
+    if (cut > 0) tf.ST = subvec(tf.ST, cut);
+    if (changed) tf_steer_plan(tf, s_now);
+};
+
+#CLAUDE+ The plan: the cheapest track through the stations beyond the commit point, starting from the offset planned there
+var tf_steer_plan = func(tf, s_now) {
+    var n = size(tf.ST);
+    if (n < 2) return;
+    var nY = size(tf.Y);
+    var s_c = s_now + TF_STEER_COMMIT_M;
+    var k0 = 0;  while (k0 < n and tf.ST[k0].s < s_c) k0 += 1;
+    if (k0 >= n) return;
+    var y0 = tf_offset(tf, tf.ST[k0].s);
+    var jstart = math.clamp(int(math.round((y0 + TF_STEER_MAX_M) / TF_STEER_STEP_Y_M)), 0, nY - 1);
+    var hk = 0.0;  foreach (var q; tf.ST) foreach (var h; q.need) if (h != nil and h > hk) hk = h;
+    #CLAUDE+ the height needed at each station and offset as the climb and descent angles shape it, down each offset's line: a ridge costs
+    #CLAUDE+ the climb before it and the descent after it, not its top alone, so the saving at a col is counted in full
+    var tc = math.tan((tf["gc_deg"] or 5.0) * D2R);  var td = math.tan(TF_DESCENT_DEG * D2R);
+    var E = setsize([], n);
+    for (var k = 0; k < n; k += 1) {
+        E[k] = setsize([], nY);
+        for (var j = 0; j < nY; j += 1) E[k][j] = (tf.ST[k].need[j] != nil) ? tf.ST[k].need[j] : hk + TF_UNKNOWN_FT;
+    }
+    for (var k = n - 2; k >= 0; k -= 1) { var ds = (tf.ST[k + 1].s - tf.ST[k].s) / 0.3048;  for (var j = 0; j < nY; j += 1) E[k][j] = math.max(E[k][j], E[k + 1][j] - tc * ds); }
+    for (var k = 1; k < n; k += 1) { var ds = (tf.ST[k].s - tf.ST[k - 1].s) / 0.3048;  for (var j = 0; j < nY; j += 1) E[k][j] = math.max(E[k][j], E[k - 1][j] - td * ds); }
+    var BIG = 1e12;
+    var cost = setsize([], nY);  forindex (var j; cost) cost[j] = (j == jstart) ? 0.0 : BIG;
+    var back = [];
+    for (var k = k0 + 1; k < n; k += 1) {
+        var q = tf.ST[k];
+        var pin = tf_steer_pinned(tf, q.s);
+        var nc = setsize([], nY);  var bk = setsize([], nY);
+        for (var j = 0; j < nY; j += 1) {
+            nc[j] = BIG;  bk[j] = j;
+            if (pin and j != tf.j0) continue;
+            var h = E[k][j];                                         # the height needed here, as shaped down the offset's line
+            var here = h + TF_STEER_DEV_FT_PER_KM * math.abs(tf.Y[j]) / 1000.0;
+            for (var jp = math.max(j - 1, 0); jp <= math.min(j + 1, nY - 1); jp += 1) {
+                if (cost[jp] >= BIG) continue;
+                var cc = cost[jp] + here + ((jp != j) ? TF_STEER_MOVE_FT : 0.0);
+                if (cc < nc[j]) { nc[j] = cc;  bk[j] = jp; }
+            }
+        }
+        append(back, bk);  cost = nc;
+    }
+    #CLAUDE+ the best end, then back along the choices
+    var jb = 0;  forindex (var j; cost) if (cost[j] < cost[jb]) jb = j;
+    if (cost[jb] >= BIG) return;
+    var ys = setsize([], n - k0);
+    ys[n - k0 - 1] = tf.Y[jb];
+    for (var k = size(back) - 1; k >= 0; k -= 1) { jb = back[k][jb];  ys[k] = tf.Y[jb]; }
+    #CLAUDE+ the kept part of the old plan, then the new
+    var plan = [];
+    foreach (var pq; (tf["plan"] or [])) if (pq[0] < tf.ST[k0].s) append(plan, pq);
+    for (var k = k0; k < n; k += 1) append(plan, [tf.ST[k].s, ys[k - k0]]);
+    tf.plan = plan;
+    tf.plan_changed = 1;
+};
+
+#CLAUDE+ The planned offset, m to the right of the path, at path distance s; 0 where nothing is planned
+#CLAUDE+ The offset, m, at path distance s: the plan's straight pieces averaged over TF_STEER_SMOOTH_M either side, so the track curves where the
+#CLAUDE+ plan turns. Unsmoothed, the track turned 14 deg at once at a station, and where that fell on the push-over beyond a col it banked the
+#CLAUDE+ Mosquito to 68 deg
+var TF_STEER_SMOOTH_M = 600.0;   # m   the averaging either side
+var TF_STEER_SMOOTH_N = 8;       #     in this many steps
+var tf_offset = func(tf, s) {
+    if (tf["plan"] == nil or !size(tf.plan)) return 0.0;
+    var sum = 0.0;
+    for (var k = 0; k <= TF_STEER_SMOOTH_N; k += 1) sum += tf_offset_lin(tf, s + TF_STEER_SMOOTH_M * (2.0 * k / TF_STEER_SMOOTH_N - 1.0));
+    return sum / (TF_STEER_SMOOTH_N + 1);
+};
+var tf_offset_lin = func(tf, s) {   #CLAUDE~ 0.31.0: was tf_offset, the plan's straight pieces
+    var pl = tf["plan"];
+    if (pl == nil or !size(pl)) return 0.0;
+    var n = size(pl);
+    if (s <= pl[0][0]) return pl[0][1];
+    if (s >= pl[n - 1][0]) return pl[n - 1][1];
+    var lo = 0;  var hi = n - 1;
+    while (hi - lo > 1) { var mid = int((lo + hi) / 2);  if (pl[mid][0] <= s) lo = mid;  else hi = mid; }
+    return pl[lo][1] + (pl[hi][1] - pl[lo][1]) * (s - pl[lo][0]) / math.max(pl[hi][0] - pl[lo][0], 1.0);
+};
+
+#CLAUDE+ The terrain follower for run m on path, course c; o its options: clear_ft, clear_water_ft, and any TF_ setting by its name in lower case
+var tf_new = func(m, path, c, o) {
+    o = (typeof(o) == "hash") ? o : {};
+    var s0 = [];  var tot = 0.0;
+    foreach (var e; path) { append(s0, tot);  tot += e.len; }
+    var tf = { path: path, s0: s0, total: tot, lat0: c.points[0].lat, lon0: c.points[0].lon,
+               S: [], front: 0.0, changed: 1, H: [], calls: 0, unknown: 0,
+               clear: (o["clear_ft"] != nil) ? o.clear_ft : TF_CLEAR_FT, clear_w: (o["clear_water_ft"] != nil) ? o.clear_water_ft : TF_CLEAR_WATER_FT,
+               coarse_s: o["coarse_s"] or TF_COARSE_S, fine_s: o["fine_s"] or TF_FINE_S, coarse_m: o["coarse_m"] or TF_COARSE_M,
+               fine_m: o["fine_m"] or TF_FINE_M, refine_m: o["refine_m"] or TF_REFINE_M, lateral_m: (o["lateral_m"] != nil) ? o.lateral_m : TF_LATERAL_M,
+               steer: (o["steer"] != nil) ? o.steer : 1, plan: nil,          # 0.31.0
+               t: 0.0, score_t: 0.0, agl_sum: 0.0, agl_t: 0.0, agl_min: 1e9, agl_min_at: nil, exposed_t: 0.0, collided: 0, screen_t: 0.0, s_now: 0.0 };
+    return tf;
+};
+
+#CLAUDE+ The element and distance along it at path distance s: [k, t]
+var tf_at = func(tf, s) {
+    var lo = 0;  var hi = size(tf.s0) - 1;
+    while (lo < hi) { var mid = int((lo + hi + 1) / 2);  if (tf.s0[mid] <= s) lo = mid;  else hi = mid - 1; }
+    return [lo, math.clamp(s - tf.s0[lo], 0.0, tf.path[lo].len)];
+};
+
+#CLAUDE+ One sample at path distance s: { s, h: the ground, m, the highest of the three points; water: all three water; ok: the middle answered }
+var tf_sample = func(tf, s) {
+    var kt = tf_at(tf, s);
+    var e = tf.path[kt[0]];
+    var p = course_elem_point(e, kt[1]);
+    var tx = 1.0;  var ty = 0.0;
+    if (e.kind == "line") { tx = e.ux;  ty = e.uy; }
+    elsif (e.kind == "arc") { var a = e.a0 + e.dir * kt[1] / e.R;  tx = -e.dir * math.sin(a);  ty = e.dir * math.cos(a); }
+    var yo = tf.steer ? tf_offset(tf, s) : 0.0;                         #CLAUDE+ 0.31.0: along the track planned, off the path
+    p = [p[0] + ty * yo, p[1] - tx * yo];
+    var h = nil;  var water = 1;  var ok = 0;
+    foreach (var off; [0.0, tf.lateral_m, -tf.lateral_m]) {
+        if (off != 0.0 and tf.lateral_m <= 0.0) continue;
+        var ll = course_ll(tf.lat0, tf.lon0, p[0] + ty * off, p[1] - tx * off);
+        tf.calls += 1;
+        var gi = call(func { return geodinfo(ll.lat, ll.lon); }, [], nil, nil, var err = []);
+        if (size(err) or gi == nil or gi[0] == nil) continue;
+        if (off == 0.0) ok = 1;
+        if (h == nil or gi[0] > h) h = gi[0];
+        if (gi[1] == nil or gi[1]["solid"] == nil or gi[1].solid) water = 0;
+    }
+    if (h == nil) water = 0;
+    return { s: s, h: h, water: water, ok: ok and h != nil, fine: 0, y: yo };
+};
+
+#CLAUDE+ Each tick: the coarse front moved on, the fine window refined, the unanswered asked again, the old dropped, the heights made again if
+#CLAUDE+ anything changed. s_now, the aircraft's distance along the path; v, its speed, m/s.
+var tf_update = func(tf, self, s_now, v) {
+    tf.s_now = s_now;
+    #CLAUDE+ 0.31.0: the steering first, on its own budget; where its plan changed, the height samples taken along the old track are dropped
+    #CLAUDE+ from the first that is now off the track, and the coarse front goes back there
+    if (tf.steer) {
+        tf_steer_update(tf, s_now, TF_MAX_CALLS);
+        if (tf.plan_changed) {
+            tf.plan_changed = 0;
+            var cutk = -1;
+            forindex (var i; tf.S) {
+                var q = tf.S[i];
+                if (q.s <= s_now + 50.0) continue;
+                if (math.abs((q["y"] or 0.0) - tf_offset(tf, q.s)) > TF_STEER_RESAMPLE_M) { cutk = i;  break; }
+            }
+            if (cutk >= 0) {
+                tf.front = tf.S[cutk].s;
+                tf.S = subvec(tf.S, 0, cutk);
+                if (size(tf.S)) tf.S[size(tf.S) - 1].fine = 0;
+                tf.changed = 1;
+            }
+        }
+    }
+    var budget = TF_MAX_CALLS;
+    var c0 = tf.calls;
+    var spent = func { return tf.calls - c0; };
+    var far = math.min(tf.total, s_now + math.max(v, 50.0) * tf.coarse_s);
+    while (tf.front <= far and spent() < budget) {
+        var q0 = tf_sample(tf, tf.front);  q0.t_ask = tf.t;
+        append(tf.S, q0);  tf.changed = 1;
+        if (tf.front >= tf.total) { tf.front = tf.total + 1.0;  break; }
+        tf.front = math.min(tf.front + tf.coarse_m, tf.total);
+    }
+    #CLAUDE+ the unanswered, again, nearest first, each no sooner than TF_RETRY_S after it was last asked
+    if (tf.t >= (tf["retry_t"] or 0.0)) forindex (var i; tf.S) {      #CLAUDE~ 0.31.0: a failed retry holds all retries back, not only its own
+        if (spent() >= budget) break;
+        var q = tf.S[i];
+        if (q.ok or q.s < s_now - 100.0) continue;
+        var r = tf_sample(tf, q.s);
+        r.t_ask = tf.t;
+        if (r.ok) { r.fine = q.fine;  tf.S[i] = r;  tf.changed = 1; }
+        else { tf.S[i].t_ask = tf.t;  tf.retry_t = tf.t + TF_RETRY_S;  break; }   # scenery loads outwards: if the nearest is not in, the farther are not either
+    }
+    #CLAUDE+ the fine window: split an interval where its middle leaves the straight line by more than refine_m
+    var fine_end = s_now + math.max(v, 50.0) * tf.fine_s;
+    var i = 0;
+    while (i + 1 < size(tf.S) and spent() < budget) {
+        var a = tf.S[i];  var b = tf.S[i + 1];
+        if (a.s > fine_end) break;
+        if (b.s < s_now or a.fine or !a.ok or !b.ok or b.s - a.s <= 1.5 * tf.fine_m) { i += 1;  continue; }
+        var mq = tf_sample(tf, 0.5 * (a.s + b.s));
+        var dev = mq.ok ? math.abs(mq.h - 0.5 * (a.h + b.h)) : 1e9;
+        #CLAUDE+ a straight stretch is marked, and its middle kept as well: the sample is paid for
+        var nv = [];  for (var k = 0; k <= i; k += 1) append(nv, tf.S[k]);
+        append(nv, mq);
+        for (var k = i + 1; k < size(tf.S); k += 1) append(nv, tf.S[k]);
+        tf.S = nv;  tf.changed = 1;
+        if (dev <= tf.refine_m) { tf.S[i].fine = 1;  tf.S[i + 1].fine = 1;  i += 2; }
+    }
+    #CLAUDE+ the old, behind
+    var cut = 0;
+    while (cut + 1 < size(tf.S) and tf.S[cut + 1].s < s_now - TF_KEEP_BEHIND_M) cut += 1;
+    if (cut > 0) { tf.S = subvec(tf.S, cut);  tf.changed = 1; }
+    if (tf.changed) { tf_heights(tf, self, v);  tf.changed = 0; }
+};
+
+#CLAUDE+ The height wanted, ft, at each sample, into tf.H
+var tf_heights = func(tf, self, v) {
+    var n = size(tf.S);
+    var H = setsize([], n);
+    if (!n) { tf.H = H;  return; }
+    var hk = -1e9;  foreach (var q; tf.S) if (q.ok and q.h > hk) hk = q.h;
+    tf.unknown = 0;
+    forindex (var i; tf.S) {
+        var q = tf.S[i];
+        if (q.h != nil) H[i] = q.h / 0.3048 + (q.water ? tf.clear_w : tf.clear);
+        else { H[i] = ((hk > -1e8) ? hk / 0.3048 : self.alt_ft) + TF_UNKNOWN_FT;  tf.unknown += 1; }
+    }
+    v = math.max(v, 30.0);
+    var cr = (self.perf["climb_rate"] or 2000.0) * 0.00508;          # ft/min to m/s
+    #CLAUDE+ the zoom on the speed in hand counts for a fast aircraft, not for a slow one: TF_CLIMB_MULT from 120 m/s, nothing more below 70 m/s;
+    #CLAUDE+ and the steady climb at the course's speed taken as 90 % of the best. A Dr.I at 100 kt fell short of a 400 m ridge planned at 1.5 times
+    var mult = 1.0 + (TF_CLIMB_MULT - 1.0) * math.clamp((v - 70.0) / 50.0, 0.0, 1.0);
+    var gc = math.clamp(math.asin(math.clamp(0.9 * cr / v, 0.0, 1.0)) * R2D * mult, TF_CLIMB_MIN_DEG, TF_CLIMB_MAX_DEG);
+    var tc = math.tan(gc * D2R);  var td = math.tan(TF_DESCENT_DEG * D2R);
+    for (var i = n - 2; i >= 0; i -= 1) H[i] = math.max(H[i], H[i + 1] - tc * (tf.S[i + 1].s - tf.S[i].s) / 0.3048);
+    for (var i = 1; i < n; i += 1) H[i] = math.max(H[i], H[i - 1] - td * (tf.S[i].s - tf.S[i - 1].s) / 0.3048);
+    #CLAUDE+ the pull-up's length: the arc that turns the path up to the climb angle at TF_PULL_G
+    var w = v * v / (g * math.max(TF_PULL_G - 1.0, 0.2)) * gc * D2R;
+    var Hm = setsize([], n);
+    var j = 0;
+    for (var i = 0; i < n; i += 1) {
+        var mx = H[i];
+        if (j < i) j = i;
+        for (var k = i; k < n and tf.S[k].s <= tf.S[i].s + w; k += 1) if (H[k] > mx) mx = H[k];
+        Hm[i] = mx;
+    }
+    tf.H = Hm;  tf.gc_deg = gc;  tf.pull_m = w;
+};
+
+#CLAUDE+ The height wanted, ft, at path distance s: between the samples on either side; beyond the last, the last
+var tf_height = func(tf, s, fallback) {
+    var n = size(tf.S);
+    if (!n or size(tf.H) != n) return fallback;
+    if (s <= tf.S[0].s) return tf.H[0];
+    if (s >= tf.S[n - 1].s) return tf.H[n - 1];
+    var lo = 0;  var hi = n - 1;
+    while (hi - lo > 1) { var mid = int((lo + hi) / 2);  if (tf.S[mid].s <= s) lo = mid;  else hi = mid; }
+    var f = (s - tf.S[lo].s) / math.max(tf.S[hi].s - tf.S[lo].s, 0.1);
+    return tf.H[lo] + (tf.H[hi] - tf.H[lo]) * f;
+};
+
+#CLAUDE+ The highest height wanted from path distance a to b, ft: what the guidance aims for, so that it does not begin to level off for the far
+#CLAUDE+ side of a crest before it has crossed it. Aimed at the height at the reference point alone, an F-15 crossed a steep 250 m ridge 53 ft low.
+var tf_height_max = func(tf, a, b, fallback) {
+    var h = tf_height(tf, b, fallback);
+    h = math.max(h, tf_height(tf, a, fallback));
+    var n = size(tf.S);
+    if (n and size(tf.H) == n) for (var i = 0; i < n; i += 1) {
+        if (tf.S[i].s < a) continue;
+        if (tf.S[i].s > b) break;
+        if (tf.H[i] > h) h = tf.H[i];
+    }
+    return h;
+};
+
+#CLAUDE+ The score, every TF_SCORE_S: the height above the ground under the aircraft, its mean and least, the time exposed, a collision
+var tf_score = func(tf, self, m, dt) {
+    tf.score_t += dt;
+    if (tf.score_t < TF_SCORE_S) return;
+    var step = tf.score_t;  tf.score_t = 0.0;
+    var pos = own_position(self);
+    var gi = call(func { return geodinfo(pos.lat, pos.lon); }, [], nil, nil, var err = []);
+    if (size(err) or gi == nil or gi[0] == nil) return;
+    var agl = self.alt_ft - gi[0] / 0.3048;
+    tf.agl_sum += agl * step;  tf.agl_t += step;
+    if (agl < tf.agl_min) { tf.agl_min = agl;  tf.agl_min_at = m.t; }
+    if (agl > TF_EXPOSE_FT) tf.exposed_t += step;
+    if (agl <= 0.0) tf.collided = 1;
+};
+
+#CLAUDE+ The result, at the end of the run
+var tf_report = func(self, m, outcome) {
+    var tf = m.tf;
+    var mean = (tf.agl_t > 0.0) ? tf.agl_sum / tf.agl_t : 0.0;
+    var r = { outcome: outcome, course: m.c.name, t: m.t, agl_mean_ft: mean, agl_min_ft: (tf.agl_min < 1e8) ? tf.agl_min : nil, exposed_s: tf.exposed_t,
+              collided: tf.collided, calls: tf.calls, km: tf.total / 1000.0,
+              steer: tf.steer, y_max_m: tf["y_max"] or 0.0, y_mean_m: (tf.steer and tf.y_t > 0.0) ? tf.y_sum / tf.y_t : 0.0 };   #CLAUDE~ 0.31.0: the offsets
+    self.last_tf = r;
+    print(sprintf("terrain following \"%s\" %s: %.0f s for %.0f km; %.0f ft above the ground on average, %s at the least; %.0f s above %.0f ft; %s; %d geodinfo calls",
+                  r.course, outcome, r.t, r.km, mean, (r.agl_min_ft != nil) ? sprintf("%.0f ft", r.agl_min_ft) : "not known", r.exposed_s, TF_EXPOSE_FT,
+                  r.collided ? "HIT THE GROUND" : "no collision", r.calls));
+    if (r.steer) print(sprintf("terrain following: off the line up to %.0f m, %.0f m on average", r.y_max_m, r.y_mean_m));   #CLAUDE+ 0.31.0
+    race_say(m, sprintf("%s %s: %.0f s, mean %.0f ft, least %s, exposed %.0f s%s", r.course, outcome, r.t, mean, (r.agl_min_ft != nil) ? sprintf("%.0f ft", r.agl_min_ft) : "?",
+                        r.exposed_s, r.collided ? ", HIT THE GROUND" : ""), (r.collided or outcome != "completed") ? "out" : "good");
+};
+
+#CLAUDE+ Each course tick with terrain following: the sampler moved on, the score kept, a collision ends the run, progress on screen
+var tf_tick = func(self, m, w, dt) {
+    var tf = m.tf;
+    tf.t += dt;
+    var v = self.speed * kts_to_mps;
+    tf_update(tf, self, tf.s0[m.k] + math.clamp(w.t, 0.0, m.path[m.k].len), v);
+    tf_score(tf, self, m, dt);
+    if (tf.steer) { var yn = math.abs(tf_offset(tf, tf.s_now));  tf.y_sum += yn * dt;  tf.y_t += dt;  if (yn > tf.y_max) tf.y_max = yn; }   #CLAUDE+ 0.31.0
+    if (tf.collided) { print("terrain following: the fSim aircraft hit the ground");  course_finish(self, m, "collision");  return 0; }
+    tf.screen_t += dt;
+    if (tf.screen_t >= TF_SCREEN_S) {
+        tf.screen_t = 0.0;
+        race_say(m, sprintf("%.0f km to go, %.0f ft above the ground on average", (tf.total - tf.s_now) / 1000.0, (tf.agl_t > 0.0) ? tf.agl_sum / tf.agl_t : 0.0));
+    }
+    return 1;
+};
+
 var start_course = func(self, opts = nil) {
     opts = opts or {};
     var c = opts["course"];
@@ -6183,6 +6754,15 @@ var start_course = func(self, opts = nil) {
                   c.name, size(c.legs), c.loop ? sprintf(", %d laps", laps) : "", d1 / 1000.0, c.length_m * (c.loop ? laps : 1) / 1000.0,
                   (rmin < 1e9) ? sprintf("tightest corner %.0f m radius", rmin) : "no corners", size(c.warnings), size(c.warnings) ? ": " ~ c.warnings[0] ~ (size(c.warnings) > 1 ? " ..." : "") : ""));
     m.st = course_stats_new(path[0]);
+    #CLAUDE+ 0.30.0: terrain following, the height from the ground ahead; the pull-up and push-over the plan allows for given to the guidance
+    if (opts["tf"] != nil) {
+        m.tf = tf_new(m, path, c, opts.tf);
+        if (m.tf.steer) tf_steer_new(m.tf, c);                        #CLAUDE+ 0.31.0: steering round high ground
+        m.gamma_g = TF_PULL_G - 1.0;  m.gamma_g_down = 1.0 - TF_PUSH_G;
+        m.screen = (opts["screen"] != nil) ? opts.screen : RACE_SCREEN;
+        if (m.screen) { race_screen_clear();  race_say(m, sprintf("%s: terrain following, %.0f km, %.0f ft over land, %.0f ft over water", c.name, m.tf.total / 1000.0, m.tf.clear, m.tf.clear_w), "head"); }
+        self.last_tf = nil;
+    }
     self.last_course = nil;
     self.aerobatic = 1;
     self.wa_mu = nil;  self.wa_l = nil;   #CLAUDE+ 0.26.0
@@ -6254,6 +6834,7 @@ var update_course = func(self, dt) {
     }
     if (m.k == last and w.t >= e.len) { course_finish(self, m, "completed");  return; }
     m.t_last = w.t;                                                  #CLAUDE+ 0.26.0: the hint for an arc3
+    if (m["tf"] != nil and !tf_tick(self, m, w, dt)) return;           #CLAUDE+ 0.30.0: terrain following
     if (e.kind == "pivot") {                                         #CLAUDE+ 0.26.1: the hammerhead's pivot flies itself
         race_pivot(self, m, e, dt);
         if ((self.n_load or 0.0) > m.n_max) m.n_max = self.n_load;
@@ -6261,6 +6842,9 @@ var update_course = func(self, dt) {
         return;
     }
     var xte = w.xte;
+    #CLAUDE+ 0.31.0: the terrain follower's offset, the track to hold to the right of the path
+    var steer_on = (m["tf"] != nil and m.tf.steer);
+    if (steer_on) xte -= tf_offset(m.tf, m.tf.s_now);
 
     #CLAUDE+ L1 and the reference point, carried along the elements
     #CLAUDE+ 0.25.1: a race sets its own L1 time, bank limit, load cap and height gains in m; a course uses the COURSE_ constants
@@ -6276,6 +6860,7 @@ var update_course = func(self, dt) {
 #CLAUDE-    var tr = math.min(tj + rem, ej.len);
     var tr = ej["gl"] ? tj + rem : math.min(tj + rem, ej.len);   #CLAUDE~ 0.25.1: beyond a gate straight's end, on its line
     var r = course_elem_point(ej, tr);
+    if (steer_on) { var yr = tf_offset(m.tf, m.tf.s0[j] + tr);  var ur = tf_tangent(ej, tr);  r = [r[0] + ur[1] * yr, r[1] - ur[0] * yr]; }   #CLAUDE+ 0.31.0
     var dx = r[0] - p[0];  var dy = r[1] - p[1];
     var dl = math.max(math.sqrt(dx * dx + dy * dy), 1.0);
     #CLAUDE+ eta from the track to the reference point; behind the aircraft, the full turn the shorter way
@@ -6311,6 +6896,7 @@ var update_course = func(self, dt) {
 
     #CLAUDE+ height: the path angle that reaches the height wanted at the reference point
     var h_ref = course_elem_h(ej, tr);
+    if (m["tf"] != nil) h_ref = tf_height_max(m.tf, m.tf.s_now, m.tf.s0[j] + tr, h_ref);   #CLAUDE+ 0.30.0: the terrain follower's height, the highest up to the reference point
     var gam_cmd = math.clamp(math.atan2((h_ref - self.alt_ft) * 0.3048, dl), -COURSE_MAX_GAMMA_DEG * D2R, COURSE_MAX_GAMMA_DEG * D2R);
     var gam = (self.gamma_deg or 0.0) * D2R;
 #CLAUDE-    var gl = COURSE_GAMMA_G * g;
@@ -6318,6 +6904,11 @@ var update_course = func(self, dt) {
     var gl = (m["gamma_g"] or COURSE_GAMMA_G) * g;                                          #CLAUDE~ 0.25.1
     var gd = (m["gamma_g_down"] != nil) ? m.gamma_g_down * g : gl;                         #CLAUDE+ 0.25.1: a race pushes less, so the lift keeps a direction
     var a_up = math.clamp((m["gamma_gain"] or COURSE_GAMMA_GAIN) * (gam_cmd - gam) * v, -gd, gl);   #CLAUDE~ 0.25.1
+    #CLAUDE+ 0.31.0: following the terrain, in a push-over the sideways pull is held to what TF_BANK_MAX_DEG gives with the lift that is holding the
+    #CLAUDE+ aircraft up: beyond a col, with little lift, the full sideways demand banked the Mosquito to 64 deg. Not in level flight or a pull-up, where
+    #CLAUDE+ the corners need the full bank: held to 45 deg there, the F-15 and the Spitfire ran wide of a corner over unsampled ground. Applied here
+    #CLAUDE+ only, not to the bank the look-ahead distance is worked from: a longer look-ahead aims at the height farther on, and the pull-up comes late
+    if (m["tf"] != nil and a_up < 0.0) { var lat_lim = math.max(g + a_up, 0.3 * g) * math.tan(math.min(bmax, TF_BANK_MAX_DEG) * D2R);  a_lat = math.clamp(a_lat, -lat_lim, lat_lim); }
     var va = [self.v_east - (self["wind_e"] or 0.0), self.v_north - (self["wind_n"] or 0.0), self.v_up];
     var vh = v3unit(va);
     var up = v3unit(v3sub([0.0, 0.0, 1.0], v3scale(vh, vh[2])));
@@ -6329,7 +6920,18 @@ var update_course = func(self, dt) {
     var n_lim = math.min(0.9 * (self.perf["n_max_pos"] or 6.0), 0.85 * qS * CL_MAX * cl_mult_now(self) / weight_N);
     if (m["n_cap"] != nil) n_lim = math.min(n_lim, m.n_cap);   #CLAUDE+ 0.25.1: a race keeps under its g limit
     var n_cmd = math.clamp(lf.n, 0.0, n_lim);
-    self.wind_att = { mu: wrap180(lf.roll_deg), alpha: alpha_for_load(self, n_cmd, qS) * R2D };
+#CLAUDE-    self.wind_att = { mu: wrap180(lf.roll_deg), alpha: alpha_for_load(self, n_cmd, qS) * R2D };
+    #CLAUDE+ 0.30.1: with little lift asked for, its direction is the roll, and as the load nears 0 g in a push-over that direction swings on any
+    #CLAUDE+ small sideways demand: Rob's Mosquito, the ground falling away beyond a ridge, rolled past 45 deg one way and then the other. Below
+    #CLAUDE+ COURSE_ROLL_HOLD_N the roll is held where it was, eased back towards wings level at COURSE_ROLL_EASE_DPS: so little lift turns the
+    #CLAUDE+ aircraft hardly at all whichever way it points
+    var mu_c = wrap180(lf.roll_deg);
+    if (lf.n < COURSE_ROLL_HOLD_N and m["mu_last"] != nil) {
+        var ease = COURSE_ROLL_EASE_DPS * dt;
+        mu_c = m.mu_last - math.clamp(m.mu_last, -ease, ease);
+    }
+    m.mu_last = mu_c;
+    self.wind_att = { mu: mu_c, alpha: alpha_for_load(self, n_cmd, qS) * R2D };   #CLAUDE~ 0.30.1: the roll held at a low load
     #CLAUDE+ 0.27.0: knife-edge through a knife crossing, a knife gate or a quadro's pass. From where the roll to 90 deg at the roll rate, plus
     #CLAUDE+ RACE_KNIFE_PAD_S, ends at the pylons until RACE_KNIFE_OUT_S past them, the lift is held level, to the side of the wing down, and the force
     #CLAUDE+ wanted is split: across the gate by the lift, with the angle of attack; up, against gravity and for the height, by the rudder's side force,
@@ -6549,6 +7151,7 @@ var course_finish = func(self, m, outcome) {
     self.tgt_speed = sg.speed_mps / kts_to_mps;  self.auto_throttle = 1;
     self.manoeuvre = nil;
     if (m["on_finish"] != nil) m.on_finish(self, m, outcome);   #CLAUDE+ 0.25.1: a race's results
+    if (m["tf"] != nil) tf_report(self, m, outcome);                  #CLAUDE+ 0.30.0
 };
 
 #CLAUDE~ 0.3.0: new. The base mode, run whenever no manoeuvre is active: heading hold, altitude hold and, if auto_throttle is on,
@@ -9069,6 +9672,8 @@ var run_flight_physics = func(mName) {
     state.time  = now;
     state.dTime = dt_real;                          # for the monitor
     if (dt_real <= 0.0) return;                     # sim paused, or first call
+    #CLAUDE+ 0.29.3: the time a frame longer than MAX_DT loses, counted for the manoeuvre, so that a race can say why its time differs from the wall clock's
+    if (dt_real > MAX_DT and state.manoeuvre != nil) state.manoeuvre.clamped_s = (state.manoeuvre["clamped_s"] or 0.0) + dt_real - MAX_DT;
     dt_real = math.min(dt_real, MAX_DT);
 
     var t0 = prof.enable ? systime() : 0.0;

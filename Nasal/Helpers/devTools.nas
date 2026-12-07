@@ -2166,8 +2166,8 @@ fSim.venue_go("barcelona");                              # UFO direct
 fSim.fly_race("Barcelona", { laps: 2 });
 fSim.venue_go("interlaken");                              # UFO direct
 fSim.fly_race("Interlaken", { laps: 2 });
-# fSim.venue_go("cannes");                              # UFO direct
-# fSim.fly_race("Cannes", { laps: 2 });
+fSim.venue_go("cannes");                              # UFO direct
+fSim.fly_race("Cannes", { laps: 2 });
 # fSim.venue_go("san_francisco");                              # UFO direct
 # fSim.fly_race("San Francisco", { laps: 2 });
 # fSim.venue_go("monument_valley");                              # UFO direct
@@ -2186,3 +2186,43 @@ setprop("position/longitude-deg", -110.0920157823899);
 # What is your view?
 
 --terrasync-dir=TerraSync2
+=======================================
+# What a geodinfo call costs on your machine.
+var t = systime(); for (var i = 0; i < 1000; i += 1) geodinfo(59.9 + i * 1e-4, 10.7); print((systime() - t), " ms per call");
+=======================================
+
+var get_geo = func(){
+    var forward_m = 12000.0;
+    var my_lat = getprop("spitfireXVI/position/latitude-deg");
+    var my_lon = getprop("spitfireXVI/position/longitude-deg"); # Fallback longitude
+    var heading = getprop("spitfireXVI/orientation/true-heading-deg"); # Fallback longitude
+    my_lat += forward_m * math.cos(heading * D2R) / fSim.m_per_deg_lat;
+    my_lon += forward_m * math.sin(heading * D2R) / fSim.m_per_deg_lon;
+    var gi = geodinfo(my_lat, my_lon);
+    print(my_lat, my_lon, (gi == nil) ? "nil" : gi[0] * 3.28084);
+    settimer(get_geo, 1.0);
+    return
+}
+get_geo();
+
+=======================================
+# fgelev
+# FG installed at AppImage only unpacked when run
+echo "wp1 7.0280 43.5570" | \
+  FG_ROOT=/home/michael-wilkinson/.fgfs/fgdata_2024_1 \
+  FG_SCENERY=/home/michael-wilkinson/.fgfs/TerraSync \
+  /tmp/.mount_flighthfbgnL/usr/bin/fgelev
+
+  echo "wp1 -110.1000 36.9830" | /tmp/.mount_flighthfbgnL/usr/bin/fgelev --fg-root=/home/michael-wilkinson/.fgfs/fgdata_2024_1 --fg-scenery=/home/michael-wilkinson/.fgfs/TerraSync
+
+
+
+=======================================
+  ./tools/fetch_venues.sh --gpx Courses/oslo-mosquito-raid-1942-09-25.gpx ~/.fgfs/TerraSync
+
+# Put oslo-mosquito-raid-1942-09-25.gpx in Courses/.
+# Fetch the scenery along the route: ./tools/fetch_venues.sh --gpx Courses/oslo-mosquito-raid-1942-09-25.gpx ~/.fgfs/TerraSync. That's 44 one-degree squares; the North Sea ones have little in them.
+# Fly it with fSim.venue_go("oslo_raid", { fly: {} });. A plain fSim.fly_course(...) typed straight after venue_go now waits for the scenery, as fly_race does.
+# The --gpx path is read relative to the folder you run the command from, like any other shell path.
+
+fSim.venue_go("oslo_raid", { fly: {} });

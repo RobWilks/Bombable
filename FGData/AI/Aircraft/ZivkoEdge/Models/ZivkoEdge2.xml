@@ -309,8 +309,8 @@
     <object-name>Fin</object-name>
     <object-name>Aileron.Left</object-name>
     <object-name>Aileron.Right</object-name>
-    <property-base>sim/model/livery</property-base>
-    <texture-prop>wingtail</texture-prop>
+    <!-- <property-base>sim/model/livery</property-base>
+    <texture-prop>wingtail</texture-prop> -->
     <texture>Liveries/WingTail-RedBull.png</texture>
   </animation>
 

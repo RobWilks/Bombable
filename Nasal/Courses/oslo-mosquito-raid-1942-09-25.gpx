@@ -1,0 +1,121 @@
+<?xml version="1.0" ?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.1" creator="Historical Aviation Flightplan Generator" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>1942-09-25 RAF No. 105 Sqn Oslo Mosquito Raid</name>
+    <desc>Reconstructed low-level daylight precision raid flightplan flown by four de Havilland Mosquito B Mk IVs of No. 105 Squadron RAF from RAF Leuchars to Victoria Terrasse (Gestapo HQ), Oslo, on 25 September 1942. Includes dead-reckoning North Sea legs, Skudesnes landfall, highland crossing, Oslofjord SSW ingress, and WSW egress via the southern Norwegian coast near Lista.</desc>
+  </metadata>
+  <wpt lat="56.3720" lon="-2.8680">
+    <ele>11.6</ele>
+    <name>WP1 - RAF Leuchars (Departure)</name>
+    <desc>[Planned Alt: 38 ft MSL] Forward staging base in Fife, Scotland. Four Mosquito B Mk IVs of No. 105 Squadron (led by Sqn Ldr George Parry) departed mid-afternoon armed with four 500 lb bombs (11-sec delay fuses). Climb/descend immediately to wave-top height (&lt;100 ft).</desc>
+    <sym>Airport</sym>
+  </wpt>
+  <wpt lat="57.8000" lon="1.2000">
+    <ele>15.2</ele>
+    <name>WP2 - North Sea Mid-Point (DR)</name>
+    <desc>[Planned Alt: 50 ft MSL] Dead-reckoning waypoint over the North Sea. True track ~062 deg, distance ~165 nm from Leuchars. Maintained &lt;100 ft wave-top altitude to stay beneath German Freya coastal radar horizons.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="59.1450" lon="5.2600">
+    <ele>30.5</ele>
+    <name>WP3 - Skudesnes Landfall (Karmoy)</name>
+    <desc>[Planned Alt: 100 ft MSL] Coastal landfall on track at the southern tip of Karmoy Island, north of Stavanger (~155 nm from WP2, track ~060 deg T). Begin climb from wave height to 4,500 ft to clear coastal mountains.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="59.6500" lon="7.8000">
+    <ele>1371.6</ele>
+    <name>WP4 - Southern Highlands / Hardangervidda</name>
+    <desc>[Planned Alt: 4500 ft MSL] Mountain plateau transit (~85 nm from Skudesnes, track ~072 deg T) at 4,000-5,000 ft across Rogaland/Telemark highlands before descending east-southeast toward the Oslofjord basin.</desc>
+    <sym>Summit</sym>
+  </wpt>
+  <wpt lat="59.4200" lon="10.5500">
+    <ele>45.7</ele>
+    <name>WP5 - Outer Oslofjord Turn</name>
+    <desc>[Planned Alt: 150 ft MSL] Descend rapidly into the Oslofjord valley (~85 nm from WP4, track ~102 deg T) near Horten/Moss, turning north-northeast (~010-012 deg T) to approach Oslo from the south-southwest at &lt;200 ft.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="59.8350" lon="10.7800">
+    <ele>24.4</ele>
+    <name>WP6 - Holmlia / Bunnefjorden Final</name>
+    <desc>[Planned Alt: 80 ft MSL] Final ingress leg (~26 nm north-northeast along eastern Oslofjord shore). Skimming low past Holmlia at &lt;100 ft before banking slightly left (~335 deg T) to line up on central Oslo.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="59.9140" lon="10.7280">
+    <ele>30.5</ele>
+    <name>WP7 - Target: Victoria Terrasse, Oslo</name>
+    <desc>[Planned Alt: 100 ft MSL] TARGET (~5 nm from WP6, ~17:00 local time). Rooftop-level strike on Gestapo HQ at Victoria Terrasse with 11-sec delayed-action 500 lb bombs. Intercepted by Fw 190s of 3./JG 5; one Mosquito force-landed in Oslofjord.</desc>
+    <sym>Flag, Red</sym>
+  </wpt>
+  <wpt lat="59.5500" lon="8.6000">
+    <ele>1219.2</ele>
+    <name>WP8 - Egress West-Southwest (Telemark)</name>
+    <desc>[Planned Alt: 4000 ft MSL] Egress leg (~70 nm west-southwest, track ~252 deg T). Climbing back over the southern Norwegian mountains at 3,500-4,500 ft to evade pursuing Fw 190 fighters.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="58.1000" lon="6.5700">
+    <ele>30.5</ele>
+    <name>WP9 - Lista / Farsund Coast Exit</name>
+    <desc>[Planned Alt: 100 ft MSL] Coastal exit near Lista Peninsula / Farsund (~106 nm southwest from WP8, track ~216 deg T). Descending back to wave-top height (&lt;100 ft) for the North Sea crossing.</desc>
+    <sym>Waypoint</sym>
+  </wpt>
+  <wpt lat="56.3720" lon="-2.8680">
+    <ele>11.6</ele>
+    <name>WP10 - RAF Leuchars (Recovery)</name>
+    <desc>[Planned Alt: 38 ft MSL] Recovery at RAF Leuchars (~315 nm west-southwest across the North Sea at &lt;100 ft, track ~252 deg T). Three surviving aircraft landed safely after ~4 hr 45 min (~965 nm / 1,110 statute miles total).</desc>
+    <sym>Airport</sym>
+  </wpt>
+  <rte>
+    <name>RAF Leuchars - Oslo (Victoria Terrasse) - RAF Leuchars</name>
+    <desc>Complete round-trip mission route (approx. 965 nm / 1,110 statute miles, 4h 45m).</desc>
+    <rtept lat="56.3720" lon="-2.8680">
+      <ele>11.6</ele>
+      <name>WP1 - RAF Leuchars (Departure)</name>
+      <desc>[Planned Alt: 38 ft MSL] Forward staging base in Fife, Scotland. Four Mosquito B Mk IVs of No. 105 Squadron (led by Sqn Ldr George Parry) departed mid-afternoon armed with four 500 lb bombs (11-sec delay fuses). Climb/descend immediately to wave-top height (&lt;100 ft).</desc>
+    </rtept>
+    <rtept lat="57.8000" lon="1.2000">
+      <ele>15.2</ele>
+      <name>WP2 - North Sea Mid-Point (DR)</name>
+      <desc>[Planned Alt: 50 ft MSL] Dead-reckoning waypoint over the North Sea. True track ~062 deg, distance ~165 nm from Leuchars. Maintained &lt;100 ft wave-top altitude to stay beneath German Freya coastal radar horizons.</desc>
+    </rtept>
+    <rtept lat="59.1450" lon="5.2600">
+      <ele>30.5</ele>
+      <name>WP3 - Skudesnes Landfall (Karmoy)</name>
+      <desc>[Planned Alt: 100 ft MSL] Coastal landfall on track at the southern tip of Karmoy Island, north of Stavanger (~155 nm from WP2, track ~060 deg T). Begin climb from wave height to 4,500 ft to clear coastal mountains.</desc>
+    </rtept>
+    <rtept lat="59.6500" lon="7.8000">
+      <ele>1371.6</ele>
+      <name>WP4 - Southern Highlands / Hardangervidda</name>
+      <desc>[Planned Alt: 4500 ft MSL] Mountain plateau transit (~85 nm from Skudesnes, track ~072 deg T) at 4,000-5,000 ft across Rogaland/Telemark highlands before descending east-southeast toward the Oslofjord basin.</desc>
+    </rtept>
+    <rtept lat="59.4200" lon="10.5500">
+      <ele>45.7</ele>
+      <name>WP5 - Outer Oslofjord Turn</name>
+      <desc>[Planned Alt: 150 ft MSL] Descend rapidly into the Oslofjord valley (~85 nm from WP4, track ~102 deg T) near Horten/Moss, turning north-northeast (~010-012 deg T) to approach Oslo from the south-southwest at &lt;200 ft.</desc>
+    </rtept>
+    <rtept lat="59.8350" lon="10.7800">
+      <ele>24.4</ele>
+      <name>WP6 - Holmlia / Bunnefjorden Final</name>
+      <desc>[Planned Alt: 80 ft MSL] Final ingress leg (~26 nm north-northeast along eastern Oslofjord shore). Skimming low past Holmlia at &lt;100 ft before banking slightly left (~335 deg T) to line up on central Oslo.</desc>
+    </rtept>
+    <rtept lat="59.9140" lon="10.7280">
+      <ele>30.5</ele>
+      <name>WP7 - Target: Victoria Terrasse, Oslo</name>
+      <desc>[Planned Alt: 100 ft MSL] TARGET (~5 nm from WP6, ~17:00 local time). Rooftop-level strike on Gestapo HQ at Victoria Terrasse with 11-sec delayed-action 500 lb bombs. Intercepted by Fw 190s of 3./JG 5; one Mosquito force-landed in Oslofjord.</desc>
+    </rtept>
+    <rtept lat="59.5500" lon="8.6000">
+      <ele>1219.2</ele>
+      <name>WP8 - Egress West-Southwest (Telemark)</name>
+      <desc>[Planned Alt: 4000 ft MSL] Egress leg (~70 nm west-southwest, track ~252 deg T). Climbing back over the southern Norwegian mountains at 3,500-4,500 ft to evade pursuing Fw 190 fighters.</desc>
+    </rtept>
+    <rtept lat="58.1000" lon="6.5700">
+      <ele>30.5</ele>
+      <name>WP9 - Lista / Farsund Coast Exit</name>
+      <desc>[Planned Alt: 100 ft MSL] Coastal exit near Lista Peninsula / Farsund (~106 nm southwest from WP8, track ~216 deg T). Descending back to wave-top height (&lt;100 ft) for the North Sea crossing.</desc>
+    </rtept>
+    <rtept lat="56.3720" lon="-2.8680">
+      <ele>11.6</ele>
+      <name>WP10 - RAF Leuchars (Recovery)</name>
+      <desc>[Planned Alt: 38 ft MSL] Recovery at RAF Leuchars (~315 nm west-southwest across the North Sea at &lt;100 ft, track ~252 deg T). Three surviving aircraft landed safely after ~4 hr 45 min (~965 nm / 1,110 statute miles total).</desc>
+    </rtept>
+  </rte>
+</gpx>
