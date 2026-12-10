@@ -28,6 +28,24 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.32.2 firefighting: the slope's push on the spread is the FBP's slope-equivalent wind, ln(slope factor) / 0.05039 km/h, the slope
+#CLAUDE+          factor capped at 10 from 70 %, in place of the estimate 10 km/h x (slope factor - 1) (FF_SLOPE_KMH gone); the survey's lines split
+#CLAUDE+          and worded more plainly; the flame zone's width, not its depth (depth is kept for heights); ff_drop_test aims offset_m outward of
+#CLAUDE+          the edge, or with offset "best" finds the offset that holds the most line. Rob's patches: modelName "/CL415", and his Mosquito
+#CLAUDE+          model shown for the CL-415 until a CL-415 model is chosen
+#CLAUDE+   0.32.1 firefighting: the fire's vegetation tagged veg= (fire_fuel= and fuel= still read), so it is not taken for the aircraft's fuel;
+#CLAUDE+          FF_FUELS renamed FF_VEG. canopy= the trees' height, m, a default for each vegetation type: the water falls to the treetops and
+#CLAUDE+          the drop height is taken above them. The time on the water 21 s, from the TSB's CL-415 report, was 17. The CL-415 profile:
+#CLAUDE+          max_mass_kg 21,364, the maximum lift-off weight after scooping, was 19,890; touchdown_max_kg 16,783, the most it may weigh
+#CLAUDE+          touching down to scoop; land_takeoff_max_kg 19,890; modelPath suggested for FGAddon's Bombardier-415. The harness prints
+#CLAUDE+          each test file's count, and run_all the CL-415's
+#CLAUDE+   0.32.0 aerial firefighting, first part: the scenario from a GPX file, a fire's edge and its water bodies (ff_load); the survey: the slope,
+#CLAUDE+          the spread with wind and slope, the head, flanks and heel and the intensity, depth needed and flame size along the edge, each water
+#CLAUDE+          body's scoop runs with their approach, climb-out and waves (ff_survey); the drop: door flow, drops of five fall speeds, wind drift,
+#CLAUDE+          turbulence and the fire's plume, laid on the sloping ground (ff_drop); its score against the edge by NRCan's breach rule, with the
+#CLAUDE+          wind's dispersion and the judge's practice flags (ff_score, ff_aim, ff_drop_test, ff_drop_now); the venue kind "fire" and
+#CLAUDE+          okanagan_fire. The mass changing in flight: set_payload, with the angle of attack of the old weight dying away (MASS_TRIM_TAU_S).
+#CLAUDE+          The Canadair CL-415 profile, /CL415
 #CLAUDE+   0.31.0 steering round high ground: the terrain follower looks 2 km either side within 15 km ahead and chooses its track by dynamic
 #CLAUDE+          programming, on the line at the waypoints (tf_steer_new, tf_steer_update, tf_steer_plan, tf_offset); tf: { steer: 0 } turns it off. The cost
 #CLAUDE+          counts the climb and descent a ridge needs down each offset's line; the planned offset is smoothed over 600 m either side; an unknown station
@@ -405,7 +423,10 @@
 #CLAUDE+   0.2.0  cleanup of start_loop defaults, speed floors, monitor nil guard, unknown-model message, optional perf keys, version number
 #CLAUDE+   0.1.0  baseline as uploaded
 #CLAUDE- var FSIM_VERSION = "0.30.1";
-var FSIM_VERSION = "0.31.0";   #CLAUDE~ 0.31.0
+#CLAUDE- var FSIM_VERSION = "0.31.0";   #CLAUDE~ 0.31.0
+#CLAUDE- var FSIM_VERSION = "0.32.0";   #CLAUDE~ 0.32.0
+#CLAUDE- var FSIM_VERSION = "0.32.1";   #CLAUDE~ 0.32.1
+var FSIM_VERSION = "0.32.2";   #CLAUDE~ 0.32.2
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -1026,7 +1047,15 @@ var wind_axes_attitude = func(self, dt) {
     var pr = self.perf["max_pitch_rate_aero"] or 30.0;
     var rr = self.perf["max_roll_rate_aero"] or 90.0;
     if (self["wa_mu"] == nil) { self.wa_mu = self.roll;  self.wa_alpha = self.alpha_deg or 0.0; }
-    self.wa_alpha += math.clamp(wa.alpha - self.wa_alpha, -pr * dt, pr * dt);
+#CLAUDE-    self.wa_alpha += math.clamp(wa.alpha - self.wa_alpha, -pr * dt, pr * dt);
+    #CLAUDE+ 0.32.0: plus the angle of attack the old weight needed, after a change of mass in flight, dying away over MASS_TRIM_TAU_S (set_payload)
+    var a_want = wa.alpha;
+    if ((self["mass_dalpha_deg"] or 0.0) != 0.0) {
+        a_want += self.mass_dalpha_deg;
+        self.mass_dalpha_deg *= math.exp(-dt / MASS_TRIM_TAU_S);
+        if (math.abs(self.mass_dalpha_deg) < 0.01) self.mass_dalpha_deg = 0.0;
+    }
+    self.wa_alpha += math.clamp(a_want - self.wa_alpha, -pr * dt, pr * dt);   #CLAUDE~ 0.32.0: a_want, was wa.alpha
     var al = self.wa_alpha * D2R;
     #CLAUDE+ up and right across the velocity; near the vertical, right from the heading
     var up = [-v[2] * v[0], -v[2] * v[1], 1.0 - v[2] * v[2]];
@@ -5223,6 +5252,1091 @@ var race_stop = func(self, m, outcome, reason) {
     course_finish(self, m, outcome);
 };
 
+#CLAUDE+ 0.32.0 ########################## aerial firefighting: the scenario, the drop and its score ###########################
+#CLAUDE+ A water-scooping aircraft, the CL-415 first, against a grass or forest fire. This part has no aircraft in it: it reads the scenario,
+#CLAUDE+ surveys the ground, the fire and the water, works out where a load of water lands and scores it. The aircraft's side, its mass changing
+#CLAUDE+ as it scoops and drops, is set_payload; the flights for the scoop and the drop come later.
+#CLAUDE+ The scenario is one GPX file, drawn in gpx.studio: a closed track or route whose name starts "fire", the fire's edge, and one or more
+#CLAUDE+ whose names start "water", the water bodies the aircraft may scoop from. Tags in the fire's name set the fire: veg=O1a the vegetation (or
+#CLAUDE+ C2, C2s, C3, C3s: FF_VEG; fire_fuel= or fuel= also read), hfi=1500 the head fire intensity, kW/m, ros=10 the head's rate of spread, m/min,
+#CLAUDE+ canopy=12 the trees' height, m. "fire veg=C2 hfi=900 ros=4 canopy=14".
+#CLAUDE+ The fire is described at its edge, not over its area: the edge is where it burns and where water stops it. Each point of the edge gets
+#CLAUDE+ its own intensity from where it faces: the head, facing the way the fire spreads, burns at hfi; the flanks at a fraction from the
+#CLAUDE+ length-to-breadth ratio; the heel, the back, at less. The fire spreads with the wind and up the slope, so the head is the downwind and
+#CLAUDE+ upslope edge, found from FlightGear's wind and the ground, not from the order of the points.
+#CLAUDE+ ff_load(path, opts) reads it; ff_survey(sc) surveys it; ff_drop(sc, release, opts) lays a load of water on the ground; ff_score(sc,
+#CLAUDE+ drop) scores it against the edge; ff_drop_test(name, opts) aims a drop along a flank, drops it and scores it; ff_drop_now(name, opts)
+#CLAUDE+ drops the fSim aircraft's water from where it is now.
+#CLAUDE+ Sources: Natural Resources Canada, airtanker drop guide (Fo123-2-35-2023): the depth of water each fuel and intensity needs, the CL-415's
+#CLAUDE+ effective drop sizes in each, the share of water lost to the flames, the intensity classes, the drop speeds and heights and the drops an
+#CLAUDE+ hour against the distance to water; De Havilland's DHC-515 and the CL-415 specifications and the US scooper user guide: the scoop at 70 kt
+#CLAUDE+ over about 410 m in 12 s, 1,340 m from 15 m height to 15 m, 1.8 m depth, waves to 2 m, 15 to 20 s on the water.
+var FF_SCENARIOS = {};
+var FF_TANK_L          = 6137.0;  # L     the CL-415's tank, when the profile gives none
+var FF_DOORS           = 4;       #       its doors, two tanks of two
+#CLAUDE+ The fuels, from NRCan's tables for the CL-415: the depth of water needed, mm on the surface fuel, against the head fire intensity, kW/m,
+#CLAUDE+ to bring the fire down to intensity class 1; linear between the rows, held beyond them. canopy_mm, the water a tree canopy holds back
+#CLAUDE+ from each drop, 0.5 to 1 mm in the guide: 0.75 for a full canopy and 0.5 for a sparse one are estimates in that range. resid_s, how long
+#CLAUDE+ the flame front burns at a point, which with the rate of spread gives the flame zone's width: estimates, a few seconds in grass and longer in forest.
+#CLAUDE+ 0.32.1: the depth of water here is the water coverage, mm, a litre per square metre; canopy_mm the canopy interception, the coverage the
+#CLAUDE+ crowns catch; canopy_m the trees' height, the default for the canopy= tag: estimates for stands of each type, to be set where known.
+#CLAUDE- var FF_FUELS = {
+var FF_VEG = {   #CLAUDE~ 0.32.1: FF_FUELS renamed, the vegetation that burns, not the aircraft's fuel
+    O1a: { name: "O-1a matted grass",               canopy_mm: 0.0,  canopy_m: 0.0,  resid_s: 10.0, grass: 1,
+           need: [[10.0, 0.25], [100.0, 0.25], [500.0, 0.5], [1000.0, 0.75], [2100.0, 1.5], [3200.0, 1.5], [4200.0, 2.0]] },
+    C2:  { name: "C-2 boreal spruce, full canopy",  canopy_mm: 0.75, canopy_m: 12.0, resid_s: 40.0, grass: 0,
+           need: [[10.0, 0.25], [300.0, 0.5], [900.0, 0.5], [1300.0, 0.75], [3200.0, 1.5], [7700.0, 2.5], [12000.0, 4.0]] },
+    C2s: { name: "C-2 boreal spruce, sparse canopy", canopy_mm: 0.5, canopy_m: 10.0, resid_s: 40.0, grass: 0,
+           need: [[10.0, 0.25], [300.0, 0.5], [900.0, 0.5], [1300.0, 0.75], [3200.0, 1.5], [7700.0, 2.5]] },
+    C3:  { name: "C-3 mature pine, full canopy",    canopy_mm: 0.75, canopy_m: 18.0, resid_s: 40.0, grass: 0,
+           need: [[10.0, 0.25], [200.0, 0.25], [1200.0, 0.75], [2900.0, 1.0], [4300.0, 1.5]] },
+    C3s: { name: "C-3 mature pine, sparse canopy",  canopy_mm: 0.5,  canopy_m: 15.0, resid_s: 40.0, grass: 0,
+           need: [[10.0, 0.25], [200.0, 0.25], [1200.0, 0.75], [2900.0, 1.0], [4300.0, 1.5], [7700.0, 2.5]] },
+};
+var FF_PERIM_STEP_M    = 5.0;     # m     the edge is scored at points this far apart
+var FF_GROUND_CELL_M   = 10.0;    # m     the ground is asked of geodinfo on a grid this fine, and kept
+#CLAUDE- var FF_SLOPE_KMH       = 10.0;    # km/h  the slope's push on the spread, per unit of (FBP slope factor - 1), added to the wind: an estimate
+var FF_D_MIN_M         = 0.5;     # m     the least width of the flame zone across the edge
+#CLAUDE+ The drop. The water leaves each door as a tank empties through an orifice, the flow falling as the head of water falls: the volume left
+#CLAUDE+ V0 (1 - t / T)^2, T the door's drain time, FF_DOOR_DRAIN_S for a full compartment and less, as the square root of the volume, for less.
+#CLAUDE+ Every FF_PARCEL_DT a parcel of water leaves the aircraft at its velocity and breaks up into drops of FF_CLASSES' fall speeds. Each class
+#CLAUDE+ slows in the air with the time constant of its fall speed, vt / g, so it keeps its forward speed for a moment and then falls straight,
+#CLAUDE+ the "safe drop height" of the guides being the height by which it falls vertically; and it drifts with the wind all the way down. Where
+#CLAUDE+ it meets the ground it is spread as a round Gaussian: FF_SIGMA0_M from the breakup, FF_SPREAD_MPS from the cloud's spreading, slowed as the
+#CLAUDE+ drops are, FF_DIFF_MPS times the fall time, the cloud's own slow spreading, and the turbulence's speed times the fall time. The fall speeds and the spreads are fitted to NRCan's CL-415 sizes in grass
+#CLAUDE+ (O-1a): 130 by 60 m at 0.25 mm, 120 by 50 at 0.5, 100 by 40 at 0.75, 70 by 30 at 1.5, from drops at 100 to 150 ft and 105 to 115 kt.
+var FF_DOOR_DRAIN_S    = 1.9;     # s     a full compartment empties through its door in this: fitted
+var FF_PARCEL_DT       = 0.1;     # s
+var FF_CLASSES = [[2.5, 0.10], [4.5, 0.20], [6.5, 0.30], [8.5, 0.25], [11.0, 0.15]];   # [fall speed m/s, share of the water]: fitted
+var FF_SIGMA0_M        = 9.0;     # m     fitted
+var FF_SPREAD_MPS      = 4.0;     # m/s   fitted
+var FF_DIFF_MPS        = 1.5;     # m/s   the cloud's own slow spreading, still air, times the fall time: so a higher drop lands wider: fitted
+var FF_TURB_INT        = 0.2;     #       turbulence near the ground over rough country, sigma / wind speed: the turbulence used is this or fSim's, the more
+var FF_CELL_M          = 3.0;     # m     the drop's ground grid
+var FF_TRAIL_S         = 0.5;     # s     a trail drop's interval between doors, when not given
+var FF_OFFSETS = [-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0];   # m   the aim offsets outward of the edge ff_drop_test tries for "best" (0.32.2)
+#CLAUDE+ The fire's plume: hot air rising over the flame front. Over a line fire its speed scales as (g I / (rho cp T))^(1/3), I the intensity:
+#CLAUDE+ 3 m/s at 1,000 kW/m, 6.5 m/s at 10,000. It leans downwind, by the wind over its speed at FF_PLUME_REF_M up, and in a wind it lies over,
+#CLAUDE+ filling only a layer near the ground. Drops falling through it fall slower by its speed; those it holds up, where it stands up, are
+#CLAUDE+ carried off and lost; and its turbulence, FF_PLUME_TURB of its speed, spreads them more.
+#CLAUDE+ The water that lands in the flame front loses a share to the heat as well, NRCan's: none at 10 kW/m rising to all of it at 10,000.
+var FF_PLUME_REF_M     = 20.0;    # m
+var FF_PLUME_TURB      = 0.5;     #       an estimate
+var FF_PLUME_REACH_M   = 15.0;    # m     the plume's half-width beyond the flame front
+var FF_LOST_MPS        = 1.0;     # m/s   drops falling slower than this through the plume, a minute or more in its heat and turbulence, are carried off
+#CLAUDE+ Practice for the drop, the judge's: NRCan, the CL-415 at 105 to 115 kt, 100 to 150 ft above the ground; the US Forest Service, drop downhill
+#CLAUDE+ and away from the sun, and into the wind for the best accuracy.
+#CLAUDE+ Water on the unburnt fuel beyond the edge is useful as far as the fire will spread while it lasts, FF_WATER_LIFE_S at the local rate of
+#CLAUDE+ spread, and at least a flame length; nearer the edge than the flame zone's width inside it, useful too; further in, on burnt ground.
+var FF_WATER_LIFE_S    = 900.0;   # s     how long water on the fuel keeps it from burning: an estimate, minutes on a hot afternoon
+var FF_DROP_MIN_FT     = 100.0;   # ft
+var FF_DROP_MAX_FT     = 150.0;   # ft
+var FF_DROP_KT         = [105.0, 115.0];
+var FF_UPHILL_DEG      = 3.0;     # deg   a drop run rising more than this is flagged
+var FF_TAILWIND_KMH    = 10.0;    # km/h  a tailwind more than this is flagged
+#CLAUDE+ The scoop, from the published CL-415 figures: 70 kt, 15 to 20 s on the water, 1,340 m from 15 m up to 15 m up again with 410 m of it
+#CLAUDE+ scooping, so about 465 m each side in the air below 15 m; then the climb, at the gradient fSim's own model gives at the full weight.
+var FF_SCOOP_KT        = 70.0;    # kt    indicated
+#CLAUDE- var FF_ON_WATER_S      = 17.0;    # s
+var FF_ON_WATER_S      = 21.0;    # s     #CLAUDE~ 0.32.1: the TSB's CL-415 report A13A0075, normal scoops: probes up 11 s after touchdown, lift-off 10 s later
+var FF_AIR_SEG_M       = 465.0;   # m     each side of the water run, in the air below 15 m
+var FF_AIR_SEG_H_M     = 15.0;    # m
+var FF_DEPART_M        = 3000.0;  # m     the climb-out checked this far
+var FF_DEPART_CLEAR_M  = 15.0;    # m     the least clearance over the ground on the climb-out
+var FF_SCOOP_FLAPS     = 0.6;     #       flap, a fraction of full, for the climb gradient: an estimate of the scooping setting
+var FF_RUN_STEP_M      = 25.0;    # m     scoop runs looked for on lines this far apart
+var FF_WAVE_MAX_M      = 2.0;     # m     the DHC-515's published wave limit; the CL-415's taken as the same
+#CLAUDE+ NRCan's drops an hour for the CL-415 against the distance from the fire to the water, NM
+var FF_DROPS_HR = [[0.0, 20.0], [5.0, 12.0], [10.0, 9.0], [15.0, 7.0], [20.0, 6.0]];
+var FF_SURVEY_WAIT_S   = 60.0;    # s     ff_survey_wait tries this long for the scenery to come in
+var FF_SURVEY_RETRY_S  = 2.0;     # s
+
+var ff_lc = func(s) {
+    var o = "";
+    for (var i = 0; i < size(s); i += 1) { var c = s[i];  o ~= chr((c >= 65 and c <= 90) ? c + 32 : c); }
+    return o;
+};
+var ff_table = func(tb, x) {
+    var n = size(tb);
+    if (x <= tb[0][0]) return tb[0][1];
+    for (var i = 1; i < n; i += 1) if (x <= tb[i][0]) return tb[i - 1][1] + (tb[i][1] - tb[i - 1][1]) * (x - tb[i - 1][0]) / (tb[i][0] - tb[i - 1][0]);
+    return tb[n - 1][1];
+};
+var ff_path = func(path) {
+    if (size(path) and path[0] != `/` and !(size(path) > 1 and path[1] == `:`)) {
+        var s = -1;
+        for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) s = i;
+        return substr(FSIM_FILE, 0, s + 1) ~ path;
+    }
+    return path;
+};
+
+#CLAUDE+ The scenario's own flat frame, east and north metres from (lat0, lon0), with the length of a degree at that latitude
+var ff_frame = func(sc, lat0, lon0) {
+    sc.lat0 = lat0;  sc.lon0 = lon0;
+    var p = lat0 * D2R;
+    sc.mlat = 111132.954 - 559.822 * math.cos(2.0 * p) + 1.175 * math.cos(4.0 * p);
+    sc.mlon = 111412.84 * math.cos(p) - 93.5 * math.cos(3.0 * p);
+};
+var ff_xy = func(sc, lat, lon) { return [(lon - sc.lon0) * sc.mlon, (lat - sc.lat0) * sc.mlat]; };
+var ff_ll = func(sc, e, n) { return { lat: sc.lat0 + n / sc.mlat, lon: sc.lon0 + e / sc.mlon }; };
+
+#CLAUDE+ Polygons, [[e, n], ...], not closed: the signed area, positive anticlockwise; inside; the distance to the edge, negative inside
+var ff_area = func(xy) {
+    var a = 0.0;  var n = size(xy);
+    for (var i = 0; i < n; i += 1) { var p = xy[i];  var q = xy[math.mod(i + 1, n)];  a += p[0] * q[1] - q[0] * p[1]; }
+    return 0.5 * a;
+};
+var ff_inside = func(xy, e, n) {
+    var c = 0;  var m = size(xy);
+    for (var i = 0; i < m; i += 1) {
+        var a = xy[i];  var b = xy[math.mod(i + 1, m)];
+        if ((a[1] > n) != (b[1] > n) and e < a[0] + (b[0] - a[0]) * (n - a[1]) / (b[1] - a[1])) c = !c;
+    }
+    return c;
+};
+var ff_sdist = func(xy, e, n) {
+    var dmin = 1e12;  var m = size(xy);
+    for (var i = 0; i < m; i += 1) {
+        var a = xy[i];  var b = xy[math.mod(i + 1, m)];
+        var dx = b[0] - a[0];  var dy = b[1] - a[1];  var L2 = dx * dx + dy * dy;
+        var t = (L2 > 0.0) ? math.clamp(((e - a[0]) * dx + (n - a[1]) * dy) / L2, 0.0, 1.0) : 0.0;
+        var ex = a[0] + t * dx - e;  var ey = a[1] + t * dy - n;
+        var d = math.sqrt(ex * ex + ey * ey);
+        if (d < dmin) dmin = d;
+    }
+    return ff_inside(xy, e, n) ? -dmin : dmin;
+};
+var ff_perimeter = func(xy) {
+    var L = 0.0;  var m = size(xy);
+    for (var i = 0; i < m; i += 1) { var a = xy[i];  var b = xy[math.mod(i + 1, m)];  L += math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])); }
+    return L;
+};
+#CLAUDE+ The stretches of the line p + t u, u a unit vector, inside the polygon: [[t0, t1], ...] in order
+var ff_chords = func(xy, p, u) {
+    var ts = [];  var m = size(xy);
+    for (var i = 0; i < m; i += 1) {
+        var a = xy[i];  var b = xy[math.mod(i + 1, m)];
+        var ex = b[0] - a[0];  var ey = b[1] - a[1];
+        var den = u[0] * ey - u[1] * ex;
+        if (math.abs(den) < 1e-9) continue;
+        var wx = a[0] - p[0];  var wy = a[1] - p[1];
+        var t = (wx * ey - wy * ex) / den;
+        var s = (wx * u[1] - wy * u[0]) / den;
+        if (s >= 0.0 and s < 1.0) append(ts, t);
+    }
+    ts = sort(ts, func(a, b) { return (a < b) ? -1 : ((a > b) ? 1 : 0); });
+    var out = [];
+    for (var i = 0; i + 1 < size(ts); i += 2) append(out, [ts[i], ts[i + 1]]);
+    return out;
+};
+
+#CLAUDE+ The ground, m, at (e, n) of the scenario's frame: geodinfo on a grid of FF_GROUND_CELL_M, each point asked once and kept, bilinear
+#CLAUDE+ between them; nil where the scenery is not loaded. ff_gsample keeps [height, solid] per grid point; a point not answered is asked again.
+var ff_gsample = func(sc, i, j, cz = nil) {
+    if (cz == nil) cz = FF_GROUND_CELL_M;
+    var k = i ~ ":" ~ j ~ ":" ~ cz;
+    var c = sc.gcache[k];
+    if (c != nil) return c;
+    var ll = ff_ll(sc, i * cz, j * cz);
+    sc.gcalls += 1;
+    var gi = call(func { return geodinfo(ll.lat, ll.lon); }, [], nil, nil, var err = []);
+    if (size(err) or gi == nil or gi[0] == nil) return nil;
+    var solid = 1;
+    if (gi[1] != nil and gi[1]["solid"] != nil) solid = gi[1].solid ? 1 : 0;
+    c = [gi[0], solid];
+    sc.gcache[k] = c;
+    return c;
+};
+#CLAUDE+ cz, a coarser grid, FF_COARSE_CELL_M, for the scoop runs' approach and climb-out, which reach kilometres out in every direction
+var FF_COARSE_CELL_M = 40.0;   # m
+var ff_ground_at = func(sc, e, n, cz = nil) {
+    if (cz == nil) cz = FF_GROUND_CELL_M;
+    var fi = e / cz;  var fj = n / cz;
+    var i = math.floor(fi);  var j = math.floor(fj);
+    var a = ff_gsample(sc, i, j, cz);  var b = ff_gsample(sc, i + 1, j, cz);  var c = ff_gsample(sc, i, j + 1, cz);  var d = ff_gsample(sc, i + 1, j + 1, cz);
+    if (a == nil or b == nil or c == nil or d == nil) {
+        foreach (var q; [a, b, c, d]) if (q != nil) return q[0];
+        return nil;
+    }
+    var x = fi - i;  var y = fj - j;
+    return (a[0] * (1.0 - x) + b[0] * x) * (1.0 - y) + (c[0] * (1.0 - x) + d[0] * x) * y;
+};
+var ff_water_at = func(sc, e, n) {   # 1 water, 0 land, nil not loaded: the nearest grid point's material
+    var q = ff_gsample(sc, math.floor(e / FF_GROUND_CELL_M + 0.5), math.floor(n / FF_GROUND_CELL_M + 0.5));
+    return (q == nil) ? nil : (q[1] ? 0 : 1);
+};
+
+#CLAUDE+ The GPX file's tracks and routes, each { kind, name, pts: [[lat, lon], ...] }; nil if it cannot be read
+var ff_read_shapes = func(path) {
+    var shapes = [];  var cur = nil;  var text = "";  var stack = [];
+    var on_start = func(name, attrs) {
+        append(stack, name);  text = "";
+        if (name == "trk" or name == "rte") cur = { kind: name, name: "", pts: [] };
+        elsif ((name == "trkpt" or name == "rtept") and cur != nil) {
+            var la = num(attrs["lat"] or "");  var lo = num(attrs["lon"] or "");
+            if (la != nil and lo != nil) append(cur.pts, [la, lo]);
+        }
+    };
+    var on_data = func(t) { text ~= t; };
+    var on_end = func(name) {
+        var parent = (size(stack) >= 2) ? stack[size(stack) - 2] : "";
+        if (cur != nil and name == "name" and (parent == "trk" or parent == "rte")) cur.name = fsim_trim(text);
+        elsif (cur != nil and (name == "trk" or name == "rte")) { append(shapes, cur);  cur = nil; }
+        if (size(stack)) pop(stack);
+        text = "";
+    };
+    if (io.stat(path) == nil) { print("fire: no file " ~ path);  return nil; }
+    var err = [];
+    call(parsexml, [path, on_start, on_end, on_data, nil], nil, nil, err);
+    if (size(err)) { print("fire: cannot read " ~ path ~ ": " ~ err[0]);  return nil; }
+    return shapes;
+};
+
+#CLAUDE+ A closed shape from the file: the closing point dropped, anticlockwise in the frame
+var ff_polygon = func(sc, pts) {
+    var ll = [];
+    foreach (var p; pts) if (!size(ll) or math.abs(p[0] - ll[size(ll) - 1][0]) + math.abs(p[1] - ll[size(ll) - 1][1]) > 1e-7) append(ll, p);
+    if (size(ll) > 2 and math.abs(ll[0][0] - ll[size(ll) - 1][0]) + math.abs(ll[0][1] - ll[size(ll) - 1][1]) < 1e-6) pop(ll);
+    var xy = [];  foreach (var p; ll) append(xy, ff_xy(sc, p[0], p[1]));
+    if (size(xy) >= 3 and ff_area(xy) < 0.0) {
+        var r1 = [];  var r2 = [];
+        for (var i = size(xy) - 1; i >= 0; i -= 1) { append(r1, xy[i]);  append(r2, ll[i]); }
+        xy = r1;  ll = r2;
+    }
+    return { ll: ll, xy: xy };
+};
+
+#CLAUDE+ ff_load(path, opts): the scenario from the GPX file, path from fSim.nas's folder as for courses; opts: name, and fuel, hfi, ros where the
+#CLAUDE+ fire's name has no tag for them. Kept in FF_SCENARIOS[name], the name opts.name or the file's name.
+var ff_load = func(path, opts = nil) {
+    opts = opts or {};
+    var shapes = ff_read_shapes(ff_path(path));
+    if (shapes == nil) return nil;
+    var fire = nil;  var waters = [];
+    foreach (var s; shapes) {
+        var nt = course_name_tags(s.name);
+        var w = split(" ", nt.name);
+        var w0 = size(w) ? ff_lc(w[0]) : "";
+        if (w0 == "fire" and fire == nil) fire = { name: nt.name, tags: nt.tags, pts: s.pts };
+        elsif (w0 == "water" or w0 == "lake" or w0 == "river") append(waters, { name: nt.name, tags: nt.tags, pts: s.pts });
+    }
+    if (fire == nil) { print("fire: " ~ path ~ " has no track or route named \"fire ...\"");  return nil; }
+    var la = 0.0;  var lo = 0.0;
+    foreach (var p; fire.pts) { la += p[0];  lo += p[1]; }
+    var nm = opts["name"];
+    if (nm == nil) {
+        var s0 = -1;  for (var i = 0; i < size(path); i += 1) if (path[i] == `/`) s0 = i;
+        nm = substr(path, s0 + 1);
+        if (size(nm) > 4 and substr(nm, size(nm) - 4) == ".gpx") nm = substr(nm, 0, size(nm) - 4);
+    }
+    var sc = { name: nm, path: path, gcache: {}, gcalls: 0, survey: nil, perim: nil };
+    ff_frame(sc, la / size(fire.pts), lo / size(fire.pts));
+    var fp = ff_polygon(sc, fire.pts);
+    if (size(fp.xy) < 3) { print("fire: the fire's edge needs 3 points or more");  return nil; }
+#CLAUDE-    var fuel = fire.tags["fuel"] or opts["fuel"] or "O1a";
+#CLAUDE-    if (FF_FUELS[fuel] == nil) { print("fire: fuel " ~ fuel ~ " unknown; known: " ~ string.join(", ", sort(keys(FF_FUELS), cmp)) ~ "; O1a used");  fuel = "O1a"; }
+    #CLAUDE~ 0.32.1: veg=, the vegetation; fire_fuel= and fuel= still read. canopy= the trees' height, m, or the vegetation's default
+    var veg = fire.tags["veg"] or fire.tags["fire_fuel"] or fire.tags["fuel"] or opts["veg"] or opts["fuel"] or "O1a";
+    if (FF_VEG[veg] == nil) { print("fire: vegetation " ~ veg ~ " unknown; known: " ~ string.join(", ", sort(keys(FF_VEG), cmp)) ~ "; O1a used");  veg = "O1a"; }
+    var cnp = num(fire.tags["canopy"] or "");
+    if (cnp == nil) cnp = opts["canopy"];
+    if (cnp == nil) cnp = FF_VEG[veg].canopy_m;
+    var hfi = num(fire.tags["hfi"] or "") or opts["hfi"] or 1000.0;
+    var ros = num(fire.tags["ros"] or "") or opts["ros"] or 10.0;
+    sc.fire = { name: fire.name, ll: fp.ll, xy: fp.xy, veg: veg, canopy_m: cnp, hfi: hfi, ros: ros, area_m2: ff_area(fp.xy), perimeter_m: ff_perimeter(fp.xy) };   #CLAUDE~ 0.32.1: veg, canopy_m
+    sc.waters = [];
+    foreach (var w; waters) {
+        var wp = ff_polygon(sc, w.pts);
+        if (size(wp.xy) >= 3) append(sc.waters, { name: w.name, ll: wp.ll, xy: wp.xy, area_m2: ff_area(wp.xy) });
+    }
+    FF_SCENARIOS[nm] = sc;
+    print(sprintf("fire: scenario \"%s\" loaded: the fire %.0f ha, %.0f m round, %s%s, head fire %.0f kW/m spreading %.0f m/min; %d water bod%s",   #CLAUDE~ 0.32.1
+                  nm, sc.fire.area_m2 / 10000.0, sc.fire.perimeter_m, FF_VEG[veg].name, (cnp > 0.0) ? sprintf(", trees %.0f m", cnp) : "", hfi, ros, size(sc.waters), (size(sc.waters) == 1) ? "y" : "ies"));
+    return sc;
+};
+var ff_scenario = func(s) { return (typeof(s) == "hash") ? s : FF_SCENARIOS[s]; };
+
+#CLAUDE+ The fire at its edge. The ground's slope from a plane fitted to geodinfo's heights over the fire; the wind at 10 m, as the Canadian
+#CLAUDE+ Fire Behaviour Prediction (FBP) System takes it; the spread's direction, the wind's plus the slope's push up the hill, the FBP slope
+#CLAUDE+ factor exp(3.533 (slope % / 100)^1.2) turned into a wind, the FBP's slope-equivalent wind (0.32.2); the length-to-breadth ratio from the FBP's equations on that
+#CLAUDE+ net wind (grass 1.1 W^0.464, other fuels 1 + 8.729 (1 - exp(-0.030 W))^2.155); the flank's share of the head's spread, as the FBP's
+#CLAUDE+ (head + back) / (2 LB), and the back's, exp(-0.1008 W), a reading of the FBP's back-fire wind function. Each point of the edge, every
+#CLAUDE+ FF_PERIM_STEP_M, then has: c, the cosine between its outward normal and the spread; its class, head (c > 0.71), heel (c < -0.71), or the
+#CLAUDE+ left or right flank, seen from the heel looking at the head; its intensity, the head's times 1 at the head, the flank share at c = 0, the
+#CLAUDE+ back share at the heel, square in c between; the depth of water it needs (FF_VEG); the flame length, Byram's 0.0775 I^0.46 m; the flame
+#CLAUDE+ front's depth, its rate of spread times the fuel's resid_s; and the share of water the flames take, NRCan's linear 10 to 10,000 kW/m.
+#CLAUDE+ Returns 0 if the ground was not loaded over the fire, so it can be tried again.
+var ff_fire_analyse = func(sc) {
+    var f = sc.fire;  var xy = f.xy;
+    var e0 = 1e12;  var e1 = -1e12;  var n0 = 1e12;  var n1 = -1e12;
+    foreach (var p; xy) { e0 = math.min(e0, p[0]);  e1 = math.max(e1, p[0]);  n0 = math.min(n0, p[1]);  n1 = math.max(n1, p[1]); }
+    var S = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];  var R = [0.0, 0.0, 0.0];  var cnt = 0;  var miss = 0;  var zs = 0.0;
+    var N = 12;
+    for (var i = 0; i <= N; i += 1) for (var j = 0; j <= N; j += 1) {
+        var e = e0 + (e1 - e0) * i / N;  var n = n0 + (n1 - n0) * j / N;
+        if (!ff_inside(xy, e, n)) continue;
+        var z = ff_ground_at(sc, e, n);
+        if (z == nil) { miss += 1;  continue; }
+        var v = [e, n, 1.0];
+        for (var a = 0; a < 3; a += 1) { R[a] += v[a] * z;  for (var b = 0; b < 3; b += 1) S[a * 3 + b] += v[a] * v[b]; }
+        cnt += 1;  zs += z;
+    }
+    foreach (var p; xy) {   # and the corners
+        var z = ff_ground_at(sc, p[0], p[1]);
+        if (z == nil) { miss += 1;  continue; }
+        var v = [p[0], p[1], 1.0];
+        for (var a = 0; a < 3; a += 1) { R[a] += v[a] * z;  for (var b = 0; b < 3; b += 1) S[a * 3 + b] += v[a] * v[b]; }
+        cnt += 1;  zs += z;
+    }
+    if (cnt < 4 or miss > 0) return 0;
+    var pl = ff_solve3(S, R);
+    var gx = pl[0];  var gy = pl[1];  var gl = math.sqrt(gx * gx + gy * gy);
+    var slope = math.atan(gl) * R2D;
+    var up = (gl > 1e-6) ? [gx / gl, gy / gl] : [0.0, 0.0];
+    var zm = zs / cnt;
+    var wv = wind_at_height(33.0, (zm + 10.0) / 0.3048);
+    var ws = math.sqrt(wv.e * wv.e + wv.n * wv.n) * 3.6;
+    var wu = (ws > 0.01) ? [wv.e * 3.6 / ws, wv.n * 3.6 / ws] : [0.0, 0.0];
+    var gs = 100.0 * math.tan(slope * D2R);
+#CLAUDE-    var sf = math.exp(3.533 * math.pow(math.min(gs, 60.0) / 100.0, 1.2));
+#CLAUDE-    var dv = [ws * wu[0] + FF_SLOPE_KMH * (sf - 1.0) * up[0], ws * wu[1] + FF_SLOPE_KMH * (sf - 1.0) * up[1]];
+    #CLAUDE~ 0.32.2: the FBP's slope-equivalent wind. The slope factor multiplies the spread; the FBP finds the wind that would raise the Initial
+    #CLAUDE~ Spread Index as much, whose wind function is exp(0.05039 W), and adds it up the slope to the real wind. Taking the spread index in
+    #CLAUDE~ step with the spread rate, the wind is ln(SF) / 0.05039 km/h; the FBP caps the slope factor at 10, from 70 % slope
+    var sf = (gs >= 70.0) ? 10.0 : math.exp(3.533 * math.pow(gs / 100.0, 1.2));
+    var wse = math.ln(sf) / 0.05039;
+    var dv = [ws * wu[0] + wse * up[0], ws * wu[1] + wse * up[1]];
+    var wsv = math.sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
+    var d = (wsv > 0.1) ? [dv[0] / wsv, dv[1] / wsv] : [0.0, 1.0];
+    var fu = FF_VEG[f.veg];   #CLAUDE~ 0.32.1
+    var lb = fu.grass ? ((wsv < 1.0) ? 1.0 : 1.1 * math.pow(wsv, 0.464)) : 1.0 + 8.729 * math.pow(1.0 - math.exp(-0.030 * wsv), 2.155);
+    lb = math.max(lb, 1.0);
+    var bf = math.exp(-0.1008 * wsv);
+    var ffr = math.min((1.0 + bf) / (2.0 * lb), 1.0);
+    #CLAUDE+ the points of the edge
+    var P = [];  var lens = { head: 0.0, left: 0.0, right: 0.0, heel: 0.0 };
+    var m = size(xy);
+    var hp = nil;  var hpj = -1e12;
+    for (var i = 0; i < m; i += 1) {
+        var a = xy[i];  var b = xy[math.mod(i + 1, m)];
+        var dx = b[0] - a[0];  var dy = b[1] - a[1];  var L = math.sqrt(dx * dx + dy * dy);
+        if (L < 0.01) continue;
+        var nx = dy / L;  var ny = -dx / L;          # outward, the polygon being anticlockwise
+        var k = math.max(1, int(L / FF_PERIM_STEP_M + 0.5));
+        for (var s = 0; s < k; s += 1) {
+            var t = (s + 0.5) / k;
+            var pe = a[0] + dx * t;  var pn = a[1] + dy * t;
+            var c = nx * d[0] + ny * d[1];
+            var fr = (c >= 0.0) ? ffr + (1.0 - ffr) * c * c : ffr + (bf - ffr) * c * c;
+            var I = f.hfi * fr;
+            var cls = (c >= 0.7071) ? "head" : ((c <= -0.7071) ? "heel" : ((d[0] * ny - d[1] * nx > 0.0) ? "left" : "right"));
+            var need = ff_table(fu.need, I);
+            var Lf = 0.0775 * math.pow(math.max(I, 1.0), 0.46);
+            var Df = math.max(FF_D_MIN_M, f.ros / 60.0 * fu.resid_s * fr);
+            var loss = math.clamp((I - 10.0) / (10000.0 - 10.0), 0.0, 1.0);
+            var Wo = math.max(Lf, f.ros * fr * FF_WATER_LIFE_S / 60.0);
+            append(P, { e: pe, n: pn, ne: nx, nn: ny, c: c, cls: cls, I: I, need: need, Lf: Lf, Df: Df, Wo: Wo, loss: loss, len: L / k, held: 0 });
+            lens[cls] += L / k;
+            var pj = pe * d[0] + pn * d[1];
+            if (pj > hpj) { hpj = pj;  hp = [pe, pn]; }
+        }
+    }
+    sc.perim = P;
+    sc.fire_info = { wse_kmh: wse, slope_deg: slope, up_deg: math.mod(math.atan2(up[0], up[1]) * R2D + 360.0, 360.0), up: up, ground_m: zm,
+                     wind_kmh: ws, wind_from_deg: math.mod(math.atan2(-wv.e, -wv.n) * R2D + 360.0, 360.0), wind: [wv.e, wv.n],
+                     spread: d, spread_deg: math.mod(math.atan2(d[0], d[1]) * R2D + 360.0, 360.0), wsv_kmh: wsv, lb: lb, flank_frac: ffr, back_frac: bf,
+                     lens: lens, head: hp };
+    return 1;
+};
+#CLAUDE+ 3 by 3 linear solve, row-major S, by Cramer's rule
+var ff_solve3 = func(S, R) {
+    var det = func(m) { return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]); };
+    var D = det(S);
+    if (math.abs(D) < 1e-12) return [0.0, 0.0, R[2] / math.max(S[8], 1.0)];
+    var out = [];
+    for (var c = 0; c < 3; c += 1) {
+        var M = [];  foreach (var x; S) append(M, x);
+        for (var r = 0; r < 3; r += 1) M[r * 3 + c] = R[r];
+        append(out, det(M) / D);
+    }
+    return out;
+};
+
+#CLAUDE+ The climb gradient at the full weight after a scoop, from fSim's own model: full thrust at the lake's height, 1.25 x the stall speed with
+#CLAUDE+ FF_SCOOP_FLAPS of flap, the drag of that flap; and that full weight, the base mass plus the tank or as much as the maximum weight allows
+var ff_full_mass = func {
+    var pp = perf_profile;
+    var base = (MASS.base_kg != nil) ? MASS.base_kg : pp.mass_kg;
+    var tank = pp["tank_l"] or FF_TANK_L;
+    var mx = pp["max_mass_kg"] or (base + tank);
+    return { base: base, water: math.max(0.0, math.min(tank, mx - base)), full: math.min(base + tank, mx) };
+};
+var ff_climb_gradient = func(level_m) {
+    var pp = perf_profile;
+    var fm = ff_full_mass();
+    var W = fm.full * g;
+    var rho = air_density(level_m);
+    var probe = { alt_ft: level_m / 0.3048, perf: pp, flaps: FF_SCOOP_FLAPS };
+    var clm = cl_mult_now(probe);
+    var vs = math.sqrt(2.0 * W / (rho * pp.wing_area_m2 * CL_MAX * clm));
+    var v = 1.25 * vs;
+    var qS = 0.5 * rho * v * v * pp.wing_area_m2;
+    var CL = W / qS;
+    var cd0 = C_D0 * (1.0 + FF_SCOOP_FLAPS * (flap_cd0_mult(probe) - 1.0));
+    var D = qS * (cd0 + K_IND * CL * CL);
+    var T = thrust_at(probe, v, rho);
+    return { grad: (T - D) / W, v: v, mass: fm.full };
+};
+
+#CLAUDE+ A water body: its level and how much of it geodinfo calls water; then every scoop run across it, on lines FF_RUN_STEP_M apart every 5 deg,
+#CLAUDE+ each the longest stretch inside the shape on its line, each flown both ways. A run is usable when: the stretch holds the time on the
+#CLAUDE+ water at the scoop's ground speed, 70 kt indicated made true at the lake's height, less the headwind; the water is water all along it;
+#CLAUDE+ the ground before and after it stays under the 15 m line of the descent and the lift-off, FF_AIR_SEG_M each side; the climb-out at
+#CLAUDE+ ff_climb_gradient clears the ground by FF_DEPART_CLEAR_M for FF_DEPART_M; and the waves are within FF_WAVE_MAX_M: the significant wave
+#CLAUDE+ height of a fetch-limited sea, 0.0016 U sqrt(F / g) (JONSWAP), at most the fully developed 0.21 U^2 / g, U the wind at 10 m and F the
+#CLAUDE+ fetch, the stretch of water upwind of the run's middle. Of the usable runs the one most into the wind is chosen, then the longest.
+#CLAUDE+ The ground round scoop run c, on the coarse grid: under the 15 m line of the descent before it and the lift-off after it, from the first
+#CLAUDE+ 25 m off the water run; under the climb-out at grad for FF_DEPART_M after that. Sets c.clear_app, clear_dep, clear_climb, usable.
+#CLAUDE+ 0.32.1: the run placed three ways along its stretch of water, as a crew would choose: touching down at the near shore, in the middle, or
+#CLAUDE+ lifting off at the far shore; the usable placement with the most clearance kept. Centred only, the 21 s run on a 1.6 km lake met a
+#CLAUDE+ ridge beyond its near shore that touching down later clears.
+var ff_run_check = func(sc, lv, grad, c) {
+    var best = nil;
+    var L = c.len;  var du = c.du;
+    var offs = [0.5 * (L - c.need)];
+    if (L > c.need + 1.0) { append(offs, 0.0);  append(offs, L - c.need); }
+    foreach (var o; offs) {
+        var s0 = [c.ca_[0] + du[0] * o, c.ca_[1] + du[1] * o];
+        var s1 = [s0[0] + du[0] * c.need, s0[1] + du[1] * c.need];
+        var r = ff_run_place(sc, lv, grad, c, s0, s1);
+        var m = math.min(math.min(r.ca, r.cd), r.cl - FF_DEPART_CLEAR_M);
+        if (best == nil or (r.ok and !best.ok) or (r.ok == best.ok and m > best.m)) { best = r;  best.m = m;  best.s0 = s0;  best.s1 = s1; }
+    }
+    c.a = best.s0;  c.b = best.s1;  c.land = best.land;
+    c.clear_app = best.ca;  c.clear_dep = best.cd;  c.clear_climb = best.cl;  c.checked = 1;
+    c.usable = best.ok;
+    return c;
+};
+var ff_run_place = func(sc, lv, grad, c, s0, s1) {
+    var du = c.du;
+    var land = 0;
+    for (var s = 0.0; s <= c.need; s += 25.0) { var wt = ff_water_at(sc, s0[0] + du[0] * s, s0[1] + du[1] * s);  if (wt != nil and !wt) land += 1; }
+    var ca = 1e9;  var cd = 1e9;
+    for (var s = 25.0; s <= FF_AIR_SEG_M; s += 25.0) {
+        var h = lv + FF_AIR_SEG_H_M * s / FF_AIR_SEG_M;
+        var za = ff_ground_at(sc, s0[0] - du[0] * s, s0[1] - du[1] * s, FF_COARSE_CELL_M);
+        var zd = ff_ground_at(sc, s1[0] + du[0] * s, s1[1] + du[1] * s, FF_COARSE_CELL_M);
+        if (za != nil) ca = math.min(ca, h - za);
+        if (zd != nil) cd = math.min(cd, h - zd);
+    }
+    var cl = 1e9;
+    for (var s = 100.0; s <= FF_DEPART_M; s += 100.0) {
+        var h = lv + FF_AIR_SEG_H_M + grad * s;
+        var z = ff_ground_at(sc, s1[0] + du[0] * (FF_AIR_SEG_M + s), s1[1] + du[1] * (FF_AIR_SEG_M + s), FF_COARSE_CELL_M);
+        if (z != nil) cl = math.min(cl, h - z);
+    }
+    var ok = (c.len >= c.need and land == 0 and ca >= 0.0 and cd >= 0.0 and cl >= FF_DEPART_CLEAR_M and c.Hs <= FF_WAVE_MAX_M) ? 1 : 0;
+    return { ok: ok, land: land, ca: ca, cd: cd, cl: cl };
+};
+var ff_water_analyse = func(sc, w) {
+    var xy = w.xy;
+    var e0 = 1e12;  var e1 = -1e12;  var n0 = 1e12;  var n1 = -1e12;
+    foreach (var p; xy) { e0 = math.min(e0, p[0]);  e1 = math.max(e1, p[0]);  n0 = math.min(n0, p[1]);  n1 = math.max(n1, p[1]); }
+    var nw = 0;  var nl = 0;  var nu = 0;  var lv = nil;  var N = 10;
+    for (var i = 0; i <= N; i += 1) for (var j = 0; j <= N; j += 1) {
+        var e = e0 + (e1 - e0) * i / N;  var n = n0 + (n1 - n0) * j / N;
+        if (ff_sdist(xy, e, n) > -FF_GROUND_CELL_M) continue;    # inside, and a grid cell clear of the shore
+        var wt = ff_water_at(sc, e, n);
+        if (wt == nil) { nu += 1;  continue; }
+        if (wt) { nw += 1;  var z = ff_ground_at(sc, e, n);  if (z != nil and (lv == nil or z < lv)) lv = z; } else nl += 1;
+    }
+    if (nu > 0) return nil;
+    if (lv == nil) { foreach (var p; xy) { var z = ff_ground_at(sc, p[0], p[1]);  if (z != nil and (lv == nil or z < lv)) lv = z; } }
+    if (lv == nil) return nil;
+    var wv = wind_at_height(33.0, (lv + 10.0) / 0.3048);
+    var U = math.sqrt(wv.e * wv.e + wv.n * wv.n);
+    var cg = ff_climb_gradient(lv);
+    var vsc = FF_SCOOP_KT * kts_to_mps * math.sqrt(rho0 / air_density(lv));
+    var cands = [];
+    for (var th = 0; th < 180; th += 5) {
+        var u = [math.sin(th * D2R), math.cos(th * D2R)];  var nr = [u[1], -u[0]];
+        var o0 = 1e12;  var o1 = -1e12;
+        foreach (var p; xy) { var o = p[0] * nr[0] + p[1] * nr[1];  o0 = math.min(o0, o);  o1 = math.max(o1, o); }
+        var best = nil;
+        for (var o = o0 + 0.5 * FF_RUN_STEP_M; o < o1; o += FF_RUN_STEP_M) {
+            var p = [nr[0] * o, nr[1] * o];
+            foreach (var iv; ff_chords(xy, p, u)) {
+                var L = iv[1] - iv[0];
+                if (best == nil or L > best.len) best = { len: L, a: [p[0] + u[0] * iv[0], p[1] + u[1] * iv[0]], b: [p[0] + u[0] * iv[1], p[1] + u[1] * iv[1]] };
+            }
+        }
+        if (best == nil) continue;
+        foreach (var dir; [1, -1]) {
+            var a = (dir > 0) ? best.a : best.b;  var b = (dir > 0) ? best.b : best.a;
+            var du = [dir * u[0], dir * u[1]];
+            var hw = -(wv.e * du[0] + wv.n * du[1]);
+            var gsp = math.max(vsc - hw, 5.0);
+            var need = FF_ON_WATER_S * gsp;
+            var mid = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])];
+            var s0 = [mid[0] - du[0] * 0.5 * need, mid[1] - du[1] * 0.5 * need];
+            var s1 = [mid[0] + du[0] * 0.5 * need, mid[1] + du[1] * 0.5 * need];
+            var land = 0;  var unk = 0;
+            for (var s = 0.0; s <= need; s += 25.0) {
+                var wt = ff_water_at(sc, s0[0] + du[0] * s, s0[1] + du[1] * s);
+                if (wt == nil) unk += 1; elsif (!wt) land += 1;
+            }
+            #CLAUDE+ the fetch: from the middle upwind to the shore
+            var F = 0.0;
+            if (U > 0.1) {
+                var uu = [-wv.e / U, -wv.n / U];
+                foreach (var iv; ff_chords(xy, mid, uu)) if (iv[0] <= 0.0 and iv[1] >= 0.0) F = iv[1];
+            }
+            var Hs = (U > 0.1) ? math.min(0.0016 * U * math.sqrt(F / g), 0.21 * U * U / g) : 0.0;
+            append(cands, { hdg: math.mod(math.atan2(du[0], du[1]) * R2D + 360.0, 360.0), len: best.len, need: need, hw: hw, land: land, unk: unk,
+                            fetch: F, Hs: Hs, mid: mid, a: s0, b: s1, du: du, checked: 0, usable: 0, clear_app: nil, clear_dep: nil, clear_climb: nil,
+                            ca_: a, cb_: b });   #CLAUDE~ 0.32.1: ca_, cb_ the stretch's ends, for placing the run along it
+        }
+    }
+    #CLAUDE+ the ground round each run, the costly part, looked at only for the runs long enough and wet enough, the most into the wind first,
+    #CLAUDE+ until one is usable; and the longest, for the report
+    var pick = nil;  var longest = nil;
+    foreach (var c; cands) if (longest == nil or c.len > longest.len) longest = c;
+    foreach (var c; cands) c.hwk = math.floor(c.hw * 2.0 + 0.5);    # the headwind to half a m/s, so a longer run wins between near equals
+    var order = sort(cands, func(a, b) { return (a.hwk > b.hwk) ? -1 : ((a.hwk < b.hwk) ? 1 : ((a.len > b.len) ? -1 : ((a.len < b.len) ? 1 : 0))); });
+    foreach (var c; order) {
+        if (c.len < c.need or c.land > 0 or c.Hs > FF_WAVE_MAX_M) continue;
+        ff_run_check(sc, lv, cg.grad, c);
+        if (c.usable) { pick = c;  break; }
+    }
+    if (longest != nil and !longest.checked) ff_run_check(sc, lv, cg.grad, longest);
+    var ref = (pick != nil) ? pick : longest;
+    var dist = (ref != nil) ? math.sqrt(ref.mid[0] * ref.mid[0] + ref.mid[1] * ref.mid[1]) : nil;
+    var dph = (dist != nil) ? ff_table(FF_DROPS_HR, dist / 1852.0) : nil;
+    return { name: w.name, level_m: lv, water_frac: (nw + nl > 0) ? nw / (nw + nl) : 0.0, wind_kmh: U * 3.6, grad: cg.grad, full_kg: cg.mass,
+             run: pick, longest: longest, runs: cands, dist_m: dist, drops_hr: dph };
+};
+
+#CLAUDE+ ff_survey(sc): the fire and each water body, printed; sc.survey keeps them, survey.ready 0 while any of it waits for the scenery
+var ff_survey = func(sc, quiet = 0) {
+    sc = ff_scenario(sc);
+    if (sc == nil) { print("fire: no such scenario");  return nil; }
+    var ok = ff_fire_analyse(sc);
+    var wl = [];  var wait = !ok;
+    foreach (var w; sc.waters) { var r = ff_water_analyse(sc, w);  if (r == nil) wait = 1;  append(wl, r); }
+    sc.survey = { ready: !wait, fire: ok, waters: wl };
+    if (wait) return sc.survey;
+    if (quiet) return sc.survey;
+    var fi = sc.fire_info;  var f = sc.fire;
+    print(sprintf("fire: survey of \"%s\": %s%s; the head %.0f kW/m, spreading %.0f m/min", sc.name, FF_VEG[f.veg].name, (f.canopy_m > 0.0) ? sprintf(", trees %.0f m", f.canopy_m) : "", f.hfi, f.ros));   #CLAUDE~ 0.32.2
+#CLAUDE-    print(sprintf("fire: the ground over the fire %.0f m, sloping %.1f deg up towards %03.0f; wind at 10 m %.0f km/h from %03.0f; the fire spreads to %03.0f, net wind %.0f km/h with the slope's, length to breadth %.2f",
+#CLAUDE-                  fi.ground_m, fi.slope_deg, fi.up_deg, fi.wind_kmh, fi.wind_from_deg, fi.spread_deg, fi.wsv_kmh, fi.lb));
+    #CLAUDE~ 0.32.2: in three lines, more plainly
+    print(sprintf("fire:   the ground %.0f m, sloping %.1f deg up towards %03.0f; the wind at 10 m %.0f km/h from %03.0f", fi.ground_m, fi.slope_deg, fi.up_deg, fi.wind_kmh, fi.wind_from_deg));
+    print(sprintf("fire:   the slope pushes the fire uphill as a wind of %.0f km/h would; with the real wind, a net wind of %.0f km/h towards %03.0f", fi.wse_kmh, fi.wsv_kmh, fi.spread_deg));
+    print(sprintf("fire:   so the fire spreads towards %03.0f, the head facing that way; length to breadth %.2f", fi.spread_deg, fi.lb));
+    var desc = func(cls) {
+        var L = fi.lens[cls];  if (L < 1.0) return cls ~ " none";
+        var Is = 0.0;  var ns = 0.0;  var Ls = 0.0;  var nn = 0;
+        foreach (var p; sc.perim) if (p.cls == cls) { Is += p.I * p.len;  ns += p.need * p.len;  Ls += p.Lf * p.len; }
+        return sprintf("%s %.0f m (%.0f kW/m, %.2f mm needed, flames %.1f m)", (cls == "left" or cls == "right") ? cls ~ " flank" : cls, L, Is / L, ns / L, Ls / L);
+    };
+#CLAUDE-    print(sprintf("fire: the edge, %.0f m: %s; %s; %s; %s", f.perimeter_m, desc("head"), desc("left"), desc("right"), desc("heel")));
+    print(sprintf("fire:   the edge, %.0f m round:", f.perimeter_m));   #CLAUDE~ 0.32.2: a line for each part of the edge
+    foreach (var k; ["head", "left", "right", "heel"]) print("fire:     " ~ desc(k));
+    foreach (var r; wl) {
+        var u = r.run;
+        if (u == nil) {
+            var lg = r.longest;
+#CLAUDE-            print(sprintf("fire: water \"%s\": level %.0f m, %.0f%% water; no usable scoop run%s", r.name, r.level_m, 100.0 * r.water_frac,
+#CLAUDE-                          (lg == nil) ? "" : sprintf("; the longest, %.0f m heading %03.0f, needs %.0f m on the water, approach clear by %.0f m, lift-off by %.0f m, climb-out by %.0f m, %d land points, waves %.1f m",
+#CLAUDE-                                                     lg.len, lg.hdg, lg.need, lg.clear_app, lg.clear_dep, lg.clear_climb, lg.land, lg.Hs)));
+            #CLAUDE~ 0.32.2: in lines
+            print(sprintf("fire: water \"%s\": level %.0f m, %.0f%% of it water; no usable scoop run", r.name, r.level_m, 100.0 * r.water_frac));
+            if (lg != nil) {
+                print(sprintf("fire:   the longest, heading %03.0f: %.0f m of water for the %.0f m needed, %d points of land on it", lg.hdg, lg.len, lg.need, lg.land));
+                print(sprintf("fire:   clear of the ground by %.0f m on the approach, %.0f m at the lift-off and %.0f m on the climb-out; waves %.1f m", lg.clear_app, lg.clear_dep, lg.clear_climb, lg.Hs));
+            }
+        } else {
+#CLAUDE-            print(sprintf("fire: water \"%s\": level %.0f m, %.0f%% water; scoop run heading %03.0f, %.0f m of water for %.0f m needed, %s %.0f km/h; approach clear by %.0f m, lift-off by %.0f m, climb-out at %.1f%% (%.0f kg) by %.0f m; waves %.2f m from %.1f km of fetch (limit %.1f m); %.1f km from the fire: about %.0f drops an hour",
+#CLAUDE-                          r.name, r.level_m, 100.0 * r.water_frac, u.hdg, u.len, u.need, (u.hw >= 0.0) ? "into a headwind of" : "with a tailwind of", math.abs(u.hw) * 3.6,
+#CLAUDE-                          u.clear_app, u.clear_dep, 100.0 * r.grad, r.full_kg, u.clear_climb, u.Hs, u.fetch / 1000.0, FF_WAVE_MAX_M, r.dist_m / 1000.0, r.drops_hr));
+            #CLAUDE~ 0.32.2: in four lines
+            print(sprintf("fire: water \"%s\": level %.0f m, %.0f%% of it water", r.name, r.level_m, 100.0 * r.water_frac));
+            print(sprintf("fire:   scoop run heading %03.0f: %.0f m of water for the %.0f m needed, %s %.0f km/h", u.hdg, u.len, u.need, (u.hw >= 0.0) ? "into a headwind of" : "with a tailwind of", math.abs(u.hw) * 3.6));
+            print(sprintf("fire:   clear of the ground by %.0f m on the approach and %.0f m at the lift-off, both below 15 m from the water; the climb-out at %.1f%% (%.0f kg) by %.0f m",
+                          u.clear_app, u.clear_dep, 100.0 * r.grad, r.full_kg, u.clear_climb));
+            print(sprintf("fire:   waves %.2f m from %.1f km of fetch (limit %.1f m); %.1f km from the fire: about %.0f drops an hour", u.Hs, u.fetch / 1000.0, FF_WAVE_MAX_M, r.dist_m / 1000.0, r.drops_hr));
+        }
+    }
+    return sc.survey;
+};
+#CLAUDE+ ff_survey_wait(sc, then): the survey, tried every FF_SURVEY_RETRY_S until the scenery is in, for FF_SURVEY_WAIT_S at most; then(sc) after
+var ff_survey_wait = func(sc, then = nil) {
+    sc = ff_scenario(sc);
+    var t0 = venue_now();
+    var tm = nil;
+    var go = func {
+        var sv = ff_survey(sc);
+        if (sv != nil and sv.ready) { if (tm != nil) tm.stop();  if (then != nil) then(sc);  return; }
+        if (venue_now() - t0 > FF_SURVEY_WAIT_S) { if (tm != nil) tm.stop();  print("fire: survey of \"" ~ sc.name ~ "\" given up: the scenery is not loaded over the fire or the water");  return; }
+        if (tm == nil) { tm = maketimer(FF_SURVEY_RETRY_S, go);  tm.start(); }
+    };
+    go();
+};
+
+#CLAUDE+ The plume's rising speed over the point (e, n), m/s, and its turbulence: the strongest of the edge's points near it, each leaning downwind
+var ff_plume = func(sc, e, n, w) {
+    if (sc.perim == nil) return [0.0, 0.0];
+    var wmax = 0.0;
+    foreach (var p; sc.perim) {
+        if (p.I < 10.0) continue;
+        var wp = math.pow(g * p.I * 1000.0 / (1.2 * 1005.0 * 293.0), 1.0 / 3.0);
+        var tilt = FF_PLUME_REF_M / wp;
+        var ce = p.e + w[0] * tilt;  var cn = p.n + w[1] * tilt;
+        var dd = (e - ce) * (e - ce) + (n - cn) * (n - cn);
+        var r = p.Df + p.Lf + FF_PLUME_REACH_M;
+        if (dd > 9.0 * r * r) continue;
+        var wl = wp * math.exp(-dd / (r * r));
+        if (wl > wmax) wmax = wl;
+    }
+    return [wmax, FF_PLUME_TURB * wmax];
+};
+
+#CLAUDE+ The turbulence's speed, m/s, for the drops' spread: FF_TURB_INT of the wind, or fSim's turbulence at half the drop's height, the more
+var ff_turb_sigma = func(w, hagl_m, z_m) {
+    var U = math.sqrt(w[0] * w[0] + w[1] * w[1]);
+    var s = FF_TURB_INT * U;
+    var tp = call(func {
+        var h_ft = 0.5 * hagl_m / 0.3048;
+        var mg = turb_magnitude(h_ft, z_m / 0.3048);
+        return (mg > 0.0) ? turb_params(mg, h_ft, z_m / 0.3048, U / kts_to_mps) : nil;
+    }, [], nil, nil, var err = []);
+    if (!size(err) and tp != nil) s = math.max(s, tp.su * 0.3048);
+    return s;
+};
+
+#CLAUDE+ Where a drop of fall speed vt lands, released at (p, z) with the air velocity va [e, n, up] in the wind w: [e, n, fall time]. Linear drag
+#CLAUDE+ of time constant tau = vt / g: the velocity through the air goes from va to (0, 0, -vt) as exp(-t / tau), and the wind carries it all.
+var ff_fall = func(sc, p, z, va, vt, w, z_floor) {
+    var tau = vt / g;
+    var pos = func(t) {
+        var k = tau * (1.0 - math.exp(-t / tau));
+        return [p[0] + w[0] * t + va[0] * k, p[1] + w[1] * t + va[1] * k, z - vt * t + (va[2] + vt) * k];
+    };
+    var cnp = sc.fire["canopy_m"] or 0.0;   #CLAUDE+ 0.32.1: the water falls to the treetops
+    var above = func(t) {
+        var q = pos(t);
+        var gz = ff_ground_at(sc, q[0], q[1]);
+        return q[2] - ((gz != nil) ? gz + cnp : z_floor);   #CLAUDE~ 0.32.1: + cnp
+    };
+    var t0 = 0.0;  var t1 = 0.25;
+    while (above(t1) > 0.0 and t1 < 120.0) { t0 = t1;  t1 += 0.25; }
+    for (var i = 0; i < 10; i += 1) { var tm = 0.5 * (t0 + t1);  if (above(tm) > 0.0) t0 = tm; else t1 = tm; }
+    var q = pos(t1);
+    return [q[0], q[1], t1, tau];
+};
+
+#CLAUDE+ ff_drop(sc, r, opts): a load of water, released from r = { lat, lon, alt_ft, track_deg, tas_mps, vz_mps (0), volume_l (the tank),
+#CLAUDE+ mode "salvo" (every door at once), "trail" (one door after another, interval_s apart, FF_TRAIL_S if not given) or "split" (two doors,
+#CLAUDE+ then two more interval_s later), doors }. The aircraft holds its track, crabbed into the wind, and flies straight on while the doors
+#CLAUDE+ empty. opts: wind { e, n } in place of fSim's, calm 1 for still air without turbulence, plume 0 to leave the fire's plume out, compare 1 to
+#CLAUDE+ drop the same in calm air as well, kept as drop.calm. Returns the water on the ground, a grid of depths in mm: { grid: { e0, n0, cell,
+#CLAUDE+ ne, nn, d }, released_l, landed_l, lost_l (carried off by the plume), centroid, release, r }.
+var ff_drop = func(sc, r, opts = nil) {
+    sc = ff_scenario(sc);
+    opts = opts or {};
+    var calm = opts["calm"] or 0;
+    var p0 = ff_xy(sc, r.lat, r.lon);
+    var g0 = ff_ground_at(sc, p0[0], p0[1]);
+    if (g0 == nil) { print("fire: drop: no ground under the release point; is the scenery loaded?");  return nil; }
+    g0 += sc.fire["canopy_m"] or 0.0;   #CLAUDE+ 0.32.1: the height of the drop above the treetops
+    var z0 = r.alt_ft * 0.3048;
+    var hagl = z0 - g0;
+    var trk = r.track_deg * D2R;
+    var tu = [math.sin(trk), math.cos(trk)];  var tr = [tu[1], -tu[0]];
+    var w = [0.0, 0.0];
+    if (!calm) {
+        if (opts["wind"] != nil) w = [opts.wind.e, opts.wind.n];
+        else { var wv = wind_at_height(0.5 * hagl / 0.3048, (g0 + 0.5 * hagl) / 0.3048);  w = [wv.e, wv.n]; }
+    }
+    var tas = r.tas_mps;
+    var wc = w[0] * tr[0] + w[1] * tr[1];  var wt = w[0] * tu[0] + w[1] * tu[1];
+    var at = math.sqrt(math.max(tas * tas - wc * wc, 1.0));
+    var va = [tu[0] * at - tr[0] * wc, tu[1] * at - tr[1] * wc, r["vz_mps"] or 0.0];
+    var gsp = at + wt;
+    var su = calm ? 0.0 : ff_turb_sigma(w, hagl, z0);
+    var use_plume = !calm and (opts["plume"] == nil or opts.plume) and sc.perim != nil;
+    #CLAUDE+ the doors
+    var nd = r["doors"] or perf_profile["doors"] or FF_DOORS;
+    var tank = perf_profile["tank_l"] or FF_TANK_L;
+    var vol = r["volume_l"] or tank;
+    var mode = r["mode"] or "salvo";
+    var iv = r["interval_s"] or FF_TRAIL_S;
+    var V0 = vol / nd;
+    var Td = FF_DOOR_DRAIN_S * math.sqrt(math.max(V0 / (tank / nd), 0.01));
+    var opens = [];
+    for (var k = 0; k < nd; k += 1) append(opens, (mode == "trail") ? k * iv : ((mode == "split" and k >= nd / 2) ? iv : 0.0));
+    var t_end = 0.0;  foreach (var to; opens) t_end = math.max(t_end, to + Td);
+    var left = func(t, to) { var x = math.clamp((t - to) / Td, 0.0, 1.0);  return V0 * (1.0 - x) * (1.0 - x); };
+    var deps = [];  var lost = 0.0;  var released = 0.0;
+    for (var t = 0.0; t < t_end - 1e-6; t += FF_PARCEL_DT) {
+        var dv = 0.0;
+        foreach (var to; opens) dv += left(t, to) - left(t + FF_PARCEL_DT, to);
+        if (dv <= 0.0) continue;
+        released += dv;
+        var tm = t + 0.5 * FF_PARCEL_DT;
+        var pp = [p0[0] + tu[0] * gsp * tm, p0[1] + tu[1] * gsp * tm];
+        var zp = z0 + va[2] * tm;
+        foreach (var cl; FF_CLASSES) {
+            var vt = cl[0];  var v = dv * cl[1];
+            var ld = ff_fall(sc, pp, zp, va, vt, w, g0);
+            var sx = 0.0;
+            if (use_plume) {
+                #CLAUDE+ the plume, bent over by the wind, fills only a layer near the ground: its reach times its rise over the wind, the whole fall
+                #CLAUDE+ in still air. Drops that cannot fall through it are carried off where it stands up; where it lies over, they are held in it a
+                #CLAUDE+ while and fall the slower for it, which the fall speed made good over the whole height stands for
+                var pl = ff_plume(sc, ld[0], ld[1], w);
+                if (pl[0] > 0.05) {
+                    var U = math.sqrt(w[0] * w[0] + w[1] * w[1]);
+                    var lay = (U > 0.1) ? math.min(hagl, 3.0 * FF_PLUME_REACH_M * pl[0] / U) : hagl;
+                    var vin = vt - pl[0];
+                    if (vin < FF_LOST_MPS and lay >= 0.5 * hagl) { lost += v;  continue; }
+                    var dt_ = lay * (1.0 / math.max(vin, FF_LOST_MPS) - 1.0 / vt);
+                    var vte = hagl / (hagl / vt + dt_);
+                    ld = ff_fall(sc, pp, zp, va, vte, w, g0);
+                    sx = pl[1] * lay / math.max(hagl, 1.0);
+                }
+            }
+            var tf = ld[2];  var tau = ld[3];
+            var sb = FF_SPREAD_MPS * tau * (1.0 - math.exp(-tf / tau));
+            var st_ = (su + sx) * tf;
+            var sdf = FF_DIFF_MPS * tf;
+            var sig = math.sqrt(FF_SIGMA0_M * FF_SIGMA0_M + sb * sb + st_ * st_ + sdf * sdf);
+            append(deps, [ld[0], ld[1], sig, v]);
+        }
+    }
+    var drop = ff_deposit(sc, deps);
+    drop.released_l = released;  drop.lost_l = lost;
+    drop.release = p0;  drop.r = r;  drop.hagl_m = hagl;  drop.wind = w;  drop.gs_mps = gsp;  drop.sigma_turb = su;
+    drop.mode = mode;  drop.calm_air = calm;
+    if (opts["compare"] and !calm) drop.calm = ff_drop(sc, r, { calm: 1 });
+    return drop;
+};
+
+#CLAUDE+ The water of each class laid on a grid of FF_CELL_M, each a round Gaussian cut at 3 sigma and scaled so it keeps its volume, the depth
+#CLAUDE+ taken across the sloping ground, so the depth is the volume times the cosine of the slope over the cell's level area
+var ff_deposit = func(sc, deps) {
+    var e0 = 1e12;  var e1 = -1e12;  var n0 = 1e12;  var n1 = -1e12;
+    foreach (var d; deps) { e0 = math.min(e0, d[0] - 3.0 * d[2]);  e1 = math.max(e1, d[0] + 3.0 * d[2]);  n0 = math.min(n0, d[1] - 3.0 * d[2]);  n1 = math.max(n1, d[1] + 3.0 * d[2]); }
+    var c = FF_CELL_M;
+    if (!size(deps)) { e0 = 0.0;  e1 = c;  n0 = 0.0;  n1 = c; }
+    e0 = math.floor(e0 / c) * c;  n0 = math.floor(n0 / c) * c;
+    var ne = math.min(int((e1 - e0) / c) + 2, 600);  var nn = math.min(int((n1 - n0) / c) + 2, 600);
+    var D = setsize([], ne * nn);
+    forindex (var i; D) D[i] = 0.0;
+    var landed = 0.0;  var se = 0.0;  var sn = 0.0;
+    foreach (var d; deps) {
+        var s = d[2];
+        var i0 = math.max(0, int((d[0] - 3.0 * s - e0) / c));  var i1 = math.min(ne - 1, int((d[0] + 3.0 * s - e0) / c) + 1);
+        var j0 = math.max(0, int((d[1] - 3.0 * s - n0) / c));  var j1 = math.min(nn - 1, int((d[1] + 3.0 * s - n0) / c) + 1);
+        var wx = [];  var sx = 0.0;
+        for (var i = i0; i <= i1; i += 1) { var x = (e0 + (i + 0.5) * c - d[0]) / s;  var v = math.exp(-0.5 * x * x);  append(wx, v);  sx += v; }
+        var wy = [];  var sy = 0.0;
+        for (var j = j0; j <= j1; j += 1) { var y = (n0 + (j + 0.5) * c - d[1]) / s;  var v = math.exp(-0.5 * y * y);  append(wy, v);  sy += v; }
+        if (sx <= 0.0 or sy <= 0.0) continue;
+        #CLAUDE+ the slope at the drop's centre, from the ground a cell either side
+        var cosq = 1.0;
+        var zx0 = ff_ground_at(sc, d[0] - c, d[1]);  var zx1 = ff_ground_at(sc, d[0] + c, d[1]);
+        var zy0 = ff_ground_at(sc, d[0], d[1] - c);  var zy1 = ff_ground_at(sc, d[0], d[1] + c);
+        if (zx0 != nil and zx1 != nil and zy0 != nil and zy1 != nil) {
+            var gx = (zx1 - zx0) / (2.0 * c);  var gy = (zy1 - zy0) / (2.0 * c);
+            cosq = 1.0 / math.sqrt(1.0 + gx * gx + gy * gy);
+        }
+        var k = d[3] * cosq / (sx * sy * c * c);
+        for (var j = j0; j <= j1; j += 1) {
+            var row = j * ne;  var kj = k * wy[j - j0];
+            for (var i = i0; i <= i1; i += 1) D[row + i] += kj * wx[i - i0];
+        }
+        landed += d[3];  se += d[3] * d[0];  sn += d[3] * d[1];
+    }
+    var cen = (landed > 0.0) ? [se / landed, sn / landed] : [0.0, 0.0];
+    return { grid: { e0: e0, n0: n0, cell: c, ne: ne, nn: nn, d: D }, landed_l: landed, centroid: cen, deps: deps };
+};
+#CLAUDE+ The depth, mm, at (e, n), bilinear between cell centres; 0 off the grid
+var ff_depth = func(drop, e, n) {
+    var gr = drop.grid;  var c = gr.cell;
+    var fx = (e - gr.e0) / c - 0.5;  var fy = (n - gr.n0) / c - 0.5;
+    var i = math.floor(fx);  var j = math.floor(fy);
+    if (i < 0 or j < 0 or i + 1 >= gr.ne or j + 1 >= gr.nn) return 0.0;
+    var x = fx - i;  var y = fy - j;
+    var D = gr.d;  var k = j * gr.ne + i;
+    return (D[k] * (1.0 - x) + D[k + 1] * x) * (1.0 - y) + (D[k + gr.ne] * (1.0 - x) + D[k + gr.ne + 1] * x) * y;
+};
+#CLAUDE+ The size of the water laid at depth mm or more: [length along the track, width across], m, from the cells at that depth
+var ff_contour = func(drop, mm, track_deg) {
+    var gr = drop.grid;  var c = gr.cell;
+    var tu = [math.sin(track_deg * D2R), math.cos(track_deg * D2R)];
+    var a0 = 1e12;  var a1 = -1e12;  var b0 = 1e12;  var b1 = -1e12;  var any = 0;
+    for (var j = 0; j < gr.nn; j += 1) for (var i = 0; i < gr.ne; i += 1) {
+        if (gr.d[j * gr.ne + i] < mm) continue;
+        var e = gr.e0 + (i + 0.5) * c;  var n = gr.n0 + (j + 0.5) * c;
+        var a = e * tu[0] + n * tu[1];  var b = e * tu[1] - n * tu[0];
+        a0 = math.min(a0, a);  a1 = math.max(a1, a);  b0 = math.min(b0, b);  b1 = math.max(b1, b);  any = 1;
+    }
+    return any ? [a1 - a0 + c, b1 - b0 + c] : [0.0, 0.0];
+};
+
+#CLAUDE+ ff_score(sc, drop): the drop against the fire's edge. A point of the edge is held when the water coverage across it is enough all the
+#CLAUDE+ way from the flame zone's width inside it, where the flames take their share, to a flame length outside it, on the unburnt fuel: the
+#CLAUDE+ coverage there, less the canopy's interception, at least what its intensity needs. This is NRCan's breach rule turned round: a drop fails
+#CLAUDE+ where the flame front is wider than the water on the burning side, or the flames longer than it on the unburnt side. The water is counted
+#CLAUDE+ as useful within that band, on the burnt or burning ground further in, off the fire further out, or carried off by the plume. With
+#CLAUDE+ drop.calm the same drop in calm air is scored too: the drift and the length the wind's dispersion cost.
+var ff_score = func(sc, drop, quiet = 0) {
+    sc = ff_scenario(sc);
+    if (sc.perim == nil) { print("fire: score: survey the fire first, ff_survey");  return nil; }
+    var fu = FF_VEG[sc.fire.veg];   #CLAUDE~ 0.32.1
+    var held = { head: 0.0, left: 0.0, right: 0.0, heel: 0.0 };  var segs = [];
+    var bandmax = 0.0;
+    foreach (var p; sc.perim) {
+        bandmax = math.max(bandmax, math.max(p.Df, p.Lf));
+        var dmin = 1e9;
+        var a = -p.Df;  var b = p.Lf;
+        var k = math.max(2, int((b - a) / 1.5 + 0.5));
+        for (var i = 0; i <= k; i += 1) {
+            var s = a + (b - a) * i / k;
+            var dd = ff_depth(drop, p.e + p.ne * s, p.n + p.nn * s);
+            if (s < 0.0) dd *= (1.0 - p.loss);
+            dd -= fu.canopy_mm;
+            if (dd < dmin) dmin = dd;
+        }
+        p.held = (dmin >= p.need) ? 1 : 0;
+        p.dmin = dmin;
+        if (p.held) { held[p.cls] += p.len;  append(segs, p); }
+    }
+    #CLAUDE+ where the water went: each cell against the nearest point of the edge, of those near the drop
+    var gr = drop.grid;  var c = gr.cell;  var useful = 0.0;  var inside = 0.0;  var outside = 0.0;
+    var xy = sc.fire.xy;
+    var ge1 = gr.e0 + gr.ne * c;  var gn1 = gr.n0 + gr.nn * c;
+    var near = [];  var reach = 0.0;
+    foreach (var p; sc.perim) reach = math.max(reach, p.Wo);
+    foreach (var p; sc.perim) if (p.e > gr.e0 - reach - 50.0 and p.e < ge1 + reach + 50.0 and p.n > gr.n0 - reach - 50.0 and p.n < gn1 + reach + 50.0) append(near, p);
+    for (var j = 0; j < gr.nn; j += 1) for (var i = 0; i < gr.ne; i += 1) {
+        var dd = gr.d[j * gr.ne + i];
+        if (dd < 0.01) continue;
+        var v = dd * c * c;
+        var e = gr.e0 + (i + 0.5) * c;  var n = gr.n0 + (j + 0.5) * c;
+        var sd = ff_sdist(xy, e, n);
+        var pn = nil;  var d2 = 1e18;
+        foreach (var p; near) { var q = (p.e - e) * (p.e - e) + (p.n - n) * (p.n - n);  if (q < d2) { d2 = q;  pn = p; } }
+        if (pn == nil) { if (sd < 0.0) inside += v; else outside += v;  continue; }
+        if (sd < -(pn.Df + c)) inside += v;  elsif (sd > pn.Wo + c) outside += v;  else useful += v;
+    }
+    var tot = held.head + held.left + held.right + held.heel;
+    var res = { held_m: tot, held: held, useful_l: useful, inside_l: inside, outside_l: outside, lost_l: drop.lost_l, released_l: drop.released_l,
+                efficiency: useful / math.max(drop.released_l, 1.0), segments: segs };
+    if (drop["calm"] != nil) {
+        var keep = [];  foreach (var p; sc.perim) append(keep, p.held);
+        var rc = ff_score(sc, drop.calm, 1);
+        forindex (var i; sc.perim) sc.perim[i].held = keep[i];
+        res.held_calm_m = rc.held_m;
+        res.drift = [drop.centroid[0] - drop.calm.centroid[0], drop.centroid[1] - drop.calm.centroid[1]];
+        res.drift_m = math.sqrt(res.drift[0] * res.drift[0] + res.drift[1] * res.drift[1]);
+    }
+    #CLAUDE+ the judge: practice for the drop
+    var fl = [];
+    var r = drop.r;
+    var hft = drop.hagl_m / 0.3048;
+    var abv = ((sc.fire["canopy_m"] or 0.0) > 0.0) ? "the treetops" : "the ground";   #CLAUDE+ 0.32.1
+    if (hft < FF_DROP_MIN_FT) append(fl, sprintf("low, %.0f ft above %s (%.0f to %.0f)", hft, abv, FF_DROP_MIN_FT, FF_DROP_MAX_FT));   #CLAUDE~ 0.32.1: abv
+    if (hft > FF_DROP_MAX_FT) append(fl, sprintf("high, %.0f ft above %s (%.0f to %.0f)", hft, abv, FF_DROP_MIN_FT, FF_DROP_MAX_FT));   #CLAUDE~ 0.32.1: abv
+    var ias = r.tas_mps * math.sqrt(air_density(r.alt_ft * 0.3048) / rho0) / kts_to_mps;
+    if (ias < FF_DROP_KT[0] or ias > FF_DROP_KT[1]) append(fl, sprintf("%.0f kt indicated (%.0f to %.0f)", ias, FF_DROP_KT[0], FF_DROP_KT[1]));
+    if (sc["fire_info"] != nil) {
+        var fi = sc.fire_info;
+        var tu = [math.sin(r.track_deg * D2R), math.cos(r.track_deg * D2R)];
+        var rise = math.tan(fi.slope_deg * D2R) * (tu[0] * fi.up[0] + tu[1] * fi.up[1]);
+        if (math.atan(rise) * R2D > FF_UPHILL_DEG) append(fl, sprintf("uphill, the ground rising %.1f deg along the run", math.atan(rise) * R2D));
+    }
+    var tw = (drop.wind[0] * math.sin(r.track_deg * D2R) + drop.wind[1] * math.cos(r.track_deg * D2R)) * 3.6;
+    if (tw > FF_TAILWIND_KMH) append(fl, sprintf("downwind, a %.0f km/h tailwind", tw));
+    res.flags = fl;
+    sc.last_score = res;
+    if (!quiet) {
+        var part = [];
+        foreach (var k; ["head", "left", "right", "heel"]) if (held[k] > 0.0) append(part, sprintf("%.0f m of the %s of %.0f m", held[k], (k == "left" or k == "right") ? k ~ " flank" : k, sc.fire_info.lens[k]));
+        print(sprintf("fire: %s drop of %.0f L at %.0f ft, %.0f kt on %03.0f: %s held; %.0f L useful (%.0f%%), %.0f L on the burnt or burning ground, %.0f L off the fire, %.0f L carried off by the plume",
+                      drop.mode, drop.released_l, hft, ias, r.track_deg, size(part) ? string.join(", ", part) : "nothing", useful, 100.0 * res.efficiency, inside, outside, drop.lost_l));
+        if (res["drift_m"] != nil)
+            print(sprintf("fire: the wind moved it %.0f m to %03.0f from where it would fall in calm air, where it would hold %.0f m: dispersion cost %.0f m",
+                          res.drift_m, math.mod(math.atan2(res.drift[0], res.drift[1]) * R2D + 360.0, 360.0), res.held_calm_m, res.held_calm_m - tot));
+        if (size(fl)) print("fire: the judge: " ~ string.join("; ", fl));
+    }
+    setprop("/fsim/fire/held-m", tot);
+    setprop("/fsim/fire/useful-l", useful);
+    return res;
+};
+
+#CLAUDE+ ff_aim(sc, target, track_deg, h_ft, tas_mps, r_extra): the release point for the water's centre to land on target [e, n], flying track_deg
+#CLAUDE+ h_ft above the ground at tas_mps: the throw forward and the drift, the plume's too, found by dropping and moving the release by the miss, four times
+var ff_aim = func(sc, target, track_deg, h_ft, tas_mps, rx = nil, dopts = nil) {   # dopts: ff_drop's opts, wind or calm
+    sc = ff_scenario(sc);
+    var rel = [target[0] - 60.0 * math.sin(track_deg * D2R), target[1] - 60.0 * math.cos(track_deg * D2R)];
+    var mk = func {
+        var z = ff_ground_at(sc, rel[0], rel[1]);
+        if (z == nil) return nil;
+        z += sc.fire["canopy_m"] or 0.0;   #CLAUDE+ 0.32.1: h_ft above the treetops
+        var ll = ff_ll(sc, rel[0], rel[1]);
+        var r = { lat: ll.lat, lon: ll.lon, alt_ft: z / 0.3048 + h_ft, track_deg: track_deg, tas_mps: tas_mps };
+        if (rx != nil) foreach (var k; keys(rx)) r[k] = rx[k];
+        return r;
+    };
+    for (var it = 0; it < 4; it += 1) {
+        var r = mk();
+        if (r == nil) return nil;
+        var d = ff_drop(sc, r, dopts);
+        if (d == nil) return nil;
+        rel = [rel[0] + target[0] - d.centroid[0], rel[1] + target[1] - d.centroid[1]];
+    }
+    return mk();
+};
+
+#CLAUDE+ ff_drop_test(name, opts): a drop aimed along a flank, flown along the edge into the wind, its water centred on the edge so half lands on
+#CLAUDE+ the burning side and half on the unburnt, as NRCan takes it for a direct attack. opts: side "left" (default) or "right", h_ft 125, kt 110,
+#CLAUDE+ mode, volume_l, interval_s, along (the share along the flank from the heel's end, 0.5), track_deg, with, wind, calm.
+#CLAUDE+ 0.32.2: offset_m, the water's centre that far outward of the edge, onto the unburnt fuel; or offset "best", the offset from FF_OFFSETS
+#CLAUDE+ that holds the most line, the most useful water between equals. Centred on a low-intensity flank, whose flame zone is a metre or less
+#CLAUDE+ wide, half of a 60 m wide drop lands where the fire has already been; moved outward the water still covers the flame zone and wets the
+#CLAUDE+ fuel the fire is coming to.
+#CLAUDE+ Dropped with the comparison in calm air, scored and printed. Returns { r, drop, score }.
+var ff_drop_test = func(name, opts = nil) {
+    var sc = ff_scenario(name);
+    opts = opts or {};
+    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: the fire cannot be surveyed yet");  return nil; } }
+    var side = opts["side"] or "left";
+    var pts = [];  foreach (var p; sc.perim) if (p.cls == side) append(pts, p);
+    if (!size(pts)) { print("fire: no " ~ side ~ " flank");  return nil; }
+    var d = sc.fire_info.spread;
+    #CLAUDE+ along the flank towards the head: the points ordered by how far they lie along the spread
+    pts = sort(pts, func(a, b) { var x = a.e * d[0] + a.n * d[1];  var y = b.e * d[0] + b.n * d[1];  return (x < y) ? -1 : ((x > y) ? 1 : 0); });
+    var f = opts["along"] or 0.5;
+    var tp = pts[math.min(int(f * size(pts)), size(pts) - 1)];
+    #CLAUDE+ the run along the edge into the wind, for the best accuracy, as the US Forest Service advises; the drops still work along the flank
+    #CLAUDE+ from the anchor towards the head, each tagged onto the last. opts.with 1 flies it the other way, with the spread
+    var tv = [-tp.nn, tp.ne];                               # along the edge
+    var wd = sc.fire_info.wind;
+    if ((wd[0] * wd[0] + wd[1] * wd[1] > 0.01) ? (tv[0] * wd[0] + tv[1] * wd[1] > 0.0) : (tv[0] * d[0] + tv[1] * d[1] < 0.0)) tv = [-tv[0], -tv[1]];
+    if (opts["with"]) tv = [-tv[0], -tv[1]];
+    var trk = (opts["track_deg"] != nil) ? opts.track_deg : math.mod(math.atan2(tv[0], tv[1]) * R2D + 360.0, 360.0);
+    var h = opts["h_ft"] or 125.0;
+    var kt = opts["kt"] or 110.0;
+    var z = ff_ground_at(sc, tp.e, tp.n);
+    var tas = kt * kts_to_mps * math.sqrt(rho0 / air_density((z or 0.0) + h * 0.3048));
+    var rx = {};  foreach (var k; ["mode", "volume_l", "interval_s", "doors"]) if (opts[k] != nil) rx[k] = opts[k];
+    var aop = {};  foreach (var k; ["wind", "calm", "plume"]) if (opts[k] != nil) aop[k] = opts[k];
+    #CLAUDE~ 0.32.2: the aim offset outward of the edge
+    var off = (opts["offset_m"] != nil) ? opts.offset_m : 0.0;
+    var best = (opts["offset"] != nil and opts.offset == "best");
+    var r = ff_aim(sc, [tp.e + tp.ne * (best ? 0.0 : off), tp.n + tp.nn * (best ? 0.0 : off)], trk, h, tas, rx, aop);
+    if (r == nil) { print("fire: drop test: the ground is not loaded along the run");  return nil; }
+    if (best) {
+        var r0 = r;  var p0 = ff_xy(sc, r0.lat, r0.lon);
+        var top = nil;
+        foreach (var o; FF_OFFSETS) {
+            var ll = ff_ll(sc, p0[0] + tp.ne * o, p0[1] + tp.nn * o);
+            var z = ff_ground_at(sc, p0[0] + tp.ne * o, p0[1] + tp.nn * o);
+            if (z == nil) continue;
+            var ro = {};  foreach (var k; keys(r0)) ro[k] = r0[k];
+            ro.lat = ll.lat;  ro.lon = ll.lon;  ro.alt_ft = (z + (sc.fire["canopy_m"] or 0.0)) / 0.3048 + h;
+            var d_ = ff_drop(sc, ro, aop);
+            if (d_ == nil) continue;
+            var s_ = ff_score(sc, d_, 1);
+            if (top == nil or s_.held_m > top.held + 0.5 or (math.abs(s_.held_m - top.held) <= 0.5 and s_.useful_l > top.useful)) top = { off: o, r: ro, held: s_.held_m, useful: s_.useful_l };
+        }
+        if (top != nil) { r = top.r;  off = top.off; }
+    }
+    var dop = { compare: 1 };  foreach (var k; keys(aop)) dop[k] = aop[k];
+    var dr = ff_drop(sc, r, dop);
+    if (off != 0.0 or best) print(sprintf("fire: aimed %.0f m %s of the edge%s", math.abs(off), (off >= 0.0) ? "outward" : "inward", best ? ", the offset that holds the most" : ""));
+    var s = ff_score(sc, dr);
+    return { r: r, drop: dr, score: s, target: tp, offset_m: off };
+};
+
+#CLAUDE+ ff_drop_now(name, opts): the fSim aircraft's water dropped from where it is: its position, track, true airspeed and climb now, the volume
+#CLAUDE+ its payload holds, as litres of water (opts.volume_l less), mode as ff_drop. The water lands as ff_drop works out, scored at once; the
+#CLAUDE+ payload goes as the doors empty, so the aircraft feels the weight leave.
+var ff_drop_now = func(name, opts = nil) {
+    var sc = ff_scenario(name);
+    opts = opts or {};
+    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    var st = fS.state;
+    var pos = own_position(st);
+    var wv = [st["wind_e"] or 0.0, st["wind_n"] or 0.0];
+    var ae = st.v_east - wv[0];  var an = st.v_north - wv[1];
+    var tas = math.sqrt(ae * ae + an * an + st.v_up * st.v_up);
+    var vol = math.min(opts["volume_l"] or MASS.payload_kg, MASS.payload_kg);
+    if (vol < 1.0) { print("fire: drop: no water on board");  return nil; }
+    var r = { lat: pos.lat, lon: pos.lon, alt_ft: st.alt_ft, track_deg: math.mod(math.atan2(st.v_east, st.v_north) * R2D + 360.0, 360.0),
+              tas_mps: tas, vz_mps: st.v_up, volume_l: vol, mode: opts["mode"] or "salvo", interval_s: opts["interval_s"] };
+    var dr = ff_drop(sc, r, { compare: 1 });
+    if (dr == nil) return nil;
+    var s = (sc.perim != nil) ? ff_score(sc, dr) : nil;
+    #CLAUDE+ the weight leaving, over the doors' time
+    var nd = perf_profile["doors"] or FF_DOORS;  var tank = perf_profile["tank_l"] or FF_TANK_L;
+    var Td = FF_DOOR_DRAIN_S * math.sqrt(math.max(vol / nd / (tank / nd), 0.01));
+    var iv = r.interval_s or FF_TRAIL_S;
+    var t_end = Td + ((r.mode == "trail") ? (nd - 1) * iv : ((r.mode == "split") ? iv : 0.0));
+    var p_start = MASS.payload_kg;  var t0 = sim_time();
+    var tm = nil;
+    tm = maketimer(0.05, func {
+        var t = sim_time() - t0;
+        var f = math.clamp(t / t_end, 0.0, 1.0);
+        set_payload(p_start - vol * f, 1);
+        if (f >= 1.0) tm.stop();
+    });
+    tm.start();
+    return { r: r, drop: dr, score: s };
+};
+
+#CLAUDE+ 0.32.0 ########################## the mass changing in flight ###########################
+#CLAUDE+ The profile's mass_kg is the aircraft without payload: for the CL-415 empty with its crew and some fuel, no water. set_payload(kg) adds
+#CLAUDE+ a payload, the water scooped, and fSim flies with the new mass at once: weight_N, the mass in the physics, the stall speed, the climb, the
+#CLAUDE+ load the guidance can ask for, all follow it, as they read the mass where they need it. The wing and the drag do not change: C_D0, the
+#CLAUDE+ lift curve and the stall angle were fixed at load from the profile's own mass and stay. A payload that would take the aircraft over the
+#CLAUDE+ profile's max_mass_kg is cut to it, and said so unless quiet.
+#CLAUDE+ The lift does not follow at once. When the weight changes in flight the wing still has its angle of attack: a CL-415 losing 6 t of
+#CLAUDE+ water in a second and a half balloons, lift a third more than its new weight, until the pilot and the trim bring the nose down; scooping,
+#CLAUDE+ the other way, it settles. So the angle of attack the old weight needed is kept as an excess, mass_dalpha_deg, added to what the
+#CLAUDE+ manoeuvre asks for and dying away over MASS_TRIM_TAU_S (wind_axes_attitude). On the ground or on the water there is none.
+var MASS = { base_kg: nil, payload_kg: 0.0 };
+var MASS_TRIM_TAU_S = 1.5;   # s   the pilot's and the trim's time to take out the angle of attack the old weight needed: an estimate
+var mass_base = func { if (MASS.base_kg == nil) MASS.base_kg = perf_profile.mass_kg;  return MASS.base_kg; };
+var set_payload = func(kg, quiet = 0) {
+    var st = fS.state;
+    var base = mass_base();
+    var mx = perf_profile["max_mass_kg"];
+    kg = math.max(kg, 0.0);
+    if (mx != nil and base + kg > mx + 0.01) {
+        if (!quiet) print(sprintf("mass: %.0f kg of payload would take the aircraft to %.0f kg, over its %.0f kg maximum; %.0f kg taken", kg, base + kg, mx, mx - base));
+        kg = mx - base;
+    }
+    var w_old = weight_N;
+    MASS.payload_kg = kg;
+    perf_profile.mass_kg = base + kg;
+    weight_N = perf_profile.mass_kg * g;
+    #CLAUDE+ the angle of attack the old weight needed, kept for a moment
+    var v = (st["speed"] or 0.0) * kts_to_mps;
+    if (!st["on_ground"] and v > 10.0 and st["wind_att"] != nil) {
+        var qS = 0.5 * air_density(st.alt_ft * 0.3048) * v * v * perf_profile.wing_area_m2;
+        st.mass_dalpha_deg = (st["mass_dalpha_deg"] or 0.0) + (w_old - weight_N) / (qS * cl_mult_now(st) * CL_ALPHA) * R2D;
+    }
+    return perf_profile.mass_kg;
+};
+var payload = func { return MASS.payload_kg; };
+var mass_now = func { return perf_profile.mass_kg; };
+
 #CLAUDE+ 0.28.1 ########################## pylon racing: the venues ###########################
 #CLAUDE+ The Red Bull Air Race venues, Ascot left out, for stage 3: a point on each race site, the track's direction where it follows a river or
 #CLAUDE+ a shore, and the courses made so far. The points are to about a kilometre, from the venues' maps and the sources in the research doc,
@@ -5254,6 +6368,11 @@ var VENUES = {
     #CLAUDE+ out by Lista, flown with terrain following; kind "tf", the course loaded with copts; hour, local solar time, about 17:00 by the clock
     oslo_raid:       { name: "Oslo raid, 105 Sqn, Skudesnes to Lista", country: "Norway",    lat: 59.1450, lon:   5.2600, hdg: 69, date: "1942-09-25", seasons: "1942", hour: 15.5,
                        course: "oslo-mosquito-raid-1942-09-25.gpx", kind: "tf", copts: { from: "WP3", to: "WP9", ele: "ignore", speed_kt: 280, name: "Oslo raid" } },
+    #CLAUDE+ 0.32.0: not a race: aerial firefighting, kind "fire", the scenario a GPX of the fire's edge and the water; the fire on the slopes west of
+    #CLAUDE+ West Kelowna above Okanagan Lake, British Columbia, a valley of relief with a long lake beside it. The shapes are rough, to be drawn again
+    #CLAUDE+ in gpx.studio on the map: the survey says if the water shape strays onto land. hour, local solar time, an afternoon in the fire season
+    okanagan_fire:   { name: "Okanagan Lake, West Kelowna slopes", country: "Canada",    lat: 49.8650, lon: -119.5650, hdg: 270, date: "2023-08-18", seasons: "fire", hour: 15.0,
+                       scenario: "okanagan_fire.gpx", kind: "fire", copts: { speed_kt: 150 } },
     san_diego:       { name: "San Diego Bay",                      country: "USA",         lat: 32.7160, lon: -117.1780, hdg:  0, date: "2017-04-16", seasons: "2007-2009, 2017" },
     detroit:         { name: "Detroit River, Detroit",             country: "USA",         lat: 42.3270, lon: -83.0420, hdg:  60, date: "2008-06-01", seasons: "2008" },
     windsor:         { name: "Detroit River, Windsor",             country: "Canada",      lat: 42.3190, lon: -83.0350, hdg:  60, date: "2010-06-06", seasons: "2009, 2010" },
@@ -5590,6 +6709,12 @@ var venue_go = func(id, opts = nil) {
 #CLAUDE-            if (c != nil) print("venue: course \"" ~ c.name ~ "\" loaded; fSim.fly_race(\"" ~ c.name ~ "\") to fly it");
             if (c != nil and opts["fly"] != nil) { print("venue: course \"" ~ c.name ~ "\" loaded; flying it");  fly_race(c.name, opts.fly); }   #CLAUDE+ 0.28.2: fly
             elsif (c != nil and venue_fly_after == nil) print("venue: course \"" ~ c.name ~ "\" loaded; fSim.fly_race(\"" ~ c.name ~ "\") to fly it");   #CLAUDE~ 0.28.8: unless a race waits
+        }
+        #CLAUDE+ 0.32.0: a firefighting venue: its scenario loaded and surveyed once the scenery over the fire and the water is in
+        if (v["kind"] == "fire") {
+            var sp = opts["scenario"] or ((v["scenario"] != nil) ? VENUE_COURSE_DIR ~ v.scenario : nil);
+            var sc_ = (sp != nil) ? ff_load(sp, v["fopts"] or {}) : nil;
+            if (sc_ != nil) ff_survey_wait(sc_, opts["fire_then"]);
         }
         #CLAUDE+ 0.28.8: the race asked for while waiting
         if (venue_fly_after != nil and opts["fly"] == nil) {
@@ -9887,7 +11012,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/edge540";
+var modelName = "/CL415";
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
@@ -10412,6 +11537,75 @@ elsif (modelName == "/edge540") {
         aspect_ratio: 6.05,            #         7.42^2 / 9.1
         oswald_e: 0.80,                #         estimate
         max_rpm: 2950,                 # rpm     race spec engine
+    };
+}
+
+#CLAUDE+ 0.32.0 ###########################################################
+#CLAUDE+ Canadair CL-415 (Bombardier 415, now De Havilland Canada's), the water-scooping amphibian, for aerial firefighting
+#CLAUDE+ ###########################################################
+#CLAUDE+ Sources, public: span 28.6 m, wing 100.3 m^2 (1,080 sq ft), aspect ratio 8.15; empty 12,880 kg; maximum take-off 19,890 kg from land, 17,170 kg
+#CLAUDE+ from water; maximum landing 16,800 kg; tank 6,137 L; two P&W Canada PW123AF of 1,775 kW (2,380 shp); maximum cruise 187 kt, normal 180 kt;
+#CLAUDE+ initial climb 1,375 ft/min; stall 68 kt in the landing configuration at the maximum landing weight; four doors, salvo, trail or split;
+#CLAUDE+ the scoop at 70 kt over about 410 m in 12 s; waves to 2 m (the DHC-515's figure); minimum water depth 1.8 m.
+#CLAUDE+ mass_kg is the aircraft without water: empty, with 1,620 kg of aircraft fuel and crew, 14,500 kg, so a full tank makes 20,637 kg, within
+#CLAUDE+ the 21,364 kg maximum lift-off weight after scooping (0.32.1; 19,890 kg, the land take-off limit, was taken before). Heavier with aircraft
+#CLAUDE+ fuel, the crew scoops less: the water system works out the most from the zero-fuel weight, the fuel and the foam. To scoop it must touch
+#CLAUDE+ down at 16,783 kg or less. The water is the payload, set_payload.
+#CLAUDE+ max_speed_mps is the 187 kt maximum cruise, taken at sea level. flap_cl_mult 1.37: the 68 kt stall at 16,800 kg needs CL 2.19, against
+#CLAUDE+ fSim's CL_MAX 1.6. thrust_speed_exp 0.9, a turboprop near constant power. Estimated and marked: rates, load limits, flap limit speed and
+#CLAUDE+ drag, Oswald factor.
+#CLAUDE+ modelPath: set it to a CL-415 model you have.
+elsif (modelName == "/CL415") {
+    # var modelPath = "../FGData/AI/Aircraft/CL415/Models/CL415.xml";   #CLAUDE+ placeholder: no CL-415 model chosen yet
+    var modelPath = "../FGData/AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml";   #CLAUDE~ 0.28.5: Rob's Mosquito FB.VI model
+    var perf_profile = {
+        climb_rate: 1375.0,            # ft/min  initial climb, published
+        descent_rate: 2500.0,          # ft/min  estimate
+        max_bank_angle: 60.0,          # deg     not aerobatic: estimate
+        max_roll_rate: 30.0,           # deg/s   estimate
+        max_pitch_angle: 30.0,         # deg     estimate
+        max_pitch_rate: 8.0,           # deg/s   estimate
+
+        # Force-Vector Parameters
+        mass_kg: 14500.0,              # kg      empty 12,880 kg, fuel and crew; no water
+        wing_area_m2: 100.3,           # m^2     1,080 sq ft
+        max_thrust_N: ,                # N       blank: derived from engine_power_kW
+        max_speed_mps: 96.2,           # m/s     187 kt maximum cruise
+        thrust_speed_exp: 0.9,         #         turboprop, near constant power
+        engine_power_kW: 3550,         # kW      two PW123AF at 1,775 kW
+        static_thrust_N: ,
+        prop_eta: ,                    #         blank = 0.8
+        max_speed_alt_ft: 0,           # ft      taken at sea level
+
+        max_pitch_rate_aero: 10.0,     # deg/s   estimate
+        max_roll_rate_aero: 30.0,      # deg/s   estimate
+        n_max_pos: 3.0,                # g       estimate
+        n_max_neg: 1.0,                # g       estimate
+        loop_entry_speed_mps: ,
+        loop_n_bottom: ,
+        loop_min_top_ratio: ,
+        cruise_speed_mps: 92.6,        # m/s     180 kt normal cruise
+        flap_cl_mult: 1.37,            #         68 kt stall, landing configuration, 16,800 kg
+        flap_cd0_mult: 1.8,            #         estimate
+        flap_max_speed_mps: 64.3,      # m/s     125 kt: estimate
+        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        gear_cd0: ,                    #         the hull: the gear's drag left in C_D0
+        gear_max_speed_mps: ,
+        ejector_thrust_N: ,
+        aspect_ratio: 8.15,            #         28.6^2 / 100.3
+        oswald_e: 0.75,                #         estimate, the floats and the hull
+        max_rpm: 1200,                 # rpm     propeller: estimate
+        #CLAUDE+ firefighting keys (0.32.0)
+#CLAUDE-        max_mass_kg: 19890.0,          # kg      maximum take-off from land, the limit for a scoop
+        max_mass_kg: 21364.0,          # kg      maximum lift-off after scooping (DHC-515 sheet; 47,000 lb in the TSB report)   #CLAUDE~ 0.32.1
+        touchdown_max_kg: 16783.0,     # kg      the most it may weigh touching down to scoop   #CLAUDE+ 0.32.1
+        land_takeoff_max_kg: 19890.0,  # kg      maximum take-off from land, restricted category   #CLAUDE+ 0.32.1
+        water_takeoff_max_kg: 17170.0, # kg      maximum take-off from the water, from rest
+        tank_l: 6137.0,                # L
+        doors: 4,                      #         two tanks of two doors
+        scoop_kt: 70.0,                # kt
+        drop_kt: 110.0,                # kt      NRCan 105 to 115
+        wave_max_m: 2.0,               # m       DHC-515
     };
 }
 

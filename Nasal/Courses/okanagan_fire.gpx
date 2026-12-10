@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim 0.32.0 firefighting scenario, Okanagan Lake: a fire on the slopes west of West Kelowna, British Columbia, and a stretch of the lake south
+     of the Bennett Bridge to scoop from. Rough shapes from memory of the map, to be drawn again in gpx.studio: the survey says if the water strays
+     onto land. The fire's tags: O-1a grass on the open slopes, 1,200 kW/m at the head, 8 m/min. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>fire fuel=O1a hfi=1200 ros=8</name><trkseg>
+    <trkpt lat="49.8730" lon="-119.6120"></trkpt>
+    <trkpt lat="49.8730" lon="-119.6000"></trkpt>
+    <trkpt lat="49.8800" lon="-119.6000"></trkpt>
+    <trkpt lat="49.8800" lon="-119.6120"></trkpt>
+    <trkpt lat="49.8730" lon="-119.6120"></trkpt>
+  </trkseg></trk>
+  <trk><name>water Okanagan Lake</name><trkseg>
+    <trkpt lat="49.8390" lon="-119.5370"></trkpt>
+    <trkpt lat="49.8390" lon="-119.5230"></trkpt>
+    <trkpt lat="49.8610" lon="-119.5230"></trkpt>
+    <trkpt lat="49.8610" lon="-119.5370"></trkpt>
+    <trkpt lat="49.8390" lon="-119.5370"></trkpt>
+  </trkseg></trk>
+</gpx>

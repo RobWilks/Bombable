@@ -2226,3 +2226,20 @@ echo "wp1 7.0280 43.5570" | \
 # The --gpx path is read relative to the folder you run the command from, like any other shell path.
 
 fSim.venue_go("oslo_raid", { fly: {} });
+
+=======================================
+var name = "okanagan_fire";
+fSim.venue_go(name);
+# fSim.set_payload(5555.0);
+# fSim.set_payload(5055.0);
+# fSim.ff_survey(name);
+
+
+# fSim.ff_drop_test("okanagan_fire", { side: "left" });
+# fSim.ff_drop_test("okanagan_fire", { side: "left" , mode: "trail" });
+=======================================
+# version 0.32.2
+
+fSim.ff_drop_test("okanagan_fire", { side: "left" , mode: "trail", offset_m: 10.0, volume_l: 4000.0, track_deg: 90.0,  });
+# aims a drop along a flank, drops it and scores it; 
+# opts: side, along, h_ft, kt, mode, volume_l, track_deg, with, offset_m, offset ("best")
