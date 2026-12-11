@@ -28,6 +28,11 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.32.3 firefighting: the drop run, ff_drop_run: the fSim aircraft flies a 2 km final along the aimed track at the drop height over the
+#CLAUDE+          terrain, the doors open as it passes the release point, the water's weight leaves, and it flies on and climbs away. The still-air
+#CLAUDE+          drop of the comparison moved onto the windy drop's centre, so the comparison is the wind's spreading alone; the drift and the
+#CLAUDE+          spreading reported in plain lines; the canopy's interception in litres; a note when the plume lay over in the wind. Courses:
+#CLAUDE+          course_load from opts.raw, points in memory; the terrain follower's clearance set for each leg, tf.clear_leg; on_finish for a course
 #CLAUDE+   0.32.2 firefighting: the slope's push on the spread is the FBP's slope-equivalent wind, ln(slope factor) / 0.05039 km/h, the slope
 #CLAUDE+          factor capped at 10 from 70 %, in place of the estimate 10 km/h x (slope factor - 1) (FF_SLOPE_KMH gone); the survey's lines split
 #CLAUDE+          and worded more plainly; the flame zone's width, not its depth (depth is kept for heights); ff_drop_test aims offset_m outward of
@@ -426,7 +431,8 @@
 #CLAUDE- var FSIM_VERSION = "0.31.0";   #CLAUDE~ 0.31.0
 #CLAUDE- var FSIM_VERSION = "0.32.0";   #CLAUDE~ 0.32.0
 #CLAUDE- var FSIM_VERSION = "0.32.1";   #CLAUDE~ 0.32.1
-var FSIM_VERSION = "0.32.2";   #CLAUDE~ 0.32.2
+#CLAUDE- var FSIM_VERSION = "0.32.2";   #CLAUDE~ 0.32.2
+var FSIM_VERSION = "0.32.3";   #CLAUDE~ 0.32.3
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -3735,7 +3741,9 @@ var course_load = func(path, opts = nil) {
         for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) s = i;
         full = substr(FSIM_FILE, 0, s + 1) ~ path;
     }
-    var gp = read_gpx(full);   # not g, which is gravity
+#CLAUDE-    var gp = read_gpx(full);   # not g, which is gravity
+    #CLAUDE~ 0.32.3: opts.raw, the points in memory, [{ lat, lon, name }], for a course made in fSim, the drop run's
+    var gp = (opts["raw"] != nil) ? { points: opts.raw, kind: "rtept", count_rte: size(opts.raw), count_trk: 0, name: opts["name"] } : read_gpx(full);   # not g, which is gravity
     if (gp == nil) return nil;
     var raw = gp.points;
     #CLAUDE+ 0.30.0: opts.ele "ignore": the file's <ele> left out, for a file whose <ele> is a planned altitude, not the ground, as the Oslo raid's;
@@ -5672,9 +5680,11 @@ var ff_full_mass = func {
     var mx = pp["max_mass_kg"] or (base + tank);
     return { base: base, water: math.max(0.0, math.min(tank, mx - base)), full: math.min(base + tank, mx) };
 };
-var ff_climb_gradient = func(level_m) {
+#CLAUDE-var ff_climb_gradient = func(level_m) {
+var ff_climb_gradient = func(level_m, mass_kg = nil) {   #CLAUDE~ 0.32.3: mass_kg, the drop run's climb away empty; full by default
     var pp = perf_profile;
     var fm = ff_full_mass();
+    if (mass_kg != nil) fm.full = mass_kg;   #CLAUDE+ 0.32.3
     var W = fm.full * g;
     var rho = air_density(level_m);
     var probe = { alt_ft: level_m / 0.3048, perf: pp, flaps: FF_SCOOP_FLAPS };
@@ -5980,6 +5990,7 @@ var ff_drop = func(sc, r, opts = nil) {
     var t_end = 0.0;  foreach (var to; opens) t_end = math.max(t_end, to + Td);
     var left = func(t, to) { var x = math.clamp((t - to) / Td, 0.0, 1.0);  return V0 * (1.0 - x) * (1.0 - x); };
     var deps = [];  var lost = 0.0;  var released = 0.0;
+    var plume_met = 0.0;  var plume_lay = 0.0;   #CLAUDE+ 0.32.3: water that met the plume, and of it where the plume lay over
     for (var t = 0.0; t < t_end - 1e-6; t += FF_PARCEL_DT) {
         var dv = 0.0;
         foreach (var to; opens) dv += left(t, to) - left(t + FF_PARCEL_DT, to);
@@ -6000,6 +6011,7 @@ var ff_drop = func(sc, r, opts = nil) {
                 if (pl[0] > 0.05) {
                     var U = math.sqrt(w[0] * w[0] + w[1] * w[1]);
                     var lay = (U > 0.1) ? math.min(hagl, 3.0 * FF_PLUME_REACH_M * pl[0] / U) : hagl;
+                    plume_met += v;  if (lay < 0.5 * hagl) plume_lay += v;   #CLAUDE+ 0.32.3
                     var vin = vt - pl[0];
                     if (vin < FF_LOST_MPS and lay >= 0.5 * hagl) { lost += v;  continue; }
                     var dt_ = lay * (1.0 / math.max(vin, FF_LOST_MPS) - 1.0 / vt);
@@ -6020,7 +6032,18 @@ var ff_drop = func(sc, r, opts = nil) {
     drop.released_l = released;  drop.lost_l = lost;
     drop.release = p0;  drop.r = r;  drop.hagl_m = hagl;  drop.wind = w;  drop.gs_mps = gsp;  drop.sigma_turb = su;
     drop.mode = mode;  drop.calm_air = calm;
-    if (opts["compare"] and !calm) drop.calm = ff_drop(sc, r, { calm: 1 });
+    drop.plume_met_l = plume_met;  drop.plume_lay_l = plume_lay;  drop.aimed = opts["aimed"] or 0;   #CLAUDE+ 0.32.3
+#CLAUDE-    if (opts["compare"] and !calm) drop.calm = ff_drop(sc, r, { calm: 1 });
+    #CLAUDE~ 0.32.3: the still-air drop moved onto the windy drop's centre, so the two differ by the wind's spreading alone; the drift, which an
+    #CLAUDE~ aimed drop allows for, kept apart. Compared where it fell, a still-air drop from the windy drop's release point lands 60 to 80 m
+    #CLAUDE~ upwind in a 19 km/h wind, on another stretch of the edge
+    if (opts["compare"] and !calm) {
+        var dc = ff_drop(sc, r, { calm: 1 });
+        drop.drift = [drop.centroid[0] - dc.centroid[0], drop.centroid[1] - dc.centroid[1]];
+        dc.grid.e0 += drop.drift[0];  dc.grid.n0 += drop.drift[1];
+        dc.centroid = [drop.centroid[0], drop.centroid[1]];
+        drop.calm = dc;
+    }
     return drop;
 };
 
@@ -6117,6 +6140,7 @@ var ff_score = func(sc, drop, quiet = 0) {
     }
     #CLAUDE+ where the water went: each cell against the nearest point of the edge, of those near the drop
     var gr = drop.grid;  var c = gr.cell;  var useful = 0.0;  var inside = 0.0;  var outside = 0.0;
+    var canopy_l = 0.0;   #CLAUDE+ 0.32.3: the water the crowns caught
     var xy = sc.fire.xy;
     var ge1 = gr.e0 + gr.ne * c;  var gn1 = gr.n0 + gr.nn * c;
     var near = [];  var reach = 0.0;
@@ -6125,7 +6149,10 @@ var ff_score = func(sc, drop, quiet = 0) {
     for (var j = 0; j < gr.nn; j += 1) for (var i = 0; i < gr.ne; i += 1) {
         var dd = gr.d[j * gr.ne + i];
         if (dd < 0.01) continue;
-        var v = dd * c * c;
+#CLAUDE-        var v = dd * c * c;
+        var ci = math.min(dd, fu.canopy_mm);  canopy_l += ci * c * c;   #CLAUDE+ 0.32.3: the canopy's catch first
+        var v = (dd - ci) * c * c;                                      #CLAUDE~ 0.32.3: what reaches the surface fuel
+        if (v <= 0.0) continue;
         var e = gr.e0 + (i + 0.5) * c;  var n = gr.n0 + (j + 0.5) * c;
         var sd = ff_sdist(xy, e, n);
         var pn = nil;  var d2 = 1e18;
@@ -6135,13 +6162,14 @@ var ff_score = func(sc, drop, quiet = 0) {
     }
     var tot = held.head + held.left + held.right + held.heel;
     var res = { held_m: tot, held: held, useful_l: useful, inside_l: inside, outside_l: outside, lost_l: drop.lost_l, released_l: drop.released_l,
-                efficiency: useful / math.max(drop.released_l, 1.0), segments: segs };
+                canopy_l: canopy_l, efficiency: useful / math.max(drop.released_l, 1.0), segments: segs };   #CLAUDE~ 0.32.3: canopy_l
     if (drop["calm"] != nil) {
         var keep = [];  foreach (var p; sc.perim) append(keep, p.held);
         var rc = ff_score(sc, drop.calm, 1);
         forindex (var i; sc.perim) sc.perim[i].held = keep[i];
         res.held_calm_m = rc.held_m;
-        res.drift = [drop.centroid[0] - drop.calm.centroid[0], drop.centroid[1] - drop.calm.centroid[1]];
+#CLAUDE-        res.drift = [drop.centroid[0] - drop.calm.centroid[0], drop.centroid[1] - drop.calm.centroid[1]];
+        res.drift = drop["drift"] or [0.0, 0.0];   #CLAUDE~ 0.32.3: the drift as it fell, the still-air drop being moved onto the windy one
         res.drift_m = math.sqrt(res.drift[0] * res.drift[0] + res.drift[1] * res.drift[1]);
     }
     #CLAUDE+ the judge: practice for the drop
@@ -6166,11 +6194,24 @@ var ff_score = func(sc, drop, quiet = 0) {
     if (!quiet) {
         var part = [];
         foreach (var k; ["head", "left", "right", "heel"]) if (held[k] > 0.0) append(part, sprintf("%.0f m of the %s of %.0f m", held[k], (k == "left" or k == "right") ? k ~ " flank" : k, sc.fire_info.lens[k]));
-        print(sprintf("fire: %s drop of %.0f L at %.0f ft, %.0f kt on %03.0f: %s held; %.0f L useful (%.0f%%), %.0f L on the burnt or burning ground, %.0f L off the fire, %.0f L carried off by the plume",
-                      drop.mode, drop.released_l, hft, ias, r.track_deg, size(part) ? string.join(", ", part) : "nothing", useful, 100.0 * res.efficiency, inside, outside, drop.lost_l));
-        if (res["drift_m"] != nil)
-            print(sprintf("fire: the wind moved it %.0f m to %03.0f from where it would fall in calm air, where it would hold %.0f m: dispersion cost %.0f m",
-                          res.drift_m, math.mod(math.atan2(res.drift[0], res.drift[1]) * R2D + 360.0, 360.0), res.held_calm_m, res.held_calm_m - tot));
+#CLAUDE-        print(sprintf("fire: %s drop of %.0f L at %.0f ft, %.0f kt on %03.0f: %s held; %.0f L useful (%.0f%%), %.0f L on the burnt or burning ground, %.0f L off the fire, %.0f L carried off by the plume",
+#CLAUDE-                      drop.mode, drop.released_l, hft, ias, r.track_deg, size(part) ? string.join(", ", part) : "nothing", useful, 100.0 * res.efficiency, inside, outside, drop.lost_l));
+#CLAUDE-        if (res["drift_m"] != nil)
+#CLAUDE-            print(sprintf("fire: the wind moved it %.0f m to %03.0f from where it would fall in calm air, where it would hold %.0f m: dispersion cost %.0f m",
+#CLAUDE-                          res.drift_m, math.mod(math.atan2(res.drift[0], res.drift[1]) * R2D + 360.0, 360.0), res.held_calm_m, res.held_calm_m - tot));
+        #CLAUDE~ 0.32.3: in plainer lines: the drop and what it held; where the water went; the drift; the spreading
+        print(sprintf("fire: %s drop of %.0f L at %.0f ft, %.0f kt on %03.0f: %s held", drop.mode, drop.released_l, hft, ias, r.track_deg, size(part) ? string.join(", ", part) : "nothing"));
+        var pln = (drop.lost_l > 0.5) ? sprintf("%.0f L carried off by the plume", drop.lost_l)
+                : (((drop["plume_met_l"] or 0.0) > 1.0) ? (((drop["plume_lay_l"] or 0.0) > 0.5 * drop.plume_met_l) ? "none carried off by the plume, which lay over in the wind" : "none carried off by the plume") : "none fell through the plume");
+        print(sprintf("fire:   the water: %.0f L useful (%.0f%%), %.0f L on the burnt or burning ground, %.0f L off the fire%s; %s", useful, 100.0 * res.efficiency, inside, outside,
+                      (canopy_l > 0.5) ? sprintf(", %.0f L caught by the canopy", canopy_l) : "", pln));
+        if (res["drift_m"] != nil) {
+            print(sprintf("fire:   the wind carried the water %.0f m towards %03.0f as it fell%s", res.drift_m, math.mod(math.atan2(res.drift[0], res.drift[1]) * R2D + 360.0, 360.0),
+                          drop.aimed ? "; the aim allowed for it" : ""));
+            var dl = res.held_calm_m - tot;
+            print(sprintf("fire:   its turbulence spread the water wider and thinner: in still air the same drop would hold %.0f m, %s", res.held_calm_m,
+                          (math.abs(dl) < 0.5) ? "the same" : sprintf("%.0f m %s", math.abs(dl), (dl > 0.0) ? "more" : "less")));
+        }
         if (size(fl)) print("fire: the judge: " ~ string.join("; ", fl));
     }
     setprop("/fsim/fire/held-m", tot);
@@ -6210,10 +6251,8 @@ var ff_aim = func(sc, target, track_deg, h_ft, tas_mps, rx = nil, dopts = nil) {
 #CLAUDE+ wide, half of a 60 m wide drop lands where the fire has already been; moved outward the water still covers the flame zone and wets the
 #CLAUDE+ fuel the fire is coming to.
 #CLAUDE+ Dropped with the comparison in calm air, scored and printed. Returns { r, drop, score }.
-var ff_drop_test = func(name, opts = nil) {
-    var sc = ff_scenario(name);
-    opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE~ 0.32.3: the plan split from the drop, so the drop run can fly it: ff_drop_plan(sc, opts) returns { r, tp, off, best, trk, h, tas, aop }
+var ff_drop_plan = func(sc, opts) {
     if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: the fire cannot be surveyed yet");  return nil; } }
     var side = opts["side"] or "left";
     var pts = [];  foreach (var p; sc.perim) if (p.cls == side) append(pts, p);
@@ -6257,11 +6296,117 @@ var ff_drop_test = func(name, opts = nil) {
         }
         if (top != nil) { r = top.r;  off = top.off; }
     }
-    var dop = { compare: 1 };  foreach (var k; keys(aop)) dop[k] = aop[k];
+    return { r: r, tp: tp, off: off, best: best, trk: trk, h: h, tas: tas, aop: aop };
+};
+var ff_drop_test = func(name, opts = nil) {
+    var sc = ff_scenario(name);
+    opts = opts or {};
+    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    var pl = ff_drop_plan(sc, opts);   #CLAUDE~ 0.32.3
+    if (pl == nil) return nil;
+    var r = pl.r;  var off = pl.off;  var best = pl.best;  var aop = pl.aop;  var tp = pl.tp;
+    var dop = { compare: 1, aimed: 1 };  foreach (var k; keys(aop)) dop[k] = aop[k];   #CLAUDE~ 0.32.3: aimed
     var dr = ff_drop(sc, r, dop);
     if (off != 0.0 or best) print(sprintf("fire: aimed %.0f m %s of the edge%s", math.abs(off), (off >= 0.0) ? "outward" : "inward", best ? ", the offset that holds the most" : ""));
     var s = ff_score(sc, dr);
     return { r: r, drop: dr, score: s, target: tp, offset_m: off };
+};
+
+#CLAUDE+ 0.32.3 ########################## the drop run ###########################
+#CLAUDE+ ff_drop_run(name, opts): the fSim aircraft flies the drop ff_drop_test plans, and drops its water. The plan gives the release point and
+#CLAUDE+ the track; the run is a course of three points made in memory: FINAL, FF_RUN_IN_M before the release point on the track, RELEASE, and
+#CLAUDE+ EXIT, FF_RUN_OUT_M after it. It is flown with the terrain follower, its clearance set for each leg: FF_TRANSIT_FT to the final, from
+#CLAUDE+ wherever the aircraft is, then the drop height over the ground, the trees' height added, along the final and on past the release; the
+#CLAUDE+ follower's 6 deg descent brings it down within the final. Steering round high ground is off: the run is the line planned; and the
+#CLAUDE+ follower's look to either side of the line is off, as the height is judged under the aircraft (on a 20 % cross-slope it held 33 ft high). As the
+#CLAUDE+ aircraft passes the release point the doors open: the water falls from where the aircraft really is, at its real height, speed and
+#CLAUDE+ track (ff_drop_now), scored at once, and its weight leaves as the doors empty, so the aircraft balloons. At EXIT the run ends and the
+#CLAUDE+ aircraft climbs FF_EXIT_CLIMB_FT. opts: those of ff_drop_test, and fill 1 to load a full tank first. sc.run keeps the result.
+#CLAUDE+ The final's length: long enough to be lined up and steady at the drop height, as scooper crews fly it; an estimate.
+var FF_RUN_IN_M        = 2000.0;  # m
+var FF_RUN_OUT_M       = 1500.0;  # m
+var FF_TRANSIT_FT      = 300.0;   # ft    above the ground to the final, 175 ft above the drop height: the 6 deg descent takes 500 m
+var FF_EXIT_CLIMB_FT   = 500.0;   # ft
+var FF_RUN_POLL_S      = 0.05;    # s     the release watched this often
+var ff_drop_run = func(name, opts = nil) {
+    var sc = ff_scenario(name);
+    opts = opts or {};
+    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    var st = fS.state;
+    if (st.manoeuvre != nil) { print("fire: drop run refused: a manoeuvre is flying");  return nil; }
+    if (opts["fill"]) set_payload(ff_full_mass().water);
+    if (MASS.payload_kg < 1.0) { print("fire: drop run refused: no water on board; set_payload, or fill: 1");  return nil; }
+    var po = {};  foreach (var k; keys(opts)) po[k] = opts[k];
+    po.volume_l = math.min(opts["volume_l"] or MASS.payload_kg, MASS.payload_kg);
+    var pl = ff_drop_plan(sc, po);
+    if (pl == nil) return nil;
+    var r = pl.r;
+    var R = ff_xy(sc, r.lat, r.lon);
+    var u = [math.sin(pl.trk * D2R), math.cos(pl.trk * D2R)];
+    var lin = ff_ll(sc, R[0] - u[0] * FF_RUN_IN_M, R[1] - u[1] * FF_RUN_IN_M);
+    var lout = ff_ll(sc, R[0] + u[0] * FF_RUN_OUT_M, R[1] + u[1] * FF_RUN_OUT_M);
+    var cnp_ft = (sc.fire["canopy_m"] or 0.0) / 0.3048;
+    var hd = pl.h + cnp_ft;
+    #CLAUDE+ the climb away: from the release height, empty, at 80 % of the climb gradient at the scoop flap, 15 m over the ground or the trees
+    #CLAUDE+ beyond the release; if it does not clear, the run is refused: the drop may be flown the other way, with: 1, or from another point
+    var gz0 = ff_ground_at(sc, R[0], R[1]);
+    if (gz0 != nil) {
+        var me = MASS.base_kg or perf_profile.mass_kg;
+        var ce = ff_climb_gradient(gz0, me);
+        #CLAUDE+ and no better than the published climb, at the run's speed, scaled by the weight: the CL-415 profile's model climbs twice as well
+        #CLAUDE+ as its published 1375 ft/min, which is taken here as at the most weight
+        var gr = ce.grad;
+        if (perf_profile["climb_rate"] != nil)
+            gr = math.min(gr, 0.9 * perf_profile.climb_rate * 0.00508 / math.max(pl.tas, 30.0) * (perf_profile["max_mass_kg"] or me) / me);
+        ce.grad = gr;
+        var z0 = gz0 + hd * 0.3048;
+        for (var x = 50.0; x <= FF_RUN_OUT_M + 1500.0; x += 50.0) {
+            var gz = ff_ground_at(sc, R[0] + u[0] * x, R[1] + u[1] * x);
+            if (gz != nil and gz + (sc.fire["canopy_m"] or 0.0) + 15.0 > z0 + 0.8 * ce.grad * x) {
+                print(sprintf("fire: drop run refused: the ground rises %.0f m in the %.0f m after the release; empty, the climb away at %.0f%% would not clear it. Try with: 1, or another point",
+                              gz - gz0, x, 80.0 * ce.grad));
+                return nil;
+            }
+        }
+    }
+    var nm = "drop run " ~ sc.name;
+    var c = course_load("", { raw: [{ lat: lin.lat, lon: lin.lon, ele: nil, name: "FINAL" }, { lat: r.lat, lon: r.lon, ele: nil, name: "RELEASE" }, { lat: lout.lat, lon: lout.lon, ele: nil, name: "EXIT" }],
+                              name: nm, speed_kt: pl.tas / kts_to_mps, alt_ref: "agl", alt_ft: hd });
+    if (c == nil) { print("fire: drop run: the course could not be made; is the scenery loaded along it?");  return nil; }
+    var run = { sc: sc.name, plan: pl, released: 0, result: nil, xte_m: nil, h_ft: nil, kias: nil, along_m: nil, done: 0 };
+    sc.run = run;
+    var tm = nil;
+    var finish = func(self, m, outcome) {
+        run.done = 1;  run.outcome = outcome;
+        if (tm != nil) tm.stop();
+        if (outcome == "completed") self.tgt_altitude_ft = self.alt_ft + FF_EXIT_CLIMB_FT;
+        if (!run.released) print("fire: drop run " ~ outcome ~ " before the release point: no water dropped");
+        else print(sprintf("fire: drop run %s; climbing away", outcome));
+    };
+    var m = start_manoeuvre(modelName, st, "course", { course: nm, on_finish: finish,
+                            tf: { steer: 0, lateral_m: 0.0, hold_leg: 2, clear_leg: { "0": FF_TRANSIT_FT + cnp_ft, "1": hd, "2": hd } } });
+    if (m == nil) { print("fire: drop run refused by the course");  return nil; }
+    print(sprintf("fire: drop run on \"%s\": the %s, %.0f km final on %03.0f at %.0f ft above the %s, %.0f kt indicated; %s drop of %.0f L",
+                  sc.name, (pl.tp.cls == "left" or pl.tp.cls == "right") ? pl.tp.cls ~ " flank" : pl.tp.cls, FF_RUN_IN_M / 1000.0, pl.trk, pl.h,
+                  (cnp_ft > 0.0) ? "treetops" : "ground", opts["kt"] or 110.0, r["mode"] or "salvo", po.volume_l));
+    #CLAUDE+ the release: the doors open as the aircraft crosses the line through the release point square to the track
+    tm = maketimer(FF_RUN_POLL_S, func {
+        if (run.released or run.done) return;
+        var pos = own_position(st);
+        var p = ff_xy(sc, pos.lat, pos.lon);
+        var a = (p[0] - R[0]) * u[0] + (p[1] - R[1]) * u[1];
+        if (a < 0.0) return;
+        run.released = 1;
+        run.xte_m = (p[0] - R[0]) * u[1] - (p[1] - R[1]) * u[0];
+        run.along_m = a;
+        var gz = ff_ground_at(sc, p[0], p[1]);
+        run.h_ft = (gz == nil) ? nil : st.alt_ft - (gz + (sc.fire["canopy_m"] or 0.0)) / 0.3048;
+        print(sprintf("fire: doors open %.0f m %s of the line%s", math.abs(run.xte_m), (run.xte_m >= 0.0) ? "right" : "left",
+                      (run.h_ft == nil) ? "" : sprintf(", %.0f ft above the %s", run.h_ft, (cnp_ft > 0.0) ? "treetops" : "ground")));
+        run.result = ff_drop_now(sc, { mode: r["mode"] or "salvo", interval_s: r["interval_s"], volume_l: po.volume_l, aimed: 1 });
+    });
+    tm.start();
+    return run;
 };
 
 #CLAUDE+ ff_drop_now(name, opts): the fSim aircraft's water dropped from where it is: its position, track, true airspeed and climb now, the volume
@@ -6280,7 +6425,7 @@ var ff_drop_now = func(name, opts = nil) {
     if (vol < 1.0) { print("fire: drop: no water on board");  return nil; }
     var r = { lat: pos.lat, lon: pos.lon, alt_ft: st.alt_ft, track_deg: math.mod(math.atan2(st.v_east, st.v_north) * R2D + 360.0, 360.0),
               tas_mps: tas, vz_mps: st.v_up, volume_l: vol, mode: opts["mode"] or "salvo", interval_s: opts["interval_s"] };
-    var dr = ff_drop(sc, r, { compare: 1 });
+    var dr = ff_drop(sc, r, { compare: 1, aimed: opts["aimed"] or 0 });   #CLAUDE~ 0.32.3: aimed, from the drop run
     if (dr == nil) return nil;
     var s = (sc.perim != nil) ? ff_score(sc, dr) : nil;
     #CLAUDE+ the weight leaving, over the doors' time
@@ -7629,6 +7774,8 @@ var tf_new = func(m, path, c, o) {
                coarse_s: o["coarse_s"] or TF_COARSE_S, fine_s: o["fine_s"] or TF_FINE_S, coarse_m: o["coarse_m"] or TF_COARSE_M,
                fine_m: o["fine_m"] or TF_FINE_M, refine_m: o["refine_m"] or TF_REFINE_M, lateral_m: (o["lateral_m"] != nil) ? o.lateral_m : TF_LATERAL_M,
                steer: (o["steer"] != nil) ? o.steer : 1, plan: nil,          # 0.31.0
+               clear_leg: o["clear_leg"],                                    # 0.32.3: { leg number as a string: ft }, over land and water alike
+               hold_leg: o["hold_leg"],                                      # 0.32.3: no climb before this leg for the ground beyond its start
                t: 0.0, score_t: 0.0, agl_sum: 0.0, agl_t: 0.0, agl_min: 1e9, agl_min_at: nil, exposed_t: 0.0, collided: 0, screen_t: 0.0, s_now: 0.0 };
     return tf;
 };
@@ -7662,7 +7809,7 @@ var tf_sample = func(tf, s) {
         if (gi[1] == nil or gi[1]["solid"] == nil or gi[1].solid) water = 0;
     }
     if (h == nil) water = 0;
-    return { s: s, h: h, water: water, ok: ok and h != nil, fine: 0, y: yo };
+    return { s: s, h: h, water: water, ok: ok and h != nil, fine: 0, y: yo, leg: e.leg };   #CLAUDE~ 0.32.3: leg
 };
 
 #CLAUDE+ Each tick: the coarse front moved on, the fine window refined, the unanswered asked again, the old dropped, the heights made again if
@@ -7741,7 +7888,10 @@ var tf_heights = func(tf, self, v) {
     tf.unknown = 0;
     forindex (var i; tf.S) {
         var q = tf.S[i];
-        if (q.h != nil) H[i] = q.h / 0.3048 + (q.water ? tf.clear_w : tf.clear);
+#CLAUDE-        if (q.h != nil) H[i] = q.h / 0.3048 + (q.water ? tf.clear_w : tf.clear);
+        var cl = (q.water ? tf.clear_w : tf.clear);                                                       #CLAUDE+ 0.32.3: the leg's own clearance
+        if (tf["clear_leg"] != nil and q["leg"] != nil and tf.clear_leg[sprintf("%d", q.leg)] != nil) cl = tf.clear_leg[sprintf("%d", q.leg)];
+        if (q.h != nil) H[i] = q.h / 0.3048 + cl;   #CLAUDE~ 0.32.3: cl
         else { H[i] = ((hk > -1e8) ? hk / 0.3048 : self.alt_ft) + TF_UNKNOWN_FT;  tf.unknown += 1; }
     }
     v = math.max(v, 30.0);
@@ -7751,7 +7901,12 @@ var tf_heights = func(tf, self, v) {
     var mult = 1.0 + (TF_CLIMB_MULT - 1.0) * math.clamp((v - 70.0) / 50.0, 0.0, 1.0);
     var gc = math.clamp(math.asin(math.clamp(0.9 * cr / v, 0.0, 1.0)) * R2D * mult, TF_CLIMB_MIN_DEG, TF_CLIMB_MAX_DEG);
     var tc = math.tan(gc * D2R);  var td = math.tan(TF_DESCENT_DEG * D2R);
-    for (var i = n - 2; i >= 0; i -= 1) H[i] = math.max(H[i], H[i + 1] - tc * (tf.S[i + 1].s - tf.S[i].s) / 0.3048);
+#CLAUDE-    for (var i = n - 2; i >= 0; i -= 1) H[i] = math.max(H[i], H[i + 1] - tc * (tf.S[i + 1].s - tf.S[i].s) / 0.3048);
+    #CLAUDE~ 0.32.3: tf.hold_leg: the ground from that leg on is not climbed for before it. The drop run holds its height to the release point,
+    #CLAUDE~ where the aircraft, 6 t lighter, climbs far better than the follower would plan for; ff_drop_run checks that climb clears the ground
+    var hl = tf["hold_leg"];
+    var cut = func(i) { return hl != nil and tf.S[i]["leg"] != nil and tf.S[i + 1]["leg"] != nil and tf.S[i].leg < hl and tf.S[i + 1].leg >= hl; };
+    for (var i = n - 2; i >= 0; i -= 1) if (!cut(i)) H[i] = math.max(H[i], H[i + 1] - tc * (tf.S[i + 1].s - tf.S[i].s) / 0.3048);
     for (var i = 1; i < n; i += 1) H[i] = math.max(H[i], H[i - 1] - td * (tf.S[i].s - tf.S[i - 1].s) / 0.3048);
     #CLAUDE+ the pull-up's length: the arc that turns the path up to the climb angle at TF_PULL_G
     var w = v * v / (g * math.max(TF_PULL_G - 1.0, 0.2)) * gc * D2R;
@@ -7760,7 +7915,8 @@ var tf_heights = func(tf, self, v) {
     for (var i = 0; i < n; i += 1) {
         var mx = H[i];
         if (j < i) j = i;
-        for (var k = i; k < n and tf.S[k].s <= tf.S[i].s + w; k += 1) if (H[k] > mx) mx = H[k];
+#CLAUDE-        for (var k = i; k < n and tf.S[k].s <= tf.S[i].s + w; k += 1) if (H[k] > mx) mx = H[k];
+        for (var k = i; k < n and tf.S[k].s <= tf.S[i].s + w; k += 1) { if (k > i and cut(k - 1)) break;  if (H[k] > mx) mx = H[k]; }   #CLAUDE~ 0.32.3: hold_leg
         Hm[i] = mx;
     }
     tf.H = Hm;  tf.gc_deg = gc;  tf.pull_m = w;
@@ -7878,6 +8034,7 @@ var start_course = func(self, opts = nil) {
                   c.name, size(c.legs), c.loop ? sprintf(", %d laps", laps) : "", d1 / 1000.0, c.length_m * (c.loop ? laps : 1) / 1000.0,
                   (rmin < 1e9) ? sprintf("tightest corner %.0f m radius", rmin) : "no corners", size(c.warnings), size(c.warnings) ? ": " ~ c.warnings[0] ~ (size(c.warnings) > 1 ? " ..." : "") : ""));
     m.st = course_stats_new(path[0]);
+    if (opts["on_finish"] != nil) m.on_finish = opts.on_finish;   #CLAUDE+ 0.32.3: the drop run's climb-away
     #CLAUDE+ 0.30.0: terrain following, the height from the ground ahead; the pull-up and push-over the plan allows for given to the guidance
     if (opts["tf"] != nil) {
         m.tf = tf_new(m, path, c, opts.tf);

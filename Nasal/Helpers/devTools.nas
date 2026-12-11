@@ -2243,3 +2243,6 @@ fSim.venue_go(name);
 fSim.ff_drop_test("okanagan_fire", { side: "left" , mode: "trail", offset_m: 10.0, volume_l: 4000.0, track_deg: 90.0,  });
 # aims a drop along a flank, drops it and scores it; 
 # opts: side, along, h_ft, kt, mode, volume_l, track_deg, with, offset_m, offset ("best")
+=======================================
+
+fSim.ff_drop_run("okanagan_fire", { side: "left", fill: 1 });
