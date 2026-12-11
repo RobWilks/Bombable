@@ -2246,3 +2246,21 @@ fSim.ff_drop_test("okanagan_fire", { side: "left" , mode: "trail", offset_m: 10.
 =======================================
 
 fSim.ff_drop_run("okanagan_fire", { side: "left", fill: 1 });
+
+fSim.FF_MARKER_MODEL = "./Models/oilrig09_flame2000.xml";
+var name = "okanagan_fire";
+# fSim.ff_markers(name, "./Models/oilrig09_flame2000.xml");
+# fSim.ff_markers(name, "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/Models/oilrig09_flame2000.xml");
+# fSim.ff_markers(name, "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/Models/oilrig09_flame2000.ac");
+# fSim.ff_markers(name, "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/Models/water-tower-150-red-white.xml");
+var name = "okanagan_fire";
+fSim.ff_markers(name, "./Models/water-tower-150-red-white.xml");
+fSim.venue_go(name);
+
+fSim.ff_drop_run("okanagan_fire", { side: "left", fill: 1 , mode: "trail",});
+fSim.fS.state.manoeuvre = nil;
+
+=======================================
+
+var name = "okanagan_fire";
+fSim.ff_scoop_run(name);
