@@ -4,7 +4,7 @@
     <animation>
 	  <type>range</type>
 	  <min-m>0</min-m>
-	  <max-m>2000</max-m>
+	  <max-m>10000</max-m>
     </animation>
 
 <particlesystem>
@@ -17,7 +17,7 @@
   <offsets>
     <x-m>0</x-m>
     <y-m>0</y-m>
-    <z-m>0.5</z-m>
+    <z-m>1.0</z-m>
   </offsets>
            
   <attach>local</attach>
@@ -52,7 +52,7 @@
       <alpha><value>1</value></alpha>
     </color>
     <size>
-      <value>2</value>
+      <value>20</value>
     </size>
   </start>
 
@@ -64,7 +64,7 @@
       <alpha><value>0.0</value></alpha>
     </color>
     <size>
-      <value>2.2</value>
+      <value>22</value>
       <spread>1</spread>
     </size>
   </end>

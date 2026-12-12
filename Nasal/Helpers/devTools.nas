@@ -2264,3 +2264,45 @@ fSim.fS.state.manoeuvre = nil;
 
 var name = "okanagan_fire";
 fSim.ff_scoop_run(name);
+
+
+var name = "okanagan_fire";
+# fSim.ff_markers(name, "./Models/water-tower-150-red-white.xml",);
+# fSim.ff_markers(name, "./Models/water-tower-150-red-white.xml", {random: 1, width_m: 10.0, spacing_m: 50.0});
+fSim.ff_markers(name, "./Models/oilrig09_flame2000.xml", {random: 1, width_m: 10.0, spacing_m: 50.0});
+fSim.ff_markers(name, "./Models/oilrig09_flame2000.xml");
+
+
+
+=======================================
+fSim.water_scan();
+
+fSim.water_scan(lat0 = 49.882545, lat1 = 49.916655, rows = 20, lon0 = -119.529249, lon1 = -119.502866, step_m = 200.0, tol_m = 10.0);
+
+    <wpt lat="49.914827" lon="-119.529249">
+
+    <wpt lat="49.916655" lon="-119.505204">
+
+    <wpt lat="49.885762" lon="-119.502866">
+
+    <wpt lat="49.882545" lon="-119.520142">
+
+
+
+# fSim.water_scan(lat0, lat1, rows, lon0, lon1, step_m, tol_m) reads FlightGear's scenery in rows across a river, lake or shore and 
+# prints, for each row, the water's level (the lowest ground found), 
+# each span within tol_m of it with its width and middle, and the material mid-river.
+# shows where the scenery has water. The bridge is in the file as an obstacle 25 m above the water, with approximate ends
+# prints the lane and its distances. 
+# fSim.wa_info("kelowna_water");
+# Then use 
+# fSim.takeoff({ water: "kelowna_water" });
+# or 
+# fSim.landing({ water: "kelowna_water" });
+
+=======================================
+# fSim.wa_check("kelowna_water");
+# fSim.wa_info("kelowna_water");
+# fSim.takeoff({ water: "kelowna_water" });
+# fSim.landing({ water: "kelowna_water" });
+fSim.test_water_landing({ xt_m: 400, hdg_off_deg: 20 });

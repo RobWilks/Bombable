@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fSim 0.33.0 water aerodrome: Kelowna waterfront, Okanagan Lake. The base is Airhart Aviation's floatplane dock behind the Grand Okanagan
+     (plus code VGR2+H4). The water quadrilateral is a rough first draft north of the W.R. Bennett Bridge, kept well off the shores; to be
+     drawn again in gpx.studio on the map: fSim flies the longest line across it, from the end facing into the wind, and says if geodinfo
+     finds land on that line. The bridge is an obstacle 25 m above the water (18 m clearance under its raised span, and its structure);
+     its ends are approximate. -->
+<gpx version="1.1" creator="fSim" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="49.891437" lon="-119.499688"><name>base Airhart Aviation dock</name></wpt>
+  <trk><name>water Okanagan Lake, Kelowna</name><trkseg>
+    <trkpt lat="49.886000" lon="-119.503000"></trkpt>
+    <trkpt lat="49.915000" lon="-119.493000"></trkpt>
+    <trkpt lat="49.915000" lon="-119.510000"></trkpt>
+    <trkpt lat="49.883000" lon="-119.520000"></trkpt>
+    <trkpt lat="49.886000" lon="-119.503000"></trkpt>
+  </trkseg></trk>
+  <rte><name>obstacle W.R. Bennett Bridge height=25</name>
+    <rtept lat="49.883500" lon="-119.497500"></rtept>
+    <rtept lat="49.879648" lon="-119.511852"></rtept>
+    <rtept lat="49.876000" lon="-119.526000"></rtept>
+  </rte>
+</gpx>
