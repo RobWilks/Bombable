@@ -28,6 +28,45 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.38.0  The slots from a scenario fSim loads itself at run time, fsim_<type> (fsim_cl415) in the add-on's Scenarios folder: load-
+#CLAUDE+          scenario works while FlightGear runs, as its AI scenario dialog shows; the slots are the static objects with an id above every AI
+#CLAUDE+          id before the load (FlightGear keeps no name for them; an unloaded object's id is -1). No start-up option; the scenario unloaded
+#CLAUDE+          at shutdown and on a switch. A type with no scenario flies one aircraft with add-model. Names and parking heights no longer used
+#CLAUDE+   0.37.4  FlightGear 2024.1 keeps no name or callsign for a static AI object: a slot is a static object of this type's model file
+#CLAUDE+          starting at or below FSIM_SLOT_BELOW_FT -2500 ft, known again by the parking height fSim notes on it (fsim-park-ft), numbered
+#CLAUDE+          from the highest down and parked back at its own height. Scenario: three CL-415 slots stacked at -3000, -3100 and -3200 ft
+#CLAUDE+   0.37.3  A slot found by its name node or, failing that, its callsign (fsim_slot_name); the refusal lists the static AI objects
+#CLAUDE+          FlightGear has, with the names fSim reads
+#CLAUDE+   0.37.2  aircraft_add refused for want of a slot says where the slots come from (fsim_scenario_hint): the file fsim_aircraft.xml in
+#CLAUDE+          the Scenarios folder beside fSim.nas's folder, how many slots of this type it holds, whether it is loaded, and the start-up option
+#CLAUDE+          with the next free /sim/ai/scenario index
+#CLAUDE+   0.37.1  Mosquito FB VI profile: engines 2, so the second engine's rpm node is written too. F-35C profile: the F-15 model in place of
+#CLAUDE+          the placeholder path
+#CLAUDE+   0.37.0  Several aircraft. Each a record of FSIM_AC (state, MASS, its branch of the property tree and nodes); fsim_select makes one
+#CLAUDE+          the aircraft the commands act on; maketimer and settimer wrapped so a timer runs with the aircraft selected when it was made;
+#CLAUDE+          the physics tick runs every aircraft (fsim_physics_all); own_position and the tick's scale use the aircraft's own nodes; the
+#CLAUDE+          camera follows the lead. Extra aircraft fly in scenario slots (fsim_slots: /ai/models/static[n] named fsim_<type>_<k>, from the
+#CLAUDE+          scenario fsim_aircraft loaded at start-up, since FlightGear 2024.1 loads AI models only then), each its own branch for the model's
+#CLAUDE+          relative paths; the lead takes the first slot when there is one, else add-model as before. aircraft_add, aircraft, aircraft_list,
+#CLAUDE+          aircraft_remove (the slot parked below the ground, FSIM_PARK_FT), livery. The animation manager's engine nodes from the object's
+#CLAUDE+          own branch. Harness: tests/multi.nas; scenario/fsim_aircraft.xml with three CL-415 slots
+#CLAUDE+   0.36.0  ff_mission(name, opts): scoop and drop cycles until opts.loads drops are made, each a scoop run when the tank is empty and
+#CLAUDE+          then a drop run, along one flank from the anchor towards the head, each drop tagged onto the line held before it (ff_mission_next,
+#CLAUDE+          ff_flank); the line held is the union of the points the drops held. Tries, a run time limit, a climb for a scoop run that is too
+#CLAUDE+          low to join (ff_scoop_run keeps the height it asks for in sc.scoop_climb_ft); ff_mission_stop. Harness: tests/fire_mission.nas
+#CLAUDE+   0.35.1  from Rob's Kelowna log ff_landing_v2: on the water landing's run the ground attitude, level, overrode the stick-back, so the bow
+#CLAUDE+          fell from 8 deg to 0 in under a second at touchdown and jumped again at each skip; the land manoeuvre on water now keeps its own
+#CLAUDE+          pitch, and on the water the pitch rate is held to WATER_PITCH_RATE_DPS 5 deg/s. Afloat, water_hold: power to hold the aircraft
+#CLAUDE+          against the wind, up to WA_HOLD_POWER_MAX 0.3; the propellers windmilling at idle had pushed it backwards at 1.9 m/s in 40 kt.
+#CLAUDE+          At rest on the water the aircraft is stopped: it had crept on at 0.1 m/s. The rough-water technique also from a headwind of
+#CLAUDE+          WA_ROUGH_WIND_KT 25 kt, wa_rough: a lake's fetch keeps the waves under 0.5 m even in 44 kt. The landing's lines read "the water
+#CLAUDE+          lane" on water (lprint). The screen window is cleared as a landing or a water take-off starts: it keeps its lines, so the last
+#CLAUDE+          landing's showed again. A manoeuvre refused afloat says "on the water". is_seaplane, the profile key hull_draft_max_m: other
+#CLAUDE+          aircraft are refused a landing or a take-off on water, a landing allowed with force: 1 as a ditching, with a warning
+#CLAUDE+   0.35.0  the F-35C, /F35C: a profile from published figures and marked estimates, its model path a placeholder. The speed brake: perf
+#CLAUDE+          speedbrake_cd0, the drag it adds; out when the speed hold is at idle and still more than SPEEDBRAKE_ON_MPS fast, in again within
+#CLAUDE+          SPEEDBRAKE_OFF_MPS of the target or with any power, over SPEEDBRAKE_TIME_S; state.speedbrake 0..1, apart from the Ju 87's dive brakes.
+#CLAUDE+          The carrier test flies the F-35C on the Clemenceau (run_all.sh, its own run). A carrier landing too fast slows first, as on land
 #CLAUDE+   0.34.3  a crosswind limit: perf crosswind_max_kt, the most wind across the runway or the lane at 10 m for a take-off or a landing; over
 #CLAUDE+          it they are refused, said in the log and on screen; no limit where the key is blank. CL-415 20 kt, an estimate (no published figure
 #CLAUDE+          found; certification demonstrates at least 0.2 x the landing stall speed, 14 kt). Rob's Kelowna landing in 39 kt from 090 had 38 kt
@@ -537,14 +576,188 @@
 #CLAUDE- var FSIM_VERSION = "0.34.0";   #CLAUDE~ 0.34.0
 #CLAUDE- var FSIM_VERSION = "0.34.1";   #CLAUDE~ 0.34.1
 #CLAUDE- var FSIM_VERSION = "0.34.2";   #CLAUDE~ 0.34.2
-var FSIM_VERSION = "0.34.3";   #CLAUDE~ 0.34.3
+#CLAUDE- var FSIM_VERSION = "0.34.3";   #CLAUDE~ 0.34.3
+#CLAUDE- var FSIM_VERSION = "0.35.0";   #CLAUDE~ 0.35.0
+#CLAUDE- var FSIM_VERSION = "0.35.1";   #CLAUDE~ 0.35.1
+#CLAUDE- var FSIM_VERSION = "0.36.0";   #CLAUDE~ 0.36.0
+#CLAUDE- var FSIM_VERSION = "0.37.0";   #CLAUDE~ 0.37.0
+#CLAUDE- var FSIM_VERSION = "0.37.1";   #CLAUDE~ 0.37.1
+#CLAUDE- var FSIM_VERSION = "0.37.2";   #CLAUDE~ 0.37.2
+#CLAUDE- var FSIM_VERSION = "0.37.3";   #CLAUDE~ 0.37.3
+#CLAUDE- var FSIM_VERSION = "0.37.4";   #CLAUDE~ 0.37.4
+var FSIM_VERSION = "0.38.0";   #CLAUDE~ 0.38.0
+#CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
+var str_sub = func(s, a, b) {
+    var out = "";  var k = find(a, s);
+    while (k >= 0) { out ~= substr(s, 0, k) ~ b;  s = substr(s, k + size(a));  k = find(a, s); }
+    return out ~ s;
+};
+var lprint = func(rec, s) { print((rec != nil and rec["water"]) ? str_sub(s, "the runway", "the water lane") : s); };
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
 #CLAUDE+ 0.17.0: every timer and listener fSim makes, so fSim_shutdown can stop them all before a reload
 var FSIM_TIMERS = [];
 var FSIM_LISTENERS = [];
+#CLAUDE+ 0.37.0 ############################ several aircraft ############################
+#CLAUDE+ fSim flies one aircraft or several, each a record of FSIM_AC: its state, its mass (MASS), its branch of the property tree (root) and
+#CLAUDE+ the nodes in it. The fSim commands act on the aircraft selected, FSIM_CUR: fsim_select makes fS.state, MASS and the position nodes
+#CLAUDE+ (latNode ...) that aircraft's. A timer or settimer made while an aircraft is selected runs with that aircraft selected, whichever is
+#CLAUDE+ selected when it fires: maketimer and settimer here wrap FlightGear's, so a scoop run's or a mission's timer keeps flying its own
+#CLAUDE+ aircraft. The physics tick runs each aircraft in turn. The first aircraft (the lead) is the one fSim always had; the others come from
+#CLAUDE+ scenario slots (fsim_slots).
+var fsim_ns_ = caller(0)[0];
+var fg_maketimer = (fsim_ns_["fg_maketimer"] != nil) ? fsim_ns_.fg_maketimer : maketimer;   # FlightGear's, kept over a reload
+var fg_settimer = (fsim_ns_["fg_settimer"] != nil) ? fsim_ns_.fg_settimer : settimer;
+var FSIM_AC = [];
+var FSIM_CUR = nil;
+var fsim_bind = func(fn) {
+    var rec = FSIM_CUR;
+    if (rec == nil) return fn;
+    return func {
+        var keep = FSIM_CUR;  var sel = fsim_live(rec);   # an aircraft removed, or of an earlier load, is not selected
+        if (sel) fsim_select(rec);
+        call(fn, arg, nil, nil, var err = []);
+        if (sel and fsim_live(keep)) fsim_select(keep);   # a reload in fn makes a new lead, which stays selected
+        if (size(err)) die(err[0]);
+    };
+};
+var fsim_live = func(rec) { if (rec == nil) return 0;  foreach (var r; FSIM_AC) if (r == rec) return 1;  return 0; };
+var maketimer = func(interval, a, b = nil) {
+    if (b == nil) return fg_maketimer(interval, fsim_bind(a));
+    var self = a;  var fn = b;
+    return fg_maketimer(interval, fsim_bind(func { call(fn, arg, self); }));
+};
+var settimer = func(fn, delay, realtime = 0) { return fg_settimer(fsim_bind(fn), delay, realtime); };
+#CLAUDE+ makes an aircraft record on the branch root; slot is its scenario node, or nil for the lead loaded with add-model
+var fsim_record = func(root, slot, state, mass) {
+    var n = func(q) { return props.globals.getNode(root ~ q, 1); };
+    var id = 1;  foreach (var r_; FSIM_AC) id = math.max(id, r_.id + 1);   # never an id in use, after a removal
+    var rec = { id: id, root: root, slot: slot, state: state, mass: mass, active: 1,
+                nodes: { lat: n("/position/latitude-deg"), lon: n("/position/longitude-deg"), alt: n("/position/altitude-ft"),
+                         hdg: n("/orientation/true-heading-deg"), pitch: n("/orientation/pitch-deg"), roll: n("/orientation/roll-deg"),
+                         spd: n("/velocities/true-airspeed-kts"), engine: n("/engines/engine[0]/rpm") } };
+    state.nodes = rec.nodes;  state.ac_id = rec.id;
+    return rec;
+};
+#CLAUDE+ selects an aircraft record; returns the one selected before, for putting back
+var fsim_select = func(rec) {
+    var keep = FSIM_CUR;
+    if (rec == nil or rec == keep) return keep;
+    FSIM_CUR = rec;  fS.state = rec.state;  MASS = rec.mass;
+    var nd = rec.nodes;
+    latNode = nd.lat;  lonNode = nd.lon;  altNode = nd.alt;  hdgNode = nd.hdg;  pitchNode = nd.pitch;  rollNode = nd.roll;  spdNode = nd.spd;  engineNode = nd.engine;
+    return keep;
+};
+var fsim_root = func { return (FSIM_CUR != nil) ? FSIM_CUR.root : modelName; };
+var fsim_rec = func(id) { foreach (var r; FSIM_AC) if (r.id == id) return r;  return nil; };
+#CLAUDE+ the scenario slots for this aircraft type: /ai/models/static[n] nodes named fsim_<type>_<k>, <type> modelName in lower case without its
+#CLAUDE+ "/", e.g. fsim_cl415_1, in the order of their names. FlightGear 2024.1 loads the models of AI objects only when their scenario loads
+#CLAUDE+ at start-up (--prop:string:/sim/ai/scenario[1]=fsim_aircraft): a scenario or add-aiobject loaded later makes the nodes, not the
+#CLAUDE+ models. So fSim takes over aircraft the scenario made, each with its own branch, which the model's relative paths read: its own
+#CLAUDE+ livery, engine rpm and later flaps and gear. A slot not in use is parked below the ground.
+#CLAUDE-var FSIM_PARK_FT = -3000.0;   # ft    a slot not in use, below any ground
+var fsim_lower = func(s) { var o = "";  for (var i = 0; i < size(s); i += 1) { var c = s[i];  o ~= chr((c >= 65 and c <= 90) ? c + 32 : c); }  return o; };
+var fsim_slot_prefix = func { return "fsim_" ~ fsim_lower(substr(modelName, (substr(modelName, 0, 1) == "/") ? 1 : 0)) ~ "_"; };
+#CLAUDE+ 0.37.3: a slot's name: the scenario entry's <name>, as FlightGear keeps it in the object's name node, else its callsign
+#CLAUDE-var fsim_slot_name = func(c) { var nm = c.getValue("name");  if (nm == nil or nm == "") nm = c.getValue("callsign");  return (nm == nil) ? "" : nm ~ ""; };
+#CLAUDE-var fsim_slots = func {
+#CLAUDE-    var out = [];  var ai = props.globals.getNode("/ai/models");
+#CLAUDE-    if (ai == nil) return out;
+#CLAUDE-    var pre = fsim_slot_prefix();
+#CLAUDE-    foreach (var c; ai.getChildren("static")) { var nm = c.getValue("name") or "";  if (size(nm) > size(pre) and substr(nm, 0, size(pre)) == pre) append(out, c); }
+#CLAUDE-    return sort(out, func(a, b) { return cmp(a.getValue("name"), b.getValue("name")); });
+#CLAUDE-    foreach (var c; ai.getChildren("static")) { var nm = fsim_slot_name(c);  if (size(nm) > size(pre) and substr(nm, 0, size(pre)) == pre) append(out, c); }   #CLAUDE~ 0.37.3: name or callsign
+#CLAUDE-    return sort(out, func(a, b) { return cmp(fsim_slot_name(a), fsim_slot_name(b)); });   #CLAUDE~ 0.37.3
+#CLAUDE-};
+#CLAUDE+ 0.37.4: FlightGear 2024.1 keeps neither the scenario entry's <name> nor a callsign for a static AI object, and every slot of a type
+#CLAUDE+ has the same model path. So a slot is known by where the scenario put it: a static object whose model file is this type's (the
+#CLAUDE+ file name of modelPath) and which starts at or below FSIM_SLOT_BELOW_FT is an fSim slot. Each is given its parking height
+#CLAUDE+ (fsim-park-ft, a node fSim adds to the object) the first time it is seen, so it is known again after fSim has moved it, and is parked
+#CLAUDE+ back there. The slots are numbered from the highest parking height down: stacked 100 ft apart below the start, -3000 ft is slot 1,
+#CLAUDE+ -3100 ft slot 2. A name or callsign of fsim_<type>_<k>, if a later FlightGear keeps one, serves too.
+#CLAUDE-var FSIM_PARK_FT = -3000.0;          # ft    a slot whose parking height is not known: below any ground
+#CLAUDE-var FSIM_SLOT_BELOW_FT = -2500.0;    # ft    a static object of this type's model starting at or below this is an fSim slot
+#CLAUDE-var fsim_base = func(p) { if (p == nil) return "";  var k = -1;  for (var i = 0; i < size(p); i += 1) if (p[i] == `/` or p[i] == `\\`) k = i;  return substr(p, k + 1); };
+#CLAUDE-var fsim_slot_name = func(c) {
+#CLAUDE-    var nm = c.getValue("name");  if (nm == nil or nm == "") nm = c.getValue("callsign");
+#CLAUDE-    if (nm != nil and nm != "") return nm ~ "";
+#CLAUDE-    var pk = c.getValue("fsim-park-ft");
+#CLAUDE-    return (pk == nil) ? "" : sprintf("slot at %.0f ft", pk);
+#CLAUDE-};
+#CLAUDE-var fsim_slots = func {
+#CLAUDE-    var out = [];  var ai = props.globals.getNode("/ai/models");
+#CLAUDE-    if (ai == nil) return out;
+#CLAUDE-    var pre = fsim_slot_prefix();  var mine = fsim_base(modelPath);
+#CLAUDE-    foreach (var c; ai.getChildren("static")) {
+#CLAUDE-        var nm = c.getValue("name") or c.getValue("callsign") or "";
+#CLAUDE-        if (size(nm) > size(pre) and substr(nm, 0, size(pre)) == pre) { append(out, c);  continue; }
+#CLAUDE-        if (fsim_base(c.getValue("sim/model/path")) != mine) continue;
+#CLAUDE-        if (c.getValue("fsim-park-ft") == nil) {
+#CLAUDE-            var a = c.getValue("position/altitude-ft");
+#CLAUDE-            if (a == nil or a > FSIM_SLOT_BELOW_FT) continue;
+#CLAUDE-            c.setDoubleValue("fsim-park-ft", a);
+#CLAUDE-        }
+#CLAUDE-        append(out, c);
+#CLAUDE-    }
+#CLAUDE-    var key = func(c) { var pk = c.getValue("fsim-park-ft");  return (pk != nil) ? sprintf("%010.1f", -pk) : fsim_slot_name(c); };
+#CLAUDE-    return sort(out, func(a, b) { return cmp(key(a), key(b)); });
+#CLAUDE-};
+#CLAUDE+ 0.38.0: the slots come from a scenario fSim loads itself while FlightGear runs: load-scenario works at run time as the AI scenario
+#CLAUDE+ dialog uses it, and unload-scenario takes the models away again. The scenario for a type is fsim_<type> (FSIM_SCENARIO, e.g.
+#CLAUDE+ fsim_cl415), a file in the Scenarios folder beside the add-on's Nasal folder, which FlightGear lists at start-up. FlightGear keeps no
+#CLAUDE+ name for a static AI object, but gives each object a new id when it is made, and -1 when it is unloaded: the slots are the static
+#CLAUDE+ objects whose id is above every AI id there was before the load. Where the entries are placed does not matter: fSim moves them at
+#CLAUDE+ once. The scenario is unloaded again when fSim shuts down or switches aircraft.
+var FSIM_PARK_FT = -3000.0;          # ft    a slot not in use, below any ground
+var FSIM_SLOT_NODES = [];            #       the slots of the scenario fSim loaded
+var FSIM_SCENARIO = func { return "fsim_" ~ fsim_lower(substr(modelName, (substr(modelName, 0, 1) == "/") ? 1 : 0)); };
+var fsim_slot_name = func(c) { forindex (var i; FSIM_SLOT_NODES) if (FSIM_SLOT_NODES[i].getPath() == c.getPath()) return sprintf("%s #%d", FSIM_SCENARIO(), i + 1);  return c.getPath(); };
+var fsim_ai_max_id = func {
+    var m = -1;  var ai = props.globals.getNode("/ai/models");
+    if (ai != nil) foreach (var c; ai.getChildren()) { var id = c.getValue("id");  if (id != nil and num(id) != nil and id > m) m = id; }
+    return m;
+};
+#CLAUDE+ loads this type's scenario, once; returns the number of slots it brought
+var fsim_scenario_load = func {
+    if (size(FSIM_SLOT_NODES)) return size(FSIM_SLOT_NODES);
+    var nm = FSIM_SCENARIO();
+    fgcommand("unload-scenario", props.Node.new({ "name": nm }));   # one left loaded, at start-up or by an fSim not shut down: its models go
+    var m0 = fsim_ai_max_id();
+    fgcommand("load-scenario", props.Node.new({ "name": nm }));
+    var out = [];  var ai = props.globals.getNode("/ai/models");
+    if (ai != nil) foreach (var c; ai.getChildren("static")) { var id = c.getValue("id");  if (id != nil and id > m0) append(out, c); }
+    FSIM_SLOT_NODES = out;
+    print(size(out) ? sprintf("fSim: scenario %s loaded: %d slot%s", nm, size(out), (size(out) == 1) ? "" : "s")
+                    : sprintf("fSim: no scenario %s, or it brought no static objects: one %s flies, loaded with add-model", nm, modelName));
+    return size(out);
+};
+var fsim_scenario_unload = func {
+    if (!size(FSIM_SLOT_NODES)) return;
+    fgcommand("unload-scenario", props.Node.new({ "name": FSIM_SCENARIO() }));
+    FSIM_SLOT_NODES = [];
+};
+var fsim_slots = func {
+    var out = [];  foreach (var c; FSIM_SLOT_NODES) if ((c.getValue("id") or -1) >= 0) append(out, c);
+    return out;
+};
+var fsim_slot_free = func {
+    foreach (var c; fsim_slots()) {
+        var used = 0;  foreach (var r; FSIM_AC) if (r.slot != nil and r.slot.getPath() == c.getPath()) used = 1;
+        if (!used) return c;
+    }
+    return nil;
+};
+var fsim_park = func(slot) {
+    slot.setDoubleValue("position/altitude-ft", FSIM_PARK_FT);   #CLAUDE~ 0.38.0: as 0.37.0  slot.setDoubleValue("orientation/pitch-deg", 0.0);  slot.setDoubleValue("orientation/roll-deg", 0.0);
+};
 var fsim_timer = func(interval, fn) { var t = maketimer(interval, fn);  append(FSIM_TIMERS, t);  return t; };
+#CLAUDE+ 0.35.0: a one-off timer done with: stopped and taken off FSIM_TIMERS, so the list holds only the timers still in use
+var fsim_timer_drop = func(t) {
+    t.stop();
+    var keep = [];  foreach (var x; FSIM_TIMERS) if (x != t) append(keep, x);
+    FSIM_TIMERS = keep;
+};
 var fsim_listen = func(node, fn, init = 0, type = 1) { var id = setlistener(node, fn, init, type);  append(FSIM_LISTENERS, id);  return id; };
 # Explicitly define fS
 var fS = {
@@ -838,6 +1051,11 @@ var hold_speed = func(self, v_tgt) {
 #CLAUDE-    self.throttle = math.clamp(req, 0.0, 1.0);
     var T_req = self.hold_f.d + weight_N * math.sin(self.hold_f.gm) + self.perf.mass_kg * 0.5 * (v_tgt - v);
     self.throttle = throttle_for_thrust(self, T_req, self.speed * kts_to_mps, air_density(self.alt_ft * 0.3048));   #CLAUDE~ 0.24.0: through the idle-drag map
+    #CLAUDE+ 0.35.0: the speed brake, where the profile has one: out at idle and still fast, in near the target or with power asked for
+    if (self.perf["speedbrake_cd0"] != nil) {
+        if (self.throttle <= 0.001 and v0 > v_tgt + SPEEDBRAKE_ON_MPS) self.speedbrake_cmd = 1.0;
+        elsif (v0 < v_tgt + SPEEDBRAKE_OFF_MPS or self.throttle > 0.05) self.speedbrake_cmd = 0.0;
+    }
 };
 
 ########################## update_roll_target ###########################
@@ -1268,7 +1486,8 @@ var update_orientation = func(self, dt) {
         var gpa = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);
         var mto = self["manoeuvre"];
 #CLAUDE-        if (mto != nil and mto["name"] == "takeoff") self.tgt_pitch = math.max(self.tgt_pitch, gpa);
-        if (mto != nil and (mto["name"] == "takeoff" or mto["name"] == "scoop")) self.tgt_pitch = math.max(self.tgt_pitch, gpa);   #CLAUDE~ 0.32.9: the scoop's planing attitude too
+#CLAUDE-        if (mto != nil and (mto["name"] == "takeoff" or mto["name"] == "scoop")) self.tgt_pitch = math.max(self.tgt_pitch, gpa);   #CLAUDE~ 0.32.9: the scoop's planing attitude too
+        if (mto != nil and (mto["name"] == "takeoff" or mto["name"] == "scoop" or (mto["name"] == "land" and mto["rec"] != nil and mto.rec["water"]))) self.tgt_pitch = math.max(self.tgt_pitch, gpa);   #CLAUDE~ 0.32.9: the scoop's planing attitude too   #CLAUDE~ 0.35.1: the water landing's run too: the ground attitude overrode its stick-back, the bow dropped 8 deg in under a second at touchdown
         else self.tgt_pitch = gpa;
     }
     if (self.aerobatic) {
@@ -1281,6 +1500,9 @@ var update_orientation = func(self, dt) {
         var rr = self.perf.max_roll_rate;
     }
 
+    #CLAUDE+ 0.35.1: on the water the hull damps the pitching: no faster than WATER_PITCH_RATE_DPS. At the touchdown the bow went from the
+    #CLAUDE+ flare's 8 deg to the run's 7 at the profile's rate, 1.3 deg in 0.05 s, seen from the side as a jump
+    if (self["on_ground"] and self["surface"] == "water") pr = math.min(pr, WATER_PITCH_RATE_DPS);
     var dp = math.clamp(wrap180(self.tgt_pitch - self.pitch), -pr * dt, pr * dt);
     self.pitch = wrap180(self.pitch + dp);
     self.dPitch = (dt > 0.0) ? dp / dt : 0.0;
@@ -1800,6 +2022,11 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ 0.6.0: air brakes move towards brake_cmd (0 or 1) at 1/DIVE_BRAKE_TIME per second
     var db = dt / DIVE_BRAKE_TIME;
     self.brake = math.clamp(self.brake_cmd, self.brake - db, self.brake + db);
+    #CLAUDE+ 0.35.0: the speed brake moves towards speedbrake_cmd at 1/SPEEDBRAKE_TIME_S per second
+    if (self.perf["speedbrake_cd0"] != nil) {
+        var dsb = dt / SPEEDBRAKE_TIME_S;
+        self.speedbrake = math.clamp(self["speedbrake_cmd"] or 0.0, (self["speedbrake"] or 0.0) - dsb, (self["speedbrake"] or 0.0) + dsb);
+    }
     #CLAUDE+ 0.8.0: flaps move towards flaps_cmd at 1/FLAP_TIME_S per second; above the flap limit speed they are driven up
     var fcmd = (self.speed * kts_to_mps > flap_max_speed(self)) ? 0.0 : (self.flaps_cmd or 0.0);
     var dfl  = dt / FLAP_TIME_S;
@@ -1973,7 +2200,11 @@ var update_force_physics = func(self, dt) {
         if (rvh > GROUND_STOP_MPS) {   #CLAUDE~ 0.9.0: relative to the surface
             ax -= fr * rve / rvh;  ay -= fr * rvn / rvh;
         } else if (ah <= fr or self["launch_hold"]) {   #CLAUDE~ 0.18.0: or held back on the catapult at full power
-            ax = 0.0;  ay = 0.0;                                  # stopped, and friction holds it
+#CLAUDE-            ax = 0.0;  ay = 0.0;                                  # stopped, and friction holds it
+            ax = 0.0;  ay = 0.0;                                  # stopped, and friction holds it   #CLAUDE~ 0.35.1: below
+            #CLAUDE+ 0.35.1: on the water at rest the hull's resistance, linear in the speed, could not take the last GROUND_STOP_MPS off:
+            #CLAUDE+ it crept on at 0.1 m/s for ever. Stopped relative to the surface in this step
+            if (self["surface"] == "water" and dt > 0.0) { ax = -rve / dt;  ay = -rvn / dt; }
         } else {
             ax -= fr * ax / ah;  ay -= fr * ay / ah;              # breaking away from rest
         }
@@ -2077,7 +2308,8 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ 0.22.0: the metres per degree at the fSim aircraft's own latitude, not only at FlightGear's main aircraft when fSim loaded. A course
     #CLAUDE+ in Norway flown after a start elsewhere had the longitude scale of the start: the track over the ground and the velocity disagreed and
     #CLAUDE+ the guidance held a steady 140 m off the line. The local frames of runways and carriers use the same globals, near the aircraft.
-    update_m_per_deg_at(latNode.getValue() or self["lat"]);
+#CLAUDE-    update_m_per_deg_at(latNode.getValue() or self["lat"]);
+    update_m_per_deg_at(((self["nodes"] != nil) ? self.nodes.lat : latNode).getValue() or self["lat"]);   #CLAUDE~ 0.37.0: its own nodes
     self.dLat = self.v_north / m_per_deg_lat;
     self.dLon = self.v_east / m_per_deg_lon;
     self.dAlt = v_up_fps;
@@ -2838,7 +3070,8 @@ var lat_lon_at = func(ref_lat, ref_lon, e, n) {
 
 # Own position: the model's position nodes (integrated by the animation manager), altitude from the state.
 var own_position = func(self) {
-    return { lat: latNode.getValue() or self.lat, lon: lonNode.getValue() or self.lon, alt_ft: self.alt_ft };
+#CLAUDE-    return { lat: latNode.getValue() or self.lat, lon: lonNode.getValue() or self.lon, alt_ft: self.alt_ft };
+    var nd = self["nodes"];  if (nd == nil) nd = { lat: latNode, lon: lonNode };  return { lat: nd.lat.getValue() or self.lat, lon: nd.lon.getValue() or self.lon, alt_ft: self.alt_ft };   #CLAUDE~ 0.37.0: its own nodes
 };
 
 var make_reference = func(spec) {
@@ -7455,6 +7688,7 @@ var ff_scoop_run = func(name, opts = nil) {
     if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
     var st = fS.state;
     if (st.manoeuvre != nil) { print("fire: scoop run refused: a manoeuvre is flying");  return nil; }
+    sc.scoop_climb_ft = nil;   #CLAUDE+ 0.36.0
     if (sc["survey"] == nil or !sc.survey.ready) { var sv = ff_survey(sc, 1);  if (sv == nil or !sv.ready) { print("fire: scoop run refused: the survey waits for the scenery");  return nil; } }
     var wi = nil;  var wr = nil;
     forindex (var i; sc.survey.waters) {
@@ -7536,7 +7770,8 @@ var ff_scoop_run = func(name, opts = nil) {
     cl *= 0.8;
     var need = -1e9;
     foreach (var q; jn.gs) need = math.max(need, q[2] + FF_TRANSIT_FLOOR_FT * 0.3048 - cl * q[0]);
-    if (need > st.alt_ft * 0.3048 + 10.0) { print(sprintf("fire: scoop run refused: climb to %.0f ft first", need / 0.3048 + 150.0));  return nil; }
+#CLAUDE-    if (need > st.alt_ft * 0.3048 + 10.0) { print(sprintf("fire: scoop run refused: climb to %.0f ft first", need / 0.3048 + 150.0));  return nil; }
+    if (need > st.alt_ft * 0.3048 + 10.0) { sc.scoop_climb_ft = need / 0.3048 + 150.0;  print(sprintf("fire: scoop run refused: climb to %.0f ft first", sc.scoop_climb_ft));  return nil; }   #CLAUDE~ 0.36.0: the height kept, for the mission
     var pts = [];
     var addp = func(xy, nm) { var ll = ff_ll(sc, xy[0], xy[1]);  append(pts, { lat: ll.lat, lon: ll.lon, ele: nil, name: nm }); };
     for (var i = 1; i < size(jn.xy) - 1; i += 1) addp(jn.xy[i], sprintf("J%d agl=%.0f", i - 1, FF_TRANSIT_FLOOR_FT));
@@ -7626,6 +7861,165 @@ var ff_scoop_run = func(name, opts = nil) {
     });
     tm.start();
     return run;
+};
+
+#CLAUDE+ 0.36.0 ############################ the mission ############################
+#CLAUDE+ ff_mission(name, opts): scoop and drop cycles on a scenario, until opts.loads drops have been made (FF_MISSION_LOADS). Each load is a
+#CLAUDE+ scoop run when the tank is empty, then a drop run; the runs are the ones flown alone, planned from wherever the last one left the
+#CLAUDE+ aircraft. The drops work along one flank, opts.side ("left" by default), from the anchor towards the head, each tagged onto the line
+#CLAUDE+ held before it: centred FF_MISSION_OVERLAP of the last drop's held length short of half a drop past the end of that line, so it
+#CLAUDE+ overlaps it. The line held is the union of the points each drop held; the water of two drops is not added up, which errs short.
+#CLAUDE+ A run refused, a scoop that comes back short of half a tank, or a drop that misses counts as a try; FF_MISSION_TRIES in a row end the
+#CLAUDE+ mission, and so does a run longer than FF_MISSION_RUN_S. opts: loads, side, along (the first drop's point, FF_MISSION_FIRST_ALONG),
+#CLAUDE+ water (the scoop's water, by the survey's index), and the drop run's kt, h_ft, mode, interval_s, volume_l, offset, with. The result
+#CLAUDE+ is in sc.mission; fSim.ff_mission_stop(name) ends it.
+var FF_MISSION_LOADS       = 3;
+var FF_MISSION_POLL_S      = 1.0;     # s
+var FF_MISSION_TRIES       = 2;       #       runs refused or failed in a row that end the mission
+var FF_MISSION_OVERLAP     = 0.1;     #       of the last drop's held length, laid over the end of the line
+var FF_MISSION_FIRST_ALONG = 0.15;    #       the first drop's point along the flank from the anchor, as ff_drop_run's along
+var FF_MISSION_RUN_S       = 900.0;   # s     the longest a run may take
+var FF_MISSION_FULL        = 0.5;     #       of the tank: a scoop that brings less counts as failed
+#CLAUDE+ the flank's points of one side, from the anchor (the heel's end) towards the head, as ff_drop_target orders them
+var ff_flank = func(sc, side) {
+    var pts = [];  foreach (var p; sc.perim) if (p.cls == side) append(pts, p);
+    var d = sc.fire_info.spread;
+    return sort(pts, func(a, b) { var x = a.e * d[0] + a.n * d[1];  var y = b.e * d[0] + b.n * d[1];  return (x < y) ? -1 : ((x > y) ? 1 : 0); });
+};
+#CLAUDE+ the next drop's point as ff_drop_target's along, from the line held so far: nil with none held, -1 when the flank is held to the head
+var ff_mission_next = func(sc, mi) {
+    var pts = ff_flank(sc, mi.side);  var n = size(pts);
+    if (!n) return nil;
+    var i0 = nil;  forindex (var i; pts) if (pts[i]["held_mis"]) { i0 = i;  break; }
+    if (i0 == nil) return nil;
+    var i1 = i0;  while (i1 < n and pts[i1]["held_mis"]) i1 += 1;
+    if (i1 >= n) return -1;
+    var s = 0.0;  var s_end = 0.0;  var cum = [];
+    forindex (var i; pts) { append(cum, s);  if (i == i1) s_end = s;  s += pts[i].len; }
+    var st_ = s_end + math.max(mi.last_m, 2.0 * pts[i1].len) * (0.5 - FF_MISSION_OVERLAP);
+    var k = i1;  while (k < n - 1 and cum[k + 1] <= st_) k += 1;
+    return (k + 0.5) / n;
+};
+var ff_mission = func(name, opts = nil) {
+    var sc = ff_scenario(name);
+    opts = opts or {};
+    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    var st = fS.state;
+    if (st["on_ground"]) { print("fire: mission refused: the aircraft is " ~ ((st["surface"] == "water") ? "on the water" : "on the ground"));  return nil; }
+    if (sc["mission"] != nil and sc.mission.running) { print("fire: mission refused: one is flying on " ~ sc.name);  return nil; }
+    if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: mission refused: the fire cannot be surveyed yet");  return nil; } }
+    var side = opts["side"] or "left";
+    if (!size(ff_flank(sc, side))) { print("fire: mission refused: no " ~ side ~ " flank");  return nil; }
+    foreach (var p; sc.perim) p.held_mis = 0;
+    var mi = { running: 1, name: sc.name, side: side, loads: opts["loads"] or FF_MISSION_LOADS, done: 0, tries: 0, phase: "next", run: nil, t0: sim_time(),
+               t_run: 0.0, last_m: 0.0, held_m: 0.0, released_l: 0.0, scooped_l: 0.0, log: [], outcome: nil, along: nil };
+    sc.mission = mi;
+    var tm = nil;
+    var say = func(t, k = "text") race_say(nil, t, k);
+    var finish = func(outcome) {
+        mi.running = 0;  mi.outcome = outcome;  mi.t_s = sim_time() - mi.t0;
+        if (tm != nil) tm.stop();
+        print(sprintf("fire: mission %s: %d load%s dropped in %.0f s, %.0f L scooped, %.0f L dropped; %.0f m of the %s flank held",
+                      outcome, mi.done, (mi.done == 1) ? "" : "s", mi.t_s, mi.scooped_l, mi.released_l, mi.held_m, side));
+        say(sprintf("Mission %s: %d loads, %.0f m held", outcome, mi.done, mi.held_m), (mi.held_m > 0.0) ? "good" : "out");
+    };
+    var tried = func(why) {
+        mi.tries += 1;  mi.phase = "next";  mi.run = nil;
+        print(sprintf("fire: mission: %s (%d of %d tries)", why, mi.tries, FF_MISSION_TRIES));
+        if (mi.tries >= FF_MISSION_TRIES) finish("ended: " ~ why);
+    };
+    var held_now = func {
+        var t = 0.0;  foreach (var p; ff_flank(sc, side)) if (p["held_mis"]) t += p.len;
+        return t;
+    };
+    var step = func {
+        if (!mi.running) { tm.stop();  return; }
+        if (mi.phase != "next" and sim_time() - mi.t_run > FF_MISSION_RUN_S) { abort_manoeuvre();  tried("a run took over " ~ int(FF_MISSION_RUN_S) ~ " s");  return; }
+        if (mi.phase == "next") {
+            if (mi.done >= mi.loads) { finish("completed");  return; }
+            if (st.manoeuvre != nil) return;                 # the last run's climb away, or the scoop's climb-out
+            mi.t_run = sim_time();
+            if (payload() < 1.0) {
+                var so = {};  if (opts["water"] != nil) so.water = opts.water;
+                say(sprintf("Load %d of %d: to the water", mi.done + 1, mi.loads));
+                var r = ff_scoop_run(sc.name, so);
+                if (r == nil and sc["scoop_climb_ft"] != nil and !mi["climbed"]) {   # too low to join the water: climb first, no try counted
+                    mi.climbed = 1;  mi.climb_ft = sc.scoop_climb_ft;  mi.phase = "climb";  st.tgt_altitude_ft = mi.climb_ft;
+                    print(sprintf("fire: mission: climbing to %.0f ft for the scoop run", mi.climb_ft));
+                    return;
+                }
+                if (r == nil) { tried("the scoop run was refused");  return; }
+                mi.climbed = 0;
+                mi.run = r;  mi.phase = "scoop";  mi.kg0 = payload();
+                return;
+            }
+            var al = ff_mission_next(sc, mi);
+            if (al == -1) { finish("completed: the flank is held to the head");  return; }
+            if (al == nil) al = opts["along"] or FF_MISSION_FIRST_ALONG;
+            mi.along = al;
+            var dop = { side: side, along: al };
+            foreach (var k; ["kt", "h_ft", "mode", "interval_s", "volume_l", "offset", "offset_m", "with"]) if (opts[k] != nil) dop[k] = opts[k];
+            say(sprintf("Load %d of %d: to the fire", mi.done + 1, mi.loads));
+            var r = ff_drop_run(sc.name, dop);
+            if (r == nil) { tried("the drop run was refused");  return; }
+            mi.run = r;  mi.phase = "drop";
+            return;
+        }
+        if (mi.phase == "climb") {
+            if (st.alt_ft >= mi.climb_ft - 50.0) mi.phase = "next";
+            return;
+        }
+        if (mi.phase == "scoop") {
+            if (!mi.run.done) return;
+            var got = payload() - mi.kg0;
+            if (payload() < FF_MISSION_FULL * ff_full_mass().water) { tried(sprintf("the scoop %s with %.0f L", mi.run["outcome"] or "ended", got));  return; }
+            mi.scooped_l += got;  mi.tries = 0;  mi.phase = "next";
+            print(sprintf("fire: mission: load %d scooped, %.0f L", mi.done + 1, got));
+            return;
+        }
+        if (mi.phase == "drop") {
+            var r = mi.run;
+            if (r["climbing"] != nil) {                      # the climb before the run: then the run it starts, or none
+                if (r.climbing) return;
+                if (r.run == nil) { tried("the drop run was refused after its climb");  return; }
+                mi.run = r = r.run;
+            }
+            if (!r.done and !r.missed) return;
+            if (!r.released) {
+                if (!r.done) return;                         # missed: the course still flies its climb away
+                tried("the drop run " ~ (r.missed ? "missed" : (r["outcome"] or "ended")) ~ ", no water dropped");
+                return;
+            }
+            if (r.result == nil or !r.result.done or r.result.score == nil) return;
+            if (!r.done) return;
+            var sco = r.result.score;
+            foreach (var p; sco.segments) if (p.cls == side) p.held_mis = 1;
+            var h_side = sco.held[side] or 0.0;
+            if (h_side > 0.0) mi.last_m = h_side;
+            mi.done += 1;  mi.tries = 0;  mi.phase = "next";
+            mi.released_l += r.result.drop.released_l;
+            mi.held_m = held_now();
+            append(mi.log, { load: mi.done, along: mi.along, held_m: sco.held_m, held_side_m: h_side, released_l: r.result.drop.released_l, t: sim_time() - mi.t0 });
+            print(sprintf("fire: mission: load %d of %d at %.2f along the %s flank: %.0f m held, %.0f m of the flank in all", mi.done, mi.loads, mi.along, side, h_side, mi.held_m));
+            say(sprintf("Load %d: %.0f m held, %.0f m in all", mi.done, h_side, mi.held_m), (h_side > 0.0) ? "good" : "out");
+            return;
+        }
+    };
+    tm = maketimer(FF_MISSION_POLL_S, step);
+    mi.timer = tm;
+    print(sprintf("fire: mission on \"%s\": %d loads along the %s flank, from the anchor towards the head", sc.name, mi.loads, side));
+    step();
+    if (mi.running) tm.start();
+    return mi;
+};
+var ff_mission_stop = func(name) {
+    var sc = ff_scenario(name);
+    if (sc == nil or sc["mission"] == nil or !sc.mission.running) { print("fire: no mission flying on " ~ name);  return nil; }
+    sc.mission.running = 0;  sc.mission.outcome = "stopped";
+    if (sc.mission["timer"] != nil) sc.mission.timer.stop();
+    abort_manoeuvre();
+    print("fire: mission stopped on " ~ sc.name);
+    return sc.mission;
 };
 
 #CLAUDE+ 0.32.5 ############################ the fire's edge marked ############################
@@ -7869,6 +8263,12 @@ var WA_HEADWIND_CREDIT  = 0.5;     #       of a headwind counted in the water di
 var WA_TAILWIND_PENALTY = 1.5;     #       of a tailwind
 var WATER_TRIM_MAX_DEG  = 7.0;     # deg   the hull's nose-up trim at the hump, from level at rest: an estimate
 var WA_ROUGH_HS_M       = 0.5;     # m     waves from which the rough-water landing is chosen: an estimate
+var WA_ROUGH_WIND_KT    = 25.0;    # kt    0.35.1: and the wind from which it is chosen, whatever the waves: on a lake the fetch keeps the waves low,
+                                   #       0.45 m at Kelowna in 44 kt, but the chop is short and steep and the wind gusty
+#CLAUDE+ 0.35.1: the rough-water technique for waves hs m or a headwind hw m/s: either at its threshold or more
+var wa_rough = func(hs, hw) { return ((hs or 0.0) >= WA_ROUGH_HS_M or math.abs(hw or 0.0) >= WA_ROUGH_WIND_KT * kts_to_mps); };
+#CLAUDE+ 0.35.1: a seaplane: a hull, the profile key hull_draft_max_m. Others are refused water take-offs and landings
+var is_seaplane = func(self) { return (self.perf["hull_draft_max_m"] != nil); };
 var WA_ROUGH_VREF       = 1.2;     #       the rough-water approach speed, x the landing stall speed, against VREF_FACTOR
 var WA_ROUGH_POWER      = 0.5;     #       of the approach's throttle kept through the flare to the touchdown
 var WA_ROUGH_TD_SINK    = 0.5;     # m/s   the sink the rough-water flare ends on, against LAND_TD_SINK_MPS
@@ -8229,13 +8629,21 @@ var wa_info = func(name) {
     print(sprintf("water:   take-off: on the water %.0f m in %.0f s to Vr %.0f kt; with the stop from Vr and the margin %.0f m; the climb-out %s",
                   ln.to.run, ln.to.t, ln.to.vr / kts_to_mps, ln.to.need, clr(ln.dep_clear)));
     print(sprintf("water:   landing: %.0f m needed, the run on the water about %.0f m; the threshold %.0f m along, the approach %s; %s water",
-                  ln.ld.need, ln.ld.stop, ln.disp, clr(ln.app_clear), (ln.Hs >= WA_ROUGH_HS_M) ? "rough" : "normal"));
+#CLAUDE-                  ln.ld.need, ln.ld.stop, ln.disp, clr(ln.app_clear), (ln.Hs >= WA_ROUGH_HS_M) ? "rough" : "normal"));
+                  ln.ld.need, ln.ld.stop, ln.disp, clr(ln.app_clear), wa_rough(ln.Hs, ln.hw) ? "rough" : "normal"));   #CLAUDE~ 0.35.1: the waves or the wind
     return ln;
 };
 
 #CLAUDE+ 0.33.0: the take-off from the water: the lane from wa_lane, the aircraft afloat at rest at its start on its heading, the gear up;
 #CLAUDE+ then update_takeoff as from a runway, the water's resistance and water_pitch in the run
 var start_water_takeoff = func(self, opts) {
+    if (!is_seaplane(self)) {   #CLAUDE+ 0.35.1: only a seaplane takes off from water
+        print("Takeoff refused: " ~ modelName ~ " is not a seaplane (no hull_draft_max_m in its profile)");
+        race_say(nil, "Takeoff refused: not a seaplane");
+        self.last_takeoff = { outcome: "refused", why: "not a seaplane", roll_m: 0.0, t_roll: 0.0, v_lof: 0.0, lof_along_m: 0.0, t: 0.0 };
+        return nil;
+    }
+    race_screen_clear();   #CLAUDE+ 0.35.1: as for a landing
     var wb = wa_base(opts.water);
     var ln = (wb == nil) ? nil : wa_lane(wb, self);
     if (ln == nil) {
@@ -8272,6 +8680,22 @@ var start_water_takeoff = func(self, opts) {
     };
     self.last_takeoff = nil;
     return self.manoeuvre;
+};
+
+#CLAUDE+ 0.35.1: afloat with no manoeuvre: the power to hold the aircraft where it is, as a pilot does on the water. The wind's drag on the
+#CLAUDE+ airframe and the propellers at idle, windmilling in it, pushed it backwards: 1.9 m/s in a 40 kt wind. The throttle gives the thrust
+#CLAUDE+ for the drag ahead less WA_HOLD_GAIN x the speed along the heading, no reverse, up to WA_HOLD_POWER_MAX. Taxiing is not modelled
+var WATER_PITCH_RATE_DPS = 5.0;   # deg/s 0.35.1: the most pitch rate on the water, the hull damping it: an estimate
+var WA_HOLD_GAIN      = 0.5;   # 1/s   of the speed along the heading, as a deceleration
+var WA_HOLD_POWER_MAX = 0.3;   #       the most throttle the hold uses
+var water_hold = func(self) {
+    var h = self.hdg * D2R;  var w = wind_here(self);
+    var ve = self.v_east or 0.0;  var vn = self.v_north or 0.0;
+    var along = ve * math.sin(h) + vn * math.cos(h);                                   # over the water
+    var ua = (ve - w.e) * math.sin(h) + (vn - w.n) * math.cos(h);                     # through the air
+    var va = math.max(self.speed * kts_to_mps, 1.0);
+    var T = (self.drag_N or 0.0) * ua / va - mass_now() * WA_HOLD_GAIN * along;
+    self.throttle = math.min(throttle_for_thrust(self, math.max(T, 0.0), va, air_density(self.alt_ft * 0.3048)), WA_HOLD_POWER_MAX);
 };
 
 #CLAUDE+ 0.33.0: the landing's run on the water: power off, no brakes; the stick held back, the bow at the hull's trim, WATER_TRIM_MAX_DEG,
@@ -10322,6 +10746,7 @@ var cruise = func(self, dt) {
         var rw = self["runway"];
         if (rw != nil and rw["deck"]) carrier_follow_deck(self, rw);
         else { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }
+        if (self["surface"] == "water") water_hold(self);   #CLAUDE+ 0.35.1: afloat, power to hold it against the wind
 #CLAUDE-        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
         self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);   #CLAUDE~ 0.28.2: plus a taildragger's ground attitude
         return;
@@ -11894,10 +12319,11 @@ var landing_slow_first = func(self, opts, vref) {
     var t = 0.0;  var tm = nil;
     tm = fsim_timer(1.0, func {
         t += 1.0;
-        if (self.manoeuvre != nil) { tm.stop();  return; }
-        if (self.speed * kts_to_mps <= vmax) { tm.stop();  start_manoeuvre(modelName, self, "landing", o2);  return; }
+        #CLAUDE~ 0.35.0: fsim_timer_drop, the timer taken off FSIM_TIMERS when done; stopped and left there, it upset switch.nas's count
+        if (self.manoeuvre != nil) { fsim_timer_drop(tm);  return; }
+        if (self.speed * kts_to_mps <= vmax) { fsim_timer_drop(tm);  start_manoeuvre(modelName, self, "landing", o2);  return; }
         if (t >= LAND_SLOW_WAIT_S) {
-            tm.stop();
+            fsim_timer_drop(tm);
             print(sprintf("Landing: still %.0f kt after %.0f s; not started", self.speed, t));
             race_say(nil, "Landing: still too fast; not started");
             self.last_landing = { outcome: "refused", why: "still too fast after the wait" };
@@ -11917,6 +12343,14 @@ var start_landing = func(self, opts = nil) {
     #CLAUDE~ 0.33.0: opts.water, a water aerodrome's lane, in place of an airport's runway
     var rec = nil;  var apt = nil;
     if (opts["water"] != nil) {
+        #CLAUDE+ 0.35.1: only a seaplane lands on water; opts.force for a ditching
+        if (!is_seaplane(self) and !opts["force"]) {
+            print("Landing refused: " ~ modelName ~ " is not a seaplane (no hull_draft_max_m in its profile); force: 1 to ditch");
+            race_say(nil, "Landing refused: not a seaplane");
+            self.last_landing = { outcome: "refused", why: "not a seaplane" };
+            return nil;
+        }
+        if (!is_seaplane(self)) print("Landing: WARNING: " ~ modelName ~ " is not a seaplane; forced: a ditching");
         var wb = wa_base(opts.water);
         var ln = (wb == nil) ? nil : wa_lane(wb, self);
         if (ln == nil) {
@@ -11947,7 +12381,8 @@ var start_landing = func(self, opts = nil) {
     var v_app = opts["speed_mps"];
     if (v_app == nil and opts["speed_kt"] != nil) v_app = opts["speed_kt"] * kts_to_mps;
     #CLAUDE+ 0.33.0: on water, the technique: rough for waves of WA_ROUGH_HS_M or more, with a slower approach; normal otherwise
-    var tech = opts["technique"] or ((rec["water"] and (rec["hs_m"] or 0.0) >= WA_ROUGH_HS_M) ? "rough" : "normal");
+#CLAUDE-    var tech = opts["technique"] or ((rec["water"] and (rec["hs_m"] or 0.0) >= WA_ROUGH_HS_M) ? "rough" : "normal");
+    var tech = opts["technique"] or ((rec["water"] and wa_rough(rec["hs_m"], rec["hw_mps"])) ? "rough" : "normal");   #CLAUDE~ 0.35.1: the waves or the wind
     if (v_app == nil and rec["water"] and tech == "rough") v_app = WA_ROUGH_VREF * v_stall_flaps(self, f, rec.elev_ft);
     if (v_app == nil) v_app = (f == FLAPS_LANDING) ? sp.vref : VREF_FACTOR * v_stall_flaps(self, f, rec.elev_ft);
     var aim    = (opts["aim_m"] != nil) ? opts["aim_m"] : RUNWAY_AIM_M;
@@ -11966,11 +12401,13 @@ var start_landing = func(self, opts = nil) {
     var why_v = land_entry_speed_check(self, sp.vref);   #CLAUDE+ 0.11.1
     if (why0 == "" and !rec["deck"]) why0 = crosswind_check(self, rec.heading, rec.elev_ft);   #CLAUDE+ 0.34.3: before the speed, so it does not slow down for nothing
     if (why0 == "") why0 = why_v;
-    print(sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",
+#CLAUDE-    print(sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",
+    lprint(rec, sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
                   rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec, rec.displaced_m + aim)), gate_m, gate_h,
                   (why0 == "") ? "OK" : (opts["force"] ? "FORCED: " : "REFUSED: ") ~ why0));   #CLAUDE~ 0.8.2.1: slope; 0.8.2.7: why0 and FORCED
     if (!runway_terrain_known(rec))
-        print("Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");
+#CLAUDE-        print("Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");
+        lprint(rec, "Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");   #CLAUDE~ 0.35.1: lprint
 #CLAUDE-    if (rec["water"]) print(sprintf("Landing: on the water, %s technique; waves %.2f m, %s %.0f kt", tech, rec.hs_m, (rec.hw_mps >= 0.0) ? "headwind" : "tailwind", math.abs(rec.hw_mps) / kts_to_mps));   #CLAUDE+ 0.33.0
 #CLAUDE-    if (!ok and !opts["force"]) {
 #CLAUDE-        self.last_landing = { outcome: "refused", why: sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) };
@@ -11987,6 +12424,7 @@ var start_landing = func(self, opts = nil) {
         return nil;
     }
     if (rec["water"]) print(sprintf("Landing: on the water, %s technique; waves %.2f m, %s %.0f kt", tech, rec.hs_m, (rec.hw_mps >= 0.0) ? "headwind" : "tailwind", math.abs(rec.hw_mps) / kts_to_mps));   #CLAUDE~ 0.34.2: only for a landing that starts
+    race_screen_clear();   #CLAUDE+ 0.35.1: the screen window keeps its lines; cleared here, the last landing's did not show again with this one's
     var shift  = land_flare_shift_m(v_app, glide, runway_slope(rec, rec.displaced_m + aim));   #CLAUDE~ 0.8.2.1: slope; 0.27.4: at the aim point
     var lo = { ref: land_aim_spec(self, rec, rec.displaced_m + aim - shift), course_rel: 1, course_deg: 0.0, glide_deg: glide, gate_m: gate_m,
                speed_mps: v_app, flaps: f, on_abort: opts["on_abort"] or "goaround",
@@ -12063,7 +12501,8 @@ var start_land = func(self, opts = nil) {
     else if (math.abs(dh) > 2.0 * fu.dh_ft)   why = sprintf("height %+.0f ft from the glide path, more than twice the final funnel %.0f ft", dh, fu.dh_ft);
 #CLAUDE-    else if (math.abs(dps) > 30.0)            why = sprintf("heading %+.0f deg from the runway heading", dps);
     else if (math.abs(dps) > 30.0)            why = sprintf("heading %+.0f deg from the heading that holds the runway track", dps);   #CLAUDE~ 0.12.0
-    print(sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",
+#CLAUDE-    print(sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",
+    lprint(rec, sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
                   rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : (opts["force"] ? "FORCED: " ~ why : "REFUSED: " ~ why ~ "; use landing for a full approach")));   #CLAUDE~ 0.8.2.7: FORCED
     if (why != "" and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: why };
@@ -12113,7 +12552,8 @@ var land_start_goaround = func(self, m, why) {
     if ((self.flaps_cmd or 0.0) > FLAPS_TAKEOFF) self.flaps_cmd = FLAPS_TAKEOFF;
     self.wheel_brake = 0.0;
     self.gamma_cmd_f = (self.gamma_deg or 0.0) * D2R;  self.gamma_cmd_t = self.time or 0.0;   # the climb law starts from the path flown
-    print(sprintf("Land GO-AROUND: %s; full power, climb to %.0f ft on the runway heading %.0f", why, m.ga_alt_ft, m.rec.heading));
+#CLAUDE-    print(sprintf("Land GO-AROUND: %s; full power, climb to %.0f ft on the runway heading %.0f", why, m.ga_alt_ft, m.rec.heading));
+    lprint(m.rec, sprintf("Land GO-AROUND: %s; full power, climb to %.0f ft on the runway heading %.0f", why, m.ga_alt_ft, m.rec.heading));   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
 };
 
 var land_goaround = func(self, m, dt, v, agl_ft) {
@@ -12125,7 +12565,8 @@ var land_goaround = func(self, m, dt, v, agl_ft) {
         if (agl_ft >= TAKEOFF_ACCEL_AGL_FT or v >= TAKEOFF_VFE_FRAC * flap_max_speed(self)) {
             m.ga_stage = "clean";
             self.gear_cmd = 0.0;   #CLAUDE+ 0.11.0: gear up with the flaps
-            print(sprintf("Land go-around: %.0f ft above the runway at %.1f m/s; raising the flaps", agl_ft, v));
+#CLAUDE-            print(sprintf("Land go-around: %.0f ft above the runway at %.1f m/s; raising the flaps", agl_ft, v));
+            lprint(m.rec, sprintf("Land go-around: %.0f ft above the runway at %.1f m/s; raising the flaps", agl_ft, v));   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
         }
         return;
     }
@@ -12216,7 +12657,8 @@ var update_land = func(self, dt) {
         var dh = self.alt_ft - nl.path_alt_ft;
         if (m.t - m.log_t >= LAND_LOG_DT) {
             m.log_t = m.t;
-            print(sprintf("Land final: %.0f m to the glide path end, %.0f ft above the runway, cross-track %+.1f m (funnel %.0f), height %+.0f ft (funnel %.0f), %.1f m/s, flaps %.2f",
+#CLAUDE-            print(sprintf("Land final: %.0f m to the glide path end, %.0f ft above the runway, cross-track %+.1f m (funnel %.0f), height %+.0f ft (funnel %.0f), %.1f m/s, flaps %.2f",
+            lprint(rec, sprintf("Land final: %.0f m to the glide path end, %.0f ft above the runway, cross-track %+.1f m (funnel %.0f), height %+.0f ft (funnel %.0f), %.1f m/s, flaps %.2f",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
                           nl.dtg, agl_ft, nl.xt, fu.xt_m, dh, fu.dh_ft, v, self.flaps));
         }
         if (agl_ft > LAND_COMMIT_AGL_FT) {
@@ -12240,7 +12682,8 @@ var update_land = func(self, dt) {
         if (m.flare and agl_ft <= LAND_FLARE_MAX_FT and agl_ft * 0.3048 <= math.max(h_f, 1.0)) {   #CLAUDE~ 0.9.0: m.flare 0 flies the glide path to the touchdown
             m.phase = "flare";  m.t = 0.0;
             m.thr_flare = self.throttle;  m.h_flare = math.max(agl_ft * 0.3048, 0.1);
-            print(sprintf("Land: flare at %.0f ft above the runway, sinking %.2f m/s, %.1f m/s, %.0f m beyond the threshold, cross-track %+.1f m",
+#CLAUDE-            print(sprintf("Land: flare at %.0f ft above the runway, sinking %.2f m/s, %.1f m/s, %.0f m beyond the threshold, cross-track %+.1f m",
+            lprint(rec, sprintf("Land: flare at %.0f ft above the runway, sinking %.2f m/s, %.1f m/s, %.0f m beyond the threshold, cross-track %+.1f m",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
                           agl_ft, sink, v, along - rec.displaced_m, nl.xt));
         }
         return;
@@ -12706,9 +13149,12 @@ var start_landing_carrier = func(self, opts) {
         return nil;
     }
     var why_v = land_entry_speed_check(self, sp.vref);   #CLAUDE+ 0.11.1
+    #CLAUDE+ 0.35.0: as on land and water, too fast alone: slow down and start when there, unless opts.slow is 0
+    if (why_v != "" and !opts["force"] and ((opts["slow"] != nil) ? opts["slow"] : 1) and !opts["preview"]) return landing_slow_first(self, opts, sp.vref);
     if (why_v != "" and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: why_v };
         print("Landing REFUSED: " ~ why_v);
+        race_say(nil, "Landing refused: too fast, slow down first");   #CLAUDE+ 0.35.0
         return nil;
     }
     var lo = { ref: carrier_ref(self, rec, aim), course_rel: 1, course_deg: -cs.angle_deg, glide_deg: glide, gate_m: gate_m,
@@ -12990,7 +13436,8 @@ var run_flight_physics = func(mName) {
     }
 
 
-    if (series.running) series_step(state, dt_real);   #CLAUDE+ 0.7.2: series runner (test code, see the end of the file); one flag test per tick when idle
+#CLAUDE-    if (series.running) series_step(state, dt_real);   #CLAUDE+ 0.7.2: series runner (test code, see the end of the file); one flag test per tick when idle
+    if (series.running and (FSIM_CUR == nil or FSIM_CUR.id == 1)) series_step(state, dt_real);   #CLAUDE+ 0.7.2: series runner (test code, see the end of the file); one flag test per tick when idle   #CLAUDE~ 0.37.0: the lead only
 
     var throttleFactor = (contains(state.perf, "max_rpm")) ? state.perf.max_rpm : 0.0; 
 
@@ -13060,9 +13507,11 @@ var animationManager = {
             pitchNode: props.globals.getNode(myNodeName ~ "/orientation/pitch-deg", 1),
             rollNode: props.globals.getNode(myNodeName ~ "/orientation/roll-deg", 1),
             speedNode: props.globals.getNode(myNodeName ~ "/velocities/true-airspeed-kts", 1),
-            engineNode: props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1),
+#CLAUDE-            engineNode: props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1),
+            engineNode: props.globals.getNode(myNodeName ~ "/engines/engine[0]/rpm", 1),   #CLAUDE~ 0.37.0: the object's own branch
             #CLAUDE+ 0.34.1: perf engines, the number of engines: engine[1] on, written as engine[0]
-            engineNodes: (func { var o_ = [];  for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(o_, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));  return o_; })(),
+#CLAUDE-            engineNodes: (func { var o_ = [];  for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(o_, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));  return o_; })(),
+            engineNodes: (func { var o_ = [];  for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(o_, props.globals.getNode(myNodeName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));  return o_; })(),   #CLAUDE~ 0.37.0: the object's own branch
 
             tNode: props.globals.getNode("/sim/time/delta-sec", 1),         # this frame only
             clockNode: props.globals.getNode("/sim/time/elapsed-sec", 1),   # running sim time
@@ -13624,6 +14073,7 @@ elsif (modelName == "/mosquitoFBVI") {
         max_speed_mps: 148.4,          # m/s     332 mph at sea level, +18 lb, HX809 (A&AEE), saxophone exhausts and shrouds
         thrust_speed_exp: 0.82,        #         as the Spitfire XVI, Merlin and constant-speed propellers
         engine_power_kW: 2416,         # kW      two Merlin 25 at 1,620 hp each, +18 lb 3,000 rpm
+        engines: 2,                    #         two Merlin 25   #CLAUDE+ 0.37.1: both engines' rpm nodes written
         static_thrust_N: ,
         prop_eta: ,                    #         blank = 0.8
         max_speed_alt_ft: 0,           # ft      sea level
@@ -13705,6 +14155,56 @@ elsif (modelName == "/edge540") {
         aspect_ratio: 6.05,            #         7.42^2 / 9.1
         oswald_e: 0.80,                #         estimate
         max_rpm: 2950,                 # rpm     race spec engine
+    };
+}
+
+#CLAUDE+ 0.35.0 ###########################################################
+#CLAUDE+ Lockheed Martin F-35C Lightning II, the carrier variant
+#CLAUDE+ ###########################################################
+#CLAUDE+ Sources, public (Lockheed Martin fast facts and the F-35C product card; USNA's F-35C page): span 43 ft, 13.1 m; wing 668 sq ft, 62.1 m^2;
+#CLAUDE+ empty 34,800 lb, 15,785 kg; internal fuel 19,750 lb, 8,960 kg; maximum 70,000 lb class; one F135 of 43,000 lbf with afterburner, 28,000 lbf
+#CLAUDE+ without (uninstalled); Mach 1.6; 7.5 g. Carrier approach (reported, not published): on-speed angle of attack 12.3 deg at 135-140 KCAS,
+#CLAUDE+ maximum trap weight about 46,000 lb, 20,865 kg; the throttle automatic on the approach (APC, Delta Flight Path).
+#CLAUDE+ mass_kg 20,000 kg, 44,100 lb: empty with about 4,200 kg of fuel, a recovery weight; set_payload adds stores or fuel.
+#CLAUDE+ The speed brake is no panel: the flight controls deflect several surfaces together, the rudders toed out among them. speedbrake_cd0 is
+#CLAUDE+ the drag it adds, an estimate. flap_cl_mult set so that Vref, 1.3 x the landing stall speed, is about 138 kt at the 20,865 kg trap weight.
+#CLAUDE+ max_speed_mps is a sea-level speed, 700 kt, an estimate; the published Mach 1.6 is at altitude. Estimates are marked.
+#CLAUDE+ modelPath: a placeholder; set it to an F-35C model you have.
+elsif (modelName == "/F35C") {
+#CLAUDE-    var modelPath = "AI/Aircraft/F-35C/Models/F-35C.xml";   #CLAUDE+ 0.35.0 placeholder: relative to FG_ROOT; set to your F-35C model
+    var modelPath = "AI/Aircraft/F-15/Models/F-15.xml";   #CLAUDE~ 0.37.1: the F-15 model stands in for the F-35C
+    var perf_profile = {
+        climb_rate: 30000.0,           # ft/min  estimate
+        descent_rate: 20000.0,         # ft/min  estimate
+        max_bank_angle: 90.0,          # deg
+        max_roll_rate: 150.0,          # deg/s   estimate
+        max_pitch_angle: 90.0,         # deg
+        max_pitch_rate: 20.0,          # deg/s   estimate
+
+        # Force-Vector Parameters
+        mass_kg: 20000.0,              # kg      empty 15,785 kg and about 4,200 kg of fuel: a recovery weight
+        wing_area_m2: 62.1,            # m^2     668 sq ft
+        max_thrust_N: 43000.0 * lbf_to_N,   # N  F135 with afterburner, uninstalled
+        max_speed_mps: 700.0 * kts_to_mps,  # m/s  sea level: an estimate
+        thrust_speed_exp: ,
+
+        max_pitch_rate_aero: 30.0,     # deg/s   estimate
+        max_roll_rate_aero:  150.0,    # deg/s   estimate
+        n_max_pos: 7.5,                # g       published
+        n_max_neg: 3.0,                # g       estimate
+        loop_entry_speed_mps: 220.0,   # m/s     as the F-15
+        loop_n_bottom: 4.0,            # g
+        loop_min_top_ratio: ,
+        cruise_speed_mps: 250.0,       # m/s     about 485 kt: an estimate
+        flap_cl_mult: 1.13,            #         Vref about 138 kt at the 20,865 kg trap weight
+        flap_cd0_mult: 1.5,            #         estimate
+        flap_max_speed_mps: 125.0,     # m/s     about 245 kt: estimate
+        model_ground_offset_ft: ,      # ft      set when the model is chosen, or cl_above_wheels_m
+        gear_cd0: 0.02,                #         estimate
+        gear_max_speed_mps: 125.0,     # m/s     estimate
+        aspect_ratio: 2.76,            #         13.1^2 / 62.1
+        oswald_e: 0.75,                #         estimate
+        speedbrake_cd0: 0.02,          #         0.35.0: the speed brake's drag, the surfaces deflected together: an estimate
     };
 }
 
@@ -14022,6 +14522,11 @@ var GEAR_TIME_S        = 6.0;    # s    full gear travel
 var FLAPS_TAKEOFF      = 0.5;    #      take-off flap fraction
 var FLAPS_LANDING      = 1.0;    #      landing flap fraction
 var FLAP_TIME_S        = 6.0;    # s    full flap travel
+#CLAUDE+ 0.35.0: the speed brake, for profiles with speedbrake_cd0: out when the speed hold has closed the throttle and the aircraft is still
+#CLAUDE+ SPEEDBRAKE_ON_MPS over its target speed, in when within SPEEDBRAKE_OFF_MPS of it or when the hold asks for power; full travel SPEEDBRAKE_TIME_S
+var SPEEDBRAKE_ON_MPS  = 5.0;    # m/s
+var SPEEDBRAKE_OFF_MPS = 1.0;    # m/s
+var SPEEDBRAKE_TIME_S  = 2.0;    # s
 var FLAP_VFE_FRAC      = 0.6;    #      flap limit speed as a fraction of max speed when the profile has no flap_max_speed_mps
 var GROUND_MU_ROLL     = 0.03;   #      rolling friction coefficient
 var GROUND_MU_BRAKE    = 0.35;   #      friction coefficient with full wheel brakes
@@ -14075,6 +14580,7 @@ var flight_speeds = func(self, alt_ft = nil) {
 var cd0_now = func(self) {
     var cd0 = C_D0 * (1.0 + (self["flaps"] or 0.0) * (flap_cd0_mult(self) - 1.0));   #CLAUDE~ 0.8.0: flaps multiply the clean value
     cd0 += (self["gear"] or 0.0) * (self.perf["gear_cd0"] or 0.0);                     #CLAUDE+ 0.11.0: gear drag
+    cd0 += (self["speedbrake"] or 0.0) * (self.perf["speedbrake_cd0"] or 0.0);         #CLAUDE+ 0.35.0: the speed brake's drag
     if (C_D0_BRAKE == nil) return cd0;                                                 #CLAUDE~ 0.8.0: was return C_D0
     return cd0 + (self.brake or 0.0) * (C_D0_BRAKE - C_D0);                           #CLAUDE~ 0.8.0: was C_D0 + ...
 };
@@ -14217,18 +14723,31 @@ if (FSIM_SWITCHING) {
 # 4. Define Property Nodes & Add Model via fgcommand
 
 # Create /model (or nodeName) property tree structure and set initial values
-var latNode = props.globals.getNode(modelName ~ "/position/latitude-deg", 1);
-var lonNode = props.globals.getNode(modelName ~ "/position/longitude-deg", 1);
-var altNode = props.globals.getNode(modelName ~ "/position/altitude-ft", 1);
-var hdgNode = props.globals.getNode(modelName ~ "/orientation/true-heading-deg", 1);
-var pitchNode = props.globals.getNode(modelName ~ "/orientation/pitch-deg", 1);
-var rollNode = props.globals.getNode(modelName ~ "/orientation/roll-deg", 1);
-var spdNode = props.globals.getNode(modelName ~ "/velocities/true-airspeed-kts", 1);
-var engineNode = props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1);
+#CLAUDE+ 0.37.0: the lead's branch: the first free scenario slot of this type when there is one, else modelName, loaded with add-model as before
+fsim_scenario_load();   #CLAUDE+ 0.38.0: this type's slots, if it has a scenario
+var FSIM_LEAD_SLOT = fsim_slot_free();
+var fsim_root0 = (FSIM_LEAD_SLOT != nil) ? FSIM_LEAD_SLOT.getPath() : modelName;
+#CLAUDE-var latNode = props.globals.getNode(modelName ~ "/position/latitude-deg", 1);
+var latNode = props.globals.getNode(fsim_root0 ~ "/position/latitude-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var lonNode = props.globals.getNode(modelName ~ "/position/longitude-deg", 1);
+var lonNode = props.globals.getNode(fsim_root0 ~ "/position/longitude-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var altNode = props.globals.getNode(modelName ~ "/position/altitude-ft", 1);
+var altNode = props.globals.getNode(fsim_root0 ~ "/position/altitude-ft", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var hdgNode = props.globals.getNode(modelName ~ "/orientation/true-heading-deg", 1);
+var hdgNode = props.globals.getNode(fsim_root0 ~ "/orientation/true-heading-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var pitchNode = props.globals.getNode(modelName ~ "/orientation/pitch-deg", 1);
+var pitchNode = props.globals.getNode(fsim_root0 ~ "/orientation/pitch-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var rollNode = props.globals.getNode(modelName ~ "/orientation/roll-deg", 1);
+var rollNode = props.globals.getNode(fsim_root0 ~ "/orientation/roll-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var spdNode = props.globals.getNode(modelName ~ "/velocities/true-airspeed-kts", 1);
+var spdNode = props.globals.getNode(fsim_root0 ~ "/velocities/true-airspeed-kts", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var engineNode = props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1);
+var engineNode = props.globals.getNode(fsim_root0 ~ "/engines/engine[0]/rpm", 1);   #CLAUDE~ 0.37.0: the lead's branch
 #CLAUDE+ 0.34.1: the rpm nodes of engines after the first, perf engines in all; empty for one engine
 var engine_nodes_more = func {
     var out = [];
-    for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(out, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));
+#CLAUDE-    for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(out, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));
+    for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(out, props.globals.getNode(fsim_root0 ~ "/engines/engine[" ~ i ~ "]/rpm", 1));   #CLAUDE~ 0.37.0: the lead's branch
     return out;
 };
 foreach (var en_; engine_nodes_more()) en_.setDoubleValue(1000);
@@ -14270,7 +14789,8 @@ var spawn_config = props.Node.new({
     "roll-deg-prop":       modelName ~ "/orientation/roll-deg",
 });
 
-fgcommand("add-model", spawn_config);
+#CLAUDE-fgcommand("add-model", spawn_config);
+if (FSIM_LEAD_SLOT == nil) fgcommand("add-model", spawn_config);   #CLAUDE~ 0.37.0: not for a slot, whose model the scenario loaded
 #CLAUDE+ 0.17.0: the /models/model node add-model made, found by its position property, so fSim_shutdown can remove the model
 var fsim_model_node = nil;
 var fsim_find_model_node = func {
@@ -14283,7 +14803,8 @@ var fsim_find_model_node = func {
 fsim_model_node = fsim_find_model_node();
 
 #CLAUDE-print("fSim.nas: Spawned model from " ~ modelPath);
-print("fSim.nas: Spawned model from " ~ modelPathFull);   #CLAUDE~ 0.22.3
+#CLAUDE-print("fSim.nas: Spawned model from " ~ modelPathFull);   #CLAUDE~ 0.22.3
+print((FSIM_LEAD_SLOT == nil) ? "fSim.nas: Spawned model from " ~ modelPathFull : "fSim.nas: flying scenario slot " ~ fsim_slot_name(FSIM_LEAD_SLOT) ~ ", " ~ fsim_root0);   #CLAUDE~ 0.22.3   #CLAUDE~ 0.37.0: or a slot
 
 
 ########################## monitorValues ###########################
@@ -14342,27 +14863,42 @@ var monitorValues = func(count = 0, countmax = 500, dt = 1) {
 # 5. Create Aircraft State Instance & Register with animationManager
 # Initialize the state
 fS.state = create_aircraft_state(modelName, init_lat, init_lon, init_alt_ft, init_hdg, init_speed, init_throttle);
+#CLAUDE+ 0.37.0: the lead's record, selected
+FSIM_AC = [];  FSIM_CUR = nil;
+append(FSIM_AC, fsim_record(fsim_root0, FSIM_LEAD_SLOT, fS.state, MASS));
+fsim_select(FSIM_AC[0]);
+FSIM_CUR = FSIM_AC[0];
 
 var attributes = {};
-attributes[modelName] = {
+#CLAUDE-attributes[modelName] = {
+attributes[fsim_root0] = {   #CLAUDE~ 0.37.0: the lead's branch
     damage: 0,
     controls: {},
 };
 
 # Register object with animationManager
-animationManager.register(modelName);
+#CLAUDE-animationManager.register(modelName);
+animationManager.register(fsim_root0);   #CLAUDE~ 0.37.0: the lead's branch
 
 
 # Main Physics Tick Function (Runs at a slower interval, e.g., 10 Hz / 0.1s)
 var physics_update_interval = 0.16; 
 
 # 2. Wrap it in a closure for maketimer so it evaluates per tick with modelName
-var physics_timer = fsim_timer(physics_update_interval, func { run_flight_physics(modelName); });   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
+#CLAUDE-var physics_timer = fsim_timer(physics_update_interval, func { run_flight_physics(modelName); });   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
+#CLAUDE+ 0.37.0: one tick of every aircraft, each selected in turn
+var fsim_physics_all = func {
+    var keep = FSIM_CUR;
+    foreach (var r; FSIM_AC) if (r.active) { fsim_select(r);  run_flight_physics(r.root); }
+    fsim_select(keep);
+};
+var physics_timer = fsim_timer(physics_update_interval, fsim_physics_all);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer   #CLAUDE~ 0.37.0: every aircraft
 
 physics_timer.simulatedTime = 1;
 
 # Start both systems:
-animationManager.startObject(modelName); # Keeps the 3D model moving smoothly per-frame
+#CLAUDE-animationManager.startObject(modelName); # Keeps the 3D model moving smoothly per-frame
+animationManager.startObject(fsim_root0); # Keeps the 3D model moving smoothly per-frame   #CLAUDE~ 0.37.0: the lead's branch
 physics_timer.start();                   # Updates the physics rates 10x per second
 
 #CLAUDE+ 0.6.1: the monitor timer (started by monitorValues). Created here, beside the physics timer, so there is exactly one.
@@ -14470,16 +15006,22 @@ var camera_copy = func {
                          roll: p.getNode("orientation/roll-deg", 1) };
     }
     var c = camera_nodes;
-    var h = hdgNode.getValue() or 0.0;
-    c.lat.setDoubleValue(latNode.getValue() or 0.0);
-    c.lon.setDoubleValue(lonNode.getValue() or 0.0);
-    c.alt.setDoubleValue(altNode.getValue() or 0.0);
+    var cn = FSIM_AC[0].nodes;   #CLAUDE+ 0.37.0: the lead's nodes, whichever aircraft is selected
+#CLAUDE-    var h = hdgNode.getValue() or 0.0;
+    var h = cn.hdg.getValue() or 0.0;   #CLAUDE~ 0.37.0: the lead
+#CLAUDE-    c.lat.setDoubleValue(latNode.getValue() or 0.0);
+    c.lat.setDoubleValue(cn.lat.getValue() or 0.0);   #CLAUDE~ 0.37.0: the lead
+#CLAUDE-    c.lon.setDoubleValue(lonNode.getValue() or 0.0);
+    c.lon.setDoubleValue(cn.lon.getValue() or 0.0);   #CLAUDE~ 0.37.0: the lead
+#CLAUDE-    c.alt.setDoubleValue(altNode.getValue() or 0.0);
+    c.alt.setDoubleValue(cn.alt.getValue() or 0.0);   #CLAUDE~ 0.37.0: the lead
     c.hdg.setDoubleValue(h);
     c.thdg.setDoubleValue(h);
 #CLAUDE-    c.pitch.setDoubleValue((camera_mode == "full") ? (pitchNode.getValue() or 0.0) : 0.0);
 #CLAUDE-    c.roll.setDoubleValue((camera_mode == "full") ? (rollNode.getValue() or 0.0) : 0.0);
 #CLAUDE-    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0);   #CLAUDE~ 0.25.2: by mode, "head" included
-    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0, h);   #CLAUDE~ 0.26.5: the heading too
+#CLAUDE-    var ca = camera_att(pitchNode.getValue() or 0.0, rollNode.getValue() or 0.0, h);   #CLAUDE~ 0.26.5: the heading too
+    var ca = camera_att(cn.pitch.getValue() or 0.0, cn.roll.getValue() or 0.0, h);   #CLAUDE~ 0.37.0: the lead
     if (size(ca) > 2 and ca[2] != nil) { c.hdg.setDoubleValue(ca[2]);  c.thdg.setDoubleValue(ca[2]); }   #CLAUDE+ 0.26.5: the head camera's own heading
     c.pitch.setDoubleValue(ca[0]);
     c.roll.setDoubleValue(ca[1]);
@@ -14574,7 +15116,8 @@ var setup_fSim_chase_view = func(slot_idx, mName) {
     print("fSim: Chase camera successfully bound to " ~ mName ~ " on View Slot " ~ slot_idx);
 };
 
-setup_fSim_chase_view(101, modelName);
+#CLAUDE-setup_fSim_chase_view(101, modelName);
+setup_fSim_chase_view(101, fsim_root0);   #CLAUDE~ 0.37.0: the lead's branch
 
 # Automatically load a nasal console
 if (!FSIM_SWITCHING) settimer(func {   #CLAUDE~ 0.17.0: not again after a switch_aircraft reload
@@ -14668,7 +15211,8 @@ var start_manoeuvre = func(mname, self, name, opts = nil) {
         return nil;
     }
     if (self["on_ground"] and !contains(GROUND_MANOEUVRES, name)) {   #CLAUDE+ 0.8.0
-        print("Manoeuvre " ~ name ~ " refused: the aircraft is on the ground");
+#CLAUDE-        print("Manoeuvre " ~ name ~ " refused: the aircraft is on the ground");
+        print("Manoeuvre " ~ name ~ " refused: the aircraft is " ~ ((self["surface"] == "water") ? "on the water" : "on the ground"));   #CLAUDE~ 0.35.1: on the water when afloat
         return nil;
     }
     var ret = nil;
@@ -14758,7 +15302,8 @@ var series_reset_state = func(base, start) {
     pitchNode.setDoubleValue(0.0);
     rollNode.setDoubleValue(0.0);
     spdNode.setDoubleValue(start.speed_kt);
-    var anim = attributes[modelName].controls["animation"];
+#CLAUDE-    var anim = attributes[modelName].controls["animation"];
+    var anim = attributes[fsim_root()].controls["animation"];   #CLAUDE~ 0.37.0: the aircraft selected
     if (anim != nil) {
         anim.dLat = 0.0;  anim.dLon = 0.0;  anim.dAlt = 0.0;
         anim.dHdg = 0.0;  anim.dPitch = 0.0;  anim.dRoll = 0.0;
@@ -15569,6 +16114,8 @@ register_manoeuvre_listeners(modelName, fS.state);
 #CLAUDE+ at the old one's position, heading and height, in cruise. Allowed only in cruise. The carrier profile, the wind, turbulence and sea settings
 #CLAUDE+ made with set_wind, set_turbulence and set_sea are not carried over: the reload takes them from FlightGear again.
 var fSim_shutdown = func {
+#CLAUDE-    foreach (var r; FSIM_AC) if (r.slot != nil) fsim_park(r.slot);   #CLAUDE+ 0.37.0: the slots parked
+    fsim_scenario_unload();   #CLAUDE+ 0.38.0: the slots' models taken away
     foreach (var t; FSIM_TIMERS) t.stop();
     foreach (var id; FSIM_LISTENERS) removelistener(id);
     FSIM_TIMERS = [];  FSIM_LISTENERS = [];
@@ -15578,6 +16125,134 @@ var fSim_shutdown = func {
     var tree = props.globals.getNode(modelName);
     if (tree != nil) tree.remove();
     print("fSim: shut down " ~ modelName);
+};
+
+#CLAUDE+ 0.37.0 ############################ several aircraft: the commands ############################
+#CLAUDE+ fSim.aircraft_add(opts) takes the next free scenario slot of this type and flies another aircraft in it; returns its id (the lead is 1).
+#CLAUDE+ opts: lat, lon, alt_ft, hdg, speed_kt, throttle; by default behind_m (FSIM_ADD_BEHIND_M) behind the lead and right_m to its right, at
+#CLAUDE+ its height, heading and speed; livery, a texture file for the model's livery switch (sim/model/livery/texture under the slot).
+#CLAUDE+ fSim.aircraft(id) selects the aircraft the commands act on, and with no id says which is selected; fSim.aircraft_list() prints them;
+#CLAUDE+ fSim.aircraft_remove(id) ends a manoeuvre and parks the slot; fSim.livery(file, id) sets a livery.
+var FSIM_ADD_BEHIND_M = 500.0;   # m
+#CLAUDE+ 0.37.2: where the slots come from, for the refusal: the scenario file in the Scenarios folder beside the folder that holds fSim.nas
+#CLAUDE+ (the add-on's Nasal folder), how many slots of this type it holds and how many are loaded, and the start-up option with the next free
+#CLAUDE+ /sim/ai/scenario index
+#CLAUDE-var fsim_scenario_hint = func {
+#CLAUDE-    var pre = fsim_slot_prefix();
+#CLAUDE-    var dir = "";  var sl = -1;  for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) sl = i;
+#CLAUDE-    if (sl >= 0) dir = substr(FSIM_FILE, 0, sl);                              # .../addon/Nasal
+#CLAUDE-    var up = -1;  for (var i = 0; i < size(dir); i += 1) if (dir[i] == `/` or dir[i] == `\\`) up = i;
+#CLAUDE-    var file = ((up >= 0) ? substr(dir, 0, up + 1) : "") ~ "Scenarios/fsim_aircraft.xml";
+#CLAUDE-    var in_file = nil;
+#CLAUDE-    if (io.stat(file) != nil) {
+#CLAUDE-        var txt = io.readfile(file);  in_file = 0;  var k = find("<name>" ~ pre, txt);
+#CLAUDE-        while (k >= 0) { in_file += 1;  txt = substr(txt, k + 6);  k = find("<name>" ~ pre, txt); }
+#CLAUDE-    }
+#CLAUDE-    var loaded = 0;  var n = 0;
+#CLAUDE-    foreach (var c; props.globals.getNode("/sim/ai", 1).getChildren("scenario")) {
+#CLAUDE-        n = math.max(n, c.getIndex() + 1);
+#CLAUDE-        if (c.getValue() == "fsim_aircraft") loaded = 1;
+#CLAUDE-    }
+#CLAUDE-    var lines = [sprintf("fSim: the slots come from the scenario fsim_aircraft: %s", file),
+#CLAUDE-                 (in_file == nil) ? "fSim:   that file is not there" : sprintf("fSim:   it holds %d slot%s named %sN", in_file, (in_file == 1) ? "" : "s", pre)];
+#CLAUDE-    append(lines, loaded ? sprintf("fSim:   it is loaded, %d slot%s of this type in use", size(fsim_slots()), (size(fsim_slots()) == 1) ? "" : "s")
+#CLAUDE-                         : sprintf("fSim:   it is not loaded: start FlightGear with --prop:string:/sim/ai/scenario[%d]=fsim_aircraft", n));
+#CLAUDE-    var stat = [];   #CLAUDE+ 0.37.3: the static AI objects FlightGear has, with the names fSim reads, to see why none matched
+#CLAUDE-    var ai = props.globals.getNode("/ai/models");
+#CLAUDE-    if (ai != nil) foreach (var c; ai.getChildren("static")) append(stat, sprintf("%s \"%s\"", c.getPath(), fsim_slot_name(c)));
+#CLAUDE-    append(lines, size(stat) ? "fSim:   static AI objects: " ~ string.join(", ", stat) : "fSim:   no static AI objects under /ai/models");
+#CLAUDE-    foreach (var l; lines) print(l);
+#CLAUDE-    return { file: file, in_file: in_file, loaded: loaded, index: n, statics: stat };
+#CLAUDE-};
+#CLAUDE+ 0.38.0: the scenario fSim loads, where its file is, how many slots it holds and how many are in use
+var fsim_scenario_hint = func {
+    var nm = FSIM_SCENARIO();
+    var dir = "";  var sl = -1;  for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) sl = i;
+    if (sl >= 0) dir = substr(FSIM_FILE, 0, sl);                              # .../addon/Nasal
+    var up = -1;  for (var i = 0; i < size(dir); i += 1) if (dir[i] == `/` or dir[i] == `\\`) up = i;
+    var file = ((up >= 0) ? substr(dir, 0, up + 1) : "") ~ "Scenarios/" ~ nm ~ ".xml";
+    var in_file = nil;
+    if (io.stat(file) != nil) {
+        var txt = io.readfile(file);  in_file = 0;  var k = find("<entry>", txt);
+        while (k >= 0) { in_file += 1;  txt = substr(txt, k + 7);  k = find("<entry>", txt); }
+    }
+    var n = size(fsim_slots());
+    var lines = [sprintf("fSim: the slots come from the scenario %s, which fSim loads itself: %s", nm, file),
+                 (in_file == nil) ? "fSim:   that file is not there; FlightGear lists the Scenarios folder at start-up, so a new file needs a restart"
+                                  : sprintf("fSim:   it holds %d entr%s; %d loaded, all in use; more entries in the file serve from the next load", in_file, (in_file == 1) ? "y" : "ies", n)];
+    foreach (var l; lines) print(l);
+    return { file: file, in_file: in_file, loaded: n, name: nm };
+};
+var aircraft_add = func(opts = nil) {
+    opts = opts or {};
+    var slot = fsim_slot_free();
+    if (slot == nil) {
+#CLAUDE-        print(sprintf("fSim: no free scenario slot for another %s, named %sN", modelName, fsim_slot_prefix()));   #CLAUDE~ 0.37.2: the hint follows
+        print(sprintf("fSim: no free slot for another %s", modelName));   #CLAUDE~ 0.38.0
+        fsim_scenario_hint();   #CLAUDE+ 0.37.2
+        return nil;
+    }
+    var lead = FSIM_AC[0];  var ls = lead.state;
+    var p0 = own_position(ls);
+    var h = ls.hdg * D2R;
+    var b = (opts["behind_m"] != nil) ? opts.behind_m : FSIM_ADD_BEHIND_M;  var r = opts["right_m"] or 0.0;
+    update_m_per_deg_at(p0.lat);
+    var de = -b * math.sin(h) + r * math.cos(h);  var dn = -b * math.cos(h) - r * math.sin(h);
+    var start = { lat: (opts["lat"] != nil) ? opts.lat : p0.lat + dn / m_per_deg_lat, lon: (opts["lon"] != nil) ? opts.lon : p0.lon + de / m_per_deg_lon,
+                  alt_ft: opts["alt_ft"] or ls.alt_ft, hdg: (opts["hdg"] != nil) ? opts.hdg : ls.hdg, speed_kt: opts["speed_kt"] or ls.speed,
+                  throttle: (opts["throttle"] != nil) ? opts.throttle : ls.throttle };
+    var st = create_aircraft_state(modelName, start.lat, start.lon, start.alt_ft, start.hdg, start.speed_kt, start.throttle);
+    var rec = fsim_record(slot.getPath(), slot, st, { base_kg: nil, payload_kg: 0.0 });
+    append(FSIM_AC, rec);
+    attributes[rec.root] = { damage: 0, controls: {} };
+    var keep = fsim_select(rec);
+    animationManager.register(rec.root);
+    series_reset_state({ auto_throttle: 1 }, start);
+    st.tgt_altitude_ft = start.alt_ft;  st.tgt_heading = start.hdg;  st.tgt_speed = start.speed_kt;
+    rec.nodes.engine.setDoubleValue(1000);
+    foreach (var en_; attributes[rec.root].controls.animation["engineNodes"] or []) en_.setDoubleValue(1000);
+    animationManager.startObject(rec.root);
+    fsim_select(keep);
+    if (opts["livery"] != nil) livery(opts.livery, rec.id);
+    print(sprintf("fSim: aircraft %d, %s in slot %s (%s), %.0f ft, heading %03.0f, %.0f kt", rec.id, modelName, fsim_slot_name(slot), rec.root, start.alt_ft, start.hdg, start.speed_kt));
+    return rec.id;
+};
+var aircraft = func(id = nil) {
+    if (id == nil) { print(sprintf("fSim: aircraft %d selected", FSIM_CUR.id));  return FSIM_CUR.id; }
+    var rec = fsim_rec(id);
+    if (rec == nil or !rec.active) { print("fSim: no aircraft " ~ id);  return nil; }
+    fsim_select(rec);
+    print(sprintf("fSim: aircraft %d selected (%s)", rec.id, rec.root));
+    return rec.id;
+};
+var aircraft_list = func {
+    foreach (var r; FSIM_AC) {
+        var s = r.state;  var m = s.manoeuvre;
+        print(sprintf("fSim: %s%d %s: %.0f ft, %03.0f, %.0f kt, %.0f L aboard%s", (r == FSIM_CUR) ? "*" : " ", r.id, (r.slot != nil) ? fsim_slot_name(r.slot) : r.root,
+                      s.alt_ft, s.hdg, s.speed, r.mass.payload_kg, (m != nil) ? ", " ~ m.name : ""));
+    }
+    return size(FSIM_AC);
+};
+var aircraft_remove = func(id) {
+    var rec = fsim_rec(id);
+    if (rec == nil or id == 1) { print("fSim: aircraft_remove: " ~ ((id == 1) ? "the lead stays" : "no aircraft " ~ id));  return nil; }
+    var keep = fsim_select(rec);
+    if (rec.state.manoeuvre != nil) abort_manoeuvre();
+    animationManager.stopObject(rec.root);
+    fsim_select((keep == rec) ? FSIM_AC[0] : keep);
+    fsim_park(rec.slot);
+    var out = [];  foreach (var r; FSIM_AC) if (r != rec) append(out, r);
+    FSIM_AC = out;
+    delete(attributes, rec.root);
+    print(sprintf("fSim: aircraft %d removed, slot %s parked", id, fsim_slot_name(rec.slot)));
+    return id;
+};
+var livery = func(file, id = nil) {
+    var rec = (id == nil) ? FSIM_CUR : fsim_rec(id);
+    if (rec == nil) { print("fSim: no aircraft " ~ id);  return nil; }
+    if (rec.slot == nil) print("fSim: livery: aircraft " ~ rec.id ~ " is not in a scenario slot; its model reads the livery from the global tree");
+    setprop(rec.root ~ "/sim/model/livery/texture", file);
+    return file;
 };
 
 #CLAUDE+ Reloads fSim.nas into its namespace. In FlightGear io.load_nasal; the harness supplies the same call.
@@ -15606,6 +16281,7 @@ var fsim_profiles = func {
 };
 
 var switch_aircraft = func(name, opts = nil) {
+    fsim_select(FSIM_AC[0]);   #CLAUDE+ 0.37.0: the lead is switched; the other aircraft are parked by the shutdown
     var st = fS.state;
     if (st.manoeuvre != nil) { print("switch_aircraft: refused, manoeuvre " ~ st.manoeuvre.name ~ " is running; switch in cruise");  return 0; }
     #CLAUDE+ 0.19.1: refuse a name with no profile before anything is shut down; the reload would stop at the profile chain's die, leaving no aircraft

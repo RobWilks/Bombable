@@ -2,7 +2,7 @@
 <!-- de Havilland Mosquito by Detlef Faber -->
 <PropertyList>
   
-  <path>mosquitofb6.ac</path>
+  <path>mosquitofb6_prop.ac</path>
 
   <!-- <nasal>
     <load><![CDATA[
@@ -932,29 +932,108 @@
     </condition>
   </animation> -->
 
-  <!--prop -->
+<!-- ***** Left Propeller ***** -->
 
-  <model>
-    <name>pdiskL</name>
-    <nopreview/>
-    <path>Aircraft/MosquitoFB6/Models/pdiskL.xml</path>
-    <offsets>
-      <x-m>0.5</x-m>
-      <y-m>-2.525</y-m>
-      <z-m>0.030</z-m>
-    </offsets>
-  </model>	
+  <animation>
+  <type>select</type>
+  <object-name>PropellerL</object-name>
+  <condition>
+    <less-than>
+    <property>/mosquitoFBVI/engines/engine[0]/rpm</property>
+    <value>1000</value>
+    </less-than>
+  </condition>
+  </animation>
 
-  <model>
-    <name>pdiskR</name>
-    <nopreview/>
-    <path>Aircraft/MosquitoFB6/Models/pdiskR.xml</path>
-    <offsets>
-      <x-m>0.5</x-m>
-      <y-m>2.525</y-m>
-      <z-m>0.030</z-m>
-    </offsets>
-  </model>	
+<animation>
+  <type>spin</type>
+  <object-name>PropellerL</object-name>
+  <property>/mosquitoFBVI/engines/engine[0]/rpm</property>
+  <factor>0.477</factor>
+  <center>
+    <x-m>-0.508528</x-m>
+    <y-m>-2.53742</y-m>
+    <z-m>0.024323</z-m>
+  </center>
+  <axis>
+    <x>-1.0</x>
+    <y>0.0</y>
+    <z>0.0</z>
+  </axis>
+</animation>
+
+<animation>
+  <type>select</type>
+  <object-name>PropellerDiskL</object-name>
+  <condition>
+    <greater-than>
+      <property>/mosquitoFBVI/engines/engine[0]/rpm</property>
+      <value>900</value>
+    </greater-than>
+  </condition>
+</animation>
+
+<animation>
+  <type>blend</type>
+  <object-name>PropellerDiskL</object-name>
+  <property>/mosquitoFBVI/engines/engine[0]/rpm</property>
+  <factor>0.0005</factor>
+  <offset>-0.5</offset>
+  <min>0.0</min>
+  <max>1</max>
+</animation>
+
+<!-- ***** Right Propeller ***** -->
+
+ <animation>
+  <type>select</type>
+  <object-name>PropellerR</object-name>
+  <condition>
+   <less-than>
+    <property>/mosquitoFBVI/engines/engine[1]/rpm</property>
+    <value>1000</value>
+   </less-than>
+  </condition>
+ </animation>
+
+<animation>
+  <type>spin</type>
+  <object-name>PropellerR</object-name>
+  <property>/mosquitoFBVI/engines/engine[1]/rpm</property>
+  <factor>0.477</factor>
+  <center>
+    <x-m>-0.508528</x-m>
+    <y-m>2.53742</y-m>
+    <z-m>0.024323</z-m>
+  </center>
+  <axis>
+    <x>-1.0</x>
+    <y>0.0</y>
+    <z>0.0</z>
+  </axis>
+</animation>
+
+<animation>
+  <type>select</type>
+  <object-name>PropellerDiskR</object-name>
+  <condition>
+    <greater-than>
+      <property>/mosquitoFBVI/engines/engine[1]/rpm</property>
+      <value>900</value>
+    </greater-than>
+  </condition>
+</animation>
+
+<animation>
+  <type>blend</type>
+  <object-name>PropellerDiskR</object-name>
+  <property>/mosquitoFBVI/engines/engine[1]/rpm</property>
+  <factor>0.0005</factor>
+  <offset>-0.5</offset>
+  <min>0.0</min>
+  <max>1</max>
+</animation>
+
 
   <!-- <animation>
     <type>material</type>
@@ -1082,7 +1161,7 @@
     <object-name>startup0-1</object-name>
     <object-name>startup0-0</object-name>
     <condition>
-      <property>engines/engine[0]/startup-smoke</property>
+      <property>/mosquitoFBVI/engines/engine[0]/startup-smoke</property>
     </condition>
   </animation> -->
 
@@ -1115,7 +1194,7 @@
     <object-name>startup1-1</object-name>
     <object-name>startup1-0</object-name>
     <condition>
-      <property>engines/engine[1]/startup-smoke</property>
+      <property>/mosquitoFBVI/engines/engine[1]/startup-smoke</property>
     </condition>
   </animation> -->
 

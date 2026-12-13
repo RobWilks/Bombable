@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <scenario>
+    <name>fSim test</name>
+    <description>Two fSim CL-415s</description>
+    <entry>
+      <type>static</type>
+      <name>fsim1</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.89409494537912</latitude>
+      <longitude>-119.4997</longitude>
+      <altitude>1150</altitude>
+      <heading>195</heading>
+    </entry>
+    <entry>
+      <type>static</type>
+      <name>fsim2</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.893094945379121</latitude>
+      <longitude>-119.4997</longitude>
+      <altitude>1150</altitude>
+      <heading>195</heading>
+    </entry>
+  </scenario>
+</PropertyList>

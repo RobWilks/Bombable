@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!-- fsim_aircraft: scenario slots for fSim 0.37.0 and later. Copy to $FG_HOME/Scenarios (~/.fgfs/Scenarios) and start FlightGear with
+     the option prop:string:/sim/ai/scenario[1]=fsim_aircraft, with two dashes before it (another index if scenario[1] is taken).
+     Each entry is a slot fSim takes over: named fsim_<type>_<k>, <type> the fSim modelName in lower case without "/". The model's
+     animations must use paths relative to its own node (engines/engine[0]/rpm, sim/model/livery/texture). Slots start parked below the
+     ground; fSim moves them. -->
+<PropertyList>
+  <scenario>
+    <name>fSim aircraft</name>
+    <description>Slots for fSim aircraft: three CL-415s</description>
+    <entry>
+      <type>static</type>
+      <name>fsim_cl415_1</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.88</latitude>
+      <longitude>-119.49</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+    <entry>
+      <type>static</type>
+      <name>fsim_cl415_2</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.88</latitude>
+      <longitude>-119.48</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+    <entry>
+      <type>static</type>
+      <name>fsim_cl415_3</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.88</latitude>
+      <longitude>-119.47</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

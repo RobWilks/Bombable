@@ -1918,6 +1918,8 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 # fSim.switch_aircraft("/fkdr1");
 # fSim.switch_aircraft("/edge540");
 # fSim.switch_aircraft("/mosquitoFBVI");
+# fSim.switch_aircraft("/CL415");
+# fSim.switch_aircraft("/F35C");
 
 
 =======================================
@@ -2306,3 +2308,49 @@ fSim.water_scan(lat0 = 49.882545, lat1 = 49.916655, rows = 20, lon0 = -119.52924
 # fSim.takeoff({ water: "kelowna_water" });
 # fSim.landing({ water: "kelowna_water" });
 fSim.test_water_landing({ xt_m: 400, hdg_off_deg: 20 });
+
+
+=======================================
+# For rough water from real waves, raise the wind along the lane until fSim.wa_info("kelowna_water") shows waves of 0.5 m. 
+# On your lake that takes about 45 kt from 195: the lane's waves scale with the wind, and 
+# you saw 0.22 m in 20 kt
+
+# fSim.venue_go("kelowna_water");
+# fSim.wa_info("kelowna_water");
+# fSim.test_water_landing({ technique: "rough" })
+
+
+# fSim.switch_aircraft("/seafireIII");
+# fSim.switch_aircraft("/ju87");
+# fSim.switch_aircraft("/F15");
+# fSim.switch_aircraft("/spitfireXVI");
+# fSim.switch_aircraft("/fkdr1");
+# fSim.switch_aircraft("/edge540");
+# fSim.switch_aircraft("/mosquitoFBVI");
+# fSim.switch_aircraft("/CL415");
+# fSim.switch_aircraft("/F35C");
+
+=======================================
+var p = geo.aircraft_position();
+p.apply_course_distance(getprop("/orientation/heading-deg"), 300);
+print(p.lat());
+print(p.lon());
+fgcommand("add-aiobject", props.Node.new({
+    "type": "static",
+    # "model": "AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml",
+    "model": "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml",
+    "latitude": p.lat(), "longitude": p.lon(),
+    "altitude": geo.elevation(p.lat(), p.lon()) * M2FT + 30,
+    "search-order": "DATA_ONLY" }));
+
+fgcommand("load-scenario", props.Node.new({ "name": "fsim_test" }));
+
+fSim.aircraft_add({ livery: "newfoundland.png" });
+=======================================
+
+
+# var name = "okanagan_fire";
+# fSim.ff_mission_stop(name);
+# fSim.ff_mission(name, { loads: 3 });
+
+fSim.aircraft_add({ livery: "newfoundland.png" });

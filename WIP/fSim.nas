@@ -28,6 +28,10 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.35.0  the F-35C, /F35C: a profile from published figures and marked estimates, its model path a placeholder. The speed brake: perf
+#CLAUDE+          speedbrake_cd0, the drag it adds; out when the speed hold is at idle and still more than SPEEDBRAKE_ON_MPS fast, in again within
+#CLAUDE+          SPEEDBRAKE_OFF_MPS of the target or with any power, over SPEEDBRAKE_TIME_S; state.speedbrake 0..1, apart from the Ju 87's dive brakes.
+#CLAUDE+          The carrier test flies the F-35C on the Clemenceau (run_all.sh, its own run). A carrier landing too fast slows first, as on land
 #CLAUDE+   0.34.3  a crosswind limit: perf crosswind_max_kt, the most wind across the runway or the lane at 10 m for a take-off or a landing; over
 #CLAUDE+          it they are refused, said in the log and on screen; no limit where the key is blank. CL-415 20 kt, an estimate (no published figure
 #CLAUDE+          found; certification demonstrates at least 0.2 x the landing stall speed, 14 kt). Rob's Kelowna landing in 39 kt from 090 had 38 kt
@@ -537,7 +541,8 @@
 #CLAUDE- var FSIM_VERSION = "0.34.0";   #CLAUDE~ 0.34.0
 #CLAUDE- var FSIM_VERSION = "0.34.1";   #CLAUDE~ 0.34.1
 #CLAUDE- var FSIM_VERSION = "0.34.2";   #CLAUDE~ 0.34.2
-var FSIM_VERSION = "0.34.3";   #CLAUDE~ 0.34.3
+#CLAUDE- var FSIM_VERSION = "0.34.3";   #CLAUDE~ 0.34.3
+var FSIM_VERSION = "0.35.0";   #CLAUDE~ 0.35.0
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
 var FSIM_NAMESPACE = "fSim";
@@ -545,6 +550,12 @@ var FSIM_NAMESPACE = "fSim";
 var FSIM_TIMERS = [];
 var FSIM_LISTENERS = [];
 var fsim_timer = func(interval, fn) { var t = maketimer(interval, fn);  append(FSIM_TIMERS, t);  return t; };
+#CLAUDE+ 0.35.0: a one-off timer done with: stopped and taken off FSIM_TIMERS, so the list holds only the timers still in use
+var fsim_timer_drop = func(t) {
+    t.stop();
+    var keep = [];  foreach (var x; FSIM_TIMERS) if (x != t) append(keep, x);
+    FSIM_TIMERS = keep;
+};
 var fsim_listen = func(node, fn, init = 0, type = 1) { var id = setlistener(node, fn, init, type);  append(FSIM_LISTENERS, id);  return id; };
 # Explicitly define fS
 var fS = {
@@ -838,6 +849,11 @@ var hold_speed = func(self, v_tgt) {
 #CLAUDE-    self.throttle = math.clamp(req, 0.0, 1.0);
     var T_req = self.hold_f.d + weight_N * math.sin(self.hold_f.gm) + self.perf.mass_kg * 0.5 * (v_tgt - v);
     self.throttle = throttle_for_thrust(self, T_req, self.speed * kts_to_mps, air_density(self.alt_ft * 0.3048));   #CLAUDE~ 0.24.0: through the idle-drag map
+    #CLAUDE+ 0.35.0: the speed brake, where the profile has one: out at idle and still fast, in near the target or with power asked for
+    if (self.perf["speedbrake_cd0"] != nil) {
+        if (self.throttle <= 0.001 and v0 > v_tgt + SPEEDBRAKE_ON_MPS) self.speedbrake_cmd = 1.0;
+        elsif (v0 < v_tgt + SPEEDBRAKE_OFF_MPS or self.throttle > 0.05) self.speedbrake_cmd = 0.0;
+    }
 };
 
 ########################## update_roll_target ###########################
@@ -1800,6 +1816,11 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ 0.6.0: air brakes move towards brake_cmd (0 or 1) at 1/DIVE_BRAKE_TIME per second
     var db = dt / DIVE_BRAKE_TIME;
     self.brake = math.clamp(self.brake_cmd, self.brake - db, self.brake + db);
+    #CLAUDE+ 0.35.0: the speed brake moves towards speedbrake_cmd at 1/SPEEDBRAKE_TIME_S per second
+    if (self.perf["speedbrake_cd0"] != nil) {
+        var dsb = dt / SPEEDBRAKE_TIME_S;
+        self.speedbrake = math.clamp(self["speedbrake_cmd"] or 0.0, (self["speedbrake"] or 0.0) - dsb, (self["speedbrake"] or 0.0) + dsb);
+    }
     #CLAUDE+ 0.8.0: flaps move towards flaps_cmd at 1/FLAP_TIME_S per second; above the flap limit speed they are driven up
     var fcmd = (self.speed * kts_to_mps > flap_max_speed(self)) ? 0.0 : (self.flaps_cmd or 0.0);
     var dfl  = dt / FLAP_TIME_S;
@@ -11894,10 +11915,11 @@ var landing_slow_first = func(self, opts, vref) {
     var t = 0.0;  var tm = nil;
     tm = fsim_timer(1.0, func {
         t += 1.0;
-        if (self.manoeuvre != nil) { tm.stop();  return; }
-        if (self.speed * kts_to_mps <= vmax) { tm.stop();  start_manoeuvre(modelName, self, "landing", o2);  return; }
+        #CLAUDE~ 0.35.0: fsim_timer_drop, the timer taken off FSIM_TIMERS when done; stopped and left there, it upset switch.nas's count
+        if (self.manoeuvre != nil) { fsim_timer_drop(tm);  return; }
+        if (self.speed * kts_to_mps <= vmax) { fsim_timer_drop(tm);  start_manoeuvre(modelName, self, "landing", o2);  return; }
         if (t >= LAND_SLOW_WAIT_S) {
-            tm.stop();
+            fsim_timer_drop(tm);
             print(sprintf("Landing: still %.0f kt after %.0f s; not started", self.speed, t));
             race_say(nil, "Landing: still too fast; not started");
             self.last_landing = { outcome: "refused", why: "still too fast after the wait" };
@@ -12706,9 +12728,12 @@ var start_landing_carrier = func(self, opts) {
         return nil;
     }
     var why_v = land_entry_speed_check(self, sp.vref);   #CLAUDE+ 0.11.1
+    #CLAUDE+ 0.35.0: as on land and water, too fast alone: slow down and start when there, unless opts.slow is 0
+    if (why_v != "" and !opts["force"] and ((opts["slow"] != nil) ? opts["slow"] : 1) and !opts["preview"]) return landing_slow_first(self, opts, sp.vref);
     if (why_v != "" and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: why_v };
         print("Landing REFUSED: " ~ why_v);
+        race_say(nil, "Landing refused: too fast, slow down first");   #CLAUDE+ 0.35.0
         return nil;
     }
     var lo = { ref: carrier_ref(self, rec, aim), course_rel: 1, course_deg: -cs.angle_deg, glide_deg: glide, gate_m: gate_m,
@@ -13708,6 +13733,55 @@ elsif (modelName == "/edge540") {
     };
 }
 
+#CLAUDE+ 0.35.0 ###########################################################
+#CLAUDE+ Lockheed Martin F-35C Lightning II, the carrier variant
+#CLAUDE+ ###########################################################
+#CLAUDE+ Sources, public (Lockheed Martin fast facts and the F-35C product card; USNA's F-35C page): span 43 ft, 13.1 m; wing 668 sq ft, 62.1 m^2;
+#CLAUDE+ empty 34,800 lb, 15,785 kg; internal fuel 19,750 lb, 8,960 kg; maximum 70,000 lb class; one F135 of 43,000 lbf with afterburner, 28,000 lbf
+#CLAUDE+ without (uninstalled); Mach 1.6; 7.5 g. Carrier approach (reported, not published): on-speed angle of attack 12.3 deg at 135-140 KCAS,
+#CLAUDE+ maximum trap weight about 46,000 lb, 20,865 kg; the throttle automatic on the approach (APC, Delta Flight Path).
+#CLAUDE+ mass_kg 20,000 kg, 44,100 lb: empty with about 4,200 kg of fuel, a recovery weight; set_payload adds stores or fuel.
+#CLAUDE+ The speed brake is no panel: the flight controls deflect several surfaces together, the rudders toed out among them. speedbrake_cd0 is
+#CLAUDE+ the drag it adds, an estimate. flap_cl_mult set so that Vref, 1.3 x the landing stall speed, is about 138 kt at the 20,865 kg trap weight.
+#CLAUDE+ max_speed_mps is a sea-level speed, 700 kt, an estimate; the published Mach 1.6 is at altitude. Estimates are marked.
+#CLAUDE+ modelPath: a placeholder; set it to an F-35C model you have.
+elsif (modelName == "/F35C") {
+    var modelPath = "AI/Aircraft/F-35C/Models/F-35C.xml";   #CLAUDE+ 0.35.0 placeholder: relative to FG_ROOT; set to your F-35C model
+    var perf_profile = {
+        climb_rate: 30000.0,           # ft/min  estimate
+        descent_rate: 20000.0,         # ft/min  estimate
+        max_bank_angle: 90.0,          # deg
+        max_roll_rate: 150.0,          # deg/s   estimate
+        max_pitch_angle: 90.0,         # deg
+        max_pitch_rate: 20.0,          # deg/s   estimate
+
+        # Force-Vector Parameters
+        mass_kg: 20000.0,              # kg      empty 15,785 kg and about 4,200 kg of fuel: a recovery weight
+        wing_area_m2: 62.1,            # m^2     668 sq ft
+        max_thrust_N: 43000.0 * lbf_to_N,   # N  F135 with afterburner, uninstalled
+        max_speed_mps: 700.0 * kts_to_mps,  # m/s  sea level: an estimate
+        thrust_speed_exp: ,
+
+        max_pitch_rate_aero: 30.0,     # deg/s   estimate
+        max_roll_rate_aero:  150.0,    # deg/s   estimate
+        n_max_pos: 7.5,                # g       published
+        n_max_neg: 3.0,                # g       estimate
+        loop_entry_speed_mps: 220.0,   # m/s     as the F-15
+        loop_n_bottom: 4.0,            # g
+        loop_min_top_ratio: ,
+        cruise_speed_mps: 250.0,       # m/s     about 485 kt: an estimate
+        flap_cl_mult: 1.13,            #         Vref about 138 kt at the 20,865 kg trap weight
+        flap_cd0_mult: 1.5,            #         estimate
+        flap_max_speed_mps: 125.0,     # m/s     about 245 kt: estimate
+        model_ground_offset_ft: ,      # ft      set when the model is chosen, or cl_above_wheels_m
+        gear_cd0: 0.02,                #         estimate
+        gear_max_speed_mps: 125.0,     # m/s     estimate
+        aspect_ratio: 2.76,            #         13.1^2 / 62.1
+        oswald_e: 0.75,                #         estimate
+        speedbrake_cd0: 0.02,          #         0.35.0: the speed brake's drag, the surfaces deflected together: an estimate
+    };
+}
+
 #CLAUDE+ 0.32.0 ###########################################################
 #CLAUDE+ Canadair CL-415 (Bombardier 415, now De Havilland Canada's), the water-scooping amphibian, for aerial firefighting
 #CLAUDE+ ###########################################################
@@ -14022,6 +14096,11 @@ var GEAR_TIME_S        = 6.0;    # s    full gear travel
 var FLAPS_TAKEOFF      = 0.5;    #      take-off flap fraction
 var FLAPS_LANDING      = 1.0;    #      landing flap fraction
 var FLAP_TIME_S        = 6.0;    # s    full flap travel
+#CLAUDE+ 0.35.0: the speed brake, for profiles with speedbrake_cd0: out when the speed hold has closed the throttle and the aircraft is still
+#CLAUDE+ SPEEDBRAKE_ON_MPS over its target speed, in when within SPEEDBRAKE_OFF_MPS of it or when the hold asks for power; full travel SPEEDBRAKE_TIME_S
+var SPEEDBRAKE_ON_MPS  = 5.0;    # m/s
+var SPEEDBRAKE_OFF_MPS = 1.0;    # m/s
+var SPEEDBRAKE_TIME_S  = 2.0;    # s
 var FLAP_VFE_FRAC      = 0.6;    #      flap limit speed as a fraction of max speed when the profile has no flap_max_speed_mps
 var GROUND_MU_ROLL     = 0.03;   #      rolling friction coefficient
 var GROUND_MU_BRAKE    = 0.35;   #      friction coefficient with full wheel brakes
@@ -14075,6 +14154,7 @@ var flight_speeds = func(self, alt_ft = nil) {
 var cd0_now = func(self) {
     var cd0 = C_D0 * (1.0 + (self["flaps"] or 0.0) * (flap_cd0_mult(self) - 1.0));   #CLAUDE~ 0.8.0: flaps multiply the clean value
     cd0 += (self["gear"] or 0.0) * (self.perf["gear_cd0"] or 0.0);                     #CLAUDE+ 0.11.0: gear drag
+    cd0 += (self["speedbrake"] or 0.0) * (self.perf["speedbrake_cd0"] or 0.0);         #CLAUDE+ 0.35.0: the speed brake's drag
     if (C_D0_BRAKE == nil) return cd0;                                                 #CLAUDE~ 0.8.0: was return C_D0
     return cd0 + (self.brake or 0.0) * (C_D0_BRAKE - C_D0);                           #CLAUDE~ 0.8.0: was C_D0 + ...
 };

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <PropertyList>
   <model>
-    <path>cl415_fSim.xml</path>
+    <path>cl415_fSim_main_newfoundland.xml</path>
     <offsets>
       <x-m>-1.5</x-m>
       <y-m>0.0</y-m>
