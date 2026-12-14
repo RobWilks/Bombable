@@ -28,6 +28,44 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.39.7  The display clock advances by the wall clock, systime(), between the model's updates. In FlightGear the model's steps with
+#CLAUDE+          smoothing on matched the sim clock's one for one (0.39.6 log): /sim/time/delta-realtime-sec, which 0.39.5 used, comes in the
+#CLAUDE+          same whole 1/120 s steps, so the smoothing had done nothing. The harness's systime is now a frame clock (fgenv.nas), as
+#CLAUDE+          FlightGear's is in effect, so tests see frames take their frame time
+#CLAUDE+   0.39.6  tick_diag logs the viewed model's own steps against the real frame time (uneven model steps, and their bands), so smoothing on
+#CLAUDE+          and off can be compared; it counts the sim clock's uneven steps without logging each; and it logs pauses, a long call in a
+#CLAUDE+          timer that is quick on average, most likely Nasal's garbage collection. Its own records are rings, so it makes no garbage per
+#CLAUDE+          call. Less garbage every frame: the timer wrapper keeps one error vector, camera_att refills one result vector, and the
+#CLAUDE+          carriers' sea motion keeps their nodes (looked up every 5 s, not listed from /ai/models 20 times a second), fills one hash,
+#CLAUDE+          checks the wind once a second, and writes nothing in a still sea once the ships are level
+#CLAUDE+   0.39.5  The stop-start in a steady turn, every 2 to 3 s: FlightGear's sim clock advances in whole 1/120 s steps, and for short
+#CLAUDE+          bursts 17 ms frames carried 25 ms and 8 ms steps in turn (tick_diag, the circle test); the model, moved by the sim step,
+#CLAUDE+          jumped and stood. The animation manager now moves the model by a display clock that advances by each frame's real time and
+#CLAUDE+          is pulled towards the sim clock (anim_clock); fSim.anim_smooth(0/1) switches it. The physics tick re-bases the animation to
+#CLAUDE+          that clock, so a tick that runs before the frame's update no longer leaves the model standing for that frame
+#CLAUDE+   0.39.4  For the stop-start in steady cruise, which 0.39.3's long frames did not explain: tick_diag also logs slow frames (over 1.5
+#CLAUDE+          times the usual, a missed 60 Hz refresh), frames whose sim-time step differs from their wall-clock length, the frame times and
+#CLAUDE+          sim steps in bands, and every fSim timer's work, by site (fsim_bind times each callback). fSim.circle_test(bank, dir): the
+#CLAUDE+          aircraft turns steadily and the UFO is put at the circle's centre, so the model can be watched at one range without the chase
+#CLAUDE+          camera; fSim.circle_test(0) ends it. Nothing else changes
+#CLAUDE+   0.39.3  fSim.tick_diag(secs), a diagnostic for the model's stop-start: the wall clock at every frame and around every physics
+#CLAUDE+          tick; long frames, with the physics work inside them, late ticks; stalls of the viewed model, from its own updates, and its
+#CLAUDE+          rates against the aircraft's ground speed; a summary at the end. Nothing else changes
+#CLAUDE+   0.39.2  The mission's climb for a scoop run is flown in a circle where the aircraft is (ff_climb_orbit with a then), up to
+#CLAUDE+          FF_MISSION_CLIMBS 3 times, not straight ahead once: at Okanagan aircraft 2 climbed west towards higher ground, the scoop run
+#CLAUDE+          then asked for more height, the mission stopped it, and it flew on west at that height. Where no circle fits (low over
+#CLAUDE+          rising ground just after a drop) the climb is straight towards the nearest water, the lower ground, not straight ahead
+#CLAUDE+   0.39.1  With several aircraft every printed and screen line starts "A2: " (print and race_say, by the aircraft selected); the
+#CLAUDE+          mission's own aircraft tags dropped. fSim.view_aircraft(n) puts the chase camera on aircraft n. An AI object's speed written to its own
+#CLAUDE+          velocities/true-airspeed-kt, not a second node -kts. aircraft_list says how long since each aircraft's last physics tick
+#CLAUDE+   0.39.0  One aircraft to a scenario file, fsim_<type>_<k>.xml (fsim_cl415_1 to _3): loaded when the aircraft is wanted (the lead at
+#CLAUDE+          the start, aircraft_add, a mission of several) and unloaded when it goes; no idle aircraft in the scene. The mission for several
+#CLAUDE+          aircraft, ff_mission(name, { aircraft: 2 }): a team with one count of loads and one line held; each aircraft its own cycles,
+#CLAUDE+          starting FF_MISSION_STAGGER_S apart; each drop beyond the line held and beyond the one another aircraft is flying to
+#CLAUDE+          (ff_team_next); aircraft added for it FF_MISSION_TRAIL_M behind. "no fire scenario" in the fire messages. Each aircraft's
+#CLAUDE+          mass in the physics (perf_profile.mass_kg, weight_N) put back when it is selected, and an added aircraft given the lead's empty
+#CLAUDE+          mass: with one shared, the second CL-415 flew with the first's water and sank on its final. Run course names carry the aircraft
+#CLAUDE+          (fsim_ac_tag), so one aircraft's run does not replace another's
 #CLAUDE+   0.38.0  The slots from a scenario fSim loads itself at run time, fsim_<type> (fsim_cl415) in the add-on's Scenarios folder: load-
 #CLAUDE+          scenario works while FlightGear runs, as its AI scenario dialog shows; the slots are the static objects with an id above every AI
 #CLAUDE+          id before the load (FlightGear keeps no name for them; an unloaded object's id is -1). No start-up option; the scenario unloaded
@@ -585,7 +623,10 @@
 #CLAUDE- var FSIM_VERSION = "0.37.2";   #CLAUDE~ 0.37.2
 #CLAUDE- var FSIM_VERSION = "0.37.3";   #CLAUDE~ 0.37.3
 #CLAUDE- var FSIM_VERSION = "0.37.4";   #CLAUDE~ 0.37.4
-var FSIM_VERSION = "0.38.0";   #CLAUDE~ 0.38.0
+#CLAUDE- var FSIM_VERSION = "0.38.0";   #CLAUDE~ 0.38.0
+#CLAUDE- var FSIM_VERSION = "0.39.0";   #CLAUDE~ 0.39.0
+#CLAUDE- var FSIM_VERSION = "0.39.1";   #CLAUDE~ 0.39.1
+var FSIM_VERSION = "0.39.7";   #CLAUDE~ 0.39.7
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
@@ -611,14 +652,25 @@ var fg_maketimer = (fsim_ns_["fg_maketimer"] != nil) ? fsim_ns_.fg_maketimer : m
 var fg_settimer = (fsim_ns_["fg_settimer"] != nil) ? fsim_ns_.fg_settimer : settimer;
 var FSIM_AC = [];
 var FSIM_CUR = nil;
+var FSIM_VIEW_ID = 1;   #CLAUDE+ 0.39.1: the aircraft the chase camera is on (view_aircraft)
+#CLAUDE~ 0.39.4: every callback is timed while tick_diag runs; site, the lines of the two callers that made the timer, names it in the log
 var fsim_bind = func(fn) {
     var rec = FSIM_CUR;
-    if (rec == nil) return fn;
+    #CLAUDE+ 0.39.4: the first two callers past fSim's timer wrappers
+    var lines = [];
+    for (var n = 2; n < 9 and size(lines) < 2; n += 1) { var c = caller(n);  if (c == nil) break;
+        if (c[1] == maketimer or c[1] == settimer or c[1] == fsim_timer) continue;  append(lines, c[3]); }
+    var site = size(lines) ? string.join("<", lines) : "?";
+    var err = [];   #CLAUDE+ 0.39.6
     return func {
+        var t0 = TICK_DIAG.on ? systime() : 0.0;   #CLAUDE+ 0.39.4
         var keep = FSIM_CUR;  var sel = fsim_live(rec);   # an aircraft removed, or of an earlier load, is not selected
         if (sel) fsim_select(rec);
-        call(fn, arg, nil, nil, var err = []);
+#CLAUDE-        call(fn, arg, nil, nil, var err = []);
+        setsize(err, 0);   #CLAUDE~ 0.39.6: the wrapper's own error vector, emptied, not a new one each call: less garbage
+        call(fn, arg, nil, nil, err);
         if (sel and fsim_live(keep)) fsim_select(keep);   # a reload in fn makes a new lead, which stays selected
+        if (TICK_DIAG.on and t0 > 0.0) tick_diag_timer(site, t0, systime());   #CLAUDE+ 0.39.4
         if (size(err)) die(err[0]);
     };
 };
@@ -629,6 +681,15 @@ var maketimer = func(interval, a, b = nil) {
     return fg_maketimer(interval, fsim_bind(func { call(fn, arg, self); }));
 };
 var settimer = func(fn, delay, realtime = 0) { return fg_settimer(fsim_bind(fn), delay, realtime); };
+#CLAUDE+ 0.39.1: with more than one aircraft flying, every line fSim prints and every screen line starts with the aircraft's number, "A2: ",
+#CLAUDE+ the aircraft selected when it is printed: a timer's lines are its own aircraft's
+var fg_print = (fsim_ns_["fg_print"] != nil) ? fsim_ns_.fg_print : print;
+var fsim_prefix = func {
+    if (FSIM_CUR == nil) return "";
+    var n = 0;  foreach (var r; FSIM_AC) if (r.active) n += 1;
+    return (n > 1) ? "A" ~ FSIM_CUR.id ~ ": " : "";
+};
+var print = func { var t = "";  foreach (var a; arg) t ~= a;  fg_print(fsim_prefix() ~ t); };
 #CLAUDE+ makes an aircraft record on the branch root; slot is its scenario node, or nil for the lead loaded with add-model
 var fsim_record = func(root, slot, state, mass) {
     var n = func(q) { return props.globals.getNode(root ~ q, 1); };
@@ -636,7 +697,7 @@ var fsim_record = func(root, slot, state, mass) {
     var rec = { id: id, root: root, slot: slot, state: state, mass: mass, active: 1,
                 nodes: { lat: n("/position/latitude-deg"), lon: n("/position/longitude-deg"), alt: n("/position/altitude-ft"),
                          hdg: n("/orientation/true-heading-deg"), pitch: n("/orientation/pitch-deg"), roll: n("/orientation/roll-deg"),
-                         spd: n("/velocities/true-airspeed-kts"), engine: n("/engines/engine[0]/rpm") } };
+                         spd: n((slot != nil) ? "/velocities/true-airspeed-kt" : "/velocities/true-airspeed-kts"), engine: n("/engines/engine[0]/rpm") } };   #CLAUDE~ 0.39.1: an AI object's own -kt
     state.nodes = rec.nodes;  state.ac_id = rec.id;
     return rec;
 };
@@ -645,11 +706,15 @@ var fsim_select = func(rec) {
     var keep = FSIM_CUR;
     if (rec == nil or rec == keep) return keep;
     FSIM_CUR = rec;  fS.state = rec.state;  MASS = rec.mass;
+    #CLAUDE+ 0.39.0: the mass the physics uses, perf_profile.mass_kg and weight_N, is the aircraft's own: set_payload keeps it there, so with
+    #CLAUDE+ one shared the second CL-415 flew empty with the first's full tank, and sank on the scoop run's final
+    if (MASS.base_kg != nil) { perf_profile.mass_kg = MASS.base_kg + MASS.payload_kg;  weight_N = perf_profile.mass_kg * g; }
     var nd = rec.nodes;
     latNode = nd.lat;  lonNode = nd.lon;  altNode = nd.alt;  hdgNode = nd.hdg;  pitchNode = nd.pitch;  rollNode = nd.roll;  spdNode = nd.spd;  engineNode = nd.engine;
     return keep;
 };
 var fsim_root = func { return (FSIM_CUR != nil) ? FSIM_CUR.root : modelName; };
+var fsim_ac_tag = func { return (FSIM_CUR == nil or FSIM_CUR.id == 1) ? "" : " #" ~ FSIM_CUR.id; };   #CLAUDE+ 0.39.0: " #2" for aircraft 2, nothing for the lead
 var fsim_rec = func(id) { foreach (var r; FSIM_AC) if (r.id == id) return r;  return nil; };
 #CLAUDE+ the scenario slots for this aircraft type: /ai/models/static[n] nodes named fsim_<type>_<k>, <type> modelName in lower case without its
 #CLAUDE+ "/", e.g. fsim_cl415_1, in the order of their names. FlightGear 2024.1 loads the models of AI objects only when their scenario loads
@@ -709,45 +774,90 @@ var fsim_slot_prefix = func { return "fsim_" ~ fsim_lower(substr(modelName, (sub
 #CLAUDE+ name for a static AI object, but gives each object a new id when it is made, and -1 when it is unloaded: the slots are the static
 #CLAUDE+ objects whose id is above every AI id there was before the load. Where the entries are placed does not matter: fSim moves them at
 #CLAUDE+ once. The scenario is unloaded again when fSim shuts down or switches aircraft.
+#CLAUDE-var FSIM_PARK_FT = -3000.0;          # ft    a slot not in use, below any ground
+#CLAUDE-var FSIM_SLOT_NODES = [];            #       the slots of the scenario fSim loaded
+#CLAUDE-var FSIM_SCENARIO = func { return "fsim_" ~ fsim_lower(substr(modelName, (substr(modelName, 0, 1) == "/") ? 1 : 0)); };
+#CLAUDE-var fsim_slot_name = func(c) { forindex (var i; FSIM_SLOT_NODES) if (FSIM_SLOT_NODES[i].getPath() == c.getPath()) return sprintf("%s #%d", FSIM_SCENARIO(), i + 1);  return c.getPath(); };
+#CLAUDE-var fsim_ai_max_id = func {
+#CLAUDE-    var m = -1;  var ai = props.globals.getNode("/ai/models");
+#CLAUDE-    if (ai != nil) foreach (var c; ai.getChildren()) { var id = c.getValue("id");  if (id != nil and num(id) != nil and id > m) m = id; }
+#CLAUDE-    return m;
+#CLAUDE-};
+#CLAUDE-#CLAUDE+ loads this type's scenario, once; returns the number of slots it brought
+#CLAUDE-var fsim_scenario_load = func {
+#CLAUDE-    if (size(FSIM_SLOT_NODES)) return size(FSIM_SLOT_NODES);
+#CLAUDE-    var nm = FSIM_SCENARIO();
+#CLAUDE-    fgcommand("unload-scenario", props.Node.new({ "name": nm }));   # one left loaded, at start-up or by an fSim not shut down: its models go
+#CLAUDE-    var m0 = fsim_ai_max_id();
+#CLAUDE-    fgcommand("load-scenario", props.Node.new({ "name": nm }));
+#CLAUDE-    var out = [];  var ai = props.globals.getNode("/ai/models");
+#CLAUDE-    if (ai != nil) foreach (var c; ai.getChildren("static")) { var id = c.getValue("id");  if (id != nil and id > m0) append(out, c); }
+#CLAUDE-    FSIM_SLOT_NODES = out;
+#CLAUDE-    print(size(out) ? sprintf("fSim: scenario %s loaded: %d slot%s", nm, size(out), (size(out) == 1) ? "" : "s")
+#CLAUDE-                    : sprintf("fSim: no scenario %s, or it brought no static objects: one %s flies, loaded with add-model", nm, modelName));
+#CLAUDE-    return size(out);
+#CLAUDE-};
+#CLAUDE-var fsim_scenario_unload = func {
+#CLAUDE-    if (!size(FSIM_SLOT_NODES)) return;
+#CLAUDE-    fgcommand("unload-scenario", props.Node.new({ "name": FSIM_SCENARIO() }));
+#CLAUDE-    FSIM_SLOT_NODES = [];
+#CLAUDE-};
+#CLAUDE-var fsim_slots = func {
+#CLAUDE-    var out = [];  foreach (var c; FSIM_SLOT_NODES) if ((c.getValue("id") or -1) >= 0) append(out, c);
+#CLAUDE-    return out;
+#CLAUDE-};
+#CLAUDE+ 0.39.0: one aircraft to a scenario file: fsim_<type>_<k>.xml, a single static entry each (fsim_cl415_1 to _3). fSim loads one when it
+#CLAUDE+ needs another aircraft and unloads it when the aircraft goes, so no idle aircraft stand in the scene: the aircraft flown at fSim's
+#CLAUDE+ start loads fsim_<type>_1, aircraft_add or a mission of several aircraft the next. A scenario is loaded once only, so one file per
+#CLAUDE+ aircraft is what lets them come and go one at a time. A slot is one such file and the one aircraft it brings: the static object
+#CLAUDE+ whose id is above every AI id before its load. More aircraft: more files, which FlightGear lists at its start.
 var FSIM_PARK_FT = -3000.0;          # ft    a slot not in use, below any ground
-var FSIM_SLOT_NODES = [];            #       the slots of the scenario fSim loaded
+var FSIM_SLOT_MAX = 9;               #       the files fsim_<type>_1 to _9 are tried
+var FSIM_SLOT_LOADED = [];           #       { name, node } of each slot fSim has loaded
 var FSIM_SCENARIO = func { return "fsim_" ~ fsim_lower(substr(modelName, (substr(modelName, 0, 1) == "/") ? 1 : 0)); };
-var fsim_slot_name = func(c) { forindex (var i; FSIM_SLOT_NODES) if (FSIM_SLOT_NODES[i].getPath() == c.getPath()) return sprintf("%s #%d", FSIM_SCENARIO(), i + 1);  return c.getPath(); };
 var fsim_ai_max_id = func {
     var m = -1;  var ai = props.globals.getNode("/ai/models");
     if (ai != nil) foreach (var c; ai.getChildren()) { var id = c.getValue("id");  if (id != nil and num(id) != nil and id > m) m = id; }
     return m;
 };
-#CLAUDE+ loads this type's scenario, once; returns the number of slots it brought
-var fsim_scenario_load = func {
-    if (size(FSIM_SLOT_NODES)) return size(FSIM_SLOT_NODES);
-    var nm = FSIM_SCENARIO();
-    fgcommand("unload-scenario", props.Node.new({ "name": nm }));   # one left loaded, at start-up or by an fSim not shut down: its models go
-    var m0 = fsim_ai_max_id();
-    fgcommand("load-scenario", props.Node.new({ "name": nm }));
-    var out = [];  var ai = props.globals.getNode("/ai/models");
-    if (ai != nil) foreach (var c; ai.getChildren("static")) { var id = c.getValue("id");  if (id != nil and id > m0) append(out, c); }
-    FSIM_SLOT_NODES = out;
-    print(size(out) ? sprintf("fSim: scenario %s loaded: %d slot%s", nm, size(out), (size(out) == 1) ? "" : "s")
-                    : sprintf("fSim: no scenario %s, or it brought no static objects: one %s flies, loaded with add-model", nm, modelName));
-    return size(out);
-};
-var fsim_scenario_unload = func {
-    if (!size(FSIM_SLOT_NODES)) return;
-    fgcommand("unload-scenario", props.Node.new({ "name": FSIM_SCENARIO() }));
-    FSIM_SLOT_NODES = [];
-};
-var fsim_slots = func {
-    var out = [];  foreach (var c; FSIM_SLOT_NODES) if ((c.getValue("id") or -1) >= 0) append(out, c);
-    return out;
-};
-var fsim_slot_free = func {
-    foreach (var c; fsim_slots()) {
-        var used = 0;  foreach (var r; FSIM_AC) if (r.slot != nil and r.slot.getPath() == c.getPath()) used = 1;
-        if (!used) return c;
+var fsim_slot_entry = func(c) { foreach (var e; FSIM_SLOT_LOADED) if (e.node.getPath() == c.getPath()) return e;  return nil; };
+var fsim_slot_name = func(c) { var e = fsim_slot_entry(c);  return (e != nil) ? e.name : c.getPath(); };
+#CLAUDE+ loads the first of fsim_<type>_1, _2 ... not yet loaded; returns its static object, or nil when there is no such file
+var fsim_slot_load = func {
+    var base = FSIM_SCENARIO();
+    for (var k = 1; k <= FSIM_SLOT_MAX; k += 1) {
+        var nm = base ~ "_" ~ k;
+        var used = 0;  foreach (var e; FSIM_SLOT_LOADED) if (e.name == nm) used = 1;
+        if (used) continue;
+        fgcommand("unload-scenario", props.Node.new({ "name": nm }));   # one left loaded, by an fSim not shut down: its model goes
+        var m0 = fsim_ai_max_id();
+        fgcommand("load-scenario", props.Node.new({ "name": nm }));
+        var ai = props.globals.getNode("/ai/models");
+        if (ai != nil) foreach (var c; ai.getChildren("static")) {
+            var id = c.getValue("id");
+            if (id != nil and id > m0) { append(FSIM_SLOT_LOADED, { name: nm, node: c });  print("fSim: scenario " ~ nm ~ " loaded, " ~ c.getPath());  return c; }
+        }
+        return nil;   # no such file: the files are numbered without gaps
     }
     return nil;
 };
+var fsim_slot_unload = func(c) {
+    var e = fsim_slot_entry(c);
+    if (e == nil) return;
+    fgcommand("unload-scenario", props.Node.new({ "name": e.name }));
+    var out = [];  foreach (var x; FSIM_SLOT_LOADED) if (x != e) append(out, x);
+    FSIM_SLOT_LOADED = out;
+};
+var fsim_scenario_unload = func { foreach (var e; FSIM_SLOT_LOADED) fgcommand("unload-scenario", props.Node.new({ "name": e.name }));  FSIM_SLOT_LOADED = []; };
+var fsim_slots = func { var out = [];  foreach (var e; FSIM_SLOT_LOADED) if ((e.node.getValue("id") or -1) >= 0) append(out, e.node);  return out; };
+#CLAUDE-var fsim_slot_free = func {
+#CLAUDE-    foreach (var c; fsim_slots()) {
+#CLAUDE-        var used = 0;  foreach (var r; FSIM_AC) if (r.slot != nil and r.slot.getPath() == c.getPath()) used = 1;
+#CLAUDE-        if (!used) return c;
+#CLAUDE-    }
+#CLAUDE-    return nil;
+#CLAUDE-};
+var fsim_slot_free = func { return fsim_slot_load(); };   #CLAUDE~ 0.39.0: the next slot loaded
 var fsim_park = func(slot) {
     slot.setDoubleValue("position/altitude-ft", FSIM_PARK_FT);   #CLAUDE~ 0.38.0: as 0.37.0  slot.setDoubleValue("orientation/pitch-deg", 0.0);  slot.setDoubleValue("orientation/roll-deg", 0.0);
 };
@@ -4627,7 +4737,8 @@ var race_say = func(m, text, kind = "text") {
     var w = race_screen();
     if (w == nil) return;
     var c = RACE_SCREEN_COL[kind] or RACE_SCREEN_COL.text;
-    call(func { w.write(text, c[0], c[1], c[2], 1.0); }, [], nil, nil, var err = []);
+#CLAUDE-    call(func { w.write(text, c[0], c[1], c[2], 1.0); }, [], nil, nil, var err = []);
+    call(func { w.write(fsim_prefix() ~ text, c[0], c[1], c[2], 1.0); }, [], nil, nil, var err = []);   #CLAUDE~ 0.39.1: "A2: " with several aircraft
 };
 var race_screen_clear = func {
     var w = race_screen();
@@ -6723,7 +6834,8 @@ var ff_drop_plan = func(sc, opts) {
 var ff_drop_test = func(name, opts = nil) {
     var sc = ff_scenario(name);
     opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    if (sc == nil) { print("fire: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return nil; }   #CLAUDE~ 0.39.0: a fire scenario, not an AI one
     var pl = ff_drop_plan(sc, opts);   #CLAUDE~ 0.32.3
     if (pl == nil) return nil;
     var r = pl.r;  var off = pl.off;  var best = pl.best;  var aop = pl.aop;  var tp = pl.tp;
@@ -7228,7 +7340,8 @@ var ff_final_fit = func(sc, A, h0, vg, P, u, trk, Rt, mg, base_m, td, extra_m) {
 var ff_drop_run = func(name, opts = nil) {
     var sc = ff_scenario(name);
     opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    if (sc == nil) { print("fire: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return nil; }   #CLAUDE~ 0.39.0: a fire scenario, not an AI one
     var st = fS.state;
     if (st.manoeuvre != nil) { print("fire: drop run refused: a manoeuvre is flying");  return nil; }
     if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: the fire cannot be surveyed yet");  return nil; } }
@@ -7339,7 +7452,8 @@ var ff_drop_run = func(name, opts = nil) {
     for (var i = 0; i < kF; i += 1) { clr[sprintf("%d", i)] = FF_TRANSIT_FLOOR_FT + cnp_ft;  flr[sprintf("%d", i)] = jn.floors[i] / 0.3048; }
     clr[sprintf("%d", kF)] = hd;  clr[sprintf("%d", kF + 1)] = hd;
     lat[sprintf("%d", kF)] = 0.0;  lat[sprintf("%d", kF + 1)] = 0.0;
-    var nm = "drop run " ~ sc.name;
+#CLAUDE-    var nm = "drop run " ~ sc.name;
+    var nm = "drop run " ~ sc.name ~ fsim_ac_tag();   #CLAUDE~ 0.39.0: each aircraft its own course; under one name a second aircraft's run replaced the first's
     var c = course_load("", { raw: pts, name: nm, speed_kt: pl.tas / kts_to_mps, alt_ref: "agl", alt_ft: hd });
     if (c == nil) { print("fire: drop run: the course could not be made; is the scenery loaded along it?");  return nil; }
     var run = { sc: sc.name, plan: pl, released: 0, armed: 0, missed: 0, result: nil, xte_m: nil, h_ft: nil, kias: nil, along_m: nil, done: 0,
@@ -7432,7 +7546,11 @@ var ff_drop_run = func(name, opts = nil) {
 #CLAUDE+ 0.32.5: the climb before the run: a circle through where the aircraft is, to the side whose ground is lower, at FF_ORBIT_BANK_DEG,
 #CLAUDE+ flown as a looped course with the follower's floor at the height wanted, until it is reached; then the run is planned again. Refused if
 #CLAUDE+ the ground under the circle is within FF_TRANSIT_FLOOR_FT of the aircraft. sc.run.orbit is the course while it climbs
-var ff_climb_orbit = func(sc, name, opts, alt_ft, A, h0, v) {
+#CLAUDE+ 0.39.2: then, if given, is called when the height is reached in place of planning the drop run again: the mission climbs this way
+#CLAUDE+ for a scoop run too. Straight ahead, as the mission first climbed, aircraft 2 at Okanagan flew west towards higher ground, the scoop
+#CLAUDE+ run then asked for 5,069 ft where it had asked for 3,828, and the mission stopped it
+#CLAUDE-var ff_climb_orbit = func(sc, name, opts, alt_ft, A, h0, v) {
+var ff_climb_orbit = func(sc, name, opts, alt_ft, A, h0, v, then = nil) {   #CLAUDE~ 0.39.2: then
     var st = fS.state;
     var Ro = 1.1 * v * v / (g * math.tan(FF_ORBIT_BANK_DEG * D2R));
     var pts = nil;  var best = 1e9;
@@ -7453,17 +7571,20 @@ var ff_climb_orbit = func(sc, name, opts, alt_ft, A, h0, v) {
         if (hi < best) { best = hi;  pts = pp; }
     }
     if (pts == nil or best + FF_TRANSIT_FLOOR_FT > st.alt_ft) {
-        print(sprintf("fire: drop run refused: the climb to %.0f ft is needed first, and the ground around rises too close to circle here; climb and try again", alt_ft));
+#CLAUDE-        print(sprintf("fire: drop run refused: the climb to %.0f ft is needed first, and the ground around rises too close to circle here; climb and try again", alt_ft));
+        print(sprintf("fire: %s refused: the climb to %.0f ft is needed first, and the ground around rises too close to circle here; climb and try again", (then == nil) ? "drop run" : "scoop run", alt_ft));   #CLAUDE~ 0.39.2
         return nil;
     }
-    var nm = "climb " ~ sc.name;
+#CLAUDE-    var nm = "climb " ~ sc.name;
+    var nm = "climb " ~ sc.name ~ fsim_ac_tag();   #CLAUDE~ 0.39.0: each aircraft its own course; under one name a second aircraft's run replaced the first's
     var c = course_load("", { raw: pts, name: nm, speed_kt: v / kts_to_mps, alt_ref: "agl", alt_ft: FF_TRANSIT_FLOOR_FT, loop: 1 });
     if (c == nil) return nil;
     var flr = {};  for (var i = 0; i <= FF_ORBIT_POINTS + 1; i += 1) flr[sprintf("%d", i)] = alt_ft;
     var m = start_manoeuvre(modelName, st, "course", { course: nm, laps: 30, turn_bank_deg: FF_ORBIT_BANK_DEG, bank_max_deg: FF_RUN_MAX_BANK_DEG,
                             tf: { steer: 0, floor_leg: flr, screen: 0, expose: 0 } });   #CLAUDE~ 0.32.7: screen, expose
     if (m == nil) return nil;
-    print(sprintf("fire: drop run: climbing to %.0f ft in a %.0f m circle first: the join's ground rises faster than the loaded aircraft climbs", alt_ft, Ro));
+#CLAUDE-    print(sprintf("fire: drop run: climbing to %.0f ft in a %.0f m circle first: the join's ground rises faster than the loaded aircraft climbs", alt_ft, Ro));
+    print(sprintf("fire: %s: climbing to %.0f ft in a %.0f m circle first: the join's ground rises faster than the aircraft climbs", (then == nil) ? "drop run" : "scoop run", alt_ft, Ro));   #CLAUDE~ 0.39.2
     race_say(nil, sprintf("Climbing to %.0f ft first, in a circle", alt_ft));   #CLAUDE+ 0.32.7
     var orbit = { climbing: 1, alt_ft: alt_ft, run: nil };
     sc.run = orbit;
@@ -7475,7 +7596,8 @@ var ff_climb_orbit = func(sc, name, opts, alt_ft, A, h0, v) {
         if (st.alt_ft < alt_ft - 50.0) return;
         tm.stop();  orbit.climbing = 0;
         abort_manoeuvre();
-        orbit.run = ff_drop_run(name, o2);
+#CLAUDE-        orbit.run = ff_drop_run(name, o2);
+        if (then != nil) then(); else orbit.run = ff_drop_run(name, o2);   #CLAUDE~ 0.39.2
     });
     tm.start();
     return orbit;
@@ -7685,7 +7807,8 @@ var update_scoop = func(self, dt) {
 var ff_scoop_run = func(name, opts = nil) {
     var sc = ff_scenario(name);
     opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    if (sc == nil) { print("fire: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return nil; }   #CLAUDE~ 0.39.0: a fire scenario, not an AI one
     var st = fS.state;
     if (st.manoeuvre != nil) { print("fire: scoop run refused: a manoeuvre is flying");  return nil; }
     sc.scoop_climb_ft = nil;   #CLAUDE+ 0.36.0
@@ -7785,7 +7908,8 @@ var ff_scoop_run = func(name, opts = nil) {
     #CLAUDE+ 0.32.14: the final and the water leg at the glide's descent; the join at the follower's own, TF_DESCENT_DEG, as ff_run_join plans its
     #CLAUDE+ height at FINAL. With the glide's 3 deg on every leg the join came down late, and the final at Okanagan was 10.5 km
     var dsl = {};  dsl[sprintf("%d", kF)] = dd;  dsl[sprintf("%d", kF + 1)] = dd;
-    var nm = "scoop run " ~ sc.name;
+#CLAUDE-    var nm = "scoop run " ~ sc.name;
+    var nm = "scoop run " ~ sc.name ~ fsim_ac_tag();   #CLAUDE~ 0.39.0: each aircraft its own course; under one name a second aircraft's run replaced the first's
     var cc = course_load("", { raw: pts, name: nm, speed_kt: join_kt, alt_ref: "agl", alt_ft: FF_TRANSIT_FLOOR_FT, legs: legs });
     if (cc == nil) { print("fire: scoop run: the course could not be made");  return nil; }
     var run = { sc: sc.name, water: wi, run: c, level_m: lv, in_m: IN, join_m: jn.len, armed: 0, touched: 0, done: 0, outcome: nil, top_ft: jn.Hf / 0.3048, app_kt: app_kt, descent_deg: dd };
@@ -7900,81 +8024,293 @@ var ff_mission_next = func(sc, mi) {
     var k = i1;  while (k < n - 1 and cum[k + 1] <= st_) k += 1;
     return (k + 0.5) / n;
 };
+#CLAUDE-var ff_mission = func(name, opts = nil) {
+#CLAUDE-    var sc = ff_scenario(name);
+#CLAUDE-    opts = opts or {};
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE-    var st = fS.state;
+#CLAUDE-    if (st["on_ground"]) { print("fire: mission refused: the aircraft is " ~ ((st["surface"] == "water") ? "on the water" : "on the ground"));  return nil; }
+#CLAUDE-    if (sc["mission"] != nil and sc.mission.running) { print("fire: mission refused: one is flying on " ~ sc.name);  return nil; }
+#CLAUDE-    if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: mission refused: the fire cannot be surveyed yet");  return nil; } }
+#CLAUDE-    var side = opts["side"] or "left";
+#CLAUDE-    if (!size(ff_flank(sc, side))) { print("fire: mission refused: no " ~ side ~ " flank");  return nil; }
+#CLAUDE-    foreach (var p; sc.perim) p.held_mis = 0;
+#CLAUDE-    var mi = { running: 1, name: sc.name, side: side, loads: opts["loads"] or FF_MISSION_LOADS, done: 0, tries: 0, phase: "next", run: nil, t0: sim_time(),
+#CLAUDE-               t_run: 0.0, last_m: 0.0, held_m: 0.0, released_l: 0.0, scooped_l: 0.0, log: [], outcome: nil, along: nil };
+#CLAUDE-    sc.mission = mi;
+#CLAUDE-    var tm = nil;
+#CLAUDE-    var say = func(t, k = "text") race_say(nil, t, k);
+#CLAUDE-    var finish = func(outcome) {
+#CLAUDE-        mi.running = 0;  mi.outcome = outcome;  mi.t_s = sim_time() - mi.t0;
+#CLAUDE-        if (tm != nil) tm.stop();
+#CLAUDE-        print(sprintf("fire: mission %s: %d load%s dropped in %.0f s, %.0f L scooped, %.0f L dropped; %.0f m of the %s flank held",
+#CLAUDE-                      outcome, mi.done, (mi.done == 1) ? "" : "s", mi.t_s, mi.scooped_l, mi.released_l, mi.held_m, side));
+#CLAUDE-        say(sprintf("Mission %s: %d loads, %.0f m held", outcome, mi.done, mi.held_m), (mi.held_m > 0.0) ? "good" : "out");
+#CLAUDE-    };
+#CLAUDE-    var tried = func(why) {
+#CLAUDE-        mi.tries += 1;  mi.phase = "next";  mi.run = nil;
+#CLAUDE-        print(sprintf("fire: mission: %s (%d of %d tries)", why, mi.tries, FF_MISSION_TRIES));
+#CLAUDE-        if (mi.tries >= FF_MISSION_TRIES) finish("ended: " ~ why);
+#CLAUDE-    };
+#CLAUDE-    var held_now = func {
+#CLAUDE-        var t = 0.0;  foreach (var p; ff_flank(sc, side)) if (p["held_mis"]) t += p.len;
+#CLAUDE-        return t;
+#CLAUDE-    };
+#CLAUDE-    var step = func {
+#CLAUDE-        if (!mi.running) { tm.stop();  return; }
+#CLAUDE-        if (mi.phase != "next" and sim_time() - mi.t_run > FF_MISSION_RUN_S) { abort_manoeuvre();  tried("a run took over " ~ int(FF_MISSION_RUN_S) ~ " s");  return; }
+#CLAUDE-        if (mi.phase == "next") {
+#CLAUDE-            if (mi.done >= mi.loads) { finish("completed");  return; }
+#CLAUDE-            if (st.manoeuvre != nil) return;                 # the last run's climb away, or the scoop's climb-out
+#CLAUDE-            mi.t_run = sim_time();
+#CLAUDE-            if (payload() < 1.0) {
+#CLAUDE-                var so = {};  if (opts["water"] != nil) so.water = opts.water;
+#CLAUDE-                say(sprintf("Load %d of %d: to the water", mi.done + 1, mi.loads));
+#CLAUDE-                var r = ff_scoop_run(sc.name, so);
+#CLAUDE-                if (r == nil and sc["scoop_climb_ft"] != nil and !mi["climbed"]) {   # too low to join the water: climb first, no try counted
+#CLAUDE-                    mi.climbed = 1;  mi.climb_ft = sc.scoop_climb_ft;  mi.phase = "climb";  st.tgt_altitude_ft = mi.climb_ft;
+#CLAUDE-                    print(sprintf("fire: mission: climbing to %.0f ft for the scoop run", mi.climb_ft));
+#CLAUDE-                    return;
+#CLAUDE-                }
+#CLAUDE-                if (r == nil) { tried("the scoop run was refused");  return; }
+#CLAUDE-                mi.climbed = 0;
+#CLAUDE-                mi.run = r;  mi.phase = "scoop";  mi.kg0 = payload();
+#CLAUDE-                return;
+#CLAUDE-            }
+#CLAUDE-            var al = ff_mission_next(sc, mi);
+#CLAUDE-            if (al == -1) { finish("completed: the flank is held to the head");  return; }
+#CLAUDE-            if (al == nil) al = opts["along"] or FF_MISSION_FIRST_ALONG;
+#CLAUDE-            mi.along = al;
+#CLAUDE-            var dop = { side: side, along: al };
+#CLAUDE-            foreach (var k; ["kt", "h_ft", "mode", "interval_s", "volume_l", "offset", "offset_m", "with"]) if (opts[k] != nil) dop[k] = opts[k];
+#CLAUDE-            say(sprintf("Load %d of %d: to the fire", mi.done + 1, mi.loads));
+#CLAUDE-            var r = ff_drop_run(sc.name, dop);
+#CLAUDE-            if (r == nil) { tried("the drop run was refused");  return; }
+#CLAUDE-            mi.run = r;  mi.phase = "drop";
+#CLAUDE-            return;
+#CLAUDE-        }
+#CLAUDE-        if (mi.phase == "climb") {
+#CLAUDE-            if (st.alt_ft >= mi.climb_ft - 50.0) mi.phase = "next";
+#CLAUDE-            return;
+#CLAUDE-        }
+#CLAUDE-        if (mi.phase == "scoop") {
+#CLAUDE-            if (!mi.run.done) return;
+#CLAUDE-            var got = payload() - mi.kg0;
+#CLAUDE-            if (payload() < FF_MISSION_FULL * ff_full_mass().water) { tried(sprintf("the scoop %s with %.0f L", mi.run["outcome"] or "ended", got));  return; }
+#CLAUDE-            mi.scooped_l += got;  mi.tries = 0;  mi.phase = "next";
+#CLAUDE-            print(sprintf("fire: mission: load %d scooped, %.0f L", mi.done + 1, got));
+#CLAUDE-            return;
+#CLAUDE-        }
+#CLAUDE-        if (mi.phase == "drop") {
+#CLAUDE-            var r = mi.run;
+#CLAUDE-            if (r["climbing"] != nil) {                      # the climb before the run: then the run it starts, or none
+#CLAUDE-                if (r.climbing) return;
+#CLAUDE-                if (r.run == nil) { tried("the drop run was refused after its climb");  return; }
+#CLAUDE-                mi.run = r = r.run;
+#CLAUDE-            }
+#CLAUDE-            if (!r.done and !r.missed) return;
+#CLAUDE-            if (!r.released) {
+#CLAUDE-                if (!r.done) return;                         # missed: the course still flies its climb away
+#CLAUDE-                tried("the drop run " ~ (r.missed ? "missed" : (r["outcome"] or "ended")) ~ ", no water dropped");
+#CLAUDE-                return;
+#CLAUDE-            }
+#CLAUDE-            if (r.result == nil or !r.result.done or r.result.score == nil) return;
+#CLAUDE-            if (!r.done) return;
+#CLAUDE-            var sco = r.result.score;
+#CLAUDE-            foreach (var p; sco.segments) if (p.cls == side) p.held_mis = 1;
+#CLAUDE-            var h_side = sco.held[side] or 0.0;
+#CLAUDE-            if (h_side > 0.0) mi.last_m = h_side;
+#CLAUDE-            mi.done += 1;  mi.tries = 0;  mi.phase = "next";
+#CLAUDE-            mi.released_l += r.result.drop.released_l;
+#CLAUDE-            mi.held_m = held_now();
+#CLAUDE-            append(mi.log, { load: mi.done, along: mi.along, held_m: sco.held_m, held_side_m: h_side, released_l: r.result.drop.released_l, t: sim_time() - mi.t0 });
+#CLAUDE-            print(sprintf("fire: mission: load %d of %d at %.2f along the %s flank: %.0f m held, %.0f m of the flank in all", mi.done, mi.loads, mi.along, side, h_side, mi.held_m));
+#CLAUDE-            say(sprintf("Load %d: %.0f m held, %.0f m in all", mi.done, h_side, mi.held_m), (h_side > 0.0) ? "good" : "out");
+#CLAUDE-            return;
+#CLAUDE-        }
+#CLAUDE-    };
+#CLAUDE-    tm = maketimer(FF_MISSION_POLL_S, step);
+#CLAUDE-    mi.timer = tm;
+#CLAUDE-    print(sprintf("fire: mission on \"%s\": %d loads along the %s flank, from the anchor towards the head", sc.name, mi.loads, side));
+#CLAUDE-    step();
+#CLAUDE-    if (mi.running) tm.start();
+#CLAUDE-    return mi;
+#CLAUDE-};
+#CLAUDE-var ff_mission_stop = func(name) {
+#CLAUDE-    var sc = ff_scenario(name);
+#CLAUDE-    if (sc == nil or sc["mission"] == nil or !sc.mission.running) { print("fire: no mission flying on " ~ name);  return nil; }
+#CLAUDE-    sc.mission.running = 0;  sc.mission.outcome = "stopped";
+#CLAUDE-    if (sc.mission["timer"] != nil) sc.mission.timer.stop();
+#CLAUDE-    abort_manoeuvre();
+#CLAUDE-    print("fire: mission stopped on " ~ sc.name);
+#CLAUDE-    return sc.mission;
+#CLAUDE-};
+
+#CLAUDE+ 0.39.0: the mission for one aircraft or several (opts.aircraft). Each aircraft flies its own cycles, scoop and drop, as one aircraft
+#CLAUDE+ did; together they are a team with one count of loads, one line held on the flank and one log. An aircraft takes the next load
+#CLAUDE+ from the team before it starts a cycle, so the team flies opts.loads loads in all; an aircraft that fails FF_MISSION_TRIES times
+#CLAUDE+ in a row gives its load back and stops, the others go on. The aircraft selected leads; the others are those already flying with
+#CLAUDE+ no manoeuvre and, for the rest, new ones from aircraft_add, FF_MISSION_TRAIL_M behind. Each starts FF_MISSION_STAGGER_S after the
+#CLAUDE+ one before, so they come to the water and the fire in trail, not together; they keep no other separation. Each drop goes beyond
+#CLAUDE+ the line held and beyond the drop another aircraft is flying to, so two never aim at one point.
+var FF_MISSION_STAGGER_S = 120.0;   # s     between the aircraft's starts: about 6 km in trail at 100 kt
+var FF_MISSION_TRAIL_M   = 1500.0;  # m     an aircraft added for the mission, behind the lead
+var FF_MISSION_CLIMBS    = 3;       #       climbs in a circle for one scoop run before a refusal counts as a try   #CLAUDE+ 0.39.2
+#CLAUDE+ the flank's length and a drop's step along it as ff_drop_target's along: half a drop's held length either side less the overlap
+var ff_flank_len = func(sc, side) { var t = 0.0;  foreach (var p; ff_flank(sc, side)) t += p.len;  return t; };
+var ff_team_step = func(sc, team) {
+    var L = ff_flank_len(sc, team.side);
+    return (L > 0.0) ? math.max(team.last_m, 100.0) * (1.0 - FF_MISSION_OVERLAP) / L : 0.1;
+};
+#CLAUDE+ the next drop for a member: beyond the line held, and beyond the drops the other members are flying to; -1 past the head
+var ff_team_next = func(sc, team, mi) {
+    var al = ff_mission_next(sc, team);
+    if (al == -1) return -1;
+    if (al == nil) al = team.first_along;
+    var step = ff_team_step(sc, team);
+    var again = 1;
+    while (again) {
+        again = 0;
+        foreach (var o; team.members) if (o != mi and o["aiming"] != nil and al < o.aiming + step * 0.75) { al = o.aiming + step;  again = 1; }
+    }
+    return (al >= 1.0) ? -1 : al;
+};
 var ff_mission = func(name, opts = nil) {
     var sc = ff_scenario(name);
     opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
-    var st = fS.state;
-    if (st["on_ground"]) { print("fire: mission refused: the aircraft is " ~ ((st["surface"] == "water") ? "on the water" : "on the ground"));  return nil; }
+    if (sc == nil) { print("fire: mission refused: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return nil; }
     if (sc["mission"] != nil and sc.mission.running) { print("fire: mission refused: one is flying on " ~ sc.name);  return nil; }
     if (sc.perim == nil) { var sv = ff_survey(sc);  if (sv == nil or !sv.fire) { print("fire: mission refused: the fire cannot be surveyed yet");  return nil; } }
     var side = opts["side"] or "left";
     if (!size(ff_flank(sc, side))) { print("fire: mission refused: no " ~ side ~ " flank");  return nil; }
+    var n_ac = opts["aircraft"] or 1;
+    var lead = FSIM_CUR;
+    if (lead.state["on_ground"]) { print("fire: mission refused: aircraft " ~ lead.id ~ " is " ~ ((lead.state["surface"] == "water") ? "on the water" : "on the ground"));  return nil; }
+    var recs = [lead];
+    foreach (var r; FSIM_AC) if (size(recs) < n_ac and r != lead and r.active and r.state.manoeuvre == nil and !r.state["on_ground"]) append(recs, r);
+    while (size(recs) < n_ac) {
+        var keep = fsim_select(lead);
+        var id = aircraft_add({ behind_m: FF_MISSION_TRAIL_M * size(recs) });
+        fsim_select(keep);
+        if (id == nil) break;
+        append(recs, fsim_rec(id));
+    }
+    if (size(recs) < n_ac) print(sprintf("fire: mission: %d aircraft of the %d asked for", size(recs), n_ac));
     foreach (var p; sc.perim) p.held_mis = 0;
-    var mi = { running: 1, name: sc.name, side: side, loads: opts["loads"] or FF_MISSION_LOADS, done: 0, tries: 0, phase: "next", run: nil, t0: sim_time(),
-               t_run: 0.0, last_m: 0.0, held_m: 0.0, released_l: 0.0, scooped_l: 0.0, log: [], outcome: nil, along: nil };
-    sc.mission = mi;
-    var tm = nil;
+    var team = { running: 1, name: sc.name, side: side, loads: opts["loads"] or FF_MISSION_LOADS, claimed: 0, done: 0, held_m: 0.0, last_m: 0.0,
+                 first_along: opts["along"] or FF_MISSION_FIRST_ALONG, scooped_l: 0.0, released_l: 0.0, log: [], members: [], t0: sim_time(), outcome: nil };
+    sc.mission = team;
     var say = func(t, k = "text") race_say(nil, t, k);
-    var finish = func(outcome) {
-        mi.running = 0;  mi.outcome = outcome;  mi.t_s = sim_time() - mi.t0;
+    team.finish_if_done = func {
+        foreach (var o; team.members) if (o.running) return;
+        team.running = 0;
+        team.t_s = sim_time() - team.t0;
+        team.outcome = (team.done >= team.loads) ? "completed" : (team["ended"] or "ended");
+        print(sprintf("fire: mission %s: %d load%s dropped by %d aircraft in %.0f s, %.0f L scooped, %.0f L dropped; %.0f m of the %s flank held",
+                      team.outcome, team.done, (team.done == 1) ? "" : "s", size(team.members), team.t_s, team.scooped_l, team.released_l, team.held_m, side));
+        say(sprintf("Mission %s: %d loads, %.0f m held", team.outcome, team.done, team.held_m), (team.held_m > 0.0) ? "good" : "out");
+    };
+    print(sprintf("fire: mission on \"%s\": %d loads along the %s flank, from the anchor towards the head, by %d aircraft%s", sc.name, team.loads, side, size(recs),
+                  (size(recs) > 1) ? sprintf(", starting %.0f s apart", FF_MISSION_STAGGER_S) : ""));
+    forindex (var k; recs) {
+        var keep = fsim_select(recs[k]);   # the member's timer runs with its aircraft selected
+        append(team.members, ff_mission_member(sc, team, opts, recs[k], k * FF_MISSION_STAGGER_S));
+        fsim_select(keep);
+    }
+    return team;
+};
+#CLAUDE+ one member of the team: the cycles of one aircraft, made with that aircraft selected
+var ff_mission_member = func(sc, team, opts, rec, delay_s) {
+    var st = fS.state;  var side = team.side;  var multi = (opts["aircraft"] or 1) > 1;
+    var mi = { running: 1, rec: rec, id: rec.id, phase: "next", tries: 0, run: nil, t_run: 0.0, start_at: sim_time() + delay_s, has_load: 0, aiming: nil,
+               loads: 0, scooped_l: 0.0, released_l: 0.0, climbed: 0, climbs: 0, orbit: nil };   #CLAUDE~ 0.39.2: climbs, orbit
+    var tag = "";    #CLAUDE+ 0.39.1: the aircraft's number now starts every line, "A2: ", as print and race_say add it
+    var stag = "";
+    var say = func(t, k = "text") race_say(nil, stag ~ t, k);
+    var tm = nil;
+    var stop = func(why) {
+        mi.running = 0;  mi.why = why;  mi.aiming = nil;
+        if (mi.has_load) { team.claimed -= 1;  mi.has_load = 0; }   # its load given back to the others
         if (tm != nil) tm.stop();
-        print(sprintf("fire: mission %s: %d load%s dropped in %.0f s, %.0f L scooped, %.0f L dropped; %.0f m of the %s flank held",
-                      outcome, mi.done, (mi.done == 1) ? "" : "s", mi.t_s, mi.scooped_l, mi.released_l, mi.held_m, side));
-        say(sprintf("Mission %s: %d loads, %.0f m held", outcome, mi.done, mi.held_m), (mi.held_m > 0.0) ? "good" : "out");
+        print(sprintf("fire: mission: %sstopped, %s; %d load%s dropped", tag, why, mi.loads, (mi.loads == 1) ? "" : "s"));
+        if (why != "no loads left") team.ended = "ended: " ~ why;
+        team.finish_if_done();
     };
     var tried = func(why) {
-        mi.tries += 1;  mi.phase = "next";  mi.run = nil;
-        print(sprintf("fire: mission: %s (%d of %d tries)", why, mi.tries, FF_MISSION_TRIES));
-        if (mi.tries >= FF_MISSION_TRIES) finish("ended: " ~ why);
+        mi.tries += 1;  mi.phase = "next";  mi.run = nil;  mi.aiming = nil;
+        print(sprintf("fire: mission: %s%s (%d of %d tries)", tag, why, mi.tries, FF_MISSION_TRIES));
+        if (mi.tries >= FF_MISSION_TRIES) stop(why);
     };
-    var held_now = func {
-        var t = 0.0;  foreach (var p; ff_flank(sc, side)) if (p["held_mis"]) t += p.len;
-        return t;
-    };
+    var held_now = func { var t = 0.0;  foreach (var p; ff_flank(sc, side)) if (p["held_mis"]) t += p.len;  return t; };
     var step = func {
         if (!mi.running) { tm.stop();  return; }
-        if (mi.phase != "next" and sim_time() - mi.t_run > FF_MISSION_RUN_S) { abort_manoeuvre();  tried("a run took over " ~ int(FF_MISSION_RUN_S) ~ " s");  return; }
+        if (!team.running) { stop("the mission ended");  return; }
+        if (mi.phase != "next" and mi.phase != "climb" and sim_time() - mi.t_run > FF_MISSION_RUN_S) { abort_manoeuvre();  tried("a run took over " ~ int(FF_MISSION_RUN_S) ~ " s");  return; }
         if (mi.phase == "next") {
-            if (mi.done >= mi.loads) { finish("completed");  return; }
+            if (sim_time() < mi.start_at) return;
             if (st.manoeuvre != nil) return;                 # the last run's climb away, or the scoop's climb-out
+            if (!mi.has_load) {
+                if (team.claimed >= team.loads) { stop("no loads left");  return; }
+                team.claimed += 1;  mi.has_load = 1;  mi.load_no = team.claimed;
+            }
             mi.t_run = sim_time();
             if (payload() < 1.0) {
                 var so = {};  if (opts["water"] != nil) so.water = opts.water;
-                say(sprintf("Load %d of %d: to the water", mi.done + 1, mi.loads));
+                say(sprintf("Load %d of %d: to the water", mi.load_no, team.loads));
                 var r = ff_scoop_run(sc.name, so);
-                if (r == nil and sc["scoop_climb_ft"] != nil and !mi["climbed"]) {   # too low to join the water: climb first, no try counted
-                    mi.climbed = 1;  mi.climb_ft = sc.scoop_climb_ft;  mi.phase = "climb";  st.tgt_altitude_ft = mi.climb_ft;
-                    print(sprintf("fire: mission: climbing to %.0f ft for the scoop run", mi.climb_ft));
+#CLAUDE-                if (r == nil and sc["scoop_climb_ft"] != nil and !mi.climbed) {   # too low to join the water: climb first, no try counted
+#CLAUDE-                    mi.climbed = 1;  mi.climb_ft = sc.scoop_climb_ft;  mi.phase = "climb";  st.tgt_altitude_ft = mi.climb_ft;
+#CLAUDE-                    print(sprintf("fire: mission: %sclimbing to %.0f ft for the scoop run", tag, mi.climb_ft));
+#CLAUDE-                    return;
+#CLAUDE-                }
+                #CLAUDE+ 0.39.2: too low to join the water: climb in a circle where it is, no try counted, up to FF_MISSION_CLIMBS times
+                if (r == nil and sc["scoop_climb_ft"] != nil and mi.climbs < FF_MISSION_CLIMBS) {
+                    mi.climbs += 1;  mi.climb_ft = sc.scoop_climb_ft;
+                    var pos = own_position(st);
+                    var o = ff_climb_orbit(sc, sc.name, {}, mi.climb_ft, ff_xy(sc, pos.lat, pos.lon), st.hdg * D2R, st.speed * kts_to_mps, func {});
+                    if (o == nil) {   # low over rising ground, just after a drop: no circle fits; a straight climb towards the water, the lower ground
+                        st.tgt_altitude_ft = mi.climb_ft;  mi.orbit = { climbing: 1, straight: 1 };  mi.phase = "climb";
+                        var p0 = ff_xy(sc, pos.lat, pos.lon);  var wb = nil;  var wd = 1e18;
+                        foreach (var w; sc.waters) { var ce = 0.0;  var cn = 0.0;  foreach (var q; w.xy) { ce += q[0];  cn += q[1]; }
+                            ce /= size(w.xy);  cn /= size(w.xy);  var d = (ce - p0[0]) * (ce - p0[0]) + (cn - p0[1]) * (cn - p0[1]);
+                            if (d < wd) { wd = d;  wb = [ce, cn]; } }
+                        if (wb != nil) st.tgt_heading = math.mod(math.atan2(wb[0] - p0[0], wb[1] - p0[1]) * R2D + 360.0, 360.0);
+                        print(sprintf("fire: mission: %sclimbing to %.0f ft towards the water, heading %03.0f, for the scoop run (climb %d of %d)", tag, mi.climb_ft, st.tgt_heading, mi.climbs, FF_MISSION_CLIMBS));
+                        return;
+                    }
+                    mi.orbit = o;  mi.phase = "climb";
+                    print(sprintf("fire: mission: %sclimbing to %.0f ft in a circle for the scoop run (climb %d of %d)", tag, mi.climb_ft, mi.climbs, FF_MISSION_CLIMBS));
                     return;
                 }
                 if (r == nil) { tried("the scoop run was refused");  return; }
-                mi.climbed = 0;
+#CLAUDE-                mi.climbed = 0;
+                mi.climbs = 0;   #CLAUDE~ 0.39.2
                 mi.run = r;  mi.phase = "scoop";  mi.kg0 = payload();
                 return;
             }
-            var al = ff_mission_next(sc, mi);
-            if (al == -1) { finish("completed: the flank is held to the head");  return; }
-            if (al == nil) al = opts["along"] or FF_MISSION_FIRST_ALONG;
-            mi.along = al;
+            var al = ff_team_next(sc, team, mi);
+            if (al == -1) { team.ended = "completed: the flank is held to the head";  stop("the flank is held to the head");  return; }
+            mi.aiming = al;
             var dop = { side: side, along: al };
             foreach (var k; ["kt", "h_ft", "mode", "interval_s", "volume_l", "offset", "offset_m", "with"]) if (opts[k] != nil) dop[k] = opts[k];
-            say(sprintf("Load %d of %d: to the fire", mi.done + 1, mi.loads));
+            say(sprintf("Load %d of %d: to the fire", mi.load_no, team.loads));
             var r = ff_drop_run(sc.name, dop);
             if (r == nil) { tried("the drop run was refused");  return; }
             mi.run = r;  mi.phase = "drop";
             return;
         }
         if (mi.phase == "climb") {
-            if (st.alt_ft >= mi.climb_ft - 50.0) mi.phase = "next";
+#CLAUDE-            if (st.alt_ft >= mi.climb_ft - 50.0) mi.phase = "next";
+            if (mi.orbit["straight"] and st.alt_ft >= mi.climb_ft - 50.0) mi.orbit.climbing = 0;   #CLAUDE+ 0.39.2: a straight climb, when no circle could be flown
+            if (!mi.orbit.climbing) mi.phase = "next";   #CLAUDE~ 0.39.2: the circle flown until the height is reached
             return;
         }
         if (mi.phase == "scoop") {
             if (!mi.run.done) return;
             var got = payload() - mi.kg0;
             if (payload() < FF_MISSION_FULL * ff_full_mass().water) { tried(sprintf("the scoop %s with %.0f L", mi.run["outcome"] or "ended", got));  return; }
-            mi.scooped_l += got;  mi.tries = 0;  mi.phase = "next";
-            print(sprintf("fire: mission: load %d scooped, %.0f L", mi.done + 1, got));
+            mi.scooped_l += got;  team.scooped_l += got;  mi.tries = 0;  mi.phase = "next";
+            print(sprintf("fire: mission: %sload %d scooped, %.0f L", tag, mi.load_no, got));
             return;
         }
         if (mi.phase == "drop") {
@@ -7995,32 +8331,39 @@ var ff_mission = func(name, opts = nil) {
             var sco = r.result.score;
             foreach (var p; sco.segments) if (p.cls == side) p.held_mis = 1;
             var h_side = sco.held[side] or 0.0;
-            if (h_side > 0.0) mi.last_m = h_side;
-            mi.done += 1;  mi.tries = 0;  mi.phase = "next";
-            mi.released_l += r.result.drop.released_l;
-            mi.held_m = held_now();
-            append(mi.log, { load: mi.done, along: mi.along, held_m: sco.held_m, held_side_m: h_side, released_l: r.result.drop.released_l, t: sim_time() - mi.t0 });
-            print(sprintf("fire: mission: load %d of %d at %.2f along the %s flank: %.0f m held, %.0f m of the flank in all", mi.done, mi.loads, mi.along, side, h_side, mi.held_m));
-            say(sprintf("Load %d: %.0f m held, %.0f m in all", mi.done, h_side, mi.held_m), (h_side > 0.0) ? "good" : "out");
+            if (h_side > 0.0) team.last_m = h_side;
+            append(team.log, { load: mi.load_no, aircraft: rec.id, along: mi.aiming, held_m: sco.held_m, held_side_m: h_side,
+                               released_l: r.result.drop.released_l, t: sim_time() - team.t0 });
+            mi.loads += 1;  team.done += 1;  mi.tries = 0;  mi.phase = "next";  mi.has_load = 0;  mi.aiming = nil;
+            mi.released_l += r.result.drop.released_l;  team.released_l += r.result.drop.released_l;
+            team.held_m = held_now();
+            print(sprintf("fire: mission: %sload %d of %d: %.0f m held, %.0f m of the %s flank in all (%d dropped)", tag, mi.load_no, team.loads, h_side, team.held_m, side, team.done));
+            say(sprintf("Load %d: %.0f m held, %.0f m in all", mi.load_no, h_side, team.held_m), (h_side > 0.0) ? "good" : "out");
             return;
         }
     };
     tm = maketimer(FF_MISSION_POLL_S, step);
     mi.timer = tm;
-    print(sprintf("fire: mission on \"%s\": %d loads along the %s flank, from the anchor towards the head", sc.name, mi.loads, side));
-    step();
-    if (mi.running) tm.start();
+    tm.start();
     return mi;
 };
 var ff_mission_stop = func(name) {
     var sc = ff_scenario(name);
     if (sc == nil or sc["mission"] == nil or !sc.mission.running) { print("fire: no mission flying on " ~ name);  return nil; }
-    sc.mission.running = 0;  sc.mission.outcome = "stopped";
-    if (sc.mission["timer"] != nil) sc.mission.timer.stop();
-    abort_manoeuvre();
+    var team = sc.mission;
+    team.ended = "stopped";
+    foreach (var mi; team.members) {
+        if (!mi.running) continue;
+        mi.running = 0;  mi.timer.stop();
+        var keep = fsim_select(mi.rec);
+        if (fS.state.manoeuvre != nil) abort_manoeuvre();
+        fsim_select(keep);
+    }
+    team.running = 0;  team.outcome = "stopped";
     print("fire: mission stopped on " ~ sc.name);
-    return sc.mission;
+    return team;
 };
+
 
 #CLAUDE+ 0.32.5 ############################ the fire's edge marked ############################
 #CLAUDE+ Models along the fire's edge, every FF_MARKER_STEP_M, for testing: each placed through FlightGear's model manager (/models/model[n], as
@@ -8049,7 +8392,8 @@ var ff_markers_clear = func(sc) {
 #CLAUDE+ follow is the flame zone's outer boundary, where the flames meet the unburnt fuel; the flame zone lies inside it
 var ff_markers = func(name, path = nil, opts = nil) {   #CLAUDE~ 0.32.8: opts
     var sc = ff_scenario(name);
-    if (sc == nil) { print("fire: no scenario " ~ name);  return 0; }
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return 0; }
+    if (sc == nil) { print("fire: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return 0; }   #CLAUDE~ 0.39.0: a fire scenario, not an AI one
     ff_markers_clear(sc);
     opts = opts or {};
     path = (path != nil) ? path : FF_MARKER_MODEL;
@@ -8136,7 +8480,8 @@ var ff_markers_random = func(sc, path, step, width_m = nil) {
 var ff_drop_now = func(name, opts = nil) {
     var sc = ff_scenario(name);
     opts = opts or {};
-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+#CLAUDE-    if (sc == nil) { print("fire: no scenario " ~ name);  return nil; }
+    if (sc == nil) { print("fire: no fire scenario " ~ name ~ "; fSim.venue_go or ff_load first");  return nil; }   #CLAUDE~ 0.39.0: a fire scenario, not an AI one
     var st = fS.state;
     var pos = own_position(st);
     var wv = [st["wind_e"] or 0.0, st["wind_n"] or 0.0];
@@ -12881,8 +13226,10 @@ var sea_gslope = func(x) { return (math.abs(x) < 1.0e-3) ? 1.0 : 3.0 * (math.sin
 
 #CLAUDE+ The ship's motion at time t: cs the CARRIERS entry, hdg_deg and v_mps its heading and speed. Returns heave_m, pitch_deg, roll_deg and their rates
 #CLAUDE+ per second.
-var sea_ship_motion = func(cs, hdg_deg, v_mps, t) {
-    var r = { heave_m: 0.0, pitch_deg: 0.0, roll_deg: 0.0, dheave: 0.0, dpitch: 0.0, droll: 0.0 };
+var sea_ship_motion = func(cs, hdg_deg, v_mps, t, r = nil) {   #CLAUDE~ 0.39.6: r, a hash to fill, for the 20 Hz caller
+#CLAUDE-    var r = { heave_m: 0.0, pitch_deg: 0.0, roll_deg: 0.0, dheave: 0.0, dpitch: 0.0, droll: 0.0 };
+    if (r == nil) r = {};
+    r.heave_m = 0.0;  r.pitch_deg = 0.0;  r.roll_deg = 0.0;  r.dheave = 0.0;  r.dpitch = 0.0;  r.droll = 0.0;
     if (size(SEA.comps) == 0) return r;
     var L = cs["wl_length_m"] or 200.0;  var B = cs["wl_beam_m"] or 30.0;
     var wr = 2.0 * math.pi / (cs["roll_period_s"] or 14.0);  var z = cs["roll_zeta"] or 0.1;
@@ -12929,19 +13276,60 @@ var sea_deck_at = func(rec, pos) {
 
 #CLAUDE+ Animates each scenario carrier in CARRIERS every SEA_DT: orientation/model/pitch-deg, bow up; orientation/model/roll-deg with the model's sign,
 #CLAUDE+ the opposite of the aviation roll (Rob: +45 turns the ship anticlockwise looking forward, starboard up); sea/heave in m, up.
+#CLAUDE- var sea_animate = func {
+#CLAUDE-     sea_check();
+#CLAUDE-     foreach (var key; keys(CARRIERS)) {
+#CLAUDE-         var cs = CARRIERS[key];
+#CLAUDE-         var p  = carrier_path(cs);
+#CLAUDE-         if (p == nil) continue;
+#CLAUDE-         var hd = getprop(p ~ "/orientation/true-heading-deg") or 0.0;
+#CLAUDE-         var kt = getprop(p ~ "/velocities/speed-kts");
+#CLAUDE-         if (kt == nil) kt = getprop(p ~ "/velocities/true-airspeed-kt") or 0.0;
+#CLAUDE-         var m = sea_ship_motion(cs, hd, kt * kts_to_mps, sim_time());
+#CLAUDE-         setprop(p ~ "/orientation/model/pitch-deg", m.pitch_deg);
+#CLAUDE-         setprop(p ~ "/orientation/model/roll-deg", -m.roll_deg);
+#CLAUDE-         setprop(p ~ "/sea/heave", m.heave_m);
+#CLAUDE-     }
+#CLAUDE- };
+#CLAUDE~ 0.39.6: at 20 Hz it made garbage every call: the CARRIERS keys, each carrier's path found by listing /ai/models, a dozen path strings
+#CLAUDE~ and a motion hash. Now each carrier's nodes are found every SEA_FIND_S (SEA_FIND_MISSING_S while one is not there yet) and kept, the motion goes into one hash, the wind is checked
+#CLAUDE~ every SEA_CHECK_S, and in a still sea, once a carrier's attitude has been set level, nothing more is written
+var SEA_FIND_S  = 5.0;   # s   carriers' nodes looked up again
+var SEA_CHECK_S = 1.0;   # s   the wind looked at again
+var SEA_FIND_MISSING_S = 0.5;   # s   while a carrier in CARRIERS has no AI node yet, looked for this often
+var SEA_ANIM = { keys: [], t_find: -1e9, t_check: -1e9, m: {}, zeroed: {}, missing: 0 };
 var sea_animate = func {
-    sea_check();
-    foreach (var key; keys(CARRIERS)) {
+    var A = SEA_ANIM;
+    var t = sim_time();
+    if (t - A.t_check >= SEA_CHECK_S) { sea_check();  A.t_check = t; }
+    if (t - A.t_find >= (A.missing ? SEA_FIND_MISSING_S : SEA_FIND_S)) {
+        A.keys = keys(CARRIERS);  A.t_find = t;  A.missing = 0;
+        foreach (var key; A.keys) {
+            var cs = CARRIERS[key];  var p = carrier_path(cs);
+            if (p == nil) { cs._sea_nodes = nil;  A.missing = 1;  continue; }
+            if (cs["_sea_path"] == p and cs["_sea_nodes"] != nil and cs._sea_nodes.kts != nil) continue;
+            var n = props.globals.getNode(p);
+            cs._sea_path = p;
+            cs._sea_nodes = { hdg: n.getNode("orientation/true-heading-deg", 1), kts: n.getNode("velocities/speed-kts"),
+                              tas: n.getNode("velocities/true-airspeed-kt", 1), pitch: n.getNode("orientation/model/pitch-deg", 1),
+                              roll: n.getNode("orientation/model/roll-deg", 1), heave: n.getNode("sea/heave", 1) };
+            A.zeroed[key] = 0;
+        }
+    }
+    var still = (size(SEA.comps) == 0);
+    foreach (var key; A.keys) {
         var cs = CARRIERS[key];
-        var p  = carrier_path(cs);
-        if (p == nil) continue;
-        var hd = getprop(p ~ "/orientation/true-heading-deg") or 0.0;
-        var kt = getprop(p ~ "/velocities/speed-kts");
-        if (kt == nil) kt = getprop(p ~ "/velocities/true-airspeed-kt") or 0.0;
-        var m = sea_ship_motion(cs, hd, kt * kts_to_mps, sim_time());
-        setprop(p ~ "/orientation/model/pitch-deg", m.pitch_deg);
-        setprop(p ~ "/orientation/model/roll-deg", -m.roll_deg);
-        setprop(p ~ "/sea/heave", m.heave_m);
+        var nd = cs["_sea_nodes"];
+        if (nd == nil) continue;
+        if (still and A.zeroed[key]) continue;
+        var hd = nd.hdg.getValue() or 0.0;
+        var kt = (nd.kts != nil) ? nd.kts.getValue() : nil;
+        if (kt == nil) kt = nd.tas.getValue() or 0.0;
+        var m = sea_ship_motion(cs, hd, kt * kts_to_mps, t, A.m);
+        nd.pitch.setDoubleValue(m.pitch_deg);
+        nd.roll.setDoubleValue(-m.roll_deg);
+        nd.heave.setDoubleValue(m.heave_m);
+        A.zeroed[key] = still ? 1 : 0;
     }
 };
 var sea_timer = fsim_timer(SEA_DT, sea_animate);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
@@ -13470,7 +13858,10 @@ var run_flight_physics = func(mName) {
         else state.rpm_f += (1.0 - math.exp(-dt_real / RPM_TAU_S)) * (rpm_t - state.rpm_f);   #CLAUDE~ 0.18.3: dt_real, the tick; h is one substep
         anim.engineNode.setDoubleValue(state.rpm_f);
         foreach (var en_; anim["engineNodes"] or []) en_.setDoubleValue(state.rpm_f);   #CLAUDE+ 0.34.1: the other engines alike
-        anim.tLast = now;                           # re-base the animation clock: frames integrate from this tick
+#CLAUDE-        anim.tLast = now;                           # re-base the animation clock: frames integrate from this tick
+        #CLAUDE~ 0.39.5: re-based to the smoothed clock, where it runs: its last value, so the frame still to come in this tick's frame moves the
+        #CLAUDE~ model by its own step. Re-based to the sim clock, a tick that ran before the frame's update left that update nothing to do
+        anim.tLast = (ANIM_SMOOTH and anim["tDisp"] != nil) ? anim.tDisp : now;
         #CLAUDE+ 0.8.2.5: the tick has just overwritten the orientation and height the animation manager extrapolated, so the hook gets the same values;
         #CLAUDE+ otherwise, in a frame where the tick ran after the animation update, the camera and the model disagreed by the extrapolation error
         if (anim["on_frame"] != nil)
@@ -13492,6 +13883,43 @@ var run_flight_physics = func(mName) {
 ########################## animationManager ###########################
 # Custom Animation Manager integrated into Flightgear
 
+#CLAUDE+ 0.39.5 ########################## the smoothed animation clock ###########################
+#CLAUDE+ FlightGear's sim clock, /sim/time/elapsed-sec, advances in whole steps of 1/model-hz, 8.3 ms at the default 120 Hz, the remainder
+#CLAUDE+ carried to the next frame. At 60 frames a second a frame is two steps, 16.7 ms, but the screen's rate is not exactly 60 Hz, so the
+#CLAUDE+ remainder drifts across a step boundary every few seconds and for a short burst the frames alternate 3 steps and 1, 25 ms and 8 ms
+#CLAUDE+ (tick_diag's uneven steps). The model, moved by the sim step, then jumps one frame and nearly stands the next, though every frame takes
+#CLAUDE+ the same time: the stop-start seen every 2 to 3 s in a steady turn watched from its centre. The animation manager therefore moves
+#CLAUDE+ the model by a display clock, tDisp, that advances by each frame's real time, the wall clock, systime(), since its last update   #CLAUDE~ 0.39.7
+#CLAUDE+ (not /sim/time/delta-realtime-sec, which comes in the sim clock's steps), times /sim/speed-up, and is pulled towards the sim clock by ANIM_SMOOTH_K of the difference each frame, or put on it where the
+#CLAUDE+ two are more than ANIM_SMOOTH_SNAP_S apart. Over time the model moves exactly as far as the sim clock says; frame to frame it moves
+#CLAUDE+ evenly. With no sim step, paused, it stands. The physics reads the model's position, so it follows the display clock too, a few
+#CLAUDE+ milliseconds of flight at most from the sim clock. fSim.anim_smooth(0) goes back to the sim clock, for comparison; anim_smooth(1) on.
+var ANIM_SMOOTH        = 1;
+var ANIM_SMOOTH_K      = 0.1;    #      of the difference from the sim clock, taken up each frame
+var ANIM_SMOOTH_SNAP_S = 0.1;    # s    further apart than this, the display clock is put on the sim clock
+var anim_clock = func(anim, now) {
+    if (!ANIM_SMOOTH) return now;
+#CLAUDE-    var rd = getprop("/sim/time/delta-realtime-sec");
+    var r = systime();
+    if (anim["tDisp"] == nil or anim["sPrev"] == nil) { anim.tDisp = now;  anim.sPrev = now;  anim.rPrev = r;  return now; }
+    if (now <= anim.sPrev) { anim.rPrev = r;  return anim.tDisp; }   # no sim step: paused
+#CLAUDE-    if (rd == nil) rd = r - anim.rPrev;
+    #CLAUDE~ 0.39.7: the wall clock between this update and the last. FlightGear's /sim/time/delta-realtime-sec, used in 0.39.5 and 0.39.6,
+    #CLAUDE~ comes in the same whole model steps as the sim clock: tick_diag's model steps there matched the sim steps one for one, 17 ms
+    #CLAUDE~ frames moving the model 25 ms and 8 ms, so the smoothing did nothing in FlightGear
+    var rd = r - anim.rPrev;
+    var td = anim.tDisp + rd * (getprop("/sim/speed-up") or 1.0);
+    var err = now - td;
+    if (math.abs(err) > ANIM_SMOOTH_SNAP_S) td = now; else td += ANIM_SMOOTH_K * err;
+    anim.tDisp = td;  anim.sPrev = now;  anim.rPrev = r;
+    return td;
+};
+var anim_smooth = func(on = 1) {
+    ANIM_SMOOTH = on ? 1 : 0;
+    foreach (var r; FSIM_AC) { var a = (attributes[r.root] != nil) ? attributes[r.root].controls["animation"] : nil;  if (a != nil) { a.tDisp = nil;  a.tLast = nil; } }
+    print("fSim: the model moves by " ~ (ANIM_SMOOTH ? "the smoothed clock" : "the sim clock"));
+};
+
 var animationManager = {
     register: func(myNodeName) {
         var ats = attributes[myNodeName];
@@ -13506,7 +13934,8 @@ var animationManager = {
             hdgNode: props.globals.getNode(myNodeName ~ "/orientation/true-heading-deg", 1),
             pitchNode: props.globals.getNode(myNodeName ~ "/orientation/pitch-deg", 1),
             rollNode: props.globals.getNode(myNodeName ~ "/orientation/roll-deg", 1),
-            speedNode: props.globals.getNode(myNodeName ~ "/velocities/true-airspeed-kts", 1),
+#CLAUDE-            speedNode: props.globals.getNode(myNodeName ~ "/velocities/true-airspeed-kts", 1),
+            speedNode: props.globals.getNode(myNodeName ~ ((substr(myNodeName, 0, 11) == "/ai/models/") ? "/velocities/true-airspeed-kt" : "/velocities/true-airspeed-kts"), 1),   #CLAUDE~ 0.39.1: an AI object's own -kt
 #CLAUDE-            engineNode: props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1),
             engineNode: props.globals.getNode(myNodeName ~ "/engines/engine[0]/rpm", 1),   #CLAUDE~ 0.37.0: the object's own branch
             #CLAUDE+ 0.34.1: perf engines, the number of engines: engine[1] on, written as engine[0]
@@ -13544,7 +13973,8 @@ var animationManager = {
         var t0 = prof.enable ? systime() : 0.0;
 
         # Own clock: elapsed sim time since this object was last advanced.
-        var now = anim.clockNode.getValue() or 0.0;
+#CLAUDE-        var now = anim.clockNode.getValue() or 0.0;
+        var now = anim_clock(anim, anim.clockNode.getValue() or 0.0);   #CLAUDE~ 0.39.5: the smoothed clock
         var last = anim.tLast;
         anim.tLast = now;
         if (last == nil) return;                    # first frame: just start the clock
@@ -13583,6 +14013,7 @@ var animationManager = {
         #CLAUDE+ 0.8.2.4: hook with the values just written, e.g. the chase camera proxy; the same frame, so the camera and the model move together
         if (anim.on_frame != nil)
             anim.on_frame(lat + anim.dLat * dt, lon + anim.dLon * dt, alt + anim.dAlt * dt, new_hdg, pitch + anim.dPitch * dt, new_roll);
+        if (TICK_DIAG.on) tick_diag_anim(anim);   #CLAUDE+ 0.39.3: tick_diag
 
         if (prof.enable) prof.add("anim", systime() - t0);
     },
@@ -13597,6 +14028,7 @@ var animationManager = {
         var ats = attributes[myNodeName];
         if (ats != nil and ats.controls != nil and ats.controls.animation != nil) {
             ats.controls.animation.tLast = nil;     # restart the clock
+            ats.controls.animation.tDisp = nil;     #CLAUDE+ 0.39.5: and the smoothed clock
             ats.controls.animation.isActive = true;
             ats.controls.animation.timer.start();
         }
@@ -14724,7 +15156,7 @@ if (FSIM_SWITCHING) {
 
 # Create /model (or nodeName) property tree structure and set initial values
 #CLAUDE+ 0.37.0: the lead's branch: the first free scenario slot of this type when there is one, else modelName, loaded with add-model as before
-fsim_scenario_load();   #CLAUDE+ 0.38.0: this type's slots, if it has a scenario
+#CLAUDE-fsim_scenario_load();   #CLAUDE+ 0.38.0: this type's slots, if it has a scenario
 var FSIM_LEAD_SLOT = fsim_slot_free();
 var fsim_root0 = (FSIM_LEAD_SLOT != nil) ? FSIM_LEAD_SLOT.getPath() : modelName;
 #CLAUDE-var latNode = props.globals.getNode(modelName ~ "/position/latitude-deg", 1);
@@ -14740,7 +15172,8 @@ var pitchNode = props.globals.getNode(fsim_root0 ~ "/orientation/pitch-deg", 1);
 #CLAUDE-var rollNode = props.globals.getNode(modelName ~ "/orientation/roll-deg", 1);
 var rollNode = props.globals.getNode(fsim_root0 ~ "/orientation/roll-deg", 1);   #CLAUDE~ 0.37.0: the lead's branch
 #CLAUDE-var spdNode = props.globals.getNode(modelName ~ "/velocities/true-airspeed-kts", 1);
-var spdNode = props.globals.getNode(fsim_root0 ~ "/velocities/true-airspeed-kts", 1);   #CLAUDE~ 0.37.0: the lead's branch
+#CLAUDE-var spdNode = props.globals.getNode(fsim_root0 ~ "/velocities/true-airspeed-kts", 1);   #CLAUDE~ 0.37.0: the lead's branch
+var spdNode = props.globals.getNode(fsim_root0 ~ ((FSIM_LEAD_SLOT != nil) ? "/velocities/true-airspeed-kt" : "/velocities/true-airspeed-kts"), 1);   #CLAUDE~ 0.39.1: -kt for an AI object
 #CLAUDE-var engineNode = props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1);
 var engineNode = props.globals.getNode(fsim_root0 ~ "/engines/engine[0]/rpm", 1);   #CLAUDE~ 0.37.0: the lead's branch
 #CLAUDE+ 0.34.1: the rpm nodes of engines after the first, perf engines in all; empty for one engine
@@ -14865,6 +15298,7 @@ var monitorValues = func(count = 0, countmax = 500, dt = 1) {
 fS.state = create_aircraft_state(modelName, init_lat, init_lon, init_alt_ft, init_hdg, init_speed, init_throttle);
 #CLAUDE+ 0.37.0: the lead's record, selected
 FSIM_AC = [];  FSIM_CUR = nil;
+mass_base();   #CLAUDE+ 0.39.0: the lead's empty mass noted, so its mass is put back when it is selected again
 append(FSIM_AC, fsim_record(fsim_root0, FSIM_LEAD_SLOT, fS.state, MASS));
 fsim_select(FSIM_AC[0]);
 FSIM_CUR = FSIM_AC[0];
@@ -14888,9 +15322,299 @@ var physics_update_interval = 0.16;
 #CLAUDE-var physics_timer = fsim_timer(physics_update_interval, func { run_flight_physics(modelName); });   #CLAUDE~ 0.17.0: fsim_timer, was maketimer
 #CLAUDE+ 0.37.0: one tick of every aircraft, each selected in turn
 var fsim_physics_all = func {
+    var d0 = TICK_DIAG.on ? systime() : 0.0;   #CLAUDE+ 0.39.3: tick_diag
     var keep = FSIM_CUR;
     foreach (var r; FSIM_AC) if (r.active) { fsim_select(r);  run_flight_physics(r.root); }
     fsim_select(keep);
+    if (TICK_DIAG.on) tick_diag_tick(d0, systime());   #CLAUDE+ 0.39.3
+};
+
+#CLAUDE+ 0.39.3 ########################## tick diagnostic ###########################
+#CLAUDE+ fSim.tick_diag(secs): for secs of real time (TICK_DIAG_S by default; fSim.tick_diag(0) stops it early) the wall clock, systime(), is
+#CLAUDE+ read at every frame and around every physics tick, to find what a stop-start of the model goes with:
+#CLAUDE+   a long frame    a frame over TICK_DIAG_HITCH times the usual frame time (an average of the frames that were not long), and
+#CLAUDE+                   over TICK_DIAG_HITCH_MIN_S; logged with the work of any physics tick that ran inside it. A long frame with a long
+#CLAUDE+                   tick inside it is fSim's (or a Nasal garbage collection that the tick set off); one with no tick inside it is not
+#CLAUDE+   a late tick     a physics tick that started over TICK_DIAG_LATE times physics_update_interval after the last one
+#CLAUDE+   a model stall   from the animation manager's update of the viewed aircraft's model: a wall-clock gap between two updates
+#CLAUDE+                   as long as a long frame, the model standing still on the screen; with the frames counted meanwhile, so a stall
+#CLAUDE+                   in frames of usual length (the model's update missed) shows apart from a long frame
+#CLAUDE+   rates off       the ground speed the animation manager moves the model at, from dLat and dLon, more than TICK_DIAG_RATE
+#CLAUDE+                   (a fraction) from the aircraft's own; the model moves at the wrong speed between two ticks
+#CLAUDE+ The model is checked in its own update, not in the frame timer: the order of two timers due in one frame is not fixed
+#CLAUDE+ 0.39.4, for the stop-start in steady cruise, which the long frames above did not explain:
+#CLAUDE+   a slow frame    a frame over TICK_DIAG_SLOW times the usual frame time: one refresh missed at 60 Hz is a 33 ms frame, under a
+#CLAUDE+                   long frame's threshold; logged with fSim's timer work inside it and the timer that took the most
+#CLAUDE+   an uneven step  a frame whose sim-time step, /sim/time/elapsed-sec, differs from its wall-clock length by more than
+#CLAUDE+                   TICK_DIAG_STEP times the usual frame time: the model moves by the sim step, the eye sees the wall clock, so even
+#CLAUDE+                   frames with uneven steps look like a stop-start
+#CLAUDE+   the frame times and the sim steps counted in bands, TICK_DIAG_BANDS_MS, for the summary
+#CLAUDE+ Every fSim timer is timed (fsim_bind), each by its site: the lines of the two callers that made it.
+#CLAUDE+ At most TICK_DIAG_LINES events are logged one by one; the summary at the end counts them all. The frame timer runs in real time.
+var TICK_DIAG_S          = 60.0;   # s     how long a diagnosis runs by default
+var TICK_DIAG_HITCH      = 2.5;    #       a long frame, times the usual frame time
+var TICK_DIAG_HITCH_MIN_S = 0.04;  # s     and at least this long
+var TICK_DIAG_LATE       = 2.0;    #       a late tick, times physics_update_interval
+var TICK_DIAG_RATE       = 0.3;    #       rates off, the fraction of the ground speed
+var TICK_DIAG_LINES      = 60;     #       events logged one by one   #CLAUDE~ 0.39.4: was 40
+var TICK_DIAG_SLOW       = 1.5;    #       a slow frame, times the usual frame time   #CLAUDE+ 0.39.4
+var TICK_DIAG_STEP       = 0.3;    #       an uneven step, times the usual frame time   #CLAUDE+ 0.39.4
+var TICK_DIAG_BANDS_MS   = [12, 20, 28, 40, 60, 100];   # ms   the bands' upper edges   #CLAUDE+ 0.39.4
+var TICK_DIAG_RING       = 256;    #       timer calls kept, about 3 s of them   #CLAUDE+ 0.39.6
+var TICK_DIAG_GC_S       = 0.010;  # s     a pause: a timer call over this   #CLAUDE+ 0.39.6
+var TICK_DIAG_GC_MEAN_S  = 0.001;  # s     in a timer whose calls take under this on average, after TICK_DIAG_GC_CALLS calls   #CLAUDE+ 0.39.6
+var TICK_DIAG_GC_CALLS   = 20;     #CLAUDE+ 0.39.6
+var TICK_DIAG = { on: 0 };
+var tick_diag = func(secs = nil) {
+    if (secs == nil) secs = TICK_DIAG_S;
+    if (TICK_DIAG.on) { tick_diag_end("stopped");  if (secs <= 0) return; }
+    if (secs <= 0) { print("tick diag: not running");  return; }
+    var t = systime();
+    TICK_DIAG = { on: 1, t0: t, t_end: t + secs, lines: 0,
+                  f_last: nil, f_n: 0, f_mean: nil, f_max: 0.0, hitch: 0, hitch_tick: 0, hitch_free: 0,
+                  k_last: nil, k_n: 0, k_work: 0.0, k_work_max: 0.0, k_gap_max: 0.0, late: 0,
+                  ticks: [], a_last: nil, a_n: 0, a_stall: 0, a_max: 0.0, rate_off: 0, rate_n: 0,
+                  slow: 0, uneven: 0, sim_last: nil, tw_sum: 0.0, tw_n: 0, sites: {},   #CLAUDE+ 0.39.4
+                  #CLAUDE+ 0.39.6: rings of the last TICK_DIAG_RING timer calls, in three vectors of numbers and names, written over in turn, so
+                  #CLAUDE+ that the diagnostic makes no garbage of its own every call; the model's steps; the pauses
+                  r_t: setsize([], TICK_DIAG_RING), r_w: setsize([], TICK_DIAG_RING), r_s: setsize([], TICK_DIAG_RING), r_i: 0,
+                  a_tl: nil, m_n: 0, m_uneven: 0, band_m: setsize([], size(TICK_DIAG_BANDS_MS) + 1),
+                  gc: 0, gc_sum: 0.0, gc_last: nil, gc_gap_sum: 0.0, gc_gaps: 0,
+                  band_f: setsize([], size(TICK_DIAG_BANDS_MS) + 1), band_s: setsize([], size(TICK_DIAG_BANDS_MS) + 1) };
+    forindex (var i; TICK_DIAG.band_f) { TICK_DIAG.band_f[i] = 0;  TICK_DIAG.band_s[i] = 0;  TICK_DIAG.band_m[i] = 0; }   #CLAUDE~ 0.39.6: band_m
+    forindex (var i; TICK_DIAG.r_t) { TICK_DIAG.r_t[i] = -1e9;  TICK_DIAG.r_w[i] = 0.0;  TICK_DIAG.r_s[i] = ""; }   #CLAUDE+ 0.39.6
+    TICK_DIAG.timer = fg_maketimer(0, tick_diag_frame);
+    TICK_DIAG.timer.start();
+    print(sprintf("tick diag: started for %.0f s; physics every %.2f s, %d aircraft; the camera on aircraft %d", secs, physics_update_interval,
+                  size(FSIM_AC), FSIM_VIEW_ID));
+};
+var tick_diag_say = func(tx) {
+    var d = TICK_DIAG;
+    d.lines += 1;
+    if (d.lines <= TICK_DIAG_LINES) print(sprintf("tick diag: %6.2f s: ", systime() - d.t0) ~ tx);
+    elsif (d.lines == TICK_DIAG_LINES + 1) print("tick diag: more events; only the summary from here");
+};
+var tick_diag_tick = func(t_start, t_stop) {
+    var d = TICK_DIAG;
+    var w = t_stop - t_start;
+    d.k_n += 1;  d.k_work += w;  if (w > d.k_work_max) d.k_work_max = w;
+    append(d.ticks, [t_start, w]);
+    if (d.k_last != nil) {
+        var gap = t_start - d.k_last;
+        if (gap > d.k_gap_max) d.k_gap_max = gap;
+        if (gap > TICK_DIAG_LATE * physics_update_interval) { d.late += 1;
+            tick_diag_say(sprintf("late tick: %.0f ms after the last (every %.0f ms), its work %.1f ms", 1000 * gap, 1000 * physics_update_interval, 1000 * w)); }
+    }
+    d.k_last = t_start;
+};
+var tick_diag_frame = func {
+    var d = TICK_DIAG;
+    if (!d.on) return;
+    var t = systime();
+    if (t >= d.t_end) { tick_diag_end("done");  return; }
+    var sim = getprop("/sim/time/elapsed-sec") or 0.0;   #CLAUDE+ 0.39.4
+    if (d.f_last != nil) {
+        var gap = t - d.f_last;
+        d.f_n += 1;  if (gap > d.f_max) d.f_max = gap;
+        #CLAUDE+ 0.39.4: the bands, a slow frame and an uneven step
+        var ds = (d.sim_last != nil) ? sim - d.sim_last : gap;
+        d.band_f[tick_diag_band(gap)] += 1;  d.band_s[tick_diag_band(ds)] += 1;
+        if (d.f_mean != nil and gap > TICK_DIAG_SLOW * d.f_mean and !(gap > TICK_DIAG_HITCH * d.f_mean and gap > TICK_DIAG_HITCH_MIN_S)) {
+            d.slow += 1;  var fw = tick_diag_work(d.f_last, t);
+            tick_diag_say(sprintf("slow frame: %.0f ms, the usual %.0f ms, sim step %.0f ms; fSim timers %.1f ms inside it%s", 1000 * gap, 1000 * d.f_mean,
+                                  1000 * ds, 1000 * fw[0], (fw[1] != nil) ? sprintf(", the most %.1f ms at %s", 1000 * fw[2], fw[1]) : ""));
+        }
+#CLAUDE~ 0.39.6: counted only: FlightGear's sim clock steps unevenly whatever fSim does, and the lines crowded out the rest; what the eye sees is
+#CLAUDE~ the model's step, logged in tick_diag_anim
+        if (d.f_mean != nil and ds >= 0.0 and math.abs(ds - gap) > TICK_DIAG_STEP * d.f_mean) d.uneven += 1;
+        var long = d.f_mean != nil and gap > TICK_DIAG_HITCH * d.f_mean and gap > TICK_DIAG_HITCH_MIN_S;
+        if (long) {
+            d.hitch += 1;
+            var tw = 0.0;  var tn = 0;   # the ticks that ran inside this frame
+            foreach (var k; d.ticks) if (k[0] >= d.f_last and k[0] < t) { tw += k[1];  tn += 1; }
+            if (tn) d.hitch_tick += 1; else d.hitch_free += 1;
+            var fw = tick_diag_work(d.f_last, t);   #CLAUDE+ 0.39.4: all fSim timers
+            tick_diag_say(sprintf("long frame: %.0f ms, the usual %.0f ms; %s; fSim timers %.1f ms in all%s", 1000 * gap, 1000 * d.f_mean,
+                                  tn ? sprintf("%d physics tick%s inside it, %.1f ms of work", tn, (tn > 1) ? "s" : "", 1000 * tw) : "no physics tick inside it",
+                                  1000 * fw[0], (fw[1] != nil) ? sprintf(", the most %.1f ms at %s", 1000 * fw[2], fw[1]) : ""));   #CLAUDE~ 0.39.4
+        }
+        else d.f_mean = (d.f_mean == nil) ? gap : 0.95 * d.f_mean + 0.05 * gap;
+    }
+    d.f_last = t;  d.sim_last = sim;   #CLAUDE~ 0.39.4: sim_last
+    #CLAUDE+ the ticks older than a second are not needed for the frames to come
+    while (size(d.ticks) and d.ticks[0][0] < t - 1.0) d.ticks = subvec(d.ticks, 1);
+
+};
+#CLAUDE+ 0.39.4 ########################## circle test ###########################
+#CLAUDE+ fSim.circle_test(bank, dir): the selected aircraft, in cruise, turns steadily at bank degrees (CIRCLE_BANK by default), "right" or
+#CLAUDE+ "left", and after CIRCLE_SETTLE_S FlightGear's own aircraft, the UFO, is put at the circle's centre at the aircraft's height, facing it.
+#CLAUDE+ From there the aircraft stays at one range and crosses the view at one angular rate, so a stop-start of the model shows plainly, and
+#CLAUDE+ the chase camera plays no part. The turn is held by the heading hold: the heading wanted is kept 90 deg round the turn, so the turn
+#CLAUDE+ rate asked for is always the limit, turn_rate_max_dps, set to the rate of a level turn at that bank and the present airspeed. The
+#CLAUDE+ circle is flown through the air, so a wind carries it downwind; each lap the log gives the centre's drift, and the UFO can be put at
+#CLAUDE+ the new centre with fSim.circle_test_ufo(). fSim.circle_test(0) ends it, wings level on the heading the aircraft has then.
+var CIRCLE_BANK     = 45.0;   # deg
+var CIRCLE_SETTLE_S = 15.0;   # s    from the start to the bank held, before the centre is taken
+var CIRCLE_POLL_S   = 0.5;    # s
+var CIRCLE_TEST = { on: 0 };
+var circle_test_centre = func(st) {
+    var pos = own_position(st);
+    var vh = math.sqrt(st.v_east * st.v_east + st.v_north * st.v_north);
+    var tr = math.tan(math.abs(st.roll) * D2R);
+    if (vh < 10.0 or tr < 0.05) return nil;
+    var R = vh * vh / (g * tr);
+    var trk = math.atan2(st.v_east, st.v_north);
+    var side = (st.roll > 0.0) ? 1.0 : -1.0;          # right wing down: the centre to the right
+    var e = R * math.cos(trk) * side;  var n = -R * math.sin(trk) * side;
+    return { lat: pos.lat + n / 111195.0, lon: pos.lon + e / (111195.0 * math.cos(pos.lat * D2R)), R: R, vh: vh };
+};
+var circle_test_ufo = func {
+    var c = CIRCLE_TEST;
+    if (!c.on) { print("circle test: not running");  return; }
+    var st = c.st;  var ce = circle_test_centre(st);
+    if (ce == nil) { print("circle test: not turning steadily yet");  return; }
+    var pos = own_position(st);
+    var brg = math.atan2((pos.lon - ce.lon) * math.cos(ce.lat * D2R), pos.lat - ce.lat) * R2D;
+    setprop("/position/latitude-deg", ce.lat);  setprop("/position/longitude-deg", ce.lon);  setprop("/position/altitude-ft", st.alt_ft);
+    setprop("/orientation/heading-deg", math.mod(brg + 360.0, 360.0));
+    setprop("/controls/engines/engine[0]/throttle", 0.0);
+    c.centre = ce;
+    print(sprintf("circle test: the UFO at the centre, %.5f %.5f, %.0f ft; radius %.0f m at %.0f m/s over the ground, a lap in %.0f s; it faces the aircraft at %03.0f",
+                  ce.lat, ce.lon, st.alt_ft, ce.R, ce.vh, 2.0 * math.pi * ce.R / ce.vh, math.mod(brg + 360.0, 360.0)));
+};
+var circle_test = func(bank = nil, dir = "right") {
+    var c = CIRCLE_TEST;
+    if (bank != nil and bank == 0) {
+        if (!c.on) { print("circle test: not running");  return; }
+        c.timer.stop();  c.on = 0;
+        c.st.turn_rate_max_dps = nil;  c.st.tgt_heading = c.st.hdg;
+        print("circle test: ended, wings level on " ~ sprintf("%03.0f", c.st.hdg));
+        return;
+    }
+    if (bank == nil) bank = CIRCLE_BANK;
+    var st = fS.state;
+    if (st.manoeuvre != nil or st["on_ground"]) { print("circle test: refused, the aircraft must be in cruise, in the air");  return; }
+    if (c.on) c.timer.stop();
+    var sgn = (dir == "left") ? -1.0 : 1.0;
+    var vh = air_vh(st);
+    st.turn_rate_max_dps = g * math.tan(bank * D2R) / math.max(vh, 10.0) * R2D;
+    CIRCLE_TEST = { on: 1, st: st, sgn: sgn, bank: bank, t: 0.0, centre: nil, turned: 0.0, hdg_last: st.hdg, lap_t: 0.0, laps: 0 };
+    c = CIRCLE_TEST;
+    c.timer = maketimer(CIRCLE_POLL_S, func {
+        st.tgt_heading = math.mod(st.hdg + sgn * 90.0 + 360.0, 360.0);
+        c.t += CIRCLE_POLL_S;  c.lap_t += CIRCLE_POLL_S;
+        if (c.centre == nil and c.t >= CIRCLE_SETTLE_S) { circle_test_ufo();  c.turned = 0.0;  c.lap_t = 0.0; }
+        var dh = st.hdg - c.hdg_last;  while (dh > 180.0) dh -= 360.0;  while (dh < -180.0) dh += 360.0;
+        c.hdg_last = st.hdg;  c.turned += math.abs(dh);
+        if (c.centre != nil and c.turned >= 360.0) {
+            c.turned -= 360.0;  c.laps += 1;
+            var ce = circle_test_centre(st);
+            if (ce != nil) {
+                var dn = (ce.lat - c.centre.lat) * 111195.0;  var de = (ce.lon - c.centre.lon) * 111195.0 * math.cos(ce.lat * D2R);
+                print(sprintf("circle test: lap %d in %.0f s, bank %.0f, %.0f kt; the centre %.0f m from the UFO, towards %03.0f",
+                              c.laps, c.lap_t, math.abs(st.roll), st.speed, math.sqrt(dn * dn + de * de), math.mod(math.atan2(de, dn) * R2D + 360.0, 360.0)));
+            }
+            c.lap_t = 0.0;
+        }
+    });
+    c.timer.start();
+    print(sprintf("circle test: a %s turn at %.0f deg bank, %.0f kt, turn rate %.1f deg/s; the UFO goes to the centre in %.0f s", (sgn > 0) ? "right" : "left",
+                  bank, st.speed, st.turn_rate_max_dps, CIRCLE_SETTLE_S));
+};
+
+#CLAUDE+ 0.39.4: an fSim timer's callback, timed by fsim_bind
+var tick_diag_timer = func(site, t0, t1) {
+    var d = TICK_DIAG;
+    var w = t1 - t0;
+#CLAUDE-    append(d.tw, [t0, w, site]);  d.tw_sum += w;  d.tw_n += 1;
+    var i = d.r_i;  d.r_t[i] = t0;  d.r_w[i] = w;  d.r_s[i] = site;  d.r_i = (i + 1 < TICK_DIAG_RING) ? i + 1 : 0;   #CLAUDE~ 0.39.6: the ring
+    d.tw_sum += w;  d.tw_n += 1;
+    var e = d.sites[site];  if (e == nil) { e = { n: 0, sum: 0.0, max: 0.0 };  d.sites[site] = e; }
+    #CLAUDE+ 0.39.6: a pause: a long call in a timer that is quick on average. The same 18-20 ms turned up in three such timers in turn, more
+    #CLAUDE+ than any of them does: the cost of Nasal's garbage collection, which falls on whatever code is running when it starts
+    if (w > TICK_DIAG_GC_S and e.n >= TICK_DIAG_GC_CALLS and e.sum / e.n < TICK_DIAG_GC_MEAN_S) {
+        d.gc += 1;  d.gc_sum += w;
+        if (d.gc_last != nil) { d.gc_gap_sum += t0 - d.gc_last;  d.gc_gaps += 1; }
+        d.gc_last = t0;
+        tick_diag_say(sprintf("pause: %.1f ms in a timer at lines %s that takes %.2f ms on average; most likely a garbage collection", 1000 * w, site, 1000 * e.sum / e.n));
+    }
+    e.n += 1;  e.sum += w;  if (w > e.max) e.max = w;
+};
+#CLAUDE+ 0.39.4: fSim's timer work that started from f0 to f1: [total, the site of the largest, its work]
+var tick_diag_work = func(f0, f1) {
+    var tot = 0.0;  var top = nil;  var topw = 0.0;
+#CLAUDE-    foreach (var k; TICK_DIAG.tw) if (k[0] >= f0 and k[0] < f1) { tot += k[1];  if (k[1] > topw) { topw = k[1];  top = k[2]; } }
+    var d = TICK_DIAG;   #CLAUDE~ 0.39.6: the ring
+    forindex (var i; d.r_t) { var t = d.r_t[i];  if (t >= f0 and t < f1) { var w = d.r_w[i];  tot += w;  if (w > topw) { topw = w;  top = d.r_s[i]; } } }
+    return [tot, top, topw];
+};
+var tick_diag_band = func(sec) { var ms = 1000.0 * sec;  forindex (var i; TICK_DIAG_BANDS_MS) if (ms <= TICK_DIAG_BANDS_MS[i]) return i;  return size(TICK_DIAG_BANDS_MS); };
+var tick_diag_bands = func(v) {
+    var tx = "";  var lo = 0;
+    forindex (var i; v) { var hi = (i < size(TICK_DIAG_BANDS_MS)) ? sprintf("%d", TICK_DIAG_BANDS_MS[i]) : "";
+        tx ~= sprintf("%s%d-%s ms %d", (i ? ", " : ""), lo, hi, v[i]);  if (i < size(TICK_DIAG_BANDS_MS)) lo = TICK_DIAG_BANDS_MS[i]; }
+    return tx;
+};
+#CLAUDE+ from the animation manager's update, every object; only the viewed aircraft's model is looked at
+var tick_diag_anim = func(anim) {
+    var d = TICK_DIAG;
+    var rec = fsim_rec(FSIM_VIEW_ID);  if (rec == nil) rec = FSIM_AC[0];
+    if (attributes[rec.root] == nil or attributes[rec.root].controls["animation"] != anim) return;
+    var t = systime();
+    d.a_n += 1;
+    if (d.a_last != nil) {
+        var gap = t - d.a_last;
+        if (gap > d.a_max) d.a_max = gap;
+        if (d.f_mean != nil and gap > TICK_DIAG_HITCH * d.f_mean and gap > TICK_DIAG_HITCH_MIN_S) { d.a_stall += 1;
+            tick_diag_say(sprintf("model stall: aircraft %d's model not moved for %.0f ms, %d frame%s meanwhile (usual %.0f ms)", rec.id, 1000 * gap,
+                                  d.f_n - d.a_fn, (d.f_n - d.a_fn == 1) ? "" : "s", 1000 * d.f_mean)); }
+    }
+    #CLAUDE+ 0.39.6: the model's step: how far its clock, sim or smoothed, moved it since its last update, against the real time between
+    #CLAUDE+ the two updates. Its last clock is kept here, not read back, so a physics tick re-basing it in between counts as part of the step
+    if (d.a_last != nil and d.a_tl != nil and d.f_mean != nil) {
+        var gap2 = t - d.a_last;  var ms = anim.tLast - d.a_tl;
+        d.m_n += 1;  d.band_m[tick_diag_band(ms)] += 1;
+        if (math.abs(ms - gap2) > TICK_DIAG_STEP * d.f_mean) { d.m_uneven += 1;
+            tick_diag_say(sprintf("uneven model step: a %.0f ms frame moved aircraft %d's model %.0f ms on", 1000 * gap2, rec.id, 1000 * ms)); }
+    }
+    d.a_tl = anim.tLast;
+    d.a_last = t;  d.a_fn = d.f_n;
+    var st = rec.state;
+    var gs = math.sqrt((st["v_east"] or 0.0) * (st["v_east"] or 0.0) + (st["v_north"] or 0.0) * (st["v_north"] or 0.0));
+    if (gs > 20.0) {
+        var lat = anim.latNode.getValue() or 0.0;
+        var dn = anim.dLat * 111195.0;  var de = anim.dLon * 111195.0 * math.cos(lat * D2R);
+        var va = math.sqrt(dn * dn + de * de);
+        d.rate_n += 1;
+        if (math.abs(va - gs) > TICK_DIAG_RATE * gs) { d.rate_off += 1;
+            tick_diag_say(sprintf("rates off: aircraft %d's model moved at %.1f m/s, the aircraft %.1f m/s over the ground", rec.id, va, gs)); }
+    }
+};
+var tick_diag_end = func(why) {
+    var d = TICK_DIAG;
+    if (!d.on) return;
+    d.on = 0;  if (d["timer"] != nil) d.timer.stop();
+    var secs = systime() - d.t0;
+    print(sprintf("tick diag: %s after %.0f s", why, secs));
+    print(sprintf("tick diag:   frames %d, %.1f a second, the usual %.0f ms, the longest %.0f ms; %d long, %d with a physics tick inside, %d without",
+                  d.f_n, d.f_n / math.max(secs, 0.001), 1000 * (d.f_mean or 0.0), 1000 * d.f_max, d.hitch, d.hitch_tick, d.hitch_free));
+    print(sprintf("tick diag:   physics ticks %d, work %.1f ms on average, %.1f ms the most; the longest gap %.0f ms (every %.0f ms); %d late",
+                  d.k_n, 1000 * d.k_work / math.max(d.k_n, 1), 1000 * d.k_work_max, 1000 * d.k_gap_max, 1000 * physics_update_interval, d.late));
+    print(sprintf("tick diag:   the viewed model: %d updates, the longest gap %.0f ms, %d stalls; its rates off in %d of %d updates",
+                  d.a_n, 1000 * d.a_max, d.a_stall, d.rate_off, d.rate_n));
+    #CLAUDE+ 0.39.4
+    print(sprintf("tick diag:   slow frames %d; uneven steps of the sim clock %d, of the viewed model %d in %d (by the %s clock)", d.slow, d.uneven,
+                  d.m_uneven, d.m_n, ANIM_SMOOTH ? "smoothed" : "sim"));   #CLAUDE~ 0.39.6: the model's
+    print(sprintf("tick diag:   pauses %d, %.1f ms on average%s", d.gc, (d.gc ? 1000 * d.gc_sum / d.gc : 0.0),
+                  d.gc_gaps ? sprintf(", one every %.1f s", d.gc_gap_sum / d.gc_gaps) : ""));   #CLAUDE+ 0.39.6
+    print("tick diag:   frame times: " ~ tick_diag_bands(d.band_f));
+    print("tick diag:   sim steps:   " ~ tick_diag_bands(d.band_s));
+    print("tick diag:   model steps: " ~ tick_diag_bands(d.band_m));   #CLAUDE+ 0.39.6
+    print(sprintf("tick diag:   fSim timers: %d calls, %.1f ms a second in all", d.tw_n, 1000 * d.tw_sum / math.max(secs, 0.001)));
+    var ks = sort(keys(d.sites), func(a, b) { var x = d.sites[a].sum;  var y = d.sites[b].sum;  return (x > y) ? -1 : ((x < y) ? 1 : 0); });
+    var k_ = 0;
+    foreach (var k; ks) { var e = d.sites[k];  k_ += 1;  if (k_ > 8) break;
+        print(sprintf("tick diag:     at lines %-11s %6d calls, %.2f ms on average, %.1f ms the most", k, e.n, 1000 * e.sum / e.n, 1000 * e.max)); }
 };
 var physics_timer = fsim_timer(physics_update_interval, fsim_physics_all);   #CLAUDE~ 0.17.0: fsim_timer, was maketimer   #CLAUDE~ 0.37.0: every aircraft
 
@@ -14962,9 +15686,14 @@ var CAMERA_VERT_DEG = 5.0;   #CLAUDE+ 0.26.5: deg  within this of the vertical t
 var camera_head = { gain: CAMERA_HEAD_GAIN, tau: CAMERA_HEAD_TAU_S, pitch: 0.0, roll: 0.0 };
 #CLAUDE+ 0.25.2: the camera's pitch and roll for the model's, by mode
 #CLAUDE-var camera_att = func(pitch, roll) {
+var CAMERA_ATT_OUT = [0.0, 0.0, nil];   #CLAUDE+ 0.39.6
 var camera_att = func(pitch, roll, hdg = nil) {                      #CLAUDE~ 0.26.5: hdg
-    if (camera_mode == "full") return [pitch, roll];
-    if (camera_mode != "head") return [0.0, 0.0];
+#CLAUDE-    if (camera_mode == "full") return [pitch, roll];
+#CLAUDE-    if (camera_mode != "head") return [0.0, 0.0];
+    #CLAUDE~ 0.39.6: one result vector, refilled, in the two modes with no state: called every frame, a new vector each time was garbage.
+    #CLAUDE~ The caller reads it at once
+    if (camera_mode == "full") { CAMERA_ATT_OUT[0] = pitch;  CAMERA_ATT_OUT[1] = roll;  return CAMERA_ATT_OUT; }
+    if (camera_mode != "head") { CAMERA_ATT_OUT[0] = 0.0;  CAMERA_ATT_OUT[1] = 0.0;  return CAMERA_ATT_OUT; }
     var dt = getprop("/sim/time/delta-sec") or 0.02;
     var k = math.clamp(dt / math.max(camera_head.tau, 0.01), 0.0, 1.0);
     #CLAUDE+ 0.26.5: near the vertical the model's heading means little, and it can jump by up to 180 deg with its roll while the aircraft hardly moves;
@@ -14994,7 +15723,9 @@ var camera_att = func(pitch, roll, hdg = nil) {                      #CLAUDE~ 0.
     var cm2 = CAMERA_MAX_DPS * dt;                                   #CLAUDE~ 0.26.5: no faster than CAMERA_MAX_DPS
     camera_head.pitch += math.clamp(k * (camera_head.gain * pitch - camera_head.pitch), -cm2, cm2);
     camera_head.roll = wrap180(camera_head.roll + math.clamp(k * wrap180(camera_head.gain * wrap180(roll) - camera_head.roll), -cm2, cm2));
-    return [camera_head.pitch, camera_head.roll, (hdg != nil) ? camera_head.hdg : nil];   #CLAUDE~ 0.26.5: and its heading
+#CLAUDE-    return [camera_head.pitch, camera_head.roll, (hdg != nil) ? camera_head.hdg : nil];   #CLAUDE~ 0.26.5: and its heading
+    CAMERA_ATT_OUT[0] = camera_head.pitch;  CAMERA_ATT_OUT[1] = camera_head.roll;  CAMERA_ATT_OUT[2] = (hdg != nil) ? camera_head.hdg : nil;   #CLAUDE~ 0.39.6
+    return CAMERA_ATT_OUT;
 };
 var camera_nodes = nil;                                # proxy output nodes, created on the first call
 var camera_copy = func {
@@ -15006,7 +15737,9 @@ var camera_copy = func {
                          roll: p.getNode("orientation/roll-deg", 1) };
     }
     var c = camera_nodes;
-    var cn = FSIM_AC[0].nodes;   #CLAUDE+ 0.37.0: the lead's nodes, whichever aircraft is selected
+#CLAUDE-    var cn = FSIM_AC[0].nodes;   #CLAUDE+ 0.37.0: the lead's nodes, whichever aircraft is selected
+    var cr = fsim_rec(FSIM_VIEW_ID);  if (cr == nil) cr = FSIM_AC[0];   #CLAUDE+ 0.39.1: the aircraft viewed
+    var cn = cr.nodes;
 #CLAUDE-    var h = hdgNode.getValue() or 0.0;
     var h = cn.hdg.getValue() or 0.0;   #CLAUDE~ 0.37.0: the lead
 #CLAUDE-    c.lat.setDoubleValue(latNode.getValue() or 0.0);
@@ -16164,24 +16897,36 @@ var FSIM_ADD_BEHIND_M = 500.0;   # m
 #CLAUDE-    foreach (var l; lines) print(l);
 #CLAUDE-    return { file: file, in_file: in_file, loaded: loaded, index: n, statics: stat };
 #CLAUDE-};
-#CLAUDE+ 0.38.0: the scenario fSim loads, where its file is, how many slots it holds and how many are in use
+#CLAUDE-#CLAUDE+ 0.38.0: the scenario fSim loads, where its file is, how many slots it holds and how many are in use
+#CLAUDE-var fsim_scenario_hint = func {
+#CLAUDE-    var nm = FSIM_SCENARIO();
+#CLAUDE-    var dir = "";  var sl = -1;  for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) sl = i;
+#CLAUDE-    if (sl >= 0) dir = substr(FSIM_FILE, 0, sl);                              # .../addon/Nasal
+#CLAUDE-    var up = -1;  for (var i = 0; i < size(dir); i += 1) if (dir[i] == `/` or dir[i] == `\\`) up = i;
+#CLAUDE-    var file = ((up >= 0) ? substr(dir, 0, up + 1) : "") ~ "Scenarios/" ~ nm ~ ".xml";
+#CLAUDE-    var in_file = nil;
+#CLAUDE-    if (io.stat(file) != nil) {
+#CLAUDE-        var txt = io.readfile(file);  in_file = 0;  var k = find("<entry>", txt);
+#CLAUDE-        while (k >= 0) { in_file += 1;  txt = substr(txt, k + 7);  k = find("<entry>", txt); }
+#CLAUDE-    }
+#CLAUDE-    var n = size(fsim_slots());
+#CLAUDE-    var lines = [sprintf("fSim: the slots come from the scenario %s, which fSim loads itself: %s", nm, file),
+#CLAUDE-                 (in_file == nil) ? "fSim:   that file is not there; FlightGear lists the Scenarios folder at start-up, so a new file needs a restart"
+#CLAUDE-                                  : sprintf("fSim:   it holds %d entr%s; %d loaded, all in use; more entries in the file serve from the next load", in_file, (in_file == 1) ? "y" : "ies", n)];
+#CLAUDE-    foreach (var l; lines) print(l);
+#CLAUDE-    return { file: file, in_file: in_file, loaded: n, name: nm };
+#CLAUDE-};
+#CLAUDE+ 0.39.0: where the slot files are and how many there are
 var fsim_scenario_hint = func {
-    var nm = FSIM_SCENARIO();
-    var dir = "";  var sl = -1;  for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) sl = i;
-    if (sl >= 0) dir = substr(FSIM_FILE, 0, sl);                              # .../addon/Nasal
+    var base = FSIM_SCENARIO();
+    var sl = -1;  for (var i = 0; i < size(FSIM_FILE); i += 1) if (FSIM_FILE[i] == `/` or FSIM_FILE[i] == `\\`) sl = i;
+    var dir = (sl >= 0) ? substr(FSIM_FILE, 0, sl) : "";
     var up = -1;  for (var i = 0; i < size(dir); i += 1) if (dir[i] == `/` or dir[i] == `\\`) up = i;
-    var file = ((up >= 0) ? substr(dir, 0, up + 1) : "") ~ "Scenarios/" ~ nm ~ ".xml";
-    var in_file = nil;
-    if (io.stat(file) != nil) {
-        var txt = io.readfile(file);  in_file = 0;  var k = find("<entry>", txt);
-        while (k >= 0) { in_file += 1;  txt = substr(txt, k + 7);  k = find("<entry>", txt); }
-    }
-    var n = size(fsim_slots());
-    var lines = [sprintf("fSim: the slots come from the scenario %s, which fSim loads itself: %s", nm, file),
-                 (in_file == nil) ? "fSim:   that file is not there; FlightGear lists the Scenarios folder at start-up, so a new file needs a restart"
-                                  : sprintf("fSim:   it holds %d entr%s; %d loaded, all in use; more entries in the file serve from the next load", in_file, (in_file == 1) ? "y" : "ies", n)];
-    foreach (var l; lines) print(l);
-    return { file: file, in_file: in_file, loaded: n, name: nm };
+    var folder = ((up >= 0) ? substr(dir, 0, up + 1) : "") ~ "Scenarios/";
+    var n = 0;  while (n < FSIM_SLOT_MAX and io.stat(folder ~ base ~ "_" ~ (n + 1) ~ ".xml") != nil) n += 1;
+    print(sprintf("fSim: the aircraft come from the scenarios %s_1 to %s_%d, one aircraft each, in %s", base, base, math.max(n, 1), folder));
+    print(sprintf("fSim:   %d file%s there, %d loaded; for another aircraft add %s_%d.xml, which FlightGear lists at its next start", n, (n == 1) ? "" : "s", size(fsim_slots()), base, n + 1));
+    return { folder: folder, files: n, loaded: size(fsim_slots()), name: base };
 };
 var aircraft_add = func(opts = nil) {
     opts = opts or {};
@@ -16202,7 +16947,10 @@ var aircraft_add = func(opts = nil) {
                   alt_ft: opts["alt_ft"] or ls.alt_ft, hdg: (opts["hdg"] != nil) ? opts.hdg : ls.hdg, speed_kt: opts["speed_kt"] or ls.speed,
                   throttle: (opts["throttle"] != nil) ? opts.throttle : ls.throttle };
     var st = create_aircraft_state(modelName, start.lat, start.lon, start.alt_ft, start.hdg, start.speed_kt, start.throttle);
-    var rec = fsim_record(slot.getPath(), slot, st, { base_kg: nil, payload_kg: 0.0 });
+#CLAUDE-    var rec = fsim_record(slot.getPath(), slot, st, { base_kg: nil, payload_kg: 0.0 });
+    var ms = {};  foreach (var k; keys(lead.mass)) ms[k] = lead.mass[k];  ms.payload_kg = 0.0;
+    if (ms.base_kg == nil) ms.base_kg = perf_profile.mass_kg - lead.mass.payload_kg;   #CLAUDE+ 0.39.0   #CLAUDE+ 0.39.0: the lead's empty mass, which the
+    var rec = fsim_record(slot.getPath(), slot, st, ms);   #CLAUDE~ 0.39.0: fire scenario sets; with the profile's the tank held 727 L
     append(FSIM_AC, rec);
     attributes[rec.root] = { damage: 0, controls: {} };
     var keep = fsim_select(rec);
@@ -16228,8 +16976,12 @@ var aircraft = func(id = nil) {
 var aircraft_list = func {
     foreach (var r; FSIM_AC) {
         var s = r.state;  var m = s.manoeuvre;
-        print(sprintf("fSim: %s%d %s: %.0f ft, %03.0f, %.0f kt, %.0f L aboard%s", (r == FSIM_CUR) ? "*" : " ", r.id, (r.slot != nil) ? fsim_slot_name(r.slot) : r.root,
-                      s.alt_ft, s.hdg, s.speed, r.mass.payload_kg, (m != nil) ? ", " ~ m.name : ""));
+#CLAUDE-        print(sprintf("fSim: %s%d %s: %.0f ft, %03.0f, %.0f kt, %.0f L aboard%s", (r == FSIM_CUR) ? "*" : " ", r.id, (r.slot != nil) ? fsim_slot_name(r.slot) : r.root,
+#CLAUDE-                      s.alt_ft, s.hdg, s.speed, r.mass.payload_kg, (m != nil) ? ", " ~ m.name : ""));
+        var lag = (s["tNode"] != nil and s["time"] != nil) ? (s.tNode.getValue() or 0.0) - s.time : -1.0;   #CLAUDE+ 0.39.1: how long since its last physics tick
+        fg_print(sprintf("fSim: %s%d %s: %.0f ft, %03.0f, %.0f kt, %.0f L aboard%s%s; last tick %.1f s ago; model at %.0f ft", (r == FSIM_CUR) ? "*" : " ", r.id,
+                      (r.slot != nil) ? fsim_slot_name(r.slot) : r.root, s.alt_ft, s.hdg, s.speed, r.mass.payload_kg, (m != nil) ? ", " ~ m.name : "",
+                      s["on_ground"] ? ", on the " ~ ((s["surface"] == "water") ? "water" : "ground") : "", lag, r.nodes.alt.getValue() or 0.0));   #CLAUDE~ 0.39.1
     }
     return size(FSIM_AC);
 };
@@ -16238,13 +16990,32 @@ var aircraft_remove = func(id) {
     if (rec == nil or id == 1) { print("fSim: aircraft_remove: " ~ ((id == 1) ? "the lead stays" : "no aircraft " ~ id));  return nil; }
     var keep = fsim_select(rec);
     if (rec.state.manoeuvre != nil) abort_manoeuvre();
+    if (FSIM_VIEW_ID == id) view_aircraft(1);   #CLAUDE+ 0.39.1: the camera back to the lead
     animationManager.stopObject(rec.root);
     fsim_select((keep == rec) ? FSIM_AC[0] : keep);
-    fsim_park(rec.slot);
+#CLAUDE-    fsim_park(rec.slot);
+    var sname = fsim_slot_name(rec.slot);   #CLAUDE+ 0.39.0
+    fsim_slot_unload(rec.slot);   #CLAUDE+ 0.39.0: its scenario unloaded, its model gone
     var out = [];  foreach (var r; FSIM_AC) if (r != rec) append(out, r);
     FSIM_AC = out;
     delete(attributes, rec.root);
-    print(sprintf("fSim: aircraft %d removed, slot %s parked", id, fsim_slot_name(rec.slot)));
+#CLAUDE-    print(sprintf("fSim: aircraft %d removed, slot %s parked", id, fsim_slot_name(rec.slot)));
+    print(sprintf("fSim: aircraft %d removed, scenario %s unloaded", id, sname));   #CLAUDE~ 0.39.0
+    return id;
+};
+#CLAUDE+ 0.39.1: fSim.view_aircraft(n) puts the chase camera (view slot 101) on aircraft n; with no number it says which is viewed. The camera is fed
+#CLAUDE+ by the viewed aircraft's animation hook (on_frame), moved from the last; a removed aircraft's view goes back to the lead
+var view_aircraft = func(id = nil) {
+    if (id == nil) { print(sprintf("fSim: the camera is on aircraft %d", FSIM_VIEW_ID));  return FSIM_VIEW_ID; }
+    var rec = fsim_rec(id);
+    if (rec == nil or attributes[rec.root] == nil) { print("fSim: no aircraft " ~ id);  return nil; }
+    var old = fsim_rec(FSIM_VIEW_ID);
+    if (old != nil and attributes[old.root] != nil) attributes[old.root].controls.animation.on_frame = nil;
+    attributes[rec.root].controls.animation.on_frame = camera_frame;
+    FSIM_VIEW_ID = id;
+    setprop("/sim/views/ai-targets/slot-101", rec.root);
+    camera_copy();
+    fg_print(sprintf("fSim: the camera on aircraft %d (%s)", id, rec.root));
     return id;
 };
 var livery = func(file, id = nil) {

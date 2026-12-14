@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- fsim_cl415_3: one CL-415 for fSim 0.39.0 and later, aircraft slot 3. Kept in the Scenarios folder of the fSim add-on, beside its Nasal
+     folder, which FlightGear lists at start-up. fSim loads it when it wants a third CL-415 and unloads it when that aircraft goes: no
+     start-up option. Where the entry is placed does not matter: fSim moves it at once. For more aircraft add fsim_cl415_4.xml and so on.
+     The model's animations must use paths relative to its own node (engines/engine[0]/rpm, sim/model/livery/texture). -->
+<PropertyList>
+  <scenario>
+    <name>fSim CL-415 3</name>
+    <description>CL-415 number 3 for fSim</description>
+    <entry>
+      <type>static</type>
+      <name>fsim_cl415_3</name>
+      <model>AI/Aircraft/CL415/Bombardier-415/Models/cl415_fSim.xml</model>
+      <latitude>49.88</latitude>
+      <longitude>-119.49</longitude>
+      <altitude>-3200</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

@@ -2354,3 +2354,57 @@ fSim.aircraft_add({ livery: "newfoundland.png" });
 # fSim.ff_mission(name, { loads: 3 });
 
 fSim.aircraft_add({ livery: "newfoundland.png" });
+
+=======================================
+# fSim.venue_go("okanagan_fire");
+# fSim.ff_mission("okanagan_fire", { loads: 3, aircraft: 2 });
+# fSim.ff_markers("okanagan_fire", "");
+fSim.view_aircraft(2);
+
+=======================================
+
+fSim.circle_test();             # 45 deg bank, right turn
+# fSim.circle_test(30, "left");
+# fSim.circle_test_ufo();       # put the UFO at the circle's centre again
+# fSim.circle_test(0);          # end: wings level
+
+=======================================
+# fSim.anim_smooth(0);   # the old way, moved by the sim clock: the stop-start should come back
+# fSim.anim_smooth(1);   # the display clock, the default
+
+=======================================
+BASH
+zgrep -E "^(1 |16 |17 |101 )" /home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz | \
+awk '/^(1|16|17) / { code=$5; type=$1; $1=$2=$3=$4=$5=""; name=$0 } /^101 / { if (!seen[code]++) print code "\t" name }'
+
+
+# Once you confirm the .surface string/value your build uses (such as "water" or integer 13 in X-Plane surface codes, depending on version), 
+# check rwy.surface directly inside your loop:
+var nearby = findAirportsWithinRange(100); # nautical miles
+foreach (var apt; nearby) {
+    foreach (var rwy_id; keys(apt.runways)) {
+        var rwy = apt.runways[rwy_id];
+        if (rwy.surface != nil and (typeof(rwy.surface) == "scalar" or find("water", string(rwy.surface)) >= 0)) {
+            print(apt.id ~ " (" ~ apt.name ~ ") - " ~ rwy_id ~ " surface: " ~ rwy.surface);
+        }
+    }
+}
+
+# Run this in the Nasal Console on a known seaplane base (such as PALH or 0FD6) 
+# to inspect its runways and surface values directly:
+var apt = airportinfo("PALH");
+print("Airport: ", apt.id, " - ", apt.name);
+foreach (var rwy_id; keys(apt.runways)) {
+    var rwy = apt.runways[rwy_id];
+    print(rwy_id, " -> surface=", rwy.surface, " | len=", rwy.length, " | hdg=", rwy.heading);
+}
+
+runway and taxiway records use numeric surface type codes
+1 Asphalt
+2 Concrete
+3 Turf or grass
+4 Dirt
+12 Dry lakebed
+13 Water runways
+14 Snow or ice
+15 Transparent
