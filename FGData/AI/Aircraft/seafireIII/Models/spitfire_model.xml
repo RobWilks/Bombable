@@ -5,7 +5,7 @@ $Id$
 
 <PropertyList>
 
-	<path>spitfireIIa4.ac</path>
+	<path>spitfireIIa5.ac</path>
 
 	<!-- ***** Navigation Lights ****** -->
 	<!-- <model>
@@ -107,6 +107,64 @@ $Id$
 		</ambient>
 	</animation>
 
+	<!-- ***************** Flight Surfaces ************** -->
+	<!-- flaps -->
+	<animation>
+		<type>rotate</type>
+		<object-name>Flap-Inner-L</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>-86</factor>
+		<axis>
+			<x1-m>4.04</x1-m>
+			<y1-m>-0.37</y1-m>
+			<z1-m>-0.80</z1-m>
+			<x2-m>4.0</x2-m>
+			<y2-m>-0.77</y2-m>
+			<z2-m>-0.80</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Flap-Inner-R</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>86</factor>
+		<axis>
+			<x1-m>4.04</x1-m>
+			<y1-m>0.37</y1-m>
+			<z1-m>-0.80</z1-m>
+			<x2-m>4.0</x2-m>
+			<y2-m>0.77</y2-m>
+			<z2-m>-0.80</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Flap-Outer-L</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>-86</factor>
+		<axis>
+			<x1-m>4.0</x1-m>
+			<y1-m>-0.77</y1-m>
+			<z1-m>-0.80</z1-m>
+			<x2-m>3.89</x2-m>
+			<y2-m>-1.85</y2-m>
+			<z2-m>-0.71</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Flap-Outer-R</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>86</factor>
+		<axis>
+			<x1-m>4.0</x1-m>
+			<y1-m>0.77</y1-m>
+			<z1-m>-0.80</z1-m>
+			<x2-m>3.89</x2-m>
+			<y2-m>1.85</y2-m>
+			<z2-m>-0.71</z2-m>
+		</axis>
+	</animation>
 
 	<!-- ***** Propeller ***** -->
 	<animation>
@@ -114,7 +172,7 @@ $Id$
 		<object-name>Propeller</object-name>
 		<condition>
 			<less-than>
-				<property>/seafireIII/engines/engine[0]/rpm</property>
+				<property>engines/engine[0]/rpm</property>
 				<value>1000</value>
 			</less-than>
 		</condition>
@@ -122,7 +180,7 @@ $Id$
 	<animation>
 		<type>spin</type>
 		<object-name>Propeller</object-name>
-		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<property>engines/engine[0]/rpm</property>
 		<factor>0.477</factor>
 		<center>
 			<x-m>-0.40</x-m>
@@ -138,7 +196,7 @@ $Id$
 	<animation>
 		<type>spin</type>
 		<object-name>Spinner</object-name>
-		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<property>engines/engine[0]/rpm</property>
 		<factor>0.477</factor>
 		<center>
 			<x-m>-0.40</x-m>
@@ -156,7 +214,7 @@ $Id$
 		<object-name>PropellerDisk</object-name>
 		<condition>
 			<greater-than>
-				<property>/seafireIII/engines/engine[0]/rpm</property>
+				<property>engines/engine[0]/rpm</property>
 				<value>900</value>
 			</greater-than>
 		</condition>
@@ -164,11 +222,106 @@ $Id$
 	<animation>
 		<type>blend</type>
 		<object-name>PropellerDisk</object-name>
-		<property>/seafireIII/engines/engine[0]/rpm</property>
+		<property>engines/engine[0]/rpm</property>
 		<factor>0.0005</factor>
 		<offset>-0.5</offset>
 		<min>0.0</min>
 		<max>1</max>
 	</animation>
+
+	<!-- ****** Undercarriage ***** -->
+	<animation>
+		<type>rotate</type>
+		<object-name>Door-L</object-name>
+		<property>gear/gear[0]/position-norm</property>
+		<interpolation>
+			<entry>
+				<ind>0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1</ind>
+				<dep>96</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.36</x1-m>
+			<y1-m>-0.67</y1-m>
+			<z1-m>-0.81</z1-m>
+			<x2-m>2.48</x2-m>
+			<y2-m>-0.64</y2-m>
+			<z2-m>-0.85</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Door-R</object-name>
+		<property>gear/gear[1]/position-norm</property>
+		<interpolation>
+			<entry>
+				<ind>0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1</ind>
+				<dep>-96</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.36</x1-m>
+			<y1-m>0.67</y1-m>
+			<z1-m>-0.81</z1-m>
+			<x2-m>2.48</x2-m>
+			<y2-m>0.64</y2-m>
+			<z2-m>-0.85</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Leg-Assembly-L</object-name>
+		<property>gear/gear/position-norm</property>
+		<interpolation>
+			<entry>
+				<ind>0</ind>
+				<dep>-90.4</dep>
+			</entry>
+			<entry>
+				<ind>1</ind>
+				<dep>0</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.43</x1-m>
+			<y1-m>-0.663</y1-m>
+			<z1-m>-0.75</z1-m>
+			<x2-m>2.53</x2-m>
+			<y2-m>-0.637</y2-m>
+			<z2-m>-0.785</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>Leg-Assembly-R</object-name>
+		<property>gear/gear[1]/position-norm</property>
+		<interpolation>
+			<entry>
+				<ind>0</ind>
+				<dep>90.4</dep>
+			</entry>
+			<entry>
+				<ind>1</ind>
+				<dep>0</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.43</x1-m>
+			<y1-m>0.663</y1-m>
+			<z1-m>-0.75</z1-m>
+			<x2-m>2.53</x2-m>
+			<y2-m>0.637</y2-m>
+			<z2-m>-0.785</z2-m>
+		</axis>
+	</animation>
+
 
 </PropertyList>

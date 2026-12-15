@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 
-<PropertyList include="dr1-bombableinclude.xml">
+<!-- <PropertyList include="dr1-bombableinclude.xml"> -->
+<PropertyList>
  
  <description>Fokker Dr.1</description>
  <author>Erik Hofman (3D model)</author>

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- fsim_mosquitofbvi_1: one mosquitoFBVI for fSim, aircraft slot 1, written by fsim_scenarios.py from fSim.nas's modelPath
+     "../FGData/AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml". Kept in the Scenarios folder of the fSim add-on, beside its Nasal folder, which FlightGear lists at its start. fSim loads it
+     when it wants a mosquitoFBVI and unloads it when that aircraft goes. Where the entry is placed does not matter: fSim moves it at once.
+     The model's animations read paths relative to its own node (engines/engine[0]/rpm, surface-positions/flap-pos-norm). -->
+<PropertyList>
+  <scenario>
+    <name>fSim mosquitoFBVI 1</name>
+    <description>mosquitoFBVI number 1 for fSim</description>
+    <entry>
+      <type>static</type>
+      <name>fsim_mosquitofbvi_1</name>
+      <model>AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml</model>
+      <latitude>0.0</latitude>
+      <longitude>0.0</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

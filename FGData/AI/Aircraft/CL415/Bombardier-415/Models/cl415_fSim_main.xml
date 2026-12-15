@@ -542,7 +542,7 @@
   </animation> -->
 
   <!-- Volets -->
-  <!-- <animation>
+  <animation>
     <type>rotate</type>
     <object-name>voletG</object-name>
     <property>surface-positions/flap-pos-norm</property>
@@ -557,9 +557,9 @@
       <y> 1 </y> 
       <z> 0 </z>
     </axis>
-  </animation> -->
+  </animation>
 
-  <!-- <animation>
+  <animation>
     <type>rotate</type>
     <object-name>voletD</object-name>
     <property>surface-positions/flap-pos-norm</property>
@@ -574,13 +574,13 @@
       <y> 1 </y> 
       <z> 0 </z>
     </axis>
-  </animation> -->
+  </animation>
 
   <!-- portes des trains -->
   <animation>
     <type>rotate</type>
     <object-name>porteG</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0.0 </ind><dep>    0 </dep></entry>
       <entry><ind> 0.2 </ind><dep> -100 </dep></entry>
@@ -599,7 +599,7 @@
   <animation>
     <type>rotate</type>
     <object-name>porteD</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0.0 </ind><dep>   0 </dep></entry>
       <entry><ind> 0.2 </ind><dep> 100 </dep></entry>
@@ -618,7 +618,7 @@
   <animation>
     <type>rotate</type>
     <object-name>trappeG</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0.0 </ind><dep>   0 </dep></entry>
       <entry><ind> 1.0 </ind><dep> 160 </dep></entry>
@@ -636,7 +636,7 @@
   <animation>
     <type>rotate</type>
     <object-name>trappeD</object-name>
-    <property>/CL415/gear/gear[2]/position-norm</property>
+    <property>gear/gear[2]/position-norm</property>
     <interpolation>
       <entry><ind> 0.0 </ind><dep>    0 </dep></entry>
       <entry><ind> 1.0 </ind><dep> -160 </dep></entry>
@@ -661,7 +661,7 @@
   <animation>
     <type>rotate</type>
     <object-name>TrainAvant</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -75 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -681,7 +681,7 @@
   <animation>
     <type>rotate</type>
     <object-name>parapG1</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -113 </dep></entry>
       <entry><ind> 1 </ind><dep>    0 </dep></entry>
@@ -701,7 +701,7 @@
   <animation>
     <type>rotate</type>
     <object-name>parapG2</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -113 </dep></entry>
       <entry><ind> 1 </ind><dep>    0 </dep></entry>
@@ -729,7 +729,7 @@
   <animation>
     <type>rotate</type>
     <object-name>RoueGauche</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -113 </dep></entry>
       <entry><ind> 1 </ind><dep>    0 </dep></entry>
@@ -749,7 +749,7 @@
   <animation>
     <type>rotate</type>
     <object-name>RoueGauche</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 113 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -769,7 +769,7 @@
   <animation>
     <type>rotate</type>
     <object-name>axeG3</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -148 </dep></entry>
       <entry><ind> 1 </ind><dep>    0 </dep></entry>
@@ -789,7 +789,7 @@
   <animation>
     <type>rotate</type>
     <object-name>axeG4</object-name>
-    <property>/CL415/gear/gear[0]/position-norm</property>
+    <property>gear/gear[0]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 31 </dep></entry>
       <entry><ind> 1 </ind><dep>  0 </dep></entry>
@@ -809,7 +809,7 @@
   <animation>
     <type>rotate</type>
     <object-name>parapD1</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 113 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -829,7 +829,7 @@
   <animation>
     <type>rotate</type>
     <object-name>parapD2</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 113 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -857,7 +857,7 @@
   <animation>
     <type>rotate</type>
     <object-name>RoueDroite</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 113 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -877,7 +877,7 @@
   <animation>
     <type>rotate</type>
     <object-name>RoueDroite</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -113 </dep></entry>
       <entry><ind> 1 </ind><dep>    0 </dep></entry>
@@ -897,7 +897,7 @@
   <animation>
     <type>rotate</type>
     <object-name>axeD3</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> 148 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>
@@ -917,7 +917,7 @@
   <animation>
     <type>rotate</type>
     <object-name>axeD4</object-name>
-    <property>/CL415/gear/gear[1]/position-norm</property>
+    <property>gear/gear[1]/position-norm</property>
     <interpolation>
       <entry><ind> 0 </ind><dep> -31 </dep></entry>
       <entry><ind> 1 </ind><dep>   0 </dep></entry>

@@ -43,7 +43,7 @@
   <object-name>PropellerDisk</object-name>
   <condition>
    <greater-than>
-    <property>/bf109g14/engines/engine[0]/rpm</property>
+    <property>engines/engine[0]/rpm</property>
     <value>1500.000</value>
    </greater-than>
   </condition>
@@ -55,11 +55,11 @@
   <condition>
   <and>
    <greater-than>
-    <property>/bf109g14/engines/engine[0]/rpm</property>
+    <property>engines/engine[0]/rpm</property>
     <value>600.000</value>
    </greater-than>
    <less-than>
-    <property>/bf109g14/engines/engine[0]/rpm</property>
+    <property>engines/engine[0]/rpm</property>
     <value>1500.001</value>
    </less-than>
    </and>
@@ -71,7 +71,7 @@
   <object-name>Propeller</object-name>
   <condition>
    <less-than>
-    <property>/bf109g14/engines/engine[0]/rpm</property>
+    <property>engines/engine[0]/rpm</property>
     <value>600.001</value>
    </less-than>
   </condition>
@@ -80,7 +80,7 @@
 <animation>
   <type>spin</type>
   <object-name>Propeller</object-name>
-  <property>/bf109g14/engines/engine[0]/rpm</property>
+  <property>engines/engine[0]/rpm</property>
   <center>
     <x-m>-2.16779</x-m>
     <y-m>0.004617</y-m>
@@ -96,7 +96,7 @@
 <animation>
   <type>spin</type>
   <object-name>propblur</object-name>
-  <property>/bf109g14/engines/engine[0]/rpm</property>
+  <property>engines/engine[0]/rpm</property>
   <center>
     <x-m>-2.16779</x-m>
     <y-m>0.004617</y-m>
@@ -112,7 +112,7 @@
 <animation>
   <type>spin</type>
   <object-name>PropellerDisk</object-name>
-  <property>/bf109g14/engines/engine[0]/rpm</property>
+  <property>engines/engine[0]/rpm</property>
   <factor>0.25</factor>
   <center>
     <x-m>-2.16779</x-m>

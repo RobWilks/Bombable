@@ -257,7 +257,7 @@
       <y>-1.0</y>
       <z>0.0</z>
     </axis>
-  </animation>
+  </animation> -->
 
   <animation>
     <type>spin</type>
@@ -286,7 +286,7 @@
         <value>350</value>
       </less-than>
     </condition>
-  </animation> -->
+  </animation>
 
   <animation>
     <type>material</type>

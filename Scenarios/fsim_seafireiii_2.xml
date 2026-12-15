@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- fsim_seafireiii_2: one seafireIII for fSim, aircraft slot 2, written by fsim_scenarios.py from fSim.nas's modelPath
+     "../FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml". Kept in the Scenarios folder of the fSim add-on, beside its Nasal folder, which FlightGear lists at its start. fSim loads it
+     when it wants a seafireIII and unloads it when that aircraft goes. Where the entry is placed does not matter: fSim moves it at once.
+     The model's animations read paths relative to its own node (engines/engine[0]/rpm, surface-positions/flap-pos-norm). -->
+<PropertyList>
+  <scenario>
+    <name>fSim seafireIII 2</name>
+    <description>seafireIII number 2 for fSim</description>
+    <entry>
+      <type>static</type>
+      <name>fsim_seafireiii_2</name>
+      <model>AI/Aircraft/seafireIII/Models/spitfire_model.xml</model>
+      <latitude>0.0</latitude>
+      <longitude>0.0</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- fsim_ju87_3: one ju87 for fSim, aircraft slot 3, written by fsim_scenarios.py from fSim.nas's modelPath
+     "../FGData/AI/Aircraft/Ju87/Models/ju87.xml". Kept in the Scenarios folder of the fSim add-on, beside its Nasal folder, which FlightGear lists at its start. fSim loads it
+     when it wants a ju87 and unloads it when that aircraft goes. Where the entry is placed does not matter: fSim moves it at once.
+     The model's animations read paths relative to its own node (engines/engine[0]/rpm, surface-positions/flap-pos-norm). -->
+<PropertyList>
+  <scenario>
+    <name>fSim ju87 3</name>
+    <description>ju87 number 3 for fSim</description>
+    <entry>
+      <type>static</type>
+      <name>fsim_ju87_3</name>
+      <model>AI/Aircraft/Ju87/Models/ju87.xml</model>
+      <latitude>0.0</latitude>
+      <longitude>0.0</longitude>
+      <altitude>-3000</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

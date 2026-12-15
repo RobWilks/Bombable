@@ -2359,8 +2359,9 @@ fSim.aircraft_add({ livery: "newfoundland.png" });
 # fSim.venue_go("okanagan_fire");
 # fSim.ff_mission("okanagan_fire", { loads: 3, aircraft: 2 });
 # fSim.ff_markers("okanagan_fire", "");
-fSim.view_aircraft(2);
-
+# fSim.view_aircraft(1);
+# fSim.view_aircraft(2);
+# fSim.view_aircraft(3);
 =======================================
 
 fSim.circle_test();             # 45 deg bank, right turn
@@ -2408,3 +2409,29 @@ runway and taxiway records use numeric surface type codes
 13 Water runways
 14 Snow or ice
 15 Transparent
+=======================================
+
+# fSim.venue_go("tobermory_fire");
+# fSim.ff_mission("tobermory_fire", { loads: 3, aircraft: 2 });
+
+# fSim.view_aircraft(1);
+# fSim.view_aircraft(2);
+# fSim.view_aircraft(3);
+
+var name = "tobermory_fire";
+# fSim.ff_markers(name, "./Models/water-tower-150-red-white.xml",);
+# fSim.ff_markers(name, "./Models/water-tower-150-red-white.xml", {random: 1, width_m: 10.0, spacing_m: 50.0});
+fSim.ff_markers(name, "./Models/oilrig09_flame2000.xml", {random: 1, width_m: 10.0, spacing_m: 150.0});
+
+=======================================
+fSim.landing({ icao: "LFML", runway: "31R" });
+fSim.test_landing({ icao: "LFML", runway: "31R" });
+fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 3000 });
+# fSim.takeoff({ place: 0 });
+=======================================
+
+python3 fsim_scenarios.py path/to/fSim.nas path/to/Bombable/Scenarios 3
+python3 fsim_relpaths.py .../seafireIII/Models/spitfire_model.xml /seafireIII --dry
+
+cd "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/Helpers/tools"
+python3 fsim_relpaths.py "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml" /ju87 --dry
