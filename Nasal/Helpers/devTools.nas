@@ -2435,3 +2435,23 @@ python3 fsim_relpaths.py .../seafireIII/Models/spitfire_model.xml /seafireIII --
 
 cd "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/Helpers/tools"
 python3 fsim_relpaths.py "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml" /ju87 --dry
+
+=======================================
+
+# Height: from what the water already has, which on a lake comes from its fetch and the wind. 
+# You can set any height with 
+fSim.set_waves(hs_m, tp_s, from_deg);
+fSim.set_waves(0.8, 5.0);
+# To return each water to its own.
+# fSim.set_waves();
+var name = "tobermory_fire";
+fSim.ff_scoop_run(name, { technique: "rough" , water: 0 });
+
+
+# fSim.landing({ water: "tobermory_fire" });
+# fSim.takeoff({ water: "tobermory_fire" });
+# fSim.test_water_landing({ xt_m: 400, hdg_off_deg: 20 });
+
+=======================================
+# to parse log file for fSim messages, use this command in a terminal:
+awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightgear\/src\/Scripting\/NasalSys\.cxx:568:[[:space:]]*/) { print substr($0, RSTART + RLENGTH) }' /home/michael-wilkinson/.fgfs/fgfs.log > /home/michael-wilkinson/.fgfs/fgfs_fSim.log

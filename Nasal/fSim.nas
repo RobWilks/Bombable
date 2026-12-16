@@ -28,6 +28,31 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.40.10 The seaplane hull's pitch and roll on waves each have a natural frequency and damping of their own (hull_modes), from moments
+#CLAUDE+          of inertia estimated from the parts (fsim_inertia: wing, fuselage, engines, floats, tail) and the water's stiffness on the
+#CLAUDE+          waterplane and the dipped float; before, both used the heave's response. CL-415 afloat: heave 1.84 s, pitch 2.24 s, roll 3.15 s.
+#CLAUDE+          New profile keys, optional: length_m, engine_mass_kg, engine_y_m, float_mass_kg, float_waterplane_m2, cg_above_keel_m. The
+#CLAUDE+          waves' frequencies are spread at random in their bands: evenly spaced, the sea repeated exactly, 16.7 s for a 4 s peak period.
+#CLAUDE+   0.40.9  Seaplanes on waves. The hull pitches and rolls with the waves' slopes: the water lane's ground follow and the afloat hold set
+#CLAUDE+          the deck attitude to 0 each step before the attitude read it, so only the heave showed. The heading on the water holds while
+#CLAUDE+          the hull is within WAVE_LOF_CLEAR_M of the waves (hgnd): as the contact flickered from step to step it swung towards the
+#CLAUDE+          crab through the air and back, 10 deg in a take-off in 0.8 m and 14 kt of crosswind, seen as 20 to 30 deg twitches.
+#CLAUDE+   0.40.8  Water landings at Tobermory. The lane's longest line across the water is searched coarse then fine and kept for the
+#CLAUDE+          aerodrome (wa_longest): searched finely at every landing, the 650-point loch froze FlightGear for 5 to 10 s. A landing that
+#CLAUDE+          starts past the gate, or too close to reach the line, flies round to it first unless reposition is 0 (LAND_REPOS_START);
+#CLAUDE+          every landing there was refused. The lane's waves are set_waves's when set, so the rough technique is chosen in them.
+#CLAUDE+          test_water_landing() goes to the nearest water or fire venue (wa_nearest), not always Kelowna. A refusal is a line of its
+#CLAUDE+          own starting REFUSED, and on screen (fsim_refused); the phase 0 lines end REFUSED, and a landing's no longer suggests a
+#CLAUDE+          course_deg, which it does not take.
+#CLAUDE+   0.40.7  Holds at a steady bank: the gate hold and the finished aircraft's hold round the gate are flown at a turn rate, the circle's
+#CLAUDE+          v / R eased by the heading error from ff_hold_heading (ff_hold_steer, FF_HOLD_RATE_K, FF_HOLD_RATE_RANGE), with the heading
+#CLAUDE+          target kept 90 deg ahead. Setting the tangent heading each second let the bank fall away between sets and jump back at each.
+#CLAUDE+   0.40.6  Waves under a seaplane: the water's significant height, a lake's from its fetch or set_waves(hs, tp, from), made a spectrum of
+#CLAUDE+          components; the hull rides them through its own heave response at its position and speed, averaged over its length, beam
+#CLAUDE+          and float span (hull_length_m, hull_beam_m, float_span_m), as the floor, its rate and the deck pitch and roll. A rising face
+#CLAUDE+          carries the hull up and a skip off the crest is counted and said (wave_skip, wave_report); a lift-off only clear of the waves
+#CLAUDE+          (wave_clear). Scooping in waves holds less weight on the wings (scoop_load) and the probes' run counts only on the water.
+#CLAUDE+          The Mosquito's and the Ju 87's cl_above_wheels_m, Rob's
 #CLAUDE+   0.40.5  test_landing clean 1: placed 10 deg off the runway heading (TEST_CLEAN_HDG_DEG) with the gear and flaps up, which the line-up
 #CLAUDE+          lowers 3000 m before its gate (config_m, TEST_CLEAN_CONFIG_M) rather than at its start, so the models show them coming down.
 #CLAUDE+          The line-up's configuration in lineup_configure, lineup_config_due; config_m passed on by start_landing
@@ -666,13 +691,21 @@
 #CLAUDE- var FSIM_VERSION = "0.40.2";   #CLAUDE~ 0.40.2
 #CLAUDE- var FSIM_VERSION = "0.40.3";   #CLAUDE~ 0.40.3
 #CLAUDE- var FSIM_VERSION = "0.40.4";   #CLAUDE~ 0.40.4
-var FSIM_VERSION = "0.40.5";   #CLAUDE~ 0.40.5
+#CLAUDE- var FSIM_VERSION = "0.40.5";   #CLAUDE~ 0.40.5
+#CLAUDE- var FSIM_VERSION = "0.40.6";   #CLAUDE~ 0.40.6
+#CLAUDE- var FSIM_VERSION = "0.40.7";   #CLAUDE~ 0.40.7
+#CLAUDE- var FSIM_VERSION = "0.40.8";   #CLAUDE~ 0.40.8
+#CLAUDE- var FSIM_VERSION = "0.40.9";   #CLAUDE~ 0.40.9
+var FSIM_VERSION = "0.40.10";   #CLAUDE~ 0.40.10
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
     while (k >= 0) { out ~= substr(s, 0, k) ~ b;  s = substr(s, k + size(a));  k = find(a, s); }
     return out ~ s;
 };
+#CLAUDE+ 0.40.8: a landing that starts past the gate, or too close to reach the line in time, flies round to a start point on the line first,
+#CLAUDE+ as on_abort "reposition" does, unless opts.reposition is 0. At Tobermory every landing() was refused, the aircraft 6 to 14 km past the gate
+var LAND_REPOS_START = 1;
 var lprint = func(rec, s) { print((rec != nil and rec["water"]) ? str_sub(s, "the runway", "the water lane") : s); };
 #CLAUDE+ 0.17.0: the file this was loaded from and its namespace, for fSim.reload and switch_aircraft
 var FSIM_FILE = caller(0)[2];
@@ -2308,6 +2341,7 @@ var update_force_physics = func(self, dt) {
     var ay = (axial * f_n + lift_mag * lp_n + side_mag * sp_n) / m;
     var az = (axial * f_u + lift_mag * lp_u + side_mag * sp_u - weight_N) / m;
 
+    wave_apply(self, dt);   #CLAUDE+ 0.40.6: the waves under a hull on the water, or coming down onto it
     #CLAUDE+ 0.8.0: ground contact. A downward net force on the wheels becomes the normal force, which sets the friction against the horizontal velocity.
     var floor_ft = ground_floor_ft(self);
     var gnd = (floor_ft != nil and self.alt_ft <= floor_ft + GROUND_CONTACT_FT);
@@ -2421,16 +2455,23 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ ship, and its velocity over the earth had turned it to the ship's heading at the end of the arrest. On land the surface velocity is 0.
 #CLAUDE-    var hve = self.v_east - (gnd ? sve : 0.0);  var hvn = self.v_north - (gnd ? svn : 0.0);
     #CLAUDE~ 0.12.0: in flight, the velocity through the air, so the aircraft crabs into a crosswind; on the ground, relative to the surface as in 0.11.4
-    var hve = gnd ? self.v_east - sve : ea2;  var hvn = gnd ? self.v_north - svn : na2;
+#CLAUDE-    var hve = gnd ? self.v_east - sve : ea2;  var hvn = gnd ? self.v_north - svn : na2;
+    #CLAUDE+ 0.40.9: on waves a hull within WAVE_LOF_CLEAR_M of the surface keeps the heading of its track over the water: its contact flickers
+    #CLAUDE+ from step to step as the surface moves, and the heading swung each time towards the crab through the air and back, at HDG_SLEW_DPS,
+    #CLAUDE+ 20 to 30 deg in under a second in a 14 kt crosswind at take-off speeds. A hull hopping a few centimetres keeps its heading
+    var hgnd = gnd or ((self["wave_on"] or 0) and floor_ft != nil and (self.alt_ft - floor_ft) * 0.3048 < WAVE_LOF_CLEAR_M);
+    var hve = hgnd ? self.v_east - sve : ea2;  var hvn = hgnd ? self.v_north - svn : na2;   #CLAUDE~ 0.40.9: hgnd, was gnd
     var hvh = math.sqrt(hve * hve + hvn * hvn);
     #CLAUDE+ 0.12.0: at lift-off and touchdown the heading changes between the crabbed heading and the ground track; for HDG_SLEW_S it turns at HDG_SLEW_DPS
     if (!gnd and (self["turb_p_dps"] or 0.0) != 0.0) self.roll = wrap180(self.roll + self.turb_p_dps * dt);   #CLAUDE+ 0.13.0: the roll gust; the roll law takes it out
-    if (gnd != (self["gnd_prev"] or 0)) self.hdg_slew_t = HDG_SLEW_S;
+#CLAUDE-    if (gnd != (self["gnd_prev"] or 0)) self.hdg_slew_t = HDG_SLEW_S;
+    if (hgnd != (self["gnd_prev"] or 0)) self.hdg_slew_t = HDG_SLEW_S;   #CLAUDE~ 0.40.9: hgnd
     #CLAUDE+ 0.27.1: the nose's yaw off the path through the air in fSim's own mode, yaw_off (deg, positive nose right), flown with the rudder's side
     #CLAUDE+ force (side_on). It moves to yaw_off_tgt at yaw_rate_dps. At lift-off the nose stays on the runway, as far as beta_max_deg allows, and
     #CLAUDE+ yaws into the crab at TAKEOFF_DECRAB_DPS as the aircraft climbs away, the wing into wind; the landing's flare sets the decrab (land)
     var bmy = self.perf["beta_max_deg"] or SIDE_BETA_MAX_DEG;
-    if (gnd) { self.yaw_off = 0.0;  self.yaw_off_tgt = 0.0; }
+#CLAUDE-    if (gnd) { self.yaw_off = 0.0;  self.yaw_off_tgt = 0.0; }
+    if (hgnd) { self.yaw_off = 0.0;  self.yaw_off_tgt = 0.0; }   #CLAUDE~ 0.40.9: hgnd
     elsif ((self["gnd_prev"] or 0) and self["wind_att"] == nil and hvh > 1.0 and floor_ft != nil and self.alt_ft < floor_ft + 50.0) {   # a lift-off, not a reset into the air
         self.yaw_off = math.clamp(wrap180(self.hdg - math.atan2(hve, hvn) * R2D), -bmy, bmy);
         self.yaw_off_tgt = 0.0;  self.yaw_rate_dps = TAKEOFF_DECRAB_DPS;
@@ -2440,11 +2481,14 @@ var update_force_physics = func(self, dt) {
         self.yaw_off = yo0 + math.clamp(math.clamp(self["yaw_off_tgt"] or 0.0, -bmy, bmy) - yo0, -yr0 * dt, yr0 * dt);
     }
     if (self["wind_att"] != nil) self.yaw_off = 0.0;
-    self.gnd_prev = gnd;
+#CLAUDE-    self.gnd_prev = gnd;
+    self.gnd_prev = hgnd;   #CLAUDE~ 0.40.9: hgnd, so the nose is held into the crab from where the hull leaves the waves for good
 #CLAUDE-    if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2)) {
-    if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2 and self["wind_att"] == nil)) {   #CLAUDE~ 0.20.0: not in wind-axes mode, which sets the heading itself
+#CLAUDE-    if (gnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2 and self["wind_att"] == nil)) {   #CLAUDE~ 0.20.0: not in wind-axes mode, which sets the heading itself
+    if (hgnd ? (hvh > GROUND_STOP_MPS) : (spd2 > 1.0 and vh2 > 0.05 * spd2 and self["wind_att"] == nil)) {   #CLAUDE~ 0.40.9: hgnd   #CLAUDE~ 0.20.0: not in wind-axes mode, which sets the heading itself
 #CLAUDE-        var dh = wrap180(math.atan2(hve, hvn) * R2D - self.hdg);
-        var dh = wrap180(math.atan2(hve, hvn) * R2D + (gnd ? 0.0 : (self["yaw_off"] or 0.0)) - self.hdg);   #CLAUDE~ 0.27.1: plus the yaw in flight
+#CLAUDE-        var dh = wrap180(math.atan2(hve, hvn) * R2D + (gnd ? 0.0 : (self["yaw_off"] or 0.0)) - self.hdg);   #CLAUDE~ 0.27.1: plus the yaw in flight
+        var dh = wrap180(math.atan2(hve, hvn) * R2D + (hgnd ? 0.0 : (self["yaw_off"] or 0.0)) - self.hdg);   #CLAUDE~ 0.40.9: hgnd   #CLAUDE~ 0.27.1: plus the yaw in flight
         if (dh > 90.0) dh -= 180.0;
         else if (dh < -90.0) dh += 180.0;
         if ((self["hdg_slew_t"] or 0.0) > 0.0) {   #CLAUDE+ 0.12.0
@@ -2481,6 +2525,9 @@ var update_force_physics = func(self, dt) {
 #CLAUDE-            }
             self.alt_ft = floor_ft;
             if (self.v_up < 0.0) self.v_up = 0.0;
+            #CLAUDE+ 0.40.6: a wave face rising under the hull carries it up at the surface's rate, and leaves it with that upward speed as the
+            #CLAUDE+ crest passes: at speed, with the wings carrying most of the weight, the hull leaves the water, a skip
+            if (self["wave_on"] and (self["ground_rate_mps"] or 0.0) > self.v_up) self.v_up = self.ground_rate_mps;
             self.dAlt = 0.0;
 #CLAUDE-            self.speed = math.sqrt(self.v_east * self.v_east + self.v_north * self.v_north + self.v_up * self.v_up) / kts_to_mps;
             self.speed = math.sqrt(ea2 * ea2 + na2 * na2) / kts_to_mps;   #CLAUDE~ 0.12.0: airspeed
@@ -2500,7 +2547,8 @@ var update_force_physics = func(self, dt) {
         #CLAUDE~ 0.8.2.9: on a downhill runway g_rate is negative while a rolling aircraft keeps v_up 0, so v_up - g_rate was positive and the test failed;
         #CLAUDE+ only a rising ground, a heaving deck, needs its rate here
         var og = (self.alt_ft <= floor_ft + GROUND_CONTACT_FT and self.v_up <= math.max(g_rate, 0.0) + 0.01) ? 1 : 0;
-        if (og and !self.on_ground) {
+        var skip_ = (og and !self.on_ground and wave_skip(self, math.max(g_rate - vu_td, 0.0)));   #CLAUDE+ 0.40.6: back on the water after a skip
+        if (og and !self.on_ground and !skip_) {   #CLAUDE~ 0.40.6: not after a skip, which wave_skip reports
 #CLAUDE-            var sink = math.max(-vu_td, 0.0);
             var sink = math.max(g_rate - vu_td, 0.0);
             self.touchdown = { sink_mps: sink, sink_air_mps: math.max(-vu_td, 0.0), speed_mps: spd2, pitch: self.pitch, roll: self.roll, t: self.time or 0.0,
@@ -3423,7 +3471,9 @@ var start_dive = func(self, opts = nil) {
 
     var p = predict_dive(self, m);
     print(sprintf("Dive prediction: pull-out at %.0f m/s on a %.0f deg path, loses %.0f m, base %.0f m AGL at %.0f m/s (%.1f s) %s",
-                  p.v_trig, -p.g_trig_deg, p.loss, p.base_agl, p.v_base, p.t, p.ok ? "OK" : "REFUSED: " ~ p.why));
+#CLAUDE-                  p.v_trig, -p.g_trig_deg, p.loss, p.base_agl, p.v_base, p.t, p.ok ? "OK" : "REFUSED: " ~ p.why));
+                  p.v_trig, -p.g_trig_deg, p.loss, p.base_agl, p.v_base, p.t, p.ok ? "OK" : (opts["force"] ? "FORCED" : "REFUSED")));   #CLAUDE~ 0.40.8
+    if (!p.ok) fsim_refused("dive", p.why, opts["force"]);   #CLAUDE+ 0.40.8
     if (!p.ok and !opts["force"]) return nil;
 
     if (opts["preview"]) return nil;   #CLAUDE+ 0.7.1: preview = 1 prints the predictions above and starts nothing
@@ -4787,6 +4837,13 @@ var race_say = func(m, text, kind = "text") {
 var race_screen_clear = func {
     var w = race_screen();
     if (w != nil) call(func { w.clear(); }, [], nil, nil, var err = []);
+};
+#CLAUDE+ 0.40.8: a refusal on a line of its own that starts REFUSED, and on screen: at the end of a long phase 0 line it was cut off in a
+#CLAUDE+ console that does not wrap. what: "landing", "line-up", "take-off" ...; forced 1 when opts.force carries on regardless
+var fsim_refused = func(what, why, forced = 0) {
+    var t = (forced ? "FORCED " : "REFUSED ") ~ what ~ ": " ~ why;
+    print(t);
+    race_say(nil, t, forced ? "pen" : "out");
 };
 
 #CLAUDE+ 0.29.0: the ghost. Each completed run is recorded from the start gate to the finish, RACE_GHOST_DT apart: the fSim aircraft's position and
@@ -7954,6 +8011,15 @@ var FF_SCOOP_RUNS_MAX      = 6;      #       the runs tried
 var FF_SCOOP_LAND_CLEAR_FT = 50.0;   # ft    over land on the final
 var FF_SCOOP_WATER_AIM_FT  = -3.0;   # ft    aimed into the water, so the follower's path meets it
 var FF_SCOOP_LOAD          = 0.85;   #       the share of the weight on the wings while scooping, the rest on the hull
+#CLAUDE+ 0.40.6: in waves the pilot holds the bow lower and keeps more of the weight on the hull, so the falling surface does not leave it: the
+#CLAUDE+ share on the wings less FF_SCOOP_WAVE_K per metre of the waves' height, not below FF_SCOOP_LOAD_MIN. With 85 % on the wings in waves
+#CLAUDE+ of 0.8 m the hull, pressed down at 0.15 g, left the water seven times in a scoop
+var FF_SCOOP_WAVE_K        = 0.3;    # 1/m
+var FF_SCOOP_LOAD_MIN      = 0.5;
+var scoop_load = func(self) {
+    var hs = self["wave_on"] ? (self["water_hs_m"] or 0.0) : 0.0;
+    return math.max(FF_SCOOP_LOAD - FF_SCOOP_WAVE_K * hs, FF_SCOOP_LOAD_MIN);
+};
 var FF_PROBE_DOWN_S        = 1.0;    # s     after touchdown
 #CLAUDE-var FF_SCOOP_FILL_S        = 10.0;   # s     a full tank, probes down to up, 600 L/s: the TSB's 11 s from touchdown to probes up
 var FF_SCOOP_FILL_S        = 9.5;    # s     a full tank, 650 L/s, by 10.5 s after touchdown, before the TSB's 11 s to probes up   #CLAUDE~ 0.32.14: 10 s filled 6,050 L at Okanagan, the probes up at 11 s just before the tank was full
@@ -8061,7 +8127,8 @@ var update_scoop = func(self, dt) {
         var mk = mass_now();
         var req = ((self.drag_N or 0.0) + (self["water_drag_N"] or 0.0) + mk * 0.5 * (vt - v)) / math.max(thrust_available(self), 1.0);
         self.throttle = math.clamp(req, 0.0, 1.0);
-        self.tgt_pitch = scoop_pitch_for(self, FF_SCOOP_LOAD, v);
+#CLAUDE-        self.tgt_pitch = scoop_pitch_for(self, FF_SCOOP_LOAD, v);
+        self.tgt_pitch = scoop_pitch_for(self, scoop_load(self), v);   #CLAUDE~ 0.40.6: less on the wings in waves
         var room = m.cap_kg - payload();
         #CLAUDE+ the water needed to reach the rotation speed at full power, 70 % of the net push now without the probes' drag, then 2 s to rotate
         #CLAUDE+ and lift off, and FF_SCOOP_AHEAD_M to spare. At a net 1 m/s^2 the probes came up at 9.5 s with 500 m of water left at lift-off
@@ -8071,7 +8138,10 @@ var update_scoop = func(self, dt) {
 #CLAUDE-        if (m.t >= FF_PROBE_DOWN_S and self.on_ground and room > 0.5 and m.t < FF_PROBES_UP_S and !short) {
 #CLAUDE-            var md = m.cap_kg / FF_SCOOP_FILL_S;
         var vw_ = water_speed(self);   #CLAUDE+ 0.33.0
-        if (m.t >= FF_PROBE_DOWN_S) m.s_probe = (m["s_probe"] or 0.0) + vw_ * dt;   #CLAUDE+ 0.33.0: the water run with the probes down
+#CLAUDE-        if (m.t >= FF_PROBE_DOWN_S) m.s_probe = (m["s_probe"] or 0.0) + vw_ * dt;   #CLAUDE+ 0.33.0: the water run with the probes down
+        #CLAUDE~ 0.40.6: the run with the probes in the water: not while a wave has thrown the hull clear, so in waves the probes stay down longer
+        #CLAUDE~ for the same water, as far as the water ahead allows
+        if (m.t >= FF_PROBE_DOWN_S) m.s_probe = (m["s_probe"] or 0.0) + (self.on_ground ? vw_ * dt : 0.0);
         if (m.t >= FF_PROBE_DOWN_S and self.on_ground and room > 0.5 and m.s_probe < FF_PROBES_UP_M and !short) {   #CLAUDE~ 0.33.0: a distance
             var md = m.cap_kg / FF_SCOOP_FILL_S * vw_ / FF_SCOOP_FILL_MPS;   #CLAUDE~ 0.33.0: with the speed through the water
             self.scoop_mdot = md;
@@ -8089,14 +8159,16 @@ var update_scoop = func(self, dt) {
     }
     if (m.phase == "accel") {
         self.throttle = 1.0;  self.flaps_cmd = FF_SCOOP_FLAPS;
-        self.tgt_pitch = scoop_pitch_for(self, FF_SCOOP_LOAD, v);
+#CLAUDE-        self.tgt_pitch = scoop_pitch_for(self, FF_SCOOP_LOAD, v);
+        self.tgt_pitch = scoop_pitch_for(self, scoop_load(self), v);   #CLAUDE~ 0.40.6: less on the wings in waves
         if (v >= vr) { m.phase = "rotate";  print(sprintf("Scoop: %.1f m/s after %.1f s on the water, %.0f m of water ahead; rotating", v, m.t, ahead)); }
         return;
     }
     if (m.phase == "rotate") {
         self.throttle = 1.0;
         self.tgt_pitch = math.min(scoop_pitch_for(self, TAKEOFF_LOF_LOAD, v), self.pitch + TAKEOFF_ROTATE_DPS * dt);
-        if (!self.on_ground) {
+#CLAUDE-        if (!self.on_ground) {
+        if (wave_clear(self)) {   #CLAUDE~ 0.40.6: off the water for good, not thrown off a crest
             m.v_lof = v;  m.t_lof = m.t;
             print(sprintf("Scoop: lift-off at %.1f m/s, %.1f s after touchdown, %.0f m of water ahead; %.0f L on board", v, m.t, ahead, payload()));
             race_say(nil, sprintf("Lift-off: %.0f L, %.0f s on the water", payload(), m.t));
@@ -8354,6 +8426,20 @@ var ff_hold_heading = func(sc, st, C, R, turn) {
     var b = math.atan2(dx, dy) * R2D;
     var off = math.clamp((d - R) / R, -1.0, 1.0) * 60.0;
     return math.mod(b - turn * (90.0 - off) + 720.0, 360.0);
+};
+#CLAUDE+ 0.40.7: a hold round C flown at a turn rate, not to a heading. The heading target, ff_hold_heading's, was set each second by the
+#CLAUDE+ mission's timer: between sets the aircraft turned onto it and the bank fell away, then the next target jumped ahead and the bank came
+#CLAUDE+ back at once, so the roll drifted and reset each second. Now the heading target stays 90 deg ahead, so the turn-rate limit flies the
+#CLAUDE+ turn, and the rate is the circle's, v / R, eased up or down by FF_HOLD_RATE_K of the heading error from ff_hold_heading, within
+#CLAUDE+ FF_HOLD_RATE_RANGE of it: the bank holds steady, moving a little and smoothly as the wind carries the aircraft round
+var FF_HOLD_RATE_K     = 1.0 / 45.0;   # per deg of heading error
+var FF_HOLD_RATE_RANGE = 0.4;          #   the rate within 1 -/+ this of the circle's
+var ff_hold_steer = func(sc, st, C, R, turn) {
+    var v = math.max(air_vh(st), 10.0);
+    var w0 = v / math.max(R, 10.0) * R2D;   # deg/s
+    var e = wrap180(ff_hold_heading(sc, st, C, R, turn) - st.hdg) * turn;   # + : turn harder
+    st.turn_rate_max_dps = w0 * (1.0 + math.clamp(e * FF_HOLD_RATE_K, -FF_HOLD_RATE_RANGE, FF_HOLD_RATE_RANGE));
+    st.tgt_heading = math.mod(st.hdg + turn * 90.0 + 360.0, 360.0);
 };
 var FF_PARK_CLEAR_FT       = 1000.0;  # ft    0.40.1: an aircraft with no more loads, holding with no circuit, over the highest ground known round its circle
 var FF_MISSION_TRIES       = 2;       #       runs refused or failed in a row that end the mission
@@ -8631,7 +8717,8 @@ var ff_mission_member = func(sc, team, opts, rec, delay_s) {
                     return;
                 }
                 var Rh = 1.2 * math.pow(air_vh(st), 2) / (g * math.tan(FF_ORBIT_BANK_DEG * D2R));
-                st.tgt_heading = ff_hold_heading(sc, st, C, Rh, FF_CIRCUIT_HOLD_TURN);
+#CLAUDE-                st.tgt_heading = ff_hold_heading(sc, st, C, Rh, FF_CIRCUIT_HOLD_TURN);
+                ff_hold_steer(sc, st, C, Rh, FF_CIRCUIT_HOLD_TURN);   #CLAUDE~ 0.40.7: a steady bank
             });
             mi.park_timer = pt;
             pt.start();
@@ -8766,7 +8853,8 @@ var ff_mission_member = func(sc, team, opts, rec, delay_s) {
                     }
                     st.tgt_altitude_ft = h_ft;   # down the stack as the ones below leave
 #CLAUDE-                    st.tgt_heading = math.mod(st.hdg + FF_CIRCUIT_HOLD_TURN * 90.0 + 360.0, 360.0);
-                    st.tgt_heading = ff_hold_heading(sc, st, ci.gate, 1.2 * ci.hold_r_m, FF_CIRCUIT_HOLD_TURN);   #CLAUDE~ 0.40.1: round the gate, not drifting with the wind
+#CLAUDE-                    st.tgt_heading = ff_hold_heading(sc, st, ci.gate, 1.2 * ci.hold_r_m, FF_CIRCUIT_HOLD_TURN);   #CLAUDE~ 0.40.1: round the gate, not drifting with the wind
+                    ff_hold_steer(sc, st, ci.gate, 1.2 * ci.hold_r_m, FF_CIRCUIT_HOLD_TURN);   #CLAUDE~ 0.40.7: round the gate at a steady bank
                     return;
                 }
                 if (ci != nil) { team.gate_q = subvec(team.gate_q, 1);  mi.queued = 0; }
@@ -9194,7 +9282,8 @@ var water_speed = func(self) { return math.sqrt((self.v_east or 0.0) * (self.v_e
 #CLAUDE+ nose-high over the hump, then on the step; on landing the same, back to level as the hull comes off the step
 var water_pitch = func(self, va, vw) {
     var vh = math.max(self.perf["water_hump_mps"] or WATER_HUMP_FRAC * v_stall_flaps(self, FLAPS_TAKEOFF), 1.0);
-    return math.min(scoop_pitch_for(self, FF_SCOOP_LOAD, va), WATER_TRIM_MAX_DEG * math.clamp(vw / vh, 0.0, 1.0));
+#CLAUDE-    return math.min(scoop_pitch_for(self, FF_SCOOP_LOAD, va), WATER_TRIM_MAX_DEG * math.clamp(vw / vh, 0.0, 1.0));
+    return math.min(scoop_pitch_for(self, scoop_load(self), va), WATER_TRIM_MAX_DEG * math.clamp(vw / vh, 0.0, 1.0));   #CLAUDE~ 0.40.6
 };
 
 #CLAUDE+ the run on the water from v0 to v1 through the water, m/s, at throttle thr and flap f, the lake at elev_ft, a headwind hw m/s and waves
@@ -9352,6 +9441,46 @@ var wa_path_clear = func(wb, lv, A, du, s0, s1, h) {
     return cl;
 };
 
+#CLAUDE+ 0.40.8: the longest line across the water shapes, { len, a, u, xy }, kept in wb.longest: it does not change with the wind. Searched
+#CLAUDE+ first every WA_LONG_COARSE_DEG and WA_LONG_COARSE_M, then every WA_LANE_DEG and WA_LANE_STEP_M round the WA_LONG_KEEP longest coarse
+#CLAUDE+ lines, WA_LONG_COARSE_DEG and WA_LONG_COARSE_M either side. Searched finely everywhere, as before, a 9 km loch outlined by 650 points
+#CLAUDE+ took 50 s in the harness and froze FlightGear for 5 to 10 s, at every landing, as the lane was chosen
+var WA_LONG_COARSE_DEG = 5.0;     # deg
+var WA_LONG_COARSE_M   = 100.0;   # m
+var WA_LONG_KEEP       = 3;
+var wa_long_scan = func(xy, th0, th1, dth, o_lo, o_hi, do_, out) {
+    for (var th = th0; th < th1 + 1e-6; th += dth) {
+        var t = math.mod(th + 360.0, 180.0);
+        var u = [math.sin(t * D2R), math.cos(t * D2R)];  var nr = [u[1], -u[0]];
+        var o0 = 1e12;  var o1 = -1e12;
+        foreach (var p; xy) { var o = p[0] * nr[0] + p[1] * nr[1];  o0 = math.min(o0, o);  o1 = math.max(o1, o); }
+        var lo = (o_lo != nil) ? math.max(o_lo, o0) : o0 + 0.5 * do_;  var hi = (o_hi != nil) ? math.min(o_hi, o1) : o1;
+        for (var o = lo; o < hi; o += do_) {
+            var p = [nr[0] * o, nr[1] * o];  var bl = nil;
+            foreach (var iv; ff_chords(xy, p, u))
+                if (bl == nil or iv[1] - iv[0] > bl.len) bl = { len: iv[1] - iv[0], a: [p[0] + u[0] * iv[0], p[1] + u[1] * iv[0]], u: u, xy: xy, th: t, o: o };
+            if (bl != nil) append(out, bl);
+        }
+    }
+    return out;
+};
+var wa_longest = func(wb) {
+    if (wb["longest"] != nil) return wb.longest;
+    var best = nil;
+    foreach (var w; wb.waters) {
+        var cs = sort(wa_long_scan(w.xy, 0.0, 180.0 - WA_LONG_COARSE_DEG, WA_LONG_COARSE_DEG, nil, nil, WA_LONG_COARSE_M, []),
+                      func(x, y) { return (x.len > y.len) ? -1 : ((x.len < y.len) ? 1 : 0); });
+        for (var i = 0; i < math.min(WA_LONG_KEEP, size(cs)); i += 1) {
+            var c = cs[i];
+            foreach (var f; wa_long_scan(w.xy, c.th - WA_LONG_COARSE_DEG, c.th + WA_LONG_COARSE_DEG, WA_LANE_DEG,
+                                         c.o - WA_LONG_COARSE_M, c.o + WA_LONG_COARSE_M, WA_LANE_STEP_M, [c]))
+                if (best == nil or f.len > best.len) best = f;
+        }
+    }
+    wb.longest = best;
+    return best;
+};
+
 #CLAUDE+ wa_lane(wb, st): the lane for a take-off or a landing now, for the aircraft st, as a runway record in .rec; nil with wb.lane_why
 var wa_lane = func(wb, st) {
     wb = wa_base(wb);
@@ -9361,21 +9490,22 @@ var wa_lane = func(wb, st) {
     var lv_ft = lv / 0.3048;
     var wv = wind_at_height(33.0, (lv + 10.0) / 0.3048);
     var U = math.sqrt(wv.e * wv.e + wv.n * wv.n);
-    #CLAUDE+ the longest line across the water shapes
-    var best = nil;
-    foreach (var w; wb.waters) {
-        var xy = w.xy;
-        for (var th = 0.0; th < 180.0; th += WA_LANE_DEG) {
-            var u = [math.sin(th * D2R), math.cos(th * D2R)];  var nr = [u[1], -u[0]];
-            var o0 = 1e12;  var o1 = -1e12;
-            foreach (var p; xy) { var o = p[0] * nr[0] + p[1] * nr[1];  o0 = math.min(o0, o);  o1 = math.max(o1, o); }
-            for (var o = o0 + 0.5 * WA_LANE_STEP_M; o < o1; o += WA_LANE_STEP_M) {
-                var p = [nr[0] * o, nr[1] * o];
-                foreach (var iv; ff_chords(xy, p, u))
-                    if (best == nil or iv[1] - iv[0] > best.len) best = { len: iv[1] - iv[0], a: [p[0] + u[0] * iv[0], p[1] + u[1] * iv[0]], u: u, xy: xy };
-            }
-        }
-    }
+#CLAUDE-    #CLAUDE+ the longest line across the water shapes
+#CLAUDE-    var best = nil;
+#CLAUDE-    foreach (var w; wb.waters) {
+#CLAUDE-        var xy = w.xy;
+#CLAUDE-        for (var th = 0.0; th < 180.0; th += WA_LANE_DEG) {
+#CLAUDE-            var u = [math.sin(th * D2R), math.cos(th * D2R)];  var nr = [u[1], -u[0]];
+#CLAUDE-            var o0 = 1e12;  var o1 = -1e12;
+#CLAUDE-            foreach (var p; xy) { var o = p[0] * nr[0] + p[1] * nr[1];  o0 = math.min(o0, o);  o1 = math.max(o1, o); }
+#CLAUDE-            for (var o = o0 + 0.5 * WA_LANE_STEP_M; o < o1; o += WA_LANE_STEP_M) {
+#CLAUDE-                var p = [nr[0] * o, nr[1] * o];
+#CLAUDE-                foreach (var iv; ff_chords(xy, p, u))
+#CLAUDE-                    if (best == nil or iv[1] - iv[0] > best.len) best = { len: iv[1] - iv[0], a: [p[0] + u[0] * iv[0], p[1] + u[1] * iv[0]], u: u, xy: xy };
+#CLAUDE-            }
+#CLAUDE-        }
+#CLAUDE-    }
+    var best = wa_longest(wb);   #CLAUDE~ 0.40.8: found once for the aerodrome, coarse then fine
     if (best == nil) { wb.lane_why = "no line across the water shape";  return nil; }
     #CLAUDE+ flown both ways, into the wind first
     var cands = [];
@@ -9387,6 +9517,7 @@ var wa_lane = func(wb, st) {
         var F = 0.0;
         if (U > 0.1) { var uu = [-wv.e / U, -wv.n / U];  foreach (var iv; ff_chords(best.xy, mid, uu)) if (iv[0] <= 0.0 and iv[1] >= 0.0) F = iv[1]; }
         var Hs = (U > 0.1) ? math.min(0.0016 * U * math.sqrt(F / g), 0.21 * U * U / g) : 0.0;
+        if (WAVE_MANUAL != nil) Hs = WAVE_MANUAL.hs;   #CLAUDE+ 0.40.8: set_waves's, as the hull rides: at Tobermory set_waves(0.8) the landing said 0.15 m and chose the normal technique
         append(cands, { hdg: math.mod(math.atan2(du[0], du[1]) * R2D + 360.0, 360.0), a: a, du: du, len: best.len, hw: hw, hwk: hw, Hs: Hs, fetch: F });
     }
     var order = sort(cands, func(x, y) { return (x.hwk > y.hwk) ? -1 : ((x.hwk < y.hwk) ? 1 : ((x.len > y.len) ? -1 : ((x.len < y.len) ? 1 : 0))); });
@@ -11676,7 +11807,8 @@ var cruise = func(self, dt) {
         #CLAUDE+ 0.14.1: on a carrier deck, follow it: its height as the sea moves it, the ship's velocity and the deck's attitude
         var rw = self["runway"];
         if (rw != nil and rw["deck"]) carrier_follow_deck(self, rw);
-        else { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }
+#CLAUDE-        else { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }
+        else if (!(self["wave_on"] or 0)) { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }   #CLAUDE~ 0.40.9: afloat on waves, their slopes kept
         if (self["surface"] == "water") water_hold(self);   #CLAUDE+ 0.35.1: afloat, power to hold it against the wind
 #CLAUDE-        self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = self["deck_pitch"] or 0.0;   #CLAUDE~ 0.14.1: the deck's attitude, 0 on land
         self.tgt_roll = self["deck_roll"] or 0.0;  self.tgt_pitch = (self["deck_pitch"] or 0.0) + ground_pitch_now(self);   #CLAUDE~ 0.28.2: plus a taildragger's ground attitude
@@ -11890,7 +12022,10 @@ var runway_follow_ground = func(self, rec) {
     if (rec["deck"]) return carrier_follow_deck(self, rec);           #CLAUDE+ 0.9.0: a carrier deck moves and ends at its edges
     #CLAUDE+ 0.33.0: a lane on water: the level, the aircraft not moved to it, so the hull keeps its draft
 #CLAUDE-    if (rec["water"]) { self.ground_ft = rec.elev_ft;  self.ground_rate_mps = 0.0;
-    if (rec["water"]) { self.ground_ft = runway_ground_ft(rec, runway_along(self, rec));  self.ground_rate_mps = 0.0;  self.surface_vE = 0.0;  self.surface_vN = 0.0;  self.deck_pitch = 0.0;  self.deck_roll = 0.0;  return; }   #CLAUDE~ 0.33.1: the lane's profile
+#CLAUDE-if (rec["water"]) { self.ground_ft = runway_ground_ft(rec, runway_along(self, rec));  self.ground_rate_mps = 0.0;  self.surface_vE = 0.0;  self.surface_vN = 0.0;  self.deck_pitch = 0.0;  self.deck_roll = 0.0;  return; }   #CLAUDE~ 0.33.1: the lane's profile
+    #CLAUDE~ 0.40.9: on waves the slopes wave_apply found are kept, so the hull pitches and rolls with them: set to 0 here each step, before the
+    #CLAUDE~ attitude read them, the hull only heaved
+    if (rec["water"]) { self.ground_ft = runway_ground_ft(rec, runway_along(self, rec));  self.ground_rate_mps = 0.0;  self.surface_vE = 0.0;  self.surface_vN = 0.0;  if (!(self["wave_on"] or 0)) { self.deck_pitch = 0.0;  self.deck_roll = 0.0; }  return; }
     self.surface_vE = 0.0;  self.surface_vN = 0.0;                      #CLAUDE+ 0.9.0
     self.deck_pitch = 0.0;  self.deck_roll = 0.0;                       #CLAUDE+ 0.14.1: no deck attitude on land
     runway_refresh(rec);                                              #CLAUDE+ 0.8.1.2: pick up the terrain heights once the scenery has loaded
@@ -12115,9 +12250,12 @@ var start_takeoff = func(self, opts = nil) {
 #CLAUDE-                  (need <= avail) ? "OK" : sprintf("REFUSED: needs %.0f m with the margin", need)));
     print(sprintf("Takeoff phase 0: %s %s heading %.0f, %.0f m ahead; flaps %.2f, Vr %.1f, V2 %.1f m/s; ground roll about %.0f m in %.0f s, accelerate-stop %.0f m; %s",
                   rec.icao, rec.id, rec.heading, avail, f, vr, v2, roll.s, roll.t, roll.s + stop.s,
-                  (need > avail) ? sprintf("REFUSED: needs %.0f m with the margin", need) : ((why_x != "") ? "REFUSED: " ~ why_x : "OK")));   #CLAUDE~ 0.34.3: the crosswind
+#CLAUDE-                  (need > avail) ? sprintf("REFUSED: needs %.0f m with the margin", need) : ((why_x != "") ? "REFUSED: " ~ why_x : "OK")));   #CLAUDE~ 0.34.3: the crosswind
+                  (need > avail or why_x != "") ? (opts["force"] ? "FORCED" : "REFUSED") : "OK"));   #CLAUDE~ 0.40.8: the reason on its own line
+    if (need > avail or why_x != "")   #CLAUDE+ 0.40.8
+        fsim_refused("take-off", (need > avail) ? sprintf("%s %s: needs %.0f m with the margin, %.0f m ahead", rec.icao, rec.id, need, avail) : why_x, opts["force"]);
     if (why_x != "" and need <= avail and !opts["force"]) {   #CLAUDE+ 0.34.3
-        race_say(nil, "Takeoff refused: " ~ why_x);
+#CLAUDE-        race_say(nil, "Takeoff refused: " ~ why_x);
         self.last_takeoff = { outcome: "refused", why: why_x, roll_m: 0.0, t_roll: 0.0, v_lof: 0.0, lof_along_m: 0.0, t: 0.0 };
         return nil;
     }
@@ -12265,7 +12403,8 @@ var update_takeoff = func(self, dt) {
         var CLn  = TAKEOFF_LOF_LOAD * weight_N / math.max(qS, 1.0);
         var a_lf = math.clamp((CLn / cl_mult_now(self) - C_L_vmax) / CL_ALPHA, 0.0, 0.8 * A_STALL_POS) * R2D;
         self.tgt_pitch = math.min(a_lf, self.pitch + TAKEOFF_ROTATE_DPS * dt);
-        if (!self.on_ground) {
+#CLAUDE-        if (!self.on_ground) {
+        if (wave_clear(self)) {   #CLAUDE~ 0.40.6: off the water for good, not thrown off a crest
             m.lof = { along: along, v: v, t: m.t_all };
             m.phase = "climb_out";  m.t = 0.0;
             if (m["water"]) scoop_surface_off(self);   #CLAUDE+ 0.33.0: off the water
@@ -12731,7 +12870,8 @@ var nav_check = func(self, m, nl) {
     var v = math.max(m.v_lineup, 1.0);
     if (nl.dtg < 0.0) {
         var why = sprintf("the aircraft is already %.0f m past the gate", -nl.dtg);
-        if (-nl.dtg > 2.0 * m.gate_m)       #CLAUDE+ 0.7.3.2: reversing the course would put the aircraft before the gate
+#CLAUDE-        if (-nl.dtg > 2.0 * m.gate_m)       #CLAUDE+ 0.7.3.2: reversing the course would put the aircraft before the gate
+        if (-nl.dtg > 2.0 * m.gate_m and !m.course_rel)   #CLAUDE~ 0.40.8: not for a line set by its reference, as a landing's, where "course_deg 180" meant nothing
             why = why ~ sprintf("; the course may be reversed, try course_deg %.0f", wrap360(m.course_deg + 180.0));
         return { ok: 0, why: why, t_req: 0.0, t_avail: 0.0, fix: 1 };   #CLAUDE~ 0.7.4.2: fix = 1 when a reposition can cure the refusal
     }
@@ -12787,6 +12927,7 @@ var start_lineup = func(self, opts = nil) {   #CLAUDE~ 0.7.4.1: renamed from app
         gate_alt_ft: opts["gate_alt_ft"], gate_dh_ft: 0.0,
         v_lineup: v_lineup, then: opts["then"], then_opts: opts["then_opts"],
         on_abort: opts["on_abort"] or "goaround",
+        repos_start: opts["repos_start"] or 0,   #CLAUDE+ 0.40.8: a reposition for a bad start only, whatever on_abort says
         ga_margin_ft: opts["ga_margin_ft"] or self.perf["goaround_margin_ft"] or NAV_GA_MARGIN_FT,
         attempt: 1, max_attempts: 1,
         repos_left: 0, repos_used: 0, repos_reason: "", repo: nil,   #CLAUDE+ 0.7.4.2: reposition bookkeeping, see nav_start_reposition
@@ -12805,7 +12946,8 @@ var start_lineup = func(self, opts = nil) {   #CLAUDE~ 0.7.4.1: renamed from app
     gt.v_min = math.max((1.0 - NAV_GATE_V_FRAC) * v_lineup, gt.v_min or 0.0);
     gt.v_max = math.min((1.0 + NAV_GATE_V_FRAC) * v_lineup, gt.v_max or 1.0e9);
     m.gate = gt;
-    if (nav_wants_reposition(m)) {   #CLAUDE+ 0.7.4.2: one reposition, so a second attempt is possible
+#CLAUDE-    if (nav_wants_reposition(m)) {   #CLAUDE+ 0.7.4.2: one reposition, so a second attempt is possible
+    if (nav_wants_reposition(m) or m.repos_start) {   #CLAUDE~ 0.40.8: or for a bad start alone
         m.repos_left = 1;  m.max_attempts = 2;
     }
 
@@ -12813,7 +12955,8 @@ var start_lineup = func(self, opts = nil) {   #CLAUDE~ 0.7.4.1: renamed from app
     var ck  = nav_check(self, m, nl);
     print(sprintf("Lineup phase 0: gate %.0f m from the reference on course %.0f, %.0f m to go, cross-track %+.0f m, height error %+.0f ft, speed %.0f m/s; %s",
                   m.gate_m, nl.course, nl.dtg, nl.xt, self.alt_ft - nl.path_alt_ft, m.v_lineup,
-                  ck.ok ? sprintf("reachable (needs %.0f s, %.0f s available)", ck.t_req, ck.t_avail) : "REFUSED: " ~ ck.why));
+#CLAUDE-                  ck.ok ? sprintf("reachable (needs %.0f s, %.0f s available)", ck.t_req, ck.t_avail) : "REFUSED: " ~ ck.why));
+                  ck.ok ? sprintf("reachable (needs %.0f s, %.0f s available)", ck.t_req, ck.t_avail) : "not reachable from here"));   #CLAUDE~ 0.40.8: the reason on its own line, below
     #CLAUDE+ 0.7.4.2: a bad start that a reposition can cure starts the line-up with the reposition instead of refusing
     if (!ck.ok and !opts["force"] and ck.fix and nav_can_reposition(m, nl)) {
         print("Lineup: bad start, repositioning first: " ~ ck.why);
@@ -12827,6 +12970,8 @@ var start_lineup = func(self, opts = nil) {   #CLAUDE~ 0.7.4.1: renamed from app
         self.manoeuvre = m;
         return m;
     }
+    if (!ck.ok) fsim_refused((m.then == "land") ? "landing, line-up" : "line-up",   #CLAUDE+ 0.40.8
+                             ck.why ~ ((ck.fix and m.then == "land" and !m.repos_start and !opts["force"]) ? "; landing({ reposition: 1 }) flies round to the line first" : ""), opts["force"]);
     if (!ck.ok and !opts["force"]) {
         self.last_lineup = { outcome: "refused", reason: ck.why, phase: "check", t: 0.0, dtg: nl.dtg, xt: nl.xt, dh_ft: self.alt_ft - nl.path_alt_ft,
                                dv: 0.0, dpsi: 0.0, gamma: self.gamma_deg or 0.0, roll: self.roll, attempt: 1 };
@@ -13361,7 +13506,8 @@ var start_landing = func(self, opts = nil) {
 #CLAUDE-    print(sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",
     lprint(rec, sprintf("Landing phase 0: %s %s heading %.0f, %.0f m available, %.0f m needed; flaps %.2f, approach %.1f m/s (Vref %.1f); aim %.0f m beyond the threshold, glide path aimed %.0f m short of it for the flare; gate %.0f m before that at %.0f ft above the runway; %s",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
                   rec.icao, rec.id, rec.heading, rec.avail_m, need, f, v_app, sp.vref, aim, land_flare_shift_m(v_app, glide, runway_slope(rec, rec.displaced_m + aim)), gate_m, gate_h,
-                  (why0 == "") ? "OK" : (opts["force"] ? "FORCED: " : "REFUSED: ") ~ why0));   #CLAUDE~ 0.8.2.1: slope; 0.8.2.7: why0 and FORCED
+#CLAUDE-                  (why0 == "") ? "OK" : (opts["force"] ? "FORCED: " : "REFUSED: ") ~ why0));   #CLAUDE~ 0.8.2.1: slope; 0.8.2.7: why0 and FORCED
+                  (why0 == "") ? "OK" : (opts["force"] ? "FORCED" : "REFUSED")));   #CLAUDE~ 0.40.8: the reason on its own line
     if (!runway_terrain_known(rec))
 #CLAUDE-        print("Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");
         lprint(rec, "Landing: the runway heights are the airport elevation until the scenery loads; the land manoeuvre picks up the terrain when it can");   #CLAUDE~ 0.35.1: lprint
@@ -13374,7 +13520,8 @@ var start_landing = func(self, opts = nil) {
     var slow_ = (opts["slow"] != nil) ? opts["slow"] : 1;
     if (why0 != "" and why0 == why_v and slow_ and !opts["force"] and !opts["preview"]) return landing_slow_first(self, opts, sp.vref);
 #CLAUDE-    if (why0 != "" and !opts["force"]) race_say(nil, "Landing refused: " ~ ((why0 == why_v) ? "too fast, slow down first" : (!ok ? "too short" : "too little room past the aim point")));   #CLAUDE+ 0.34.2
-    if (why0 != "" and !opts["force"]) race_say(nil, "Landing refused: " ~ ((why0 == why_v) ? "too fast, slow down first" : (!ok ? "too short" : ((find("crosswind", why0) == 0) ? why0 : "too little room past the aim point"))));   #CLAUDE~ 0.34.3: the crosswind
+#CLAUDE-    if (why0 != "" and !opts["force"]) race_say(nil, "Landing refused: " ~ ((why0 == why_v) ? "too fast, slow down first" : (!ok ? "too short" : ((find("crosswind", why0) == 0) ? why0 : "too little room past the aim point"))));   #CLAUDE~ 0.34.3: the crosswind
+    if (why0 != "") fsim_refused("landing", rec.icao ~ " " ~ rec.id ~ ": " ~ ((why0 == why_v) ? why0 ~ "; slow down first" : (!ok ? sprintf("too short, %.0f m available, %.0f m needed", rec.avail_m, need) : why0)), opts["force"]);   #CLAUDE~ 0.40.8
     if (why0 != "" and !opts["force"]) {   #CLAUDE~ 0.8.2.7: also the aim point check
         self.last_landing = { outcome: "refused",
                            why: !ok ? sprintf("runway %s %s: %.0f m available, %.0f m needed", rec.icao, rec.id, rec.avail_m, need) : ((why0 == why_v or find("crosswind", why0) == 0) ? why0 : "aim point: " ~ why0) };   #CLAUDE~ 0.34.3: the crosswind as it is   #CLAUDE~ 0.11.1: the speed reason as it is
@@ -13387,7 +13534,8 @@ var start_landing = func(self, opts = nil) {
                speed_mps: v_app, flaps: f, on_abort: opts["on_abort"] or "goaround",
 #CLAUDE-               then: "land", then_opts: { rec: rec, aim_m: aim, glide_deg: glide, speed_mps: v_app, flaps: f, speed_after_kt: opts["speed_after_kt"] },
                then: "land", then_opts: { rec: rec, aim_m: aim, glide_deg: glide, speed_mps: v_app, flaps: f, speed_after_kt: opts["speed_after_kt"], technique: tech },   #CLAUDE~ 0.33.0: technique
-               force: opts["force"], preview: opts["preview"] };
+               force: opts["force"], preview: opts["preview"],
+               repos_start: (opts["reposition"] != nil) ? opts.reposition : LAND_REPOS_START };   #CLAUDE+ 0.40.8
 #CLAUDE-    foreach (var k; ["ga_margin_ft", "gate_xt_m", "gate_dh_tol_ft", "gate_hdg_deg", "monitor_rows"])
     foreach (var k; ["ga_margin_ft", "gate_xt_m", "gate_dh_tol_ft", "gate_hdg_deg", "monitor_rows", "config_m"])   #CLAUDE~ 0.40.4: config_m
         if (opts[k] != nil) lo[k] = opts[k];
@@ -13461,7 +13609,9 @@ var start_land = func(self, opts = nil) {
     else if (math.abs(dps) > 30.0)            why = sprintf("heading %+.0f deg from the heading that holds the runway track", dps);   #CLAUDE~ 0.12.0
 #CLAUDE-    print(sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",
     lprint(rec, sprintf("Land phase 0: %s %s, %.0f m to where the glide path meets the runway, cross-track %+.0f m, height %+.0f ft from the glide path, approach %.1f m/s; %s",   #CLAUDE~ 0.35.1: lprint, "the water lane" on water
-                  rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : (opts["force"] ? "FORCED: " ~ why : "REFUSED: " ~ why ~ "; use landing for a full approach")));   #CLAUDE~ 0.8.2.7: FORCED
+#CLAUDE-                  rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : (opts["force"] ? "FORCED: " ~ why : "REFUSED: " ~ why ~ "; use landing for a full approach")));   #CLAUDE~ 0.8.2.7: FORCED
+                  rec.icao, rec.id, nl.dtg, nl.xt, dh, m.v_app, (why == "") ? "OK" : (opts["force"] ? "FORCED" : "REFUSED")));   #CLAUDE~ 0.40.8
+    if (why != "") fsim_refused("land", why ~ (opts["force"] ? "" : "; use landing for a full approach"), opts["force"]);   #CLAUDE+ 0.40.8
     if (why != "" and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: why };
         return nil;
@@ -13887,6 +14037,296 @@ var sea_deck_at = func(rec, pos) {
              vz_mps: m.dheave + df * math.cos(p) * m.dpitch * D2R - dr * math.cos(rl) * m.droll * D2R };
 };
 
+#CLAUDE+ 0.40.6 ########################## waves under a seaplane ###########################
+#CLAUDE+ The water a seaplane lands on, scoops from or takes off from moves. Its waves are a spectrum like the open sea's (sea_build), of the
+#CLAUDE+ significant height the water already has, st.water_hs_m: the fetch's on a lake (0.0016 U sqrt(F / g)), or set with set_waves. Its peak
+#CLAUDE+ period on a lake is the fetch-limited one, U / (3.5 g) x (g F / U^2)^0.33, F from the height and the wind at 10 m, no longer than the
+#CLAUDE+ fully developed sea's: about 1.3 s, 2.6 m long, for 0.16 m in 20 kt over 1 km. The waves run downwind, spread over SEA_DIRS.
+#CLAUDE+ The hull is moved by the waves as a long ship is (sea_ship_motion), at its own position, so its speed over them sets how fast it meets
+#CLAUDE+ them: it rides the surface averaged over its planing length and beam (perf hull_length_m, hull_beam_m), pitches with the slope along that
+#CLAUDE+ length, and rolls with the slope across the span between its floats (float_span_m). Waves much shorter than the hull average out, so a
+#CLAUDE+ lake's chop moves a 14 m hull hardly at all and only adds drag (water_eps); a sea's long waves heave and pitch it. The surface's height
+#CLAUDE+ is the floor (ground_ft), its rate along the hull's path the floor's rate (ground_rate_mps), its slopes the attitude the hull takes
+#CLAUDE+ on it (deck_pitch, deck_roll), as on a carrier's deck. A wave face rising under the hull carries it up; as the crest passes, the hull,
+#CLAUDE+ its wings carrying most of the weight at speed, leaves the water: a skip, counted and said, and its return onto the water an impact
+#CLAUDE+ whose sink against the surface is kept. No hull data, no waves: an aircraft that is no seaplane never meets them
+var WAVE_MIN_HS_M = 0.05;    # m   below it the water is flat
+var WAVE_SKIP_S   = 6.0;     # s   back on the water within it after leaving it: a skip, not a new landing
+var WAVE_SKIP_MIN_M = 0.15;  # m   the hull this far clear of the surface at least for a skip: below it, the contact's flicker as the draft settles
+var WAVE_N_FREQ   = 10;
+var WAVE_FLOAT_MPS = 8.0;    # m/s through the water: below it the hull floats on the waves, held to them
+var WAVE_HULL_ZETA = 0.4;    #     the hull's heave and pitch damping on the water: an estimate
+var WAVE_HULL_WN   = 3.0;    # rad/s its heave's natural frequency where the profile gives no waterplane
+var WAVE_MANUAL   = nil;     # set_waves
+var WAVE_FIELDS   = {};
+var WAVE_SEED     = 1957;
+
+#CLAUDE+ Sets the waves on any water: hs_m the significant height, tp_s the peak period (the fetch-limited one for the wind if nil), from_deg the
+#CLAUDE+ direction they come from (the wind's if nil); set_waves() with no height gives each water its own again
+var set_waves = func(hs_m = nil, tp_s = nil, from_deg = nil) {
+    WAVE_MANUAL = (hs_m == nil) ? nil : { hs: math.max(hs_m, 0.0), tp: tp_s, from: from_deg };
+    WAVE_FIELDS = {};
+    print((hs_m == nil) ? "fSim waves: each water's own, from its fetch and the wind"
+                        : sprintf("fSim waves: %.2f m on any water%s%s", hs_m, (tp_s != nil) ? sprintf(", peak period %.1f s", tp_s) : "",
+                                  (from_deg != nil) ? sprintf(", from %03.0f", from_deg) : ""));
+};
+#CLAUDE+ The peak period for waves hs high in a wind u, s: the fetch-limited period for the fetch that makes them, no longer than the open sea's
+var wave_tp = func(hs, u) {
+    if (u < 0.5) return math.max(2.0 * math.pi * math.sqrt(hs / (0.03 * g)), 0.5);   # no wind: waves of steepness 1/30 as a guess
+    var F = g * math.pow(hs / (0.0016 * u), 2);
+    var tp = u / (3.5 * g) * math.pow(g * F / (u * u), 0.33);
+    return math.clamp(tp, 0.5, 2.0 * math.pi * u / (0.877 * g));
+};
+#CLAUDE+ The components for waves hs high, peak period tp, from from_deg, as sea_build makes the open sea's
+var wave_build = func(hs, tp, from_deg) {
+    var comps = [];  var sd = WAVE_SEED;
+    var wp = 2.0 * math.pi / tp;  var w0 = wp / 0.877;
+    var wa = 0.6 * wp;  var wb = 3.0 * wp;  var dw = (wb - wa) / WAVE_N_FREQ;
+    var wsum = 0.0;  foreach (var d; SEA_DIRS) wsum += math.pow(math.cos(d * D2R), 2);
+    var e = 0.0;
+    for (var i = 0; i < WAVE_N_FREQ; i += 1) {
+#CLAUDE-        var w = wa + (i + 0.5) * dw;
+#CLAUDE-        var S = 0.0081 * g * g / math.pow(w, 5) * math.exp(-0.74 * math.pow(w0 / w, 4));
+        foreach (var d; SEA_DIRS) {
+            #CLAUDE+ 0.40.10: each component's frequency at random within its band, not at the band's middle: on frequencies evenly spaced dw apart
+            #CLAUDE+ the sea repeated itself exactly every 2 pi / dw, 16.7 s for a peak period of 4 s, its neighbours beating at fixed periods
+            sd = math.mod(sd * 16807.0, 2147483647.0);
+            var w = wa + (i + sd / 2147483647.0) * dw;   #CLAUDE+ 0.40.10
+            var S = 0.0081 * g * g / math.pow(w, 5) * math.exp(-0.74 * math.pow(w0 / w, 4));   #CLAUDE+ 0.40.10: per component
+            sd = math.mod(sd * 16807.0, 2147483647.0);
+            var to = (from_deg + 180.0 + d) * D2R;
+            var a = math.sqrt(2.0 * S * dw * math.pow(math.cos(d * D2R), 2) / wsum);
+            append(comps, { a: a, w: w, k: w * w / g, de: math.sin(to), dn: math.cos(to), ph: 2.0 * math.pi * sd / 2147483647.0 });
+            e += a * a / 2.0;
+        }
+    }
+    var f = (e > 0.0) ? hs / (4.0 * math.sqrt(e)) : 0.0;
+    foreach (var c; comps) c.a *= f;
+    return comps;
+};
+#CLAUDE+ The waves on the water under the aircraft: { comps, lat, lon, hs, tp, from }, or nil on flat water or with no hull
+var wave_field_for = func(self, pos) {
+    if (self.perf["hull_waterplane_m2"] == nil and self.perf["hull_length_m"] == nil) return nil;
+    var mn = WAVE_MANUAL;
+    var hs = (mn != nil) ? mn.hs : (self["water_hs_m"] or 0.0);
+    if (hs < WAVE_MIN_HS_M) return nil;
+    var w = wind_at_height(33.0, (self.ground_ft or 0.0) + 33.0);
+    var u = math.sqrt(w.e * w.e + w.n * w.n);
+    var from = (mn != nil and mn.from != nil) ? mn.from : ((u > 0.1) ? math.mod(math.atan2(-w.e, -w.n) * R2D + 360.0, 360.0) : 0.0);
+    var tp = (mn != nil and mn.tp != nil) ? mn.tp : wave_tp(hs, u);
+    var key = sprintf("%.2f %.2f %.0f", hs, tp, 5.0 * math.round(from / 5.0));
+    var f = WAVE_FIELDS[key];
+    if (f == nil) {
+        if (size(keys(WAVE_FIELDS)) > 20) WAVE_FIELDS = {};
+        f = { comps: wave_build(hs, tp, from), lat: pos.lat, lon: pos.lon, hs: hs, tp: tp, from: from };
+        WAVE_FIELDS[key] = f;
+        print(sprintf("fSim waves: %.2f m, peak period %.1f s, %.0f m long, from %03.0f%s", hs, tp, g * tp * tp / (2.0 * math.pi), from,
+                      (mn != nil) ? " (set_waves)" : ", the water's own"));
+    }
+    return f;
+};
+#CLAUDE+ 0.40.10 ########################## moments of inertia, estimated from the parts ###########################
+#CLAUDE+ The moments of inertia in roll, Ixx, and pitch, Iyy, about the centre of gravity, built up from the parts the profile describes, as a
+#CLAUDE+ design-sensitive estimate is: the wing as a plate of its span, the fuselage as a body of its length whose mass is gathered towards the
+#CLAUDE+ middle, the engines and the floats as point masses, the tail as a point mass at the tail arm. The payload, the scoop's water, is a point
+#CLAUDE+ mass at the centre of gravity, so it adds to the mass and hardly to the moments. Profile keys, all optional, each with a default:
+#CLAUDE+   length_m           overall length                          default 0.75 x the span
+#CLAUDE+   engine_mass_kg     each engine installed, with its propeller and nacelle   default 0.45 kg per kW of its share of engine_power_kW
+#CLAUDE+   engine_y_m         wing engines' distance from the centreline     default 0 for one engine, 0.17 x the span for more
+#CLAUDE+   float_mass_kg      each wing float                         default 1 % of the mass with float_span_m, else none
+#CLAUDE+ The fractions below are typical of a propeller aircraft and are estimates, not data for any one type
+var INERTIA_WING_FRAC   = 0.15;   # of the mass: the wing's structure and the fuel in it
+var INERTIA_TAIL_FRAC   = 0.03;   # of the mass, at INERTIA_TAIL_ARM x the length aft
+var INERTIA_TAIL_ARM    = 0.45;
+var INERTIA_WING_SPAN_K = 14.0;   # Ixx of the wing m b^2 / 14: a uniform plate is / 12, a tapered wing carries more of its mass inboard
+var INERTIA_FUS_K       = 0.45;   # Iyy of the fuselage 0.45 m L^2 / 12: a uniform rod is 1, the fuselage's mass gathered towards the middle
+var INERTIA_FUS_R       = 0.06;   # the fuselage's radius of gyration about its axis, x the length
+var fsim_inertia = func(p) {
+    var m0 = p.mass_kg - (MASS["payload_kg"] or 0.0);
+    var b = math.sqrt((p["aspect_ratio"] or 7.0) * p.wing_area_m2);  var c = p.wing_area_m2 / b;
+    var L = p["length_m"] or 0.75 * b;
+    var ne = p["engines"] or 1;
+    var me = p["engine_mass_kg"] or ((p["engine_power_kW"] != nil) ? 0.45 * p.engine_power_kW / ne : 0.05 * m0 / ne);
+    var ye = (p["engine_y_m"] != nil) ? p.engine_y_m : ((ne > 1) ? 0.17 * b : 0.0);
+    var S = p["float_span_m"];
+    var mf = (S != nil) ? (p["float_mass_kg"] or 0.01 * m0) : 0.0;
+    var mw = INERTIA_WING_FRAC * m0;  var mt = INERTIA_TAIL_FRAC * m0;
+    var mb = math.max(m0 - mw - ne * me - 2.0 * mf - mt, 0.2 * m0);   # the fuselage or hull and all else on the centreline
+    var xe = (ne > 1) ? 0.08 * L : 0.35 * L;   # the engines ahead of the centre of gravity
+    var pr = {
+        wing: mw * b * b / INERTIA_WING_SPAN_K,  engines: ne * me * ((ne > 1) ? ye * ye : 0.0),  floats: 2.0 * mf * ((S != nil) ? S * S / 4.0 : 0.0),
+        body: mb * math.pow(INERTIA_FUS_R * L, 2),
+    };
+    var Ixx = pr.wing + pr.engines + pr.floats + pr.body;
+    var Iyy = INERTIA_FUS_K * mb * L * L / 12.0 + mt * math.pow(INERTIA_TAIL_ARM * L, 2) + mw * c * c / 12.0 + ne * me * xe * xe;
+    var pay = p.mass_kg - m0;   # the payload at the centre of gravity, 1 m radius of gyration
+    return { Ixx: Ixx + pay, Iyy: Iyy + pay, m: p.mass_kg, b: b, L: L, parts_xx: pr,
+             rx: math.sqrt(Ixx / m0) / b, ry: math.sqrt(Iyy / m0) / L };
+};
+#CLAUDE+ The seaplane hull's own frequencies afloat: heave, pitch and roll, each a spring of the water against the aircraft's mass or moment.
+#CLAUDE+   heave  rho g A                                        A the waterplane, hull_waterplane_m2
+#CLAUDE+   pitch  rho g A Lw^2 / 12                              Lw the waterplane's length, A / (0.7 x the beam), at most hull_length_m
+#CLAUDE+   roll   rho g (A B^2 / 12 + Af (S / 2)^2) - m g (zG - zB)  the hull's beam B, one wing float's waterplane Af at half the float span S,
+#CLAUDE+                                                         the centre of gravity zG above the keel against the buoyancy's zB, half the draft
+#CLAUDE+ against m, Iyy and Ixx; the water's added mass and inertia are left out, so the periods are on the short side. A flying boat with its
+#CLAUDE+ weight high is unstable on its hull alone, zG above zB; the float that dips holds it. Profile keys, optional: float_waterplane_m2, default
+#CLAUDE+ 0.07 x the hull's; cg_above_keel_m, default 0.55 x cl_above_keel_m. Damping: heave WAVE_HULL_ZETA, pitch WAVE_PITCH_ZETA, roll WAVE_ROLL_ZETA
+var WAVE_PITCH_ZETA = 0.3;    # estimate
+var WAVE_ROLL_ZETA  = 0.15;   # estimate: a hull rolls with less damping than it heaves or pitches
+var hull_modes = func(self) {
+    var p = self.perf;  var A = p["hull_waterplane_m2"] or 0.0;
+    var key = sprintf("%.0f", p.mass_kg / 50.0);
+    var hm = self["hull_modes_c"];
+    if (hm != nil and hm.key == key) return hm;
+    var m = p.mass_kg;
+    var L = p["hull_length_m"] or ((A > 0.0) ? math.sqrt(6.0 * A) : 10.0);
+    var B = p["hull_beam_m"] or ((A > 0.0) ? A / L : 2.0);
+    var S = p["float_span_m"] or 0.0;
+    var I = fsim_inertia(p);
+    var wh = (A > 0.0) ? math.sqrt(RHO_WATER * g * A / m) : WAVE_HULL_WN;
+    var Lw = math.min(L, (A > 0.0) ? A / (0.7 * B) : L);
+    var wp = (A > 0.0) ? math.sqrt(RHO_WATER * g * A * Lw * Lw / 12.0 / I.Iyy) : wh;
+    var Af = p["float_waterplane_m2"] or 0.07 * A;
+    var draft = (A > 0.0) ? m / (RHO_WATER * A) : 0.5;
+    var zg = p["cg_above_keel_m"] or 0.55 * (p["cl_above_keel_m"] or 3.0);
+    var Kr = RHO_WATER * g * (A * B * B / 12.0 + ((S > 0.0) ? Af * S * S / 4.0 : 0.0)) - m * g * (zg - draft / 2.0);
+    Kr = math.max(Kr, 0.1 * RHO_WATER * g * A * B * B / 12.0);   # never unstable: the float or the hull's chine holds it
+    var wr = (A > 0.0) ? math.sqrt(Kr / I.Ixx) : wh;
+    hm = { key: key, wh: wh, wp: wp, wr: wr, I: I };
+    if (self["hull_modes_c"] == nil)
+        print(sprintf("fSim waves: the hull afloat at %.0f kg: heave %.2f s, pitch %.2f s, roll %.2f s; Ixx %.3g, Iyy %.3g kg m2 (radii of gyration %.2f span, %.2f length), estimates",
+                      m, 2.0 * math.pi / wh, 2.0 * math.pi / wp, 2.0 * math.pi / wr, I.Ixx, I.Iyy, I.rx, I.ry));
+    self.hull_modes_c = hm;
+    return hm;
+};
+var wave_resp = func(we, wn, z) {
+    var rr = math.abs(we) / wn;
+    return [1.0 / math.sqrt((1.0 - rr * rr) * (1.0 - rr * rr) + (2.0 * z * rr) * (2.0 * z * rr)),
+            math.atan2(2.0 * z * rr, 1.0 - rr * rr) * ((we < 0.0) ? -1.0 : 1.0)];
+};
+#CLAUDE+ Each physics step: the surface under the hull, its rate and its slopes; the floor fSim set this step, or the one the waves moved, is the level
+var wave_apply = func(self, dt) {
+    var f = nil;  var pos = nil;
+    if (self["surface"] == "water" and self["ground_ft"] != nil) { pos = own_position(self);  f = wave_field_for(self, pos); }
+    if (f == nil) { if (self["wave_on"]) wave_off(self);  return; }
+    var gf = self.ground_ft;
+    var base = (self["wave_gf"] != nil and gf == self.wave_gf) ? self.wave_base : gf;
+    var en = local_en(f.lat, f.lon, pos.lat, pos.lon);
+    var t = sim_time();
+    var p = self.perf;  var A = p["hull_waterplane_m2"] or 0.0;
+    var L = p["hull_length_m"] or ((A > 0.0) ? math.sqrt(6.0 * A) : 10.0);
+    var B = p["hull_beam_m"] or ((A > 0.0) ? A / L : 2.0);
+    var S = p["float_span_m"] or 0.6 * math.sqrt(p.aspect_ratio * p.wing_area_m2);
+    var h = self.hdg * D2R;  var sh = math.sin(h);  var ch = math.cos(h);
+    var ve = self.v_east;  var vn = self.v_north;
+    #CLAUDE+ the hull follows the water through its own heave, a spring of the water's buoyancy on the waterplane, rho g A, against its mass,
+    #CLAUDE+ damped at WAVE_HULL_ZETA: waves met slower than its natural frequency it rides, faster ones it cuts through, their effect falling as
+    #CLAUDE+ 1 / r^2. Followed rigidly, at 70 kt into 0.8 m waves 39 m long, met every 0.9 s, the surface fell away at 15 m/s^2 and the hull was
+    #CLAUDE+ thrown clear nine times in a scoop; the probes, filling only on the water, took 1,424 L of 6,137
+#CLAUDE-    var wn = (A > 0.0) ? math.sqrt(RHO_WATER * g * A / math.max(mass_now(), 1.0)) : WAVE_HULL_WN;
+#CLAUDE-    var hv = 0.0;  var dhv = 0.0;  var slf = 0.0;  var slr = 0.0;
+#CLAUDE-    foreach (var c; f.comps) {
+#CLAUDE-        var ph = c.w * t - c.k * (en.e * c.de + en.n * c.dn) + c.ph;
+#CLAUDE-        var we = c.w - c.k * (ve * c.de + vn * c.dn);   # the rate the hull meets it
+#CLAUDE-        var rr = math.abs(we) / wn;
+#CLAUDE-        var H = 1.0 / math.sqrt((1.0 - rr * rr) * (1.0 - rr * rr) + (2.0 * WAVE_HULL_ZETA * rr) * (2.0 * WAVE_HULL_ZETA * rr));
+#CLAUDE-        var lag = math.atan2(2.0 * WAVE_HULL_ZETA * rr, 1.0 - rr * rr) * ((we < 0.0) ? -1.0 : 1.0);
+#CLAUDE-        ph -= lag;
+#CLAUDE-        var cm = c.de * sh + c.dn * ch;  var sm = c.de * ch - c.dn * sh;
+#CLAUDE-        var xl = c.k * L * cm / 2.0;
+#CLAUDE-        var sl = sea_sinc(xl);
+#CLAUDE-        var sp = math.sin(ph);
+#CLAUDE-        var ah = c.a * H * sl * sea_sinc(c.k * B * sm / 2.0);
+#CLAUDE-        hv  += ah * math.cos(ph);
+#CLAUDE-        dhv -= ah * sp * we;
+#CLAUDE-        slf += c.a * H * c.k * cm * sea_gslope(xl) * sp;
+#CLAUDE-        slr += c.a * H * c.k * sm * sea_gslope(c.k * S * sm / 2.0) * sl * sp;
+#CLAUDE-    }
+    #CLAUDE~ 0.40.10: the pitch and the roll each with its own natural frequency and damping (hull_modes), not the heave's
+    var hm = hull_modes(self);
+    var hv = 0.0;  var dhv = 0.0;  var slf = 0.0;  var slr = 0.0;
+    foreach (var c; f.comps) {
+        var ph0 = c.w * t - c.k * (en.e * c.de + en.n * c.dn) + c.ph;
+        var we = c.w - c.k * (ve * c.de + vn * c.dn);   # the rate the hull meets it
+        var rh = wave_resp(we, hm.wh, WAVE_HULL_ZETA);  var rp = wave_resp(we, hm.wp, WAVE_PITCH_ZETA);  var rq = wave_resp(we, hm.wr, WAVE_ROLL_ZETA);
+        var ph = ph0 - rh[1];
+        var cm = c.de * sh + c.dn * ch;  var sm = c.de * ch - c.dn * sh;
+        var xl = c.k * L * cm / 2.0;
+        var sl = sea_sinc(xl);
+        var sp = math.sin(ph);
+        var ah = c.a * rh[0] * sl * sea_sinc(c.k * B * sm / 2.0);
+        hv  += ah * math.cos(ph);
+        dhv -= ah * sp * we;
+        slf += c.a * rp[0] * c.k * cm * sea_gslope(xl) * math.sin(ph0 - rp[1]);
+        slr += c.a * rq[0] * c.k * sm * sea_gslope(c.k * S * sm / 2.0) * sl * math.sin(ph0 - rq[1]);
+    }
+    if (WAVE_MANUAL != nil) self.water_hs_m = WAVE_MANUAL.hs;   # the hull's added drag too
+    self.wave_base = base;
+    self.ground_ft = base + hv / 0.3048;
+    self.wave_gf = self.ground_ft;
+    self.ground_rate_mps = dhv;
+    self.deck_pitch = math.atan(slf) * R2D;
+    self.deck_roll = -math.atan(slr) * R2D;
+    #CLAUDE+ afloat or slow, below WAVE_FLOAT_MPS through the water, the hull floats on the surface and moves with it, never leaving it: left to
+    #CLAUDE+ fall back onto a dropping surface it was off the water for a step at a time, and the wind, unresisted then, crept it backwards
+    if (self.on_ground and water_speed(self) < WAVE_FLOAT_MPS) {
+        var fl_ = ground_floor_ft(self);
+        if (fl_ != nil) { self.alt_ft = fl_;  self.v_up = dhv; }
+    }
+    var ws = self["wave_st"];
+    if (!self["wave_on"] or ws == nil) {
+        ws = { t_on: 0.0, heave_m: 0.0, pitch_deg: 0.0, roll_deg: 0.0, skips: 0, sink_mps: 0.0, air_s: 0.0, rest_said: 0, left_t: nil, og: self.on_ground };
+        self.wave_st = ws;
+    }
+    self.wave_on = 1;
+    if (self.on_ground) {
+        ws.t_on += dt;
+        ws.heave_m = math.max(ws.heave_m, math.abs(hv));  ws.pitch_deg = math.max(ws.pitch_deg, math.abs(self.deck_pitch));
+        ws.roll_deg = math.max(ws.roll_deg, math.abs(self.deck_roll));
+        if (!ws.rest_said and water_speed(self) < 1.0 and ws.t_on > 5.0) { ws.rest_said = 1;  wave_report(self, "at rest"); }
+    }
+    if (ws.og and !self.on_ground) { ws.left_t = t;  ws.clear_m = 0.0; }   # left the water: a skip if it comes back within WAVE_SKIP_S
+    if (!self.on_ground and ws.left_t != nil) { var fl_ = ground_floor_ft(self);  if (fl_ != nil) ws.clear_m = math.max(ws.clear_m, (self.alt_ft - fl_) * 0.3048); }
+    if (!self.on_ground and ws.left_t != nil and t - ws.left_t > WAVE_SKIP_S and ws.t_on > 0.0) { ws.left_t = nil;  wave_report(self, "off the water"); }
+    ws.og = self.on_ground;
+};
+#CLAUDE+ Back on the water: a skip when it left it less than WAVE_SKIP_S ago; the impact's sink against the surface kept. 1 for a skip
+var wave_skip = func(self, sink) {
+    var ws = self["wave_st"];
+    if (!self["wave_on"] or ws == nil) return 0;
+    ws.sink_mps = math.max(ws.sink_mps, sink);
+    if (ws.left_t == nil) return 0;
+    var air = sim_time() - ws.left_t;  ws.left_t = nil;
+    if ((ws["clear_m"] or 0.0) < WAVE_SKIP_MIN_M) return 1;   # the contact's flicker: no skip, and no new touchdown
+    ws.skips += 1;  ws.air_s = math.max(ws.air_s, air);  ws.clear_max_m = math.max(ws["clear_max_m"] or 0.0, ws.clear_m);
+    print(sprintf("fSim waves: skip %d: %.1f s off the water, %.2f m clear of it, back onto it sinking %.2f m/s against the surface, %.0f kt%s",
+                  ws.skips, air, ws.clear_m, sink, self.speed, (sink > TOUCHDOWN_HARD_MPS) ? ": HARD" : ""));
+    return 1;
+};
+var wave_report = func(self, why) {
+    var ws = self["wave_st"];  if (ws == nil) return;
+    print(sprintf("fSim waves: %s after %.0f s on the water: heave %.2f m, pitch %.1f deg, roll %.1f deg at most; %d skip%s%s; the hardest impact %.2f m/s",
+                  why, ws.t_on, ws.heave_m, ws.pitch_deg, ws.roll_deg, ws.skips, (ws.skips == 1) ? "" : "s",
+                  (ws.skips > 0) ? sprintf(", the longest %.1f s", ws.air_s) : "", ws.sink_mps));
+};
+#CLAUDE+ Off the water for good: clear of it, and on waves WAVE_LOF_CLEAR_M clear of the surface, so a hull thrown off a crest before the
+#CLAUDE+ rotation is not a lift-off. Taken as one at once, a CL-415 thrown off a 0.8 m wave at 76 kt, pitch 0, was put in its climb-out and
+#CLAUDE+ came back onto the water at 3 m/s
+var WAVE_LOF_CLEAR_M = 1.0;   # m
+var wave_clear = func(self) {
+    if (self.on_ground) return 0;
+    if (!self["wave_on"]) return 1;
+    var fl = ground_floor_ft(self);
+    return (fl == nil or (self.alt_ft - fl) * 0.3048 > WAVE_LOF_CLEAR_M);
+};
+var wave_off = func(self) {
+    if (self["ground_ft"] != nil and self["wave_gf"] != nil and self.ground_ft == self.wave_gf) self.ground_ft = self.wave_base;
+    self.ground_rate_mps = 0.0;  self.deck_pitch = 0.0;  self.deck_roll = 0.0;
+    self.wave_on = 0;  self.wave_gf = nil;
+    var ws = self["wave_st"];
+    if (ws != nil and ws.t_on > 0.0 and ws.left_t != nil) wave_report(self, "off the water");
+};
+
 #CLAUDE+ Animates each scenario carrier in CARRIERS every SEA_DT: orientation/model/pitch-deg, bow up; orientation/model/roll-deg with the model's sign,
 #CLAUDE+ the opposite of the aviation roll (Rob: +45 turns the ship anticlockwise looking forward, starboard up); sea/heave in m, up.
 #CLAUDE- var sea_animate = func {
@@ -14146,7 +14586,8 @@ var start_landing_carrier = func(self, opts) {
                   cs.name, rec.ship_hdg, rec.ship_kt, rec.heading, f, v_app, sp.vref, close, glide, aim, close * nav_tan(glide), gate_m, gate_h));
     if (close <= 0.0 and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: "the approach speed does not close on the ship" };
-        print("Landing REFUSED: the approach speed does not close on the ship");
+#CLAUDE-        print("Landing REFUSED: the approach speed does not close on the ship");
+        fsim_refused("landing", "the approach speed does not close on the ship");   #CLAUDE~ 0.40.8
         return nil;
     }
     var why_v = land_entry_speed_check(self, sp.vref);   #CLAUDE+ 0.11.1
@@ -14154,7 +14595,8 @@ var start_landing_carrier = func(self, opts) {
     if (why_v != "" and !opts["force"] and ((opts["slow"] != nil) ? opts["slow"] : 1) and !opts["preview"]) return landing_slow_first(self, opts, sp.vref);
     if (why_v != "" and !opts["force"]) {
         self.last_landing = { outcome: "refused", why: why_v };
-        print("Landing REFUSED: " ~ why_v);
+#CLAUDE-        print("Landing REFUSED: " ~ why_v);
+        fsim_refused("landing", why_v);   #CLAUDE~ 0.40.8
         race_say(nil, "Landing refused: too fast, slow down first");   #CLAUDE+ 0.35.0
         return nil;
     }
@@ -15014,6 +15456,7 @@ elsif (modelName == "/ju87") {
 #CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml";
     var modelPath = "../FGData/AI/Aircraft/Ju87/Models/ju87.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
+        cl_above_wheels_m: 2.1968,     # m       the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m 1.511, y-m 0, z-m -0.242   #CLAUDE+ 0.40.6: Rob's
         climb_rate: 1450.0,           # ft/min (Max initial rate of climb near sea level; ~7.4 m/s)
         descent_rate: 5500.0,         # ft/min (Steep dive operational descent; terminal dive velocity ~550-600 km/h with dive brakes)
         max_bank_angle: 180.0,        # deg (Fully aerobatic within structural and fuel feed limits)
@@ -15049,9 +15492,7 @@ elsif (modelName == "/ju87") {
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
 #CLAUDE-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,   #CLAUDE~ 0.11.3: ft, Rob: 2.0 m, the model origin above the wheels, from the Clemenceau landing
-        cl_above_wheels_m: 2.1468,        # m       the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m 1.51117, y-m 0, z-m -0.241505
-
+        model_ground_offset_ft: 2.0 * 3.3,   #CLAUDE~ 0.11.3: ft, Rob: 2.0 m, the model origin above the wheels, from the Clemenceau landing
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -15128,6 +15569,7 @@ elsif (modelName == "/mosquitoFBVI") {
 #CLAUDE-    var modelPath = "../FGData/AI/Aircraft/Mosquito/Models/mosquito.xml";   #CLAUDE+ placeholder: no Mosquito model chosen yet
     var modelPath = "../FGData/AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml";   #CLAUDE~ 0.28.5: Rob's Mosquito FB.VI model
     var perf_profile = {
+        cl_above_wheels_m: 2.469,      # m     the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m -3.251, y-m 0, z-m -0.099   #CLAUDE+ 0.40.6: Rob's
         climb_rate: 1870.0,            # ft/min  initial climb, +9 lb 2,850 rpm, FB VI
         descent_rate: 4000.0,          # ft/min  estimate
         max_bank_angle: 180.0,         # deg     aerobatics allowed by the Pilot's Notes
@@ -15353,6 +15795,16 @@ elsif (modelName == "/CL415") {
         wave_max_m: 2.0,               # m       DHC-515
         hull_waterplane_m2: 17.2,      # m^2     0.32.14: a 1.0 m draft floating at 17,170 kg: an estimate from the 3 to 4 ft of water needed to land
         hull_draft_max_m: 1.6,         # m       0.32.14: the hull's depth below the waterline at most: an estimate
+        hull_length_m: 14.0,           # m       0.40.6: the hull's planing bottom, over which it averages the waves: an estimate, 19.8 m overall
+        hull_beam_m: 2.4,              # m       0.40.6: the hull's beam at the chine: an estimate
+        float_span_m: 18.0,            # m       0.40.6: between the wing floats, over which the waves roll it: an estimate, 28.6 m span
+        #CLAUDE+ 0.40.10: for the moments of inertia and the hull's frequencies afloat (fsim_inertia, hull_modes)
+        length_m: 19.82,               # m       0.40.10: overall
+        engine_mass_kg: 800.0,         # kg      0.40.10: each PW123AF installed, with its propeller and nacelle: an estimate
+        engine_y_m: 4.9,               # m       0.40.10: the engines from the centreline: an estimate
+        float_mass_kg: 150.0,          # kg      0.40.10: each wing float: an estimate
+        float_waterplane_m2: 1.2,      # m^2     0.40.10: one wing float's waterplane when it dips: an estimate
+        cg_above_keel_m: 2.0,          # m       0.40.10: the centre of gravity above the hull's bottom: an estimate
     };
 }
 
@@ -17240,6 +17692,23 @@ var test_landing = func(opts = nil) {
     return start_manoeuvre(modelName, st, "landing", lo);
 };
 
+#CLAUDE+ 0.40.8: the name of the water or fire venue nearest the aircraft, within WA_NEAR_M of its venue point, else "kelowna_water"; at Tobermory
+#CLAUDE+ test_water_landing() went to Kelowna, its old default, and found the scenery there not loaded
+var WA_NEAR_M = 60000.0;   # m
+var wa_nearest = func(st) {
+    var best = nil;  var bd = WA_NEAR_M;  var me = own_position(st);
+    foreach (var k; keys(VENUES)) {
+        var v = VENUES[k];
+        if (v["kind"] != "water" and v["kind"] != "fire") continue;
+        var en = local_en(me.lat, me.lon, v.lat, v.lon);
+        var d = math.sqrt(en.e * en.e + en.n * en.n);
+        if (d < bd) { bd = d;  best = k; }
+    }
+    if (best == nil) best = "kelowna_water";
+    print("water: the nearest water venue, " ~ best);
+    return best;
+};
+
 #CLAUDE+ 0.34.2 ########################## water landing test ###########################
 #CLAUDE+ TEST CODE, not part of the flight model. fSim.test_water_landing(opts) places the aircraft on the approach to a water aerodrome's lane, level,
 #CLAUDE+   and starts the landing, as test_landing does for a runway. opts: water, the aerodrome's name, default "kelowna_water"; dist_m before the
@@ -17251,7 +17720,8 @@ var test_water_landing = func(opts = nil) {
     opts = opts or {};
     var st = fS.state;
     if (st.manoeuvre != nil) { print("test_water_landing: manoeuvre " ~ st.manoeuvre.name ~ " is running");  return nil; }
-    var name = opts["water"] or "kelowna_water";
+#CLAUDE-    var name = opts["water"] or "kelowna_water";
+    var name = opts["water"] or wa_nearest(st);   #CLAUDE~ 0.40.8: the nearest water venue, not always Kelowna's
     var wb = wa_base(name);
     var ln = (wb == nil) ? nil : wa_lane(wb, st);
     if (ln == nil) { print("test_water_landing: no lane: " ~ ((wb == nil) ? "no aerodrome " ~ name : wb.lane_why));  return nil; }
@@ -17370,8 +17840,8 @@ var test_curved_carrier_landing = func(opts = nil) {
 #CLAUDE+ start the land manoeuvre directly with force = 1, so they begin off the glide path or the speed band, which phase 0 would otherwise refuse.
 #CLAUDE+ A case passes when the line-up outcome, the land outcome, the reason and the number of repositions match.
 #CLAUDE+    1 normal                  8 km out, 1500 ft, 180 kt                                -> stopped on the runway
-#CLAUDE+    2 past_gate_default       1500 m before the threshold, 500 ft: past the gate        -> REFUSED by the line-up, reposition off by default
-#CLAUDE+    3 past_gate_reposition    as 2 with on_abort reposition                            -> 1 reposition, then stopped on the runway
+#CLAUDE+    2 past_gate_no_repos      1500 m before the threshold, 500 ft: past the gate, reposition 0 -> REFUSED by the line-up   #CLAUDE~ 0.40.8
+#CLAUDE+    3 past_gate_default       as 2 with the default reposition                         -> 1 reposition, then stopped on the runway   #CLAUDE~ 0.40.8
 #CLAUDE+    4 lineup_gate_fail        gate heading tolerance negative, never met               -> line-up abort at the gate, then its go-around
 #CLAUDE+    5 unstable_high           land direct, 1500 m before the glide path end, 150 ft high -> go-around: unstable approach, height
 #CLAUDE+    6 unstable_offset         land direct, 1500 m out, 80 m right of the centreline     -> go-around: unstable approach, cross-track
@@ -17417,9 +17887,11 @@ var test_landing_aborts_cases = func(st, opts) {
     var c = [
         { label: "1 normal",               name: "landing", start: far,  opts: ldg,
           expect: { lineup: "gate", land: "stopped", why: "", repos: 0 } },
-        { label: "2 past_gate_default",    name: "landing", start: near, opts: ldg,
+#CLAUDE-        { label: "2 past_gate_default",    name: "landing", start: near, opts: ldg,
+        { label: "2 past_gate_no_repos",   name: "landing", start: near, opts: merge(ldg, { reposition: 0 }),   #CLAUDE~ 0.40.8: reposition 0, the default now 1
           expect: { lineup: "REFUSED", land: "", why: "past the gate", repos: 0 } },
-        { label: "3 past_gate_reposition", name: "landing", start: near, opts: merge(ldg, { on_abort: "reposition" }),
+#CLAUDE-        { label: "3 past_gate_reposition", name: "landing", start: near, opts: merge(ldg, { on_abort: "reposition" }),
+        { label: "3 past_gate_default",    name: "landing", start: near, opts: ldg,   #CLAUDE~ 0.40.8: the default repositions
           expect: { lineup: "gate", land: "stopped", why: "", repos: 1 } },
         { label: "4 lineup_gate_fail",     name: "landing", start: far,  opts: merge(ldg, { gate_hdg_deg: -1.0 }),
           expect: { lineup: "abort", land: "", why: "gate: heading", repos: 0 } },
