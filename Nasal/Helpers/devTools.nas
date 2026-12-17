@@ -2455,3 +2455,19 @@ fSim.ff_scoop_run(name, { technique: "rough" , water: 0 });
 =======================================
 # to parse log file for fSim messages, use this command in a terminal:
 awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightgear\/src\/Scripting\/NasalSys\.cxx:568:[[:space:]]*/) { print substr($0, RSTART + RLENGTH) }' /home/michael-wilkinson/.fgfs/fgfs.log > /home/michael-wilkinson/.fgfs/fgfs_fSim.log
+=======================================
+
+
+# fSim.landing({ carrier: "clemenceau" });     # the scenario carrier
+# fSim.takeoff({ carrier: 1 });                          # free run, 120 m from the bow
+# fSim.takeoff({ carrier: 1, spot_m: 150, flaps: 0.3 });
+# fSim.takeoff({ carrier: 1, catapult: 1 });
+fSim.test_curved_carrier_landing({ ship_kt: 20, ship_hdg: 0 });
+fSim.test_curved_carrier_landing({ carrier: "illustrious" });     # the scenario carrier
+
+
+
+fSim.landing({ carrier: "nimitz" });     # the scenario carrier
+fSim.test_landing({ carrier: "nimitz" });     # the scenario carrier
+fSim.takeoff({ carrier: 1, catapult: 1 });
+fSim.landing({ carrier: "nimitz", pattern: "overhead" });

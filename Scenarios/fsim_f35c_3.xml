@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- fsim_f35c_3: one F35C for fSim, aircraft slot 3, written by fsim_scenarios.py from fSim.nas's modelPath
-     "AI/Aircraft/F-15/Models/F-15.xml". Kept in the Scenarios folder of the fSim add-on, beside its Nasal folder, which FlightGear lists at its start. fSim loads it
+     "AI/Aircraft/F-35B/Models/F-35B.xml". Kept in the Scenarios folder of the fSim add-on, beside its Nasal folder, which FlightGear lists at its start. fSim loads it
      when it wants a F35C and unloads it when that aircraft goes. Where the entry is placed does not matter: fSim moves it at once.
      The model's animations read paths relative to its own node (engines/engine[0]/rpm, surface-positions/flap-pos-norm). -->
 <PropertyList>
@@ -10,7 +10,7 @@
     <entry>
       <type>static</type>
       <name>fsim_f35c_3</name>
-      <model>AI/Aircraft/F-15/Models/F-15.xml</model>
+      <model>AI/Aircraft/F-35B/Models/F-35B.xml</model>
       <latitude>0.0</latitude>
       <longitude>0.0</longitude>
       <altitude>-3000</altitude>
