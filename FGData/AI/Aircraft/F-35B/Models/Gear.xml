@@ -199,7 +199,7 @@
 		<object-name>gear2.R</object-name>
 		<object-name>gear3.R</object-name>
 		<object-name>gear4.R</object-name>	 
-		<property>gear/gear[1]/position-norm</property>
+		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -237,7 +237,7 @@
 		<object-name>gear1.R</object-name>
 		<object-name>gear3.R</object-name>
 		<object-name>gear4.R</object-name>
-		<property>gear/gear[1]/position-norm</property>
+		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -272,7 +272,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>gear2.R</object-name>
-		<property>gear/gear[1]/position-norm</property>
+		<property>gear/gear[2]/position-norm</property>
 		<factor>150</factor>
 		<offset-deg>-150</offset-deg>
 		<axis>   
@@ -338,7 +338,7 @@
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
 		<object-name>gear3.R</object-name> 
-		<property>gear/gear[1]/compression-m</property>
+		<property>gear/gear[2]/compression-m</property>
 		<factor>1</factor>
 		<axis>
 			<x>0</x>

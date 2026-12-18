@@ -2467,7 +2467,199 @@ fSim.test_curved_carrier_landing({ carrier: "illustrious" });     # the scenario
 
 
 
-fSim.landing({ carrier: "nimitz" });     # the scenario carrier
-fSim.test_landing({ carrier: "nimitz" });     # the scenario carrier
-fSim.takeoff({ carrier: 1, catapult: 1 });
-fSim.landing({ carrier: "nimitz", pattern: "overhead" });
+# fSim.landing({ carrier: "nimitz" });     # the scenario carrier
+# fSim.test_landing({ carrier: "nimitz" });     # the scenario carrier
+# fSim.takeoff({ carrier: 1, catapult: 1 });
+# fSim.landing({ carrier: "nimitz", pattern: "overhead" });
+
+=======================================
+cd ~/Downloads && unzip -o fSim_harness.zip
+cd fSim_harness
+./run_all.sh "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/fSim.nas" --quiet
+
+=======================================
+
+fSim.airwake(1, 1.5);
+
+=======================================
+
+var nearby = findAirportsWithinRange(100); # nautical miles
+foreach (var apt; nearby) {
+    foreach (var rwy_id; keys(apt.runways)) {
+        var rwy = apt.runways[rwy_id];
+        if (rwy.surface != nil and (typeof(rwy.surface) == "scalar" and rwy.surface == 13)) {
+            print(apt.id ~ " (" ~ apt.name ~ ") - " ~ rwy_id ~ " surface: " ~ rwy.surface);
+        }
+    }
+}
+
+
+=======================================
+zgrep -E "^(1 |16 |17 |101 )" /home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz | \
+awk '/^(1|16|17) / { code=$5; type=$1; $1=$2=$3=$4=$5=""; name=$0 } /^101 / { if (!seen[code]++) print code "\t" name }'
+
+
+zgrep -E "^(1 |16 |17 )[^ ]* *(PALH|0FD6)\b" /home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz
+zgrep -c "^16 " /home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz
+zgrep -c "^101 " /home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz
+
+
+=======================================
+
+# create a list of Canadian seaplane bases
+APT_DAT=/home/michael-wilkinson/.fgfs/fgdata_2024_1/Airports/apt.dat.gz
+zgrep -E "^(16|101|1302) " "$APT_DAT" | awk '
+function flush_record() {
+    if (in_seaplane && (code ~ /^C/ || country ~ /Canada/)) {
+        printf "%-8s | %-6s ft | %s\n", code, elev, name
+    }
+}
+/^16 / {
+    flush_record()
+    in_seaplane = 1
+    elev = $2
+    code = $5
+    country = ""
+    $1 = $2 = $3 = $4 = $5 = ""
+    sub(/^[[:space:]]+/, "", $0)
+    name = $0
+    next
+}
+/^1302 country / {
+    if (in_seaplane) {
+        $1 = $2 = ""
+        sub(/^[[:space:]]+/, "", $0)
+        country = $0
+    }
+    next
+}
+/^101 / {
+    next
+}
+END {
+    flush_record()
+}
+' | sort -k1,1
+
+=======================================
+
+# print out lon lat waterlane co-ords for a few Canadian seaplane bases
+var sample = ["CYHC", "CYWH", "CAA9", "CAML", "CZSW", "C39"];
+foreach (var code; sample) {
+    var apt = airportinfo(code);
+    if (apt == nil) {
+        print(code, " -> airportinfo() returned nil");
+    } else {
+        var rwys = keys(apt.runways);
+        print(code, " (", apt.name, ") runways=", size(rwys));
+        foreach (var k; rwys) {
+            var r = apt.runways[k];
+            if (r.surface == 13 and r.lat != nil and r.lon != nil and r.length != nil and r.heading != nil) {
+                var alt_m = (apt.elevation != nil) ? (apt.elevation * 0.3048) : 0.0;
+
+                var start = geo.Coord.new();
+                start.set_latlon(r.lat, r.lon, alt_m);
+
+                var end = geo.Coord.new();
+                end.set_latlon(r.lat, r.lon, alt_m);
+                end.apply_course_distance(r.heading, r.length);
+
+                var s_ll = start.latlon();
+                var e_ll = end.latlon();
+                print(sprintf("  %s surface=%d len=%d hdg=%d | start=(%.6f, %.6f) end=(%.6f, %.6f)",
+                              k, int(r.surface), int(r.length), int(r.heading),
+                              s_ll[1], s_ll[0], e_ll[1], e_ll[0]));
+            }
+        }
+    }
+}
+
+=======================================
+# search centred on Vanvouver
+var vancouver = geo.Coord.new();
+vancouver.set_latlon(54, -130, 220.0); # ~CZSW, Seal Cove (verify exact coords if needed)
+
+var range_nm = 500;
+var nearby = findAirportsWithinRange(vancouver, range_nm);
+if (nearby == nil or size(nearby) == 0) {
+    nearby = findAirportsWithinRange(range_nm);
+}
+
+var matches = 0;
+foreach (var apt; nearby) {
+    if (apt == nil or apt.runways == nil) {
+        continue;
+    }
+
+    var name_lc = string.lc(apt.name ~ "");
+    var name_flag = (find("seaplane", name_lc) >= 0
+                  or find("water", name_lc) >= 0
+                  or find("float", name_lc) >= 0
+                  or find("[s]", name_lc) >= 0);
+
+    var water_lanes = [];
+    foreach (var rwy_id; keys(apt.runways)) {
+        var rwy = apt.runways[rwy_id];
+        if (rwy != nil and rwy.surface == 13) {
+            append(water_lanes, rwy_id);
+        }
+    }
+
+    if (size(water_lanes) > 0 or name_flag) {
+        var elev_ft = (apt.elevation != nil) ? int(apt.elevation) : -1;
+        print(sprintf("%s | %d ft | %s | lanes(13)=[%s]",
+                      apt.id, elev_ft, apt.name, string.join(",", water_lanes)));
+        matches += 1;
+    }
+}
+
+print(sprintf("Seaplane/water matches: %d (target > 3)", matches));
+=======================================
+
+# search centred on Vanvouver
+var vancouver = geo.Coord.new();
+vancouver.set_latlon(54, -130, 220.0); # ~CZSW, Seal Cove (verify exact coords if needed)
+
+var range_nm = 500;
+var nearby = findAirportsWithinRange(vancouver, range_nm, "seaplane");
+
+foreach (var apt; nearby) {
+    if (apt == nil or apt.runways == nil) {
+        continue;
+    }
+
+    var name_lc = string.lc(apt.name ~ "");
+    var name_flag = (find("seaplane", name_lc) >= 0
+                  or find("water", name_lc) >= 0
+                  or find("float", name_lc) >= 0
+                  or find("[s]", name_lc) >= 0);
+
+    var water_lanes = [];
+    foreach (var rwy_id; keys(apt.runways)) {
+        var rwy = apt.runways[rwy_id];
+        if (rwy != nil and rwy.surface == 13) {
+            append(water_lanes, rwy_id);
+        }
+    }
+
+    if (size(water_lanes) > 0 or name_flag) {
+        var elev_ft = (apt.elevation != nil) ? int(apt.elevation) : -1;
+        print(sprintf("%s | %d ft | %s | lanes(13)=[%s]",
+                      apt.id, elev_ft, apt.name, string.join(",", water_lanes)));
+        matches += 1;
+    }
+}
+=======================================
+
+fSim.takeoff({ icao: "CYHC", runway: "07W", alt_ft: 1000 });
+fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
+# fSim.takeoff({ icao: "LFML", runway: "31R", preview: 1 });   # print the phase 0 check only
+# fSim.takeoff({ icao: "LFML", runway: "13R", flaps: 0 });     # shorter runway, no flap
+
+=======================================
+
+# var a = airportinfo("CYHC"); foreach (var k; keys(a.runways)) print(k, " ", a.runways[k].surface, " ", a.runways[k].heading);
+# fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
+
+
+fSim.landing({ icao: "CYHC"});

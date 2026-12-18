@@ -172,7 +172,7 @@ apart from most of the very excellent textures, remain. -->
 		<property>orientation/model/roll-deg</property>
 		<factor>1.0</factor>
 		<center>
-		<x-m>0.0</x-m>
+		<x-m>55.0</x-m>
 		<y-m>0.0</y-m>
 		<z-m>0.0</z-m>
 		</center>
@@ -189,7 +189,7 @@ apart from most of the very excellent textures, remain. -->
 		<property>orientation/model/pitch-deg</property>
 		<factor>1.0</factor>
 		<center>
-		<x-m>0.0</x-m>
+		<x-m>55.0</x-m>
 		<y-m>0.0</y-m>
 		<z-m>0.0</z-m>
 		</center>
