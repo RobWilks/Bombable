@@ -2002,7 +2002,7 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "land", { icao: "LFML", runw
 
 =======================================
 # watch for console
-var w = maketimer(1, func { var p = "/edge540"; print(sprintf("WATCH fps %.0f dt %.3f lat %s lon %s alt %s hdg %s pit %s roll %s",
+var w = maketimer(1, func { var p = "/edge540"; print(sprintf("WATCH fps %.0f dt %.4f lat %s lon %s alt %s hdg %s pit %s roll %s",
     getprop("/sim/frame-rate") or 0, getprop("/sim/time/delta-realtime-sec") or 0, getprop(p ~ "/position/latitude-deg"),
     getprop(p ~ "/position/longitude-deg"), getprop(p ~ "/position/altitude-ft"), getprop(p ~ "/orientation/true-heading-deg"),
     getprop(p ~ "/orientation/pitch-deg"), getprop(p ~ "/orientation/roll-deg"))); }); w.start();
@@ -2663,3 +2663,77 @@ fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
 
 
 fSim.landing({ icao: "CYHC"});
+
+=======================================
+
+var tower_distance = func(icao) 
+{
+
+    var a = airportinfo(icao); var t = a.tower(); 
+    fSim.update_m_per_deg_at(a.lat);
+    var x = (t.lat - a.lat) * fSim.m_per_deg_lat;
+    var y = (t.lon - a.lon) * fSim.m_per_deg_lon;
+    return math.sqrt(x * x + y * y);
+}
+print(sprintf("EGOD tower distance (m): %.1f", tower_distance("EGOD")));
+print(sprintf("LFML tower distance (m): %.1f", tower_distance("LFML")));
+print(sprintf("LFMN tower distance (m): %.1f", tower_distance("LFMN")));
+print(sprintf("CZSW tower distance (m): %.1f", tower_distance("CZSW")));
+print(sprintf("CYHC tower distance (m): %.1f", tower_distance("CYHC")));
+print(sprintf("KSFO tower distance (m): %.1f", tower_distance("KSFO")));
+
+var a = airportinfo("LFML"); var t = a.tower(); print(t.lat, " ", t.lon, "  ref ", a.lat, " ", a.lon, sprintf(" diff %.4f and %.4f", t.lat - a.lat, t.lon - a.lon));
+var a = airportinfo("CZSW"); var t = a.tower(); print(t.lat, " ", t.lon, "  ref ", a.lat, " ", a.lon, sprintf(" diff %.4f and %.4f", t.lat - a.lat, t.lon - a.lon));
+var a = airportinfo("LFMN"); var t = a.tower(); print(t.lat, " ", t.lon, "  ref ", a.lat, " ", a.lon, sprintf(" diff %.4f and %.4f", t.lat - a.lat, t.lon - a.lon));
+var a = airportinfo("EGOD"); var t = a.tower(); print(t.lat, " ", t.lon, "  ref ", a.lat, " ", a.lon, sprintf(" diff %.4f and %.4f", t.lat - a.lat, t.lon - a.lon));
+var a = airportinfo("CYHC"); var t = a.tower(); print(t.lat, " ", t.lon, "  ref ", a.lat, " ", a.lon, sprintf(" diff %.4f and %.4f", t.lat - a.lat, t.lon - a.lon));
+
+var range_nm = 100;
+var nearby = findAirportsWithinRange(vancouver, range_nm, "seaplane");
+
+foreach (var apt; nearby) {
+    if (apt == nil or apt.runways == nil) {
+        continue;
+    }
+
+    var name_lc = string.lc(apt.name ~ "");
+    var name_flag = (find("seaplane", name_lc) >= 0
+                  or find("water", name_lc) >= 0
+                  or find("float", name_lc) >= 0
+                  or find("[s]", name_lc) >= 0);
+
+    var water_lanes = [];
+    foreach (var rwy_id; keys(apt.runways)) {
+        var rwy = apt.runways[rwy_id];
+        if (rwy != nil and rwy.surface == 13) {
+            append(water_lanes, rwy_id);
+        }
+    }
+
+    if (size(water_lanes) > 0 or name_flag) {
+        var elev_ft = (apt.elevation != nil) ? int(apt.elevation) : -1;
+        print(sprintf("%s | %d ft | %s | lanes(13)=[%s]",
+                      apt.id, elev_ft, apt.name, string.join(",", water_lanes)));
+        matches += 1;
+    }
+}
+
+
+var fSim.TAXI_TOWER_M     = 100.0;    # m    the start in front of the tower, towards the runway
+
+# fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
+# fSim.test_landing({ icao: "LFML"});
+fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 1000, taxi:1, land: 1 });
+# fSim.takeoff({ icao: "EGOD", runway: "13", alt_ft: 1000, taxi:1 });
+# fSim.test_landing({ icao: "EGOD", taxi: 1});
+# fSim.takeoff({ icao: "LFMN", runway: "13", alt_ft: 1000, taxi:1 });
+# fSim.landing({ icao: "LFMN"});
+# fSim.landing({ icao: "CYHC"});
+# fSim.landing({ icao: "CZSW"});
+
+
+
+
+=======================================
+# to parse log file for fSim messages, use this command in a terminal:
+awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightgear\/src\/Scripting\/NasalSys\.cxx:568:[[:space:]]*/) { print substr($0, RSTART + RLENGTH) }' /home/michael-wilkinson/.fgfs/fgfs.log > /home/michael-wilkinson/.fgfs/fgfs_fSim.log
