@@ -2751,3 +2751,11 @@ awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightge
 # fSim.landing({ icao: "CYHC"});
 # fSim.landing({ icao: "CZSW"});
 fSim.takeoff({ icao: "CYHC", runway: "25W", alt_ft: 1000, taxi: 1 });
+fSim.takeoff({ icao: "CYWH", runway: "25W", alt_ft: 1000, taxi: 1 });
+ fSim.test_landing({ icao: "CYWH", water: 1});
+#  fSim.landing({ icao: "LFMN"});
+#  fSim.takeoff({ icao: "LFMN", runway: "22R", alt_ft: 1000, taxi:1 });
+#  fSim.landing({ icao: "LFMU"});
+#  fSim.takeoff({ icao: "LFMU", runway: "28", alt_ft: 1000, taxi:1 });
+#  fSim.landing({ icao: "LFMT", runway: "31L"});
+#  fSim.takeoff({ icao: "LFMT", runway: "31L", alt_ft: 1000, taxi:0 });

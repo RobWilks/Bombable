@@ -1,0 +1,49 @@
+C39      | 426    ft | [S] Folsom Lake Seaplane Base
+C54      | 210    ft | [S] Couillard
+CA2E     | 0      ft | [S] ELK RAPIDS
+CA2S     | 160    ft | [S] Sockeye River
+CAA9     | 111    ft | [S] Sproat Lake Mars Base
+CAML     | 4286   ft | [S] Milla Lake
+CAN6     | 0      ft | [S] DIGBY ISLAND
+CAN8     | 0      ft | [S] Port Simpson
+CGA      | 0      ft | [S] Craig
+CJB7     | 0      ft | [S] Buffalo Narrows Water Aerodrome
+CJD9     | 0      ft | [S] Ignace Seaplane
+CJX8     | 0      ft | [S] Hatchet Lake Water Aerodrome
+CJY9     | 0      ft | [S] La Loche Water Aerodrome
+CJZ6     | 0      ft | [S] Black Lake Water Aerodrome
+CJZ9     | 0      ft | [S] La Ronge Water Aerodrome
+CKB4     | 0      ft | [S] Otter Lake Water Aerodrome
+CKB5     | 0      ft | [S] Sandy Bay Water Aerodrome
+CKC2     | 0      ft | [S] Points North Water Aerodrome
+CKE4     | 0      ft | [S] Pelican Narrows Water Aerodrome
+CKG6     | 0      ft | [S] Uranium City Water Aerodrome
+CKP5     | 0      ft | [S] Southend Water Aerodrome
+CKU3     | 0      ft | [S] Nipawin Water Aerodrome
+CKW5     | 0      ft | [S] Stony Rapids Water Aerodrome
+CML1     | 0      ft | [S] McNamara Lake Pvt
+CN20     | 1322   ft | [S] Ferndale Resort Seaplane Base (PVT)
+CNC8     | 955    ft | [S] Temagami
+CND9     | 696    ft | [S] Portage Lake Floatbase
+CNH7     | 663    ft | [S] Trout Lake Floatplane
+CNQ7     | 668    ft | [S] Port Loring
+CNS2     | 725    ft | [S] Smoky Lake
+CPB6     | 574    ft | [S] Pointe au Baril Station
+CPT7     | 500    ft | [S] Mattawa Waterdrome
+CS28     | 0      ft | [S] La Ronge Forest Service Base
+CSKC     | 465    ft | [S] Kingcome Hunting Lodge
+CSR8     | 1132   ft | [S] South River Sundridge Floatplane Base
+CT16     | 0      ft | [S] Fetske
+CT30     | 3      ft | [S] Nayaug Seaplane Landing Area
+CT78     | 0      ft | [S] Lord Creek
+CT82     | 403    ft | [S] Quaddick Lake
+CT87     | 35     ft | [S] Bootleggers
+CTM2     | 955    ft | [S] Mine Landing
+CWB1     | 607    ft | [S] Wolseley Bay
+CXBB     | 0      ft | [S] Blubber Bay
+CYBH     | 0      ft | [S] Bull Harbor SPB
+CYDX     | 0      ft | [S] Doc Creek
+CYHC     | 0      ft | [S] Vancouver Harbour Water Airport
+CYIG     | 0      ft | [S] Big Bay
+CYWH     | 0      ft | [S] Victoria Harbour
+CZSW     | 0      ft | [S] Seal Cove

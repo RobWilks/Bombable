@@ -1,0 +1,136 @@
+run_all.sh: testing a snapshot of /home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/Nasal/fSim.nas, version 0.40.30
+/F15: 314 passed, 1 failed; 0 Nasal runtime errors; 7722 s of sim time in 463300 frames
+    FAIL immelmann: peak load within the limit  (-3.47 to 5.31 g, limit 5.7)
+    KNOWN Budapest odd  (refused vtm, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused vtm, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused vtm, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (refused vtm, 0.00 s, 0 gates, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+/fkdr1: 335 passed, 0 failed; 0 Nasal runtime errors; 23298 s of sim time in 1397876 frames
+    KNOWN Budapest odd  (refused too tight, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused too tight, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (dnf gate 7 G7 over the pylons and outside them, -9.5 m from the centre, 0.00 s, 6 s of penalties, 7 gates, 9 warnings, lowest 19.1 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 9 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (dq gate 1: close-to-ground pull-up from a descent: 67 deg down at 28.4 m, a 10.0 g pull bottoms at 14.9 m, 0.00 s, 0 s of penalties, 9 gates, 9 warnings, lowest 17.9 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (dq gate 7: close-to-ground pull-up from a descent: 43 deg down at 18.3 m, a 10.0 g pull bottoms at 13.6 m, 0.00 s, 0 s of penalties, 6 gates, 9 warnings, lowest 16.5 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (completed , 258.97 s, 0 s of penalties, 19 gates, 9 warnings, lowest 19.6 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 9 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused too tight, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (dnf gate 7 G7 through outside the pylons, 22.6 m from the centre, 0.00 s, 7 gates, lowest 16.8 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN test_landing_aborts: all cases pass, case 8 aim_beyond_runway     (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+    KNOWN test_landing_aborts: all cases pass, case 10 float                (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+    KNOWN carrier landing, ship at 30 kt: stopped on a wire  (the Fokker closes too slowly and the line-up times out; realistic for a WW1 fighter)
+    KNOWN carrier, 10 kt ship into a 25 kt wind: starts  (the Fokker's 20 m/s approach is less than the ship's speed plus the wind: it cannot close)
+    KNOWN carrier on a moving deck: starts  (the Fokker's approach speed is less than the ship's speed plus the wind: it cannot close)
+    KNOWN curve, 20 kt wind and its sea, ship 10 kt: stopped on a wire  (the Fokker's 20 m/s approach barely closes on a deck moving 15 m/s through the air)
+/ju87: 358 passed, 0 failed; 0 Nasal runtime errors; 14219 s of sim time in 853151 frames
+    KNOWN Budapest odd  (refused too tight, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused too tight, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (dnf gate 2 G2 missed: its line not crossed, 0.00 s, 0 s of penalties, 1 gates, 0 warnings, lowest 19.9 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused too tight, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused too tight, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (refused vtm, 0.00 s, 0 gates, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN test_landing_aborts: all cases pass, case 8 aim_beyond_runway     (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+    KNOWN test_landing_aborts: all cases pass, case 10 float                (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+/spitfireXVI: 352 passed, 0 failed; 0 Nasal runtime errors; 10768 s of sim time in 646052 frames
+    KNOWN Budapest odd  (refused vtm, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused vtm, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 0 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused vtm, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (refused vtm, 0.00 s, 0 gates, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+/seafireIII: 351 passed, 1 failed; 0 Nasal runtime errors; 11247 s of sim time in 674807 frames
+    KNOWN Budapest odd  (refused vtm, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused vtm, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 5 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused vtm, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (refused vtm, 0.00 s, 0 gates, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    FAIL landing, moderate turbulence: touchdown within 300 m of the aim point and 18 m of the centreline, sink under 3 m/s  (+171 m, cross-track +2.9 m, sink 3.05 m/s)
+/mosquitoFBVI: 350 passed, 0 failed; 0 Nasal runtime errors; 11119 s of sim time in 667166 frames
+    KNOWN Budapest odd  (refused vtm, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Budapest  (refused vtm, 0 s of penalties, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Cannes  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Interlaken  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 5 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Barcelona  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN San Francisco  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN Monument Valley  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN London  (refused vtm, 0.00 s, 0 s of penalties, 0 gates, 6 warnings, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN fly_race straight after venue_go  (refused vtm, 0 gates; the course is laid out for the Edge 540)
+    KNOWN Monument Valley on Rob's ground  (refused vtm, 0.00 s, 0 gates, lowest 0.0 m; the course is laid out for the Edge 540)
+    KNOWN race on screen  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN DNF on screen  (the low deck run ended refused)
+    KNOWN race clock check  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN ghost  (the race was refused for this aircraft; the course is laid out for the Edge 540)
+    KNOWN cruise, moderate: pitch and throttle steps  (pitch 0.090 deg against 0.148, throttle 0.061; new profile, the speed hold and pitch smoothing not yet tuned for it)
+    KNOWN curve from 16 km ahead, joining the downwind leg: stopped on a wire  (bolter: touched down 22 m beyond the aim point, the hook passed every wire; the Mosquito's 52.7 m/s approach)
+/edge540: 449 passed, 0 failed; 0 Nasal runtime errors; 18230 s of sim time in 1093784 frames
+    KNOWN test_landing_aborts: all cases pass, case 8 aim_beyond_runway     (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+    KNOWN test_landing_aborts: all cases pass, case 10 float                (sized for the Spitfire: this aircraft stops in the runway left beyond a 2500 m aim point)
+    KNOWN cruise, moderate: pitch and throttle steps  (pitch 0.237 deg against 0.232, throttle 0.046; new profile, the speed hold and pitch smoothing not yet tuned for it)
+/CL415: 355 passed, 0 failed; 0 Nasal runtime errors; 18502 s of sim time in 1110118 frames
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_scenario.nas: 19 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_drop.nas: 28 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_run.nas: 38 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_scoop.nas: 18 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_mission.nas: 8 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_mission2.nas: 11 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_plan_spread.nas: 4 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_circuit3.nas: 11 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_blind.nas: 3 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/fire_pref.nas: 4 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/waves.nas: 5 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/waves_scoop.nas: 14 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/water_tobermory.nas: 11 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/seaport.nas: 14 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/taxi_water.nas: 8 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/scenery_wait.nas: 3 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/seaplane.nas: 51 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/mass.nas: 9 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/course_fly.nas: 25 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/terrain_follow.nas: 18 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/terrain_steer.nas: 10 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/multi.nas: 28 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/tick_diag.nas: 5 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/circle_test.nas: 5 passed, 0 failed
+    /home/michael-wilkinson/Downloads/fSim_harness/tests/smooth_clock.nas: 3 passed, 0 failed
+/F35C: 187 passed, 0 failed; 0 Nasal runtime errors; 6369 s of sim time in 382150 frames
+/seafireIII on illustrious: 63 passed, 0 failed; 0 Nasal runtime errors; 2305 s of sim time in 138277 frames
+/F35C on nimitz: 125 passed, 0 failed; 0 Nasal runtime errors; 3889 s of sim time in 233310 frames

@@ -18317,8 +18317,8 @@ var setup_fSim_chase_view = func(slot_idx, mName) {
     setprop(raw_slot_prop, mName);
 
     setprop("/sim/view[" ~ slot_idx ~ "]/config/x-offset-m", 0);
-    setprop("/sim/view[" ~ slot_idx ~ "]/config/y-offset-m", 0);
-    setprop("/sim/view[" ~ slot_idx ~ "]/config/z-offset-m", -16);
+    setprop("/sim/view[" ~ slot_idx ~ "]/config/y-offset-m", -4);
+    setprop("/sim/view[" ~ slot_idx ~ "]/config/z-offset-m", -24);
 
     setprop("/sim/view[" ~ slot_idx ~ "]/config/eye-lat-deg", 0);
     setprop("/sim/view[" ~ slot_idx ~ "]/config/eye-lon-deg", 0);
