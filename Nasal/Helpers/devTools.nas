@@ -2723,7 +2723,7 @@ var fSim.TAXI_TOWER_M     = 100.0;    # m    the start in front of the tower, to
 
 # fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
 # fSim.test_landing({ icao: "LFML"});
-fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 1000, taxi:1, land: 1 });
+# fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 1000, taxi:1, land: 1 });
 # fSim.takeoff({ icao: "EGOD", runway: "13", alt_ft: 1000, taxi:1 });
 # fSim.test_landing({ icao: "EGOD", taxi: 1});
 # fSim.takeoff({ icao: "LFMN", runway: "13", alt_ft: 1000, taxi:1 });
@@ -2737,3 +2737,17 @@ fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 1000, taxi:1, land: 1 });
 =======================================
 # to parse log file for fSim messages, use this command in a terminal:
 awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightgear\/src\/Scripting\/NasalSys\.cxx:568:[[:space:]]*/) { print substr($0, RSTART + RLENGTH) }' /home/michael-wilkinson/.fgfs/fgfs.log > /home/michael-wilkinson/.fgfs/fgfs_fSim.log
+
+
+#fSim.TAXI_TOWER_M     = 100.0;    # m    the start in front of the tower, towards the runway
+
+ fSim.takeoff({ icao: "CYHC", alt_ft: 1000 });
+ #fSim.test_landing({ icao: "CYHC", land: 1});
+#fSim.takeoff({ icao: "LFTH", runway: "05", alt_ft: 1000, taxi:1, land: 1 });
+#fSim.takeoff({ icao: "EGOD", runway: "35", alt_ft: 1000, taxi:1 });
+# fSim.test_landing({ icao: "EGOD", taxi: 1});
+ #fSim.takeoff({ icao: "LFMN", runway: "04L", alt_ft: 1000, taxi:1 });
+# fSim.landing({ icao: "LFMN"});
+# fSim.landing({ icao: "CYHC"});
+# fSim.landing({ icao: "CZSW"});
+fSim.takeoff({ icao: "CYHC", runway: "25W", alt_ft: 1000, taxi: 1 });

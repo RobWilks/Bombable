@@ -28,6 +28,15 @@
 
 
 #CLAUDE+ Change log (newest first):
+#CLAUDE+   0.40.30 A water take-off or landing whose water's scenery is not loaded no longer refuses and leaves the UFO behind: the UFO is
+#CLAUDE+          moved over the water aerodrome and the manoeuvre asked for again once the water answers (wa_scenery_wait, ufo_bring);
+#CLAUDE+          likewise for a water taxi when the lane is known from before but the scenery round it is not loaded. A seaplane standing
+#CLAUDE+          on land and asked for a take-off at a named seaplane base goes there by water; no land runway at an airport is refused aloud.
+#CLAUDE+   0.40.29 The taxi route planned backwards from the take-off point, a leg cut short where a rule is broken rather than the route
+#CLAUDE+          refused (taxi_route, taxi_walk); the side whose start is nearest the tower, or the reference point, wins. The aircraft is placed
+#CLAUDE+          on the runway first and the route planned there once the scenery round it is loaded, the UFO moved there if it is not
+#CLAUDE+          (taxi_plan_update). A land runway placement leaves the water surface; a land take-off leaves out water runways; on water the
+#CLAUDE+          turn onto the lane leads by the whole turn and the last leg is longer.
 #CLAUDE+   0.40.28 Taxiing on land: takeoff({ taxi: 1 }) starts in front of the tower, or off the runway's side, and taxis to the runway on
 #CLAUDE+          its own route of straight legs and 90 deg turns, clear of other runways, water and steep ground (taxi_route); ground steering
 #CLAUDE+          in the physics (taxi_steer); the take-off's options are checked and an unknown one is warned of. Taxiing on water
@@ -768,7 +777,7 @@
 #CLAUDE- var FSIM_VERSION = "0.40.20";   #CLAUDE~ 0.40.20
 #CLAUDE- var FSIM_VERSION = "0.40.21";   #CLAUDE~ 0.40.21
 #CLAUDE- var FSIM_VERSION = "0.40.22";   #CLAUDE~ 0.40.22
-var FSIM_VERSION = "0.40.28";   #CLAUDE~ 0.40.28
+var FSIM_VERSION = "0.40.30";   #CLAUDE~ 0.40.30
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
@@ -10020,6 +10029,11 @@ var start_water_takeoff = func(self, opts) {
     race_screen_clear();   #CLAUDE+ 0.35.1: as for a landing
     var wb = wa_base(opts.water);
     var ln = (wb == nil) ? nil : wa_lane(wb, self, opts["runway"]);   #CLAUDE~ 0.40.23: opts.runway
+    if (ln == nil and wb != nil and find("not loaded", wb.lane_why) >= 0 and !opts["preview"] and !opts["_scenery_waited"]) {   #CLAUDE+ 0.40.30: wait for it, not refuse
+        self.last_takeoff = { outcome: "waiting", why: wb.lane_why, roll_m: 0.0, t_roll: 0.0, v_lof: 0.0, lof_along_m: 0.0, t: 0.0 };
+        wa_scenery_wait(self, wb, "takeoff", opts);
+        return nil;
+    }
     if (ln == nil) {
         var why = (wb == nil) ? "no water aerodrome " ~ opts.water : wb.lane_why;
 #CLAUDE-        print("Takeoff refused: " ~ why);
@@ -10034,6 +10048,17 @@ var start_water_takeoff = func(self, opts) {
     print(sprintf("Takeoff phase 0: %s %s heading %.0f, %.0f m of water; flaps %.2f, Vr %.1f m/s; on the water about %.0f m in %.0f s, accelerate-stop %.0f m; waves %.2f m, %s %.0f kt; OK",
                   rec.icao, rec.id, rec.heading, rec.length_m, f, to.vr, to.run, to.t, to.run + to.stop, ln.Hs, (ln.hw >= 0.0) ? "headwind" : "tailwind", math.abs(ln.hw) / kts_to_mps));
     if (opts["preview"]) return nil;
+    #CLAUDE+ 0.40.30: the lane may be known from before (its water cached) while the scenery round it is not loaded, and the search for the
+    #CLAUDE+ shore found nothing; the scenery is waited for as for an unknown lane
+    if (opts["taxi"] and !opts["_scenery_waited"]) {
+        update_m_per_deg_at(rec.lat);
+        var probe = func { foreach (var b; [0.0, 90.0, 180.0, 270.0]) { var ll = taxi_ll(rec, 500.0 * math.cos(b * D2R), 500.0 * math.sin(b * D2R));  if (taxi_ground(ll.lat, ll.lon) == nil) return 0; }  return 1; };
+        if (!probe()) {
+            self.last_takeoff = { outcome: "waiting", why: "the scenery round the lane is not loaded", roll_m: 0.0, t_roll: 0.0, v_lof: 0.0, lof_along_m: 0.0, t: 0.0 };
+            wa_scenery_wait(self, wb, "takeoff", opts, probe);
+            return nil;
+        }
+    }
     var tx = opts["taxi"] ? taxi_shore_route(self, rec) : nil;   #CLAUDE+ 0.40.28: from the shore
     self = place_on_runway(self, rec, 0.0, 0.0, 0.0);
     if (tx != nil) {   #CLAUDE+ 0.40.28: moved to the shore, facing away from it
@@ -12223,6 +12248,8 @@ var runway_record = func(apt, rwy) {
              displaced_m: disp, avail_m: rwy.length - disp, lat: rwy.lat, lon: rwy.lon, land_lat: ld.lat, land_lon: ld.lon, elev_ft: elev_ft,
              far_lat: far.lat, far_lon: far.lon, elev_far_ft: elev_far,   #CLAUDE~ 0.8.1: far_lat, far_lon, elev_far_ft added
              elev_src: src, elev_far_src: src_far, retry_t: -99.0 };      #CLAUDE+ 0.8.1.2: height sources and the time of the last terrain retry
+    var sf = nil;  call(func { sf = rwy.surface; }, [], nil, nil, var err = []);   #CLAUDE+ 0.40.29: the surface code, 13 for water
+    rec.surface = sf;
     runway_profile_sample(rec);                                       #CLAUDE+ 0.27.4: the height profile along the runway
     return rec;                                                       #CLAUDE+ 0.27.4
 };
@@ -12294,14 +12321,22 @@ var runway_by_id = func(apt, id) {
         print("fSim: runway " ~ id ~ " not found at " ~ apt.id ~ "; runways: " ~ string.join(" ", keys(apt.runways)));
         return nil;
     }
+    if (runway_is_water(r)) {   #CLAUDE+ 0.40.29
+        print("fSim: runway " ~ id ~ " at " ~ apt.id ~ " is a water lane; a seaplane takes it with water: \"" ~ apt.id ~ "\", runway: \"" ~ id ~ "\"");
+        return nil;
+    }
     return runway_record(apt, r);
 };
 
 # The runway end whose heading is closest to hdg, as a record.
+#CLAUDE+ 0.40.29: a seaplane base's water runways (surface 13) are left out: a take-off from land at CYHC chose its lane 07 and rolled on it
+#CLAUDE+ as on concrete. The water lanes are flown through the water aerodrome (wa_from_airport)
+var runway_is_water = func(r) { var sf = nil;  call(func { sf = r.surface; }, [], nil, nil, var err = []);  return sf == WA_SURFACE_WATER; };
 var runway_best_aligned = func(apt, hdg) {
     var best = nil;  var dmin = 999.0;
     foreach (var k; keys(apt.runways)) {
         var r = apt.runways[k];
+        if (runway_is_water(r)) continue;   #CLAUDE+ 0.40.29
         var d = math.abs(wrap180(r.heading - hdg));
         if (d < dmin) { dmin = d;  best = r; }
     }
@@ -12460,6 +12495,9 @@ var place_on_runway = func(self, rec, offset_m = 0.0, height_ft = 0.0, speed_mps
                                                         speed_kt: speed_mps / kts_to_mps, throttle: 0.0 });
     st.ground_ft = runway_ground_ft(rec, offset_m);   #CLAUDE~ 0.8.1: was rec.elev_ft
     st.runway = rec;
+    #CLAUDE+ 0.40.29: on a land runway, off the water: after a water taxi aborted, a land take-off at KSFO kept the water surface and its
+    #CLAUDE+ roll skipped like a hull, HARD, on the concrete. series_reset_state keeps the surface; place_water_surface sets it again on a lane
+    if (!(rec["water"] or 0)) scoop_surface_off(st);
     st.on_ground = (height_ft <= GROUND_CONTACT_FT) ? 1 : 0;
     st.wheel_brake = st.on_ground ? 1.0 : 0.0;
     #CLAUDE+ 0.12.0: on the runway speed_mps is over the ground, along the runway; series_reset_state added the wind for a start in the air
@@ -12678,52 +12716,143 @@ var taxi_check = func(self, rec, others, pts, water = 0) {   #CLAUDE~ 0.40.28: w
     return "";
 };
 #CLAUDE+ the route for a take-off from rec at airport apt: { pts, start, hdg, x_end, kind } or nil
+#CLAUDE-var taxi_route = func(self, apt, rec) {
+#CLAUDE-    #CLAUDE+ the metres per degree at the runway: they were the aircraft's, and from far away (a take-off asked for in flight elsewhere) the frame
+#CLAUDE-    #CLAUDE+ was skewed, the runway's other end tens of metres off its own line and taken for another runway
+#CLAUDE-    update_m_per_deg_at(rec.lat);
+#CLAUDE-    var R    = taxi_radius_m(self);
+#CLAUDE-    var hw   = 0.5 * ((rec["width_m"] or 0.0) > 0.0 ? rec.width_m : 45.0);
+#CLAUDE-    var off  = math.max(TAXI_OFF_M, taxi_span_m(self));
+#CLAUDE-    var xj   = math.max(TAXI_JOIN_M, R);
+#CLAUDE-    var xe   = xj + math.max(TAXI_LINEUP_M, 2.0 * R);
+#CLAUDE-    var others = taxi_other_runways(apt, rec);
+#CLAUDE-    var cands = [];
+#CLAUDE-    var tw = taxi_tower(apt);
+#CLAUDE-    if (tw != nil) {
+#CLAUDE-        var t = taxi_xy(rec, tw.lat, tw.lon);
+#CLAUDE-        var s = (t[1] >= 0.0) ? 1.0 : -1.0;
+#CLAUDE-        if (math.abs(t[1]) > TAXI_TOWER_MAX_M) print(sprintf("Taxi: the tower is %.0f m from the runway's centre line; not used", math.abs(t[1])));
+#CLAUDE-        else {
+#CLAUDE-            var yh = s * (hw + off);
+#CLAUDE-            var ys = s * math.max(math.abs(t[1]) - TAXI_TOWER_M, hw + off + 2.0 * R);
+#CLAUDE-            var pts = (math.abs(t[0] - xj) < 2.0 * R)
+#CLAUDE-                ? [[t[0], ys], [math.max(t[0], xj), ys], [math.max(t[0], xj), 0.0], [math.max(t[0], xj) + xe - xj, 0.0]]
+#CLAUDE-                : [[t[0], ys], [t[0], yh], [xj, yh], [xj, 0.0], [xe, 0.0]];
+#CLAUDE-            if (pts[0][0] == pts[1][0] and pts[0][1] == pts[1][1]) pts = subvec(pts, 1);
+#CLAUDE-            append(cands, { kind: "from the tower", pts: pts, s: s });
+#CLAUDE-        }
+#CLAUDE-    }
+#CLAUDE-    #CLAUDE+ no tower, or as the fallback: abeam the joining point, the side of the airport's reference point first
+#CLAUDE-    var s0 = 1.0;
+#CLAUDE-    var alat = nil;  var alon = nil;
+#CLAUDE-    call(func { alat = apt.lat;  alon = apt.lon; }, [], nil, nil, var err = []);
+#CLAUDE-    if (alat != nil) { var r0 = taxi_xy(rec, alat, alon);  if (math.abs(r0[1]) > hw + off) s0 = (r0[1] >= 0.0) ? 1.0 : -1.0; }
+#CLAUDE-    foreach (var s; [s0, -s0])
+#CLAUDE-        append(cands, { kind: sprintf("%.0f m off the runway, %s", off, (s > 0.0) ? "right" : "left"), pts: [[xj, s * (hw + off)], [xj, 0.0], [xe, 0.0]], s: s });
+#CLAUDE-    foreach (var c; cands) {
+#CLAUDE-        var why = taxi_check(self, rec, others, c.pts);
+#CLAUDE-        if (why != "") { print(sprintf("Taxi: route %s refused: %s", c.kind, why));  continue; }
+#CLAUDE-        var p0 = c.pts[0];  var p1 = c.pts[1];
+#CLAUDE-        c.hdg = wrap360(rec.heading + math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * R2D);
+#CLAUDE-        c.start = taxi_ll(rec, p0[0], p0[1]);
+#CLAUDE-        c.x_end = c.pts[size(c.pts) - 1][0];
+#CLAUDE-        var L = 0.0;  for (var i = 0; i + 1 < size(c.pts); i += 1) L += math.sqrt(math.pow(c.pts[i + 1][0] - c.pts[i][0], 2) + math.pow(c.pts[i + 1][1] - c.pts[i][1], 2));
+#CLAUDE-        c.len = L;
+#CLAUDE-        print(sprintf("Taxi: route %s: %d legs, %.0f m, starting heading %03.0f; the take-off from %.0f m along %s %s", c.kind, size(c.pts) - 1, L, c.hdg, c.x_end, rec.icao, rec.id));
+#CLAUDE-        return c;
+#CLAUDE-    }
+#CLAUDE-    return nil;
+#CLAUDE-};
+#CLAUDE+ 0.40.29: the route planned backwards from the take-off point, as proposed for this version. Most routes from the tower were refused
+#CLAUDE+ whole (another runway or a step in the ground between the tower and the runway), leaving a one-turn route; now a leg that meets
+#CLAUDE+ trouble is cut short instead. On each side of the runway, from the take-off point:
+#CLAUDE+   A  along the centre line back to the joining point (on the runway: not checked);
+#CLAUDE+   B  from the joining point out to the parallel track, TAXI_OFF_M off the runway's edge: all of it must pass, or that side is not used;
+#CLAUDE+   C  along the track to abeam the target, cut short where a rule is broken; dropped if shorter than TAXI_LEG_MIN_R turn radii;
+#CLAUDE+   D  off the track away from the runway, TAXI_OUT_TOWARD_M if that is towards the target, TAXI_OUT_AWAY_M if not, cut short likewise.
+#CLAUDE+ The target is the tower, or the airport's reference point where there is none. The side whose start lies nearest the target wins.
+#CLAUDE+ The rules, every TAXI_SAMPLE_M: clear of other runways by the half span and TAXI_CLEAR_M, solid ground, no step steeper than
+#CLAUDE+ TAXI_SLOPE_MAX, the scenery loaded. The route is then flown forwards from the start of D, facing the runway.
+var TAXI_OUT_TOWARD_M = 100.0;   # m    leg D towards the target
+var TAXI_OUT_AWAY_M   = 30.0;    # m    leg D away from it
+var TAXI_LEG_MIN_R    = 2.0;     #      a leg C shorter than this many turn radii is dropped
+#CLAUDE+ how far a leg from (x0, y0) along the unit (ux, uy) can go, up to L, before a rule is broken: { d, why }; why "" if all of L passes
+var taxi_walk = func(self, rec, others, x0, y0, ux, uy, L) {
+    var clear = 0.5 * taxi_span_m(self) + TAXI_CLEAR_M;
+    var g0 = nil;  var ll0 = taxi_ll(rec, x0, y0);  var gi0 = taxi_ground(ll0.lat, ll0.lon);  if (gi0 != nil) g0 = gi0[0];
+    var good = 0.0;
+    for (var d = TAXI_SAMPLE_M; d <= L + 0.01; d += TAXI_SAMPLE_M) {
+        var x = x0 + ux * d;  var y = y0 + uy * d;
+        foreach (var o; others) {
+            var px = x - o.a[0];  var py = y - o.a[1];
+            var al = px * o.u[0] + py * o.u[1];  var xt = -px * o.u[1] + py * o.u[0];
+            if (al > -clear and al < o.len + clear and math.abs(xt) < o.hw + clear) return { d: good, why: sprintf("runway %s at %.0f m", o.id, d) };
+        }
+        var ll = taxi_ll(rec, x, y);  var gi = taxi_ground(ll.lat, ll.lon);
+        if (gi == nil) return { d: good, why: sprintf("scenery not loaded at %.0f m", d) };
+        if (!gi[1]) return { d: good, why: sprintf("water at %.0f m", d) };
+        if (g0 != nil and math.abs(gi[0] - g0) > TAXI_SLOPE_MAX * TAXI_SAMPLE_M) return { d: good, why: sprintf("a step of %.1f m at %.0f m", gi[0] - g0, d) };
+        g0 = gi[0];  good = d;
+    }
+    return { d: L, why: "" };
+};
 var taxi_route = func(self, apt, rec) {
-    #CLAUDE+ the metres per degree at the runway: they were the aircraft's, and from far away (a take-off asked for in flight elsewhere) the frame
-    #CLAUDE+ was skewed, the runway's other end tens of metres off its own line and taken for another runway
-    update_m_per_deg_at(rec.lat);
+    update_m_per_deg_at(rec.lat);   #CLAUDE+ 0.40.28: the metres per degree at the runway
     var R    = taxi_radius_m(self);
     var hw   = 0.5 * ((rec["width_m"] or 0.0) > 0.0 ? rec.width_m : 45.0);
     var off  = math.max(TAXI_OFF_M, taxi_span_m(self));
+    var yh   = hw + off;
     var xj   = math.max(TAXI_JOIN_M, R);
     var xe   = xj + math.max(TAXI_LINEUP_M, 2.0 * R);
     var others = taxi_other_runways(apt, rec);
-    var cands = [];
     var tw = taxi_tower(apt);
-    if (tw != nil) {
-        var t = taxi_xy(rec, tw.lat, tw.lon);
-        var s = (t[1] >= 0.0) ? 1.0 : -1.0;
-        if (math.abs(t[1]) > TAXI_TOWER_MAX_M) print(sprintf("Taxi: the tower is %.0f m from the runway's centre line; not used", math.abs(t[1])));
-        else {
-            var yh = s * (hw + off);
-            var ys = s * math.max(math.abs(t[1]) - TAXI_TOWER_M, hw + off + 2.0 * R);
-            var pts = (math.abs(t[0] - xj) < 2.0 * R)
-                ? [[t[0], ys], [math.max(t[0], xj), ys], [math.max(t[0], xj), 0.0], [math.max(t[0], xj) + xe - xj, 0.0]]
-                : [[t[0], ys], [t[0], yh], [xj, yh], [xj, 0.0], [xe, 0.0]];
-            if (pts[0][0] == pts[1][0] and pts[0][1] == pts[1][1]) pts = subvec(pts, 1);
-            append(cands, { kind: "from the tower", pts: pts, s: s });
+    var tgt = nil;  var tkind = "the tower";
+    if (tw != nil) tgt = taxi_xy(rec, tw.lat, tw.lon);
+    else {
+        var alat = nil;  var alon = nil;
+        call(func { alat = apt.lat;  alon = apt.lon; }, [], nil, nil, var err = []);
+        if (alat != nil) tgt = taxi_xy(rec, alat, alon);
+        tkind = "the airport's reference point";
+    }
+    if (tgt == nil) tgt = [xj, yh];
+    var best = nil;
+    foreach (var s; [1.0, -1.0]) {
+        var side = (s > 0.0) ? "right" : "left";
+        var wb = taxi_walk(self, rec, others, xj, 0.0, 0.0, s, yh);   # B
+        if (wb.why != "") { print(sprintf("Taxi: %s side: no way off the runway: %s", side, wb.why));  continue; }
+        var dc = tgt[0] - xj;  var xc = xj;  var why_c = "";          # C
+        if (math.abs(dc) >= TAXI_LEG_MIN_R * R) {
+            var wc = taxi_walk(self, rec, others, xj, s * yh, (dc > 0.0) ? 1.0 : -1.0, 0.0, math.abs(dc));
+            why_c = wc.why;
+            if (wc.d >= TAXI_LEG_MIN_R * R) xc = xj + ((dc > 0.0) ? wc.d : -wc.d);
         }
+        var toward = (tgt[1] * s > yh);                                # D, away from the runway
+        var Ld = toward ? TAXI_OUT_TOWARD_M : TAXI_OUT_AWAY_M;
+        var wd = taxi_walk(self, rec, others, xc, s * yh, 0.0, s, Ld);
+        var dd = (wd.d >= R + TAXI_SAMPLE_M) ? wd.d : 0.0;
+        var pts = [];
+        if (xc != xj) {
+            if (dd > 0.0) append(pts, [xc, s * (yh + dd)]);
+            append(pts, [xc, s * yh]);  append(pts, [xj, s * yh]);
+        } else append(pts, [xj, s * (yh + dd)]);
+        append(pts, [xj, 0.0]);  append(pts, [xe, 0.0]);
+        var p0 = pts[0];
+        var score = math.sqrt(math.pow(p0[0] - tgt[0], 2) + math.pow(p0[1] - tgt[1], 2));
+        print(sprintf("Taxi: %s side: %d legs, the start %.0f m from %s%s%s", side, size(pts) - 1, score, tkind,
+                      (why_c != "") ? "; the track cut short: " ~ why_c : "", (wd.why != "" and dd < Ld) ? "; the last leg cut short: " ~ wd.why : ""));
+        if (best == nil or score < best.score) best = { pts: pts, score: score, s: s, kind: sprintf("%s side, towards %s", side, tkind) };
     }
-    #CLAUDE+ no tower, or as the fallback: abeam the joining point, the side of the airport's reference point first
-    var s0 = 1.0;
-    var alat = nil;  var alon = nil;
-    call(func { alat = apt.lat;  alon = apt.lon; }, [], nil, nil, var err = []);
-    if (alat != nil) { var r0 = taxi_xy(rec, alat, alon);  if (math.abs(r0[1]) > hw + off) s0 = (r0[1] >= 0.0) ? 1.0 : -1.0; }
-    foreach (var s; [s0, -s0])
-        append(cands, { kind: sprintf("%.0f m off the runway, %s", off, (s > 0.0) ? "right" : "left"), pts: [[xj, s * (hw + off)], [xj, 0.0], [xe, 0.0]], s: s });
-    foreach (var c; cands) {
-        var why = taxi_check(self, rec, others, c.pts);
-        if (why != "") { print(sprintf("Taxi: route %s refused: %s", c.kind, why));  continue; }
-        var p0 = c.pts[0];  var p1 = c.pts[1];
-        c.hdg = wrap360(rec.heading + math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * R2D);
-        c.start = taxi_ll(rec, p0[0], p0[1]);
-        c.x_end = c.pts[size(c.pts) - 1][0];
-        var L = 0.0;  for (var i = 0; i + 1 < size(c.pts); i += 1) L += math.sqrt(math.pow(c.pts[i + 1][0] - c.pts[i][0], 2) + math.pow(c.pts[i + 1][1] - c.pts[i][1], 2));
-        c.len = L;
-        print(sprintf("Taxi: route %s: %d legs, %.0f m, starting heading %03.0f; the take-off from %.0f m along %s %s", c.kind, size(c.pts) - 1, L, c.hdg, c.x_end, rec.icao, rec.id));
-        return c;
-    }
-    return nil;
+    if (best == nil) return nil;
+    var c = best;
+    var p0 = c.pts[0];  var p1 = c.pts[1];
+    c.hdg = wrap360(rec.heading + math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * R2D);
+    c.start = taxi_ll(rec, p0[0], p0[1]);
+    c.x_end = xe;
+    var L = 0.0;  for (var i = 0; i + 1 < size(c.pts); i += 1) L += math.sqrt(math.pow(c.pts[i + 1][0] - c.pts[i][0], 2) + math.pow(c.pts[i + 1][1] - c.pts[i][1], 2));
+    c.len = L;
+    print(sprintf("Taxi: route on the %s: %d legs, %.0f m, starting heading %03.0f, %.0f m from the target; the take-off from %.0f m along %s %s",
+                  c.kind, size(c.pts) - 1, L, c.hdg, c.score, xe, rec.icao, rec.id));
+    return c;
 };
 #CLAUDE+ 0.40.28: taxiing on water. With opts.taxi the seaplane starts afloat off the shore nearest the lane's start, pointing away from it, and
 #CLAUDE+ taxis out to the lane: rays from the lane's start every TAXI_SHORE_STEP_DEG find the nearest land within TAXI_SHORE_MAX_M, sampled every
@@ -12735,6 +12864,7 @@ var TAXI_SHORE_SAMPLE_M  = 20.0;
 var TAXI_SHORE_CLEAR_M   = 20.0;
 var TAXI_WATER_KT        = 6.0;    # kt  taxiing on the water, below the hump
 var TAXI_WATER_TURN_KT   = 4.0;
+var TAXI_WATER_LINEUP_R  = 6.0;    #CLAUDE+ 0.40.29: the last leg on water, turn radii
 var taxi_shore_route = func(self, rec) {
     update_m_per_deg_at(rec.lat);   # the metres per degree at the lane, as in taxi_route
     var R = taxi_radius_m(self);
@@ -12751,7 +12881,8 @@ var taxi_shore_route = func(self, rec) {
     }
     if (best == nil) { print(sprintf("Taxi: no shore within %.0f m of the lane's start%s; the take-off starts on the lane", TAXI_SHORE_MAX_M, unknown ? " (scenery not loaded on some rays)" : ""));  return nil; }
     var xj = math.max(TAXI_JOIN_M, R);
-    var xe = xj + math.max(TAXI_LINEUP_M, 2.0 * R);
+#CLAUDE-    var xe = xj + math.max(TAXI_LINEUP_M, 2.0 * R);
+    var xe = xj + math.max(TAXI_LINEUP_M, TAXI_WATER_LINEUP_R * R);   #CLAUDE~ 0.40.29: longer on water, to settle on the line
     var ds = best.d - TAXI_SHORE_SAMPLE_M - 0.5 * taxi_span_m(self) - TAXI_SHORE_CLEAR_M;   # the last water sample, less the clearance
     if (ds < 3.0 * R) { print(sprintf("Taxi: the shore is %.0f m from the lane's start, too near to taxi from; the take-off starts on the lane", best.d));  return nil; }
     var pts = [[ds * best.ux, ds * best.uy], [xj, 0.0], [xe, 0.0]];
@@ -12765,6 +12896,97 @@ var taxi_shore_route = func(self, rec) {
     print(sprintf("Taxi: route %s: %.0f m out to %s %s, starting heading %03.0f", c.kind, c.len, rec.icao, rec.id, c.hdg));
     return c;
 };
+#CLAUDE+ 0.40.29: the take-off point's distance along the runway after a taxi, known before the route
+var taxi_xe = func(self) { var R = taxi_radius_m(self);  return math.max(TAXI_JOIN_M, R) + math.max(TAXI_LINEUP_M, 2.0 * R); };
+#CLAUDE+ 0.40.29: the scenery round the runway before the route is planned. A take-off asked for far away planned its route where no scenery
+#CLAUDE+ was loaded, and every route was refused. The aircraft is first placed on the runway; if the ground beside it is not known, FlightGear's
+#CLAUDE+ own aircraft, the UFO, is moved there too, TAXI_UFO_AGL_FT above it, as venue_go does, since FlightGear loads the scenery round it;
+#CLAUDE+ the route is planned once the probes beside the runway and towards the target answer, or after TAXI_SCENERY_WAIT_S with what is known.
+var TAXI_SCENERY_WAIT_S = 30.0;
+var TAXI_UFO_AGL_FT     = 2000.0;
+var taxi_scenery_known = func(self, rec) {
+    update_m_per_deg_at(rec.lat);
+    var y = 0.5 * ((rec["width_m"] or 0.0) > 0.0 ? rec.width_m : 45.0) + math.max(TAXI_OFF_M, taxi_span_m(self)) + TAXI_OUT_TOWARD_M;
+    foreach (var p; [[0.0, y], [0.0, -y], [0.5 * rec.length_m, y], [0.5 * rec.length_m, -y]]) {
+        var ll = taxi_ll(rec, p[0], p[1]);
+        if (taxi_ground(ll.lat, ll.lon) == nil) return 0;
+    }
+    return 1;
+};
+#CLAUDE+ 0.40.30: FlightGear's own aircraft, the UFO, moved over a place, TAXI_UFO_AGL_FT above elev_ft, so that its scenery loads
+var ufo_bring = func(lat, lon, elev_ft) {
+    var fm = getprop("/sim/flight-model") or "ufo";
+    if (fm != "ufo") print("fSim: FlightGear's aircraft flies with " ~ fm ~ ", which may not take a new position; the scenery may not load");
+    setprop("/position/latitude-deg", lat);  setprop("/position/longitude-deg", lon);
+    setprop("/position/altitude-ft", elev_ft + TAXI_UFO_AGL_FT);
+};
+var taxi_scenery_bring = func(rec) {
+#CLAUDE-    var fm = getprop("/sim/flight-model") or "ufo";
+#CLAUDE-    if (fm != "ufo") print("Taxi: FlightGear's aircraft flies with " ~ fm ~ ", which may not take a new position; the scenery may not load");
+#CLAUDE-    setprop("/position/latitude-deg", rec.lat);  setprop("/position/longitude-deg", rec.lon);
+#CLAUDE-    setprop("/position/altitude-ft", rec.elev_ft + TAXI_UFO_AGL_FT);
+    ufo_bring(rec.lat, rec.lon, rec.elev_ft);   #CLAUDE~ 0.40.30: ufo_bring
+    print(sprintf("Taxi: the scenery round %s %s is not loaded; FlightGear's aircraft moved there, waiting up to %.0f s", rec.icao, rec.id, TAXI_SCENERY_WAIT_S));
+};
+#CLAUDE+ 0.40.30: a water take-off or landing whose lane cannot be laid because the scenery over the water is not loaded was refused, and the
+#CLAUDE+ UFO stayed where it was, so the scenery never loaded (CYWH asked for from CYHC). Now the UFO is moved over the water aerodrome and
+#CLAUDE+ the manoeuvre is asked for again every WA_SCENERY_POLL_S once the water answers, for up to WA_SCENERY_WAIT_S. Asking for any
+#CLAUDE+ manoeuvre meanwhile cancels the wait.
+var WA_SCENERY_WAIT_S = 60.0;
+var WA_SCENERY_POLL_S = 1.0;
+var WA_SCENERY_WAIT = nil;   # the timer
+var wa_scenery_wait = func(self, wb, name, opts, ready = nil) {   # ready: a function, 1 once the scenery wanted answers; by default the water's level
+    if (ready == nil) ready = func { return wa_level(wb) != nil; };
+    opts._scenery_waited = 1;   # one wait per request: asked again, it goes on with what is known
+    var b = wb["base"];
+    var lat = (b != nil and b["lat"] != nil) ? b.lat : ff_ll(wb, 0.0, 0.0).lat;
+    var lon = (b != nil and b["lon"] != nil) ? b.lon : ff_ll(wb, 0.0, 0.0).lon;
+    ufo_bring(lat, lon, 0.0);
+    print(sprintf("%s: the scenery over %s's water is not loaded; FlightGear's aircraft moved there; the %s starts once it is, waiting up to %.0f s",
+                  (name == "takeoff") ? "Takeoff" : "Landing", wb.name, (name == "takeoff") ? "take-off" : "landing", WA_SCENERY_WAIT_S));
+    if (WA_SCENERY_WAIT != nil) WA_SCENERY_WAIT.stop();
+    var t0 = self.time or 0.0;  var tries = 0;
+    var mm0 = self.manoeuvre;
+    var tm = nil;
+    tm = fsim_timer(WA_SCENERY_POLL_S, func {
+        tries += 1;
+        var st = fS.state;
+        if (st.manoeuvre != nil and st.manoeuvre != mm0) { tm.stop();  WA_SCENERY_WAIT = nil;  print("fSim: the wait for " ~ wb.name ~ "'s scenery cancelled by another manoeuvre");  return; }
+        if (!ready()) {
+            if (tries * WA_SCENERY_POLL_S < WA_SCENERY_WAIT_S) return;
+            tm.stop();  WA_SCENERY_WAIT = nil;
+            fsim_refused((name == "takeoff") ? "take-off" : "landing", sprintf("the scenery over %s's water not loaded after %.0f s", wb.name, WA_SCENERY_WAIT_S));
+            return;
+        }
+        tm.stop();  WA_SCENERY_WAIT = nil;
+        print(sprintf("fSim: the scenery over %s's water loaded after %.0f s; the %s again", wb.name, tries * WA_SCENERY_POLL_S, name));
+        if (st.manoeuvre != nil) st.manoeuvre = nil;   # the one running when it was asked for, as starting it would have replaced it
+        start_manoeuvre(modelName, st, name, opts);
+    });
+    WA_SCENERY_WAIT = tm;
+    tm.start();
+};
+#CLAUDE+ 0.40.29: one tick of the planning: standing on the runway, brakes on; then the route, and the aircraft moved to its start
+var taxi_plan_update = func(self, m, dt) {
+    self.throttle = 0.0;  self.wheel_brake = 1.0;
+    if (self.ground_ft != nil) runway_follow_ground(self, m.rec);
+    if (!m.taxi_asked) {
+        m.taxi_asked = 1;
+        if (!taxi_scenery_known(self, m.rec)) taxi_scenery_bring(m.rec);
+    }
+    if (!taxi_scenery_known(self, m.rec) and m.t_all < TAXI_SCENERY_WAIT_S) return;
+    if (m.t_all >= TAXI_SCENERY_WAIT_S) print(sprintf("Taxi: the scenery not all loaded after %.0f s; planning with what is known", m.t_all));
+    var tx = taxi_route(self, m.taxi_apt, m.rec);
+    if (tx == nil) {
+        print("Taxi: no way off the runway on either side; the take-off starts here");
+        m.along0 = 0.0;  m.phase = runway_terrain_known(m.rec) ? "roll" : "terrain_wait";  m.t = 0.0;  m.t_all = 0.0;
+        return;
+    }
+    var keep = m;
+    taxi_place(self, m.rec, tx);   # series_reset_state clears the manoeuvre: put back
+    self.manoeuvre = keep;
+    tx.leg = 0;  m.taxi = tx;  m.phase = "taxi";  m.t = 0.0;  m.t_all = 0.0;
+};
 #CLAUDE+ placed standing at the route's start, brakes on, facing along its first leg
 var taxi_place = func(self, rec, tx) {
     var gi = taxi_ground(tx.start.lat, tx.start.lon);
@@ -12772,6 +12994,7 @@ var taxi_place = func(self, rec, tx) {
     var fl = gft + ref_off_ft(self, rec);
     var st = series_reset_state({ auto_throttle: 0 }, { lat: tx.start.lat, lon: tx.start.lon, alt_ft: fl, hdg: tx.hdg, speed_kt: 0.0, throttle: 0.0 });
     st.ground_ft = gft;  st.runway = rec;  st.on_ground = 1;  st.wheel_brake = 1.0;
+    scoop_surface_off(st);   #CLAUDE+ 0.40.29: on land, off the water
     st.v_east = 0.0;  st.v_north = 0.0;  st.v_up = 0.0;
     st.gear = 1.0;  st.gear_cmd = 1.0;  st.tgt_altitude_ft = fl;
     print(sprintf("fSim: placed for the taxi to %s %s, %s, heading %03.0f, %.0f ft MSL", rec.icao, rec.id, tx.kind, tx.hdg, fl));
@@ -12791,7 +13014,10 @@ var taxi_update = func(self, m, dt) {
         self.ground_rate_mps = 0.0;  self.surface_vE = 0.0;  self.surface_vN = 0.0;  self.deck_pitch = 0.0;  self.deck_roll = 0.0;
     }
     self.tgt_pitch = wat ? water_pitch(self, v, water_speed(self)) : 0.0;  self.tgt_roll = 0.0;  self.flaps_cmd = m.f;
-    if (m.t_all > TAXI_TIMEOUT_S) { takeoff_reject(self, m, sprintf("taxi not finished in %.0f s", TAXI_TIMEOUT_S));  m.steer_hdg = nil;  return 1; }
+#CLAUDE-    if (m.t_all > TAXI_TIMEOUT_S) { takeoff_reject(self, m, sprintf("taxi not finished in %.0f s", TAXI_TIMEOUT_S));  m.steer_hdg = nil;  return 1; }
+    #CLAUDE+ 0.40.29: the time allowed grows with the route: 2.5 km on the water at 6 kt takes 800 s
+    var tmax = TAXI_TIMEOUT_S + tx.len / (((tx["water"] or 0) ? TAXI_WATER_KT : TAXI_KT) * kts_to_mps);
+    if (m.t_all > tmax) { takeoff_reject(self, m, sprintf("taxi not finished in %.0f s", tmax));  m.steer_hdg = nil;  return 1; }
     var R = taxi_radius_m(self);
     var i = tx.leg;  var nl = size(tx.pts) - 1;
     var a = tx.pts[i];  var b = tx.pts[i + 1];
@@ -12806,10 +13032,21 @@ var taxi_update = func(self, m, dt) {
     if (!last) {
         var c2 = tx.pts[i + 2];
         var dt2 = math.abs(wrap180((math.atan2(c2[1] - b[1], c2[0] - b[0]) - math.atan2(dy, dx)) * R2D));
-        lead = R * math.tan(0.5 * math.min(dt2, 120.0) * D2R);
+        lead = R * math.tan(0.5 * math.min(dt2, 170.0) * D2R);   #CLAUDE~ 0.40.29: was capped at 120 deg; a 159 deg turn onto CYHC 25W overshot
+        lead = math.min(lead, 0.8 * L);
     }
     if (!last and togo <= lead + 0.5 * v * dt) {
         tx.leg += 1;
+        #CLAUDE+ 0.40.29: on water a turn onto the lane of more than 90 deg (159 at CYHC 25W, 180 from a shore ahead along the lane) starts so far
+        #CLAUDE+ ahead of the corner that the aircraft came round already past the end of the short last leg, and opened up off the line. The last
+        #CLAUDE+ leg is laid again from where the turn starts, or the corner if that is further along, and lengthened by two turn radii a right angle
+        if (wat and tx.leg == nl - 1) {
+            var c2 = tx.pts[i + 2];
+            var turn = math.abs(wrap180((math.atan2(c2[1] - b[1], c2[0] - b[0]) - math.atan2(dy, dx)) * R2D));
+            var xa = math.max(b[0], p[0]);
+            tx.pts[i + 1] = [xa, b[1]];
+            tx.pts[i + 2] = [xa + TAXI_WATER_LINEUP_R * R + 2.0 * R * turn / 90.0, c2[1]];
+        }
         print(sprintf("Taxi: leg %d of %d done, turning onto leg %d at %.1f m/s, %.1f m off the line", i + 1, nl, i + 2, v, e));
         return 1;
     }
@@ -12826,7 +13063,10 @@ var taxi_update = func(self, m, dt) {
     elsif (err >= 0.0) { self.throttle = math.clamp(TAXI_POWER_GAIN * err + 0.05, 0.0, TAXI_POWER_MAX);  self.wheel_brake = 0.0; }
     else { self.throttle = 0.0;  self.wheel_brake = math.clamp(-TAXI_BRAKE_GAIN * err, 0.0, 1.0); }
     var hd0 = wrap180(self.hdg - rec.heading);
-    if (last and ((!wat and togo < 2.0 and v < 0.2) or (wat and s > R and math.abs(e) < 3.0 and math.abs(hd0) < 3.0) or (wat and togo < 2.0))) {   # on water, on the line: open up
+#CLAUDE-    if (last and ((!wat and togo < 2.0 and v < 0.2) or (wat and s > R and math.abs(e) < 3.0 and math.abs(hd0) < 3.0) or (wat and togo < 2.0))) {   # on water, on the line: open up
+    #CLAUDE+ 0.40.29: on water it opens up only once on the lane's line; at CYHC 25W the short last leg ended 19.5 m off it. The last leg on
+    #CLAUDE+ water is TAXI_WATER_LINEUP_R turn radii long; if it ends before the line is held, the take-off starts all the same
+    if (last and ((!wat and togo < 2.0 and v < 0.2) or (wat and s > R and math.abs(e) < 3.0 and math.abs(hd0) < 3.0) or (wat and togo < 2.0))) {
         var hd = hd0;
         print(sprintf("Taxi: lined up on %s %s after %.0f s and %.0f m: %.0f m along it, %.1f m off the centre line, heading %+.1f deg off",
                       rec.icao, rec.id, m.t_all, tx.len, p[0], p[1], hd));
@@ -12859,7 +13099,8 @@ var taxi_steer = func(self, ve1, vn1, sve, svn, dt) {
 };
 
 #CLAUDE+ 0.40.28: the take-off's options; any other key is warned of, as a misspelt or not yet built option was ignored without a word
-var TAKEOFF_OPTS = { alt_ft: 1, carrier: 1, catapult: 1, flaps: 1, force: 1, hdg: 1, icao: 1, land: 1, lat: 1, lon: 1, monitor_rows: 1, place: 1,
+var TAKEOFF_OPTS = { _scenery_waited: 1,   #CLAUDE~ 0.40.30: set by the scenery wait
+                     alt_ft: 1, carrier: 1, catapult: 1, flaps: 1, force: 1, hdg: 1, icao: 1, land: 1, lat: 1, lon: 1, monitor_rows: 1, place: 1,
                      preview: 1, runway: 1, schedule: 1, speed_kt: 1, spot_m: 1, taxi: 1, water: 1 };
 var opts_warn = func(what, opts, known) {
     var bad = [];
@@ -12873,7 +13114,11 @@ var start_takeoff = func(self, opts = nil) {
     if (opts["carrier"] != nil) return start_carrier_takeoff(self, opts);   #CLAUDE+ 0.18.0
     #CLAUDE+ 0.40.23: a seaplane takes off from the water unless opts.land: the seaplane base named, or the nearest one; not when placed 0
     #CLAUDE+ standing on land, a runway or the ground, it takes off from there
-    if (opts["water"] == nil and (opts["place"] == nil or opts.place) and !(self.on_ground and self["surface"] != "water")) {
+#CLAUDE-    if (opts["water"] == nil and (opts["place"] == nil or opts.place) and !(self.on_ground and self["surface"] != "water")) {
+    #CLAUDE+ 0.40.30: standing on land keeps a seaplane on land only when no airport is named: takeoff({ icao: "TSHR" }) from a runway went
+    #CLAUDE+ to TSHR's runways, all water, and returned without a word. A named seaplane base is taken by water; land: 1 keeps the runways
+    var on_land = self.on_ground and self["surface"] != "water" and opts["icao"] == nil;
+    if (opts["water"] == nil and (opts["place"] == nil or opts.place) and !on_land) {
         var sw = wa_seaplane_water(self, opts, "Takeoff");  if (sw != nil) opts.water = sw;
     }
     if (opts["water"] != nil) return start_water_takeoff(self, opts);       #CLAUDE+ 0.33.0: from a water aerodrome's lane
@@ -12885,11 +13130,13 @@ var start_takeoff = func(self, opts = nil) {
         if (apt == nil) return nil;
         rec = (opts["runway"] != nil) ? runway_by_id(apt, opts["runway"])
                                       : runway_best_aligned(apt, (opts["hdg"] != nil) ? opts["hdg"] : self.hdg);
+        if (rec == nil and opts["runway"] == nil) fsim_refused("take-off", "no land runway at " ~ apt.id);   #CLAUDE+ 0.40.30: was silent
         if (rec == nil) return nil;
-        if (opts["taxi"]) {   #CLAUDE+ 0.40.28
-            tx = taxi_route(self, apt, rec);
-            if (tx == nil) print("Taxi: no taxiable route found; the take-off starts on the runway");
-        }
+#CLAUDE-        if (opts["taxi"]) {   #CLAUDE+ 0.40.28
+#CLAUDE-            tx = taxi_route(self, apt, rec);
+#CLAUDE-            if (tx == nil) print("Taxi: no taxiable route found; the take-off starts on the runway");
+#CLAUDE-        }
+        if (opts["taxi"]) tx = { apt: apt };   #CLAUDE+ 0.40.29: the route is planned on the runway, once the scenery round it is loaded
     } else {
         if (!self.on_ground or self.runway == nil) {
 #CLAUDE-            print("Takeoff refused: place = 0 needs the aircraft standing on a runway");
@@ -12902,7 +13149,7 @@ var start_takeoff = func(self, opts = nil) {
     var vs_f  = v_stall_flaps(self, f, rec.elev_ft);
     var vr    = VR_FACTOR * vs_f;
     var v2    = V2_FACTOR * vs_f;
-    var along0 = place ? ((tx != nil) ? tx.x_end : 0.0) : runway_along(self, rec);   #CLAUDE~ 0.40.28: tx
+    var along0 = place ? ((tx != nil) ? taxi_xe(self) : 0.0) : runway_along(self, rec);   #CLAUDE~ 0.40.29: taxi_xe
     var avail = rec.length_m - along0;
     var roll  = roll_estimate(self, f, 0.0, vr, 1.0, GROUND_MU_ROLL, rec.elev_ft);
     var stop  = roll_estimate(self, f, vr, 0.0, 0.0, GROUND_MU_BRAKE, rec.elev_ft);
@@ -12927,7 +13174,7 @@ var start_takeoff = func(self, opts = nil) {
         return nil;
     }
     if (opts["preview"]) return nil;
-    if (place) self = (tx != nil) ? taxi_place(self, rec, tx) : place_on_runway(self, rec, 0.0, 0.0, 0.0);   #CLAUDE~ 0.40.28: taxi_place
+    if (place) self = place_on_runway(self, rec, 0.0, 0.0, 0.0);   #CLAUDE~ 0.40.29: on the runway first, the taxi's start found there
     self.flaps = f;  self.flaps_cmd = f;
     var spd = opts["speed_kt"] or ((self.perf["cruise_speed_mps"] or 0.6 * self.perf.max_speed_mps) / kts_to_mps);
     self.manoeuvre = {
@@ -12940,7 +13187,11 @@ var start_takeoff = func(self, opts = nil) {
         update: update_takeoff
     };
     #CLAUDE+ 0.40.28: the taxi first; it hands over to the roll, or the terrain wait, once lined up
-    if (tx != nil) { tx.leg = 0;  self.manoeuvre.taxi = tx;  self.manoeuvre.phase = "taxi";  self.last_taxi = nil;  self.last_takeoff = nil;  return self.manoeuvre; }
+#CLAUDE-    if (tx != nil) { tx.leg = 0;  self.manoeuvre.taxi = tx;  self.manoeuvre.phase = "taxi";  self.last_taxi = nil;  self.last_takeoff = nil;  return self.manoeuvre; }
+    if (tx != nil) {   #CLAUDE+ 0.40.29: plan first
+        self.manoeuvre.taxi_apt = tx.apt;  self.manoeuvre.taxi_asked = 0;  self.manoeuvre.phase = "taxi_plan";
+        self.last_taxi = nil;  self.last_takeoff = nil;  return self.manoeuvre;
+    }
     #CLAUDE+ 0.8.1.2: a runway whose heights are still the airport elevation waits for the terrain before the roll, brakes on
     if (!runway_terrain_known(rec)) {
         self.manoeuvre.phase = "terrain_wait";
@@ -12991,6 +13242,7 @@ var update_takeoff = func(self, dt) {
     m.t += dt;  m.t_all += dt;
     var v = self.speed * kts_to_mps;
     if (m.phase == "taxi") { taxi_update(self, m, dt);  return; }   #CLAUDE+ 0.40.28
+    if (m.phase == "taxi_plan") { taxi_plan_update(self, m, dt);  return; }   #CLAUDE+ 0.40.29
     var along = runway_along(self, rec);
     if (self.ground_ft != nil) runway_follow_ground(self, rec);
 #CLAUDE-    var agl = self.alt_ft - (self.ground_ft or rec.elev_ft) - (self.perf["model_ground_offset_ft"] or 0.0);
@@ -14226,6 +14478,11 @@ var start_landing = func(self, opts = nil) {
         if (!is_seaplane(self)) print("Landing: WARNING: " ~ modelName ~ " is not a seaplane; forced: a ditching");
         var wb = wa_base(opts.water);
         var ln = (wb == nil) ? nil : wa_lane(wb, self, opts["runway"]);   #CLAUDE~ 0.40.23: opts.runway
+        if (ln == nil and wb != nil and find("not loaded", wb.lane_why) >= 0 and !opts["preview"] and !opts["_scenery_waited"]) {   #CLAUDE+ 0.40.30: wait for it, not refuse
+            self.last_landing = { outcome: "waiting", why: wb.lane_why };
+            wa_scenery_wait(self, wb, "landing", opts);
+            return nil;
+        }
         if (ln == nil) {
             var wwhy = (wb == nil) ? "no water aerodrome " ~ opts.water : wb.lane_why;
             print("Landing refused: " ~ wwhy);
