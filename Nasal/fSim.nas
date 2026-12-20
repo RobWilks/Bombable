@@ -68,12 +68,12 @@
 #CLAUDE+   0.40.19 The carrier's air wake, the burble (airwake_step): behind the ship, downstream in the wind over the deck, a steady velocity deficit and
 #CLAUDE+          downwash, strongest just aft of the stern, and a random part with its own scales, added to the steady wind and the free-air turbulence.
 #CLAUDE+          After the MIL-F-8785C carrier model; its shapes are estimates (AIRWAKE_*). Off by default: fSim.airwake(1). The path law corrects for
-#CLAUDE+          the wake's sink and, half, for its deficit (AIRWAKE_COMP, AIRWAKE_U_COMP), the pilot's power in close. F-35C model_ground_offset_ft 6.6.
+#CLAUDE+          the wake's sink and, half, for its deficit (AIRWAKE_COMP, AIRWAKE_U_COMP), the pilot's power in close. 
 #CLAUDE+   0.40.18 The F-35's leading-edge flaps: surface-positions/slat-pos-norm, scheduled on the angle of attack between lef_alpha0_deg and
 #CLAUDE+          lef_alpha1_deg and at least lef_flaps times the flaps, as a fly-by-wire jet's are (estimates). A third gear node, gear[2], for a
 #CLAUDE+          model with a nose leg and two mains. A landing that flies round to its line first flies the reposition clean and lowers the gear and
 #CLAUDE+          flaps as it ends (LINEUP_REPOS_CONFIG_M), at least TAKEOFF_CLEAN_VS times the clean stall speed (nav_repo_speed). F-35C
-#CLAUDE+          model_ground_offset_ft 2.0 (Rob; the model's origin is the centre of lift).
+#CLAUDE+          cl_above_wheels_m 2.0 (Rob; the model's origin is the centre of lift).
 #CLAUDE+   0.40.17 The F-35C profile's model is FGAddon's F-35B, AI/Aircraft/F-35B/Models/F-35B.xml, in place of the F-15 (modelName and the
 #CLAUDE+          scenario files keep F35C). Rob's start: init_agl_ft 1000, init_hdg 192, init_speed 200 kt.
 #CLAUDE+   0.40.16 An aircraft on a turning ship's deck turns with it: its heading by the ship's change of heading, and the deck under it moves at the ship's
@@ -249,8 +249,7 @@
 #CLAUDE+          forward of the model origin and 0.44 m below it: 4.0 m above the wheels, 3.56 m above the keel (Rob's)
 #CLAUDE+   0.34.0  heights from the aircraft's lowest point. The reference point is the centre of lift, put on the model origin by the model file's
 #CLAUDE+          <offsets>; the profile gives its height above the wheels' bottom, gear down (cl_above_wheels_m), and above the hull's or floats'
-#CLAUDE+          bottom, gear up (cl_above_keel_m), in metres as measured in Blender; ref_off_ft picks by the gear, the keel on water, and every
-#CLAUDE+          use of model_ground_offset_ft goes through it (that key, in feet, still read where cl_above_wheels_m is not given). The terrain
+#CLAUDE+          bottom, gear up (cl_above_keel_m), in metres as measured in Blender; ref_off_ft picks by the gear, the keel on water. The terrain
 #CLAUDE+          follower's heights and its collision check, the drop's release height, the drop and scoop runs' heights on screen and the scoop's
 #CLAUDE+          climb-out are now of the lowest point: with them of the reference point, the CL-415's 4 m offset made the harness scoop touch
 #CLAUDE+          down at 2.6 m/s. CL-415: 4.45 m above the wheels, 4.0 m above the keel, Rob's measures from the model origin
@@ -550,7 +549,7 @@
 #CLAUDE+          the crabbed heading, not the runway heading.
 #CLAUDE+   0.11.4 on the ground the heading follows the velocity relative to the surface and is held once stopped: an aircraft stopped on a deck
 #CLAUDE+          moves with the ship and had turned to the ship's heading, 8 deg off the landing course.
-#CLAUDE+   0.11.3 Ju 87 model_ground_offset_ft 2.0 m. Clemenceau deck height and aim point from the scenario file: deck 14.27 m, aim on the wires position,
+#CLAUDE+   0.11.3 Ju 87 cl_above_wheels_m 2.0 m. Clemenceau deck height and aim point from the scenario file: deck 14.27 m, aim on the wires position,
 #CLAUDE+          59.91 m aft and 3.13 m to port.
 #CLAUDE+   0.11.2 optional profile keys aspect_ratio and oswald_e: K_IND = 1 / (pi x AR x e) when both are set, otherwise 0.09 as before; the profile line
 #CLAUDE+          prints K. Seafire F Mk III: 331 mph at sea level and 1,520 hp at +18 lb, the figures of Rob's power balance, AR 5.61, e 0.84: C_D0 0.0220.
@@ -658,7 +657,7 @@
 #CLAUDE+          pitch not below 0 on the ground, touchdown record with a hard-landing report. Cruise holds an aircraft on the ground; climb and the
 #CLAUDE+          other manoeuvres refuse to start there. Runway helpers from airportinfo and geodinfo: runway_record, runway_best_aligned,
 #CLAUDE+          runway_best_for_landing, landing_distance_m, place_on_runway, flight_speeds, runway_info. Optional profile keys flap_cl_mult,
-#CLAUDE+          flap_cd0_mult, flap_max_speed_mps, model_ground_offset_ft. Test code test_accel_stop and test_touchdown. Ignored: propwash, ground effect,
+#CLAUDE+          flap_cd0_mult, flap_max_speed_mps, cl_above_wheels_m. Test code test_accel_stop and test_touchdown. Ignored: propwash, ground effect,
 #CLAUDE+          tail-dragger pitch, wind. Nothing changes in flight while ground_ft is nil and the flaps are up
 #CLAUDE+   0.7.4.4 predict_dive takes adaptive steps: 0.05 s while the path, the brakes or the pull-out are changing, up to 0.5 s in the steady dive
 #CLAUDE+          with at most a 2 % speed change per step, and the step that reaches the pull-out height lands on it; DIVE_PRED_ADAPTIVE = 0 restores the
@@ -1983,7 +1982,6 @@ var wind_at_height = func(h_ft, alt_ft = nil) {
 var wind_compare = func {
     var st = fS.state;
     var h = wind_height_ft(st);
-#CLAUDE-    var w = wind_at_height(h, st.alt_ft - (st.perf["model_ground_offset_ft"] or 0.0));   #CLAUDE~ 0.12.4: with the altitude, for the aloft layers
     var w = wind_at_height(h, st.alt_ft - ref_off_ft(st));   #CLAUDE~ 0.12.4: with the altitude, for the aloft layers   #CLAUDE~ 0.34.0: ref_off_ft
     var kt = math.sqrt(w.e * w.e + w.n * w.n) / kts_to_mps;
     var from = (kt > 0.0) ? wrap360(math.atan2(-w.e, -w.n) * R2D) : WIND.from_deg;
@@ -2081,13 +2079,11 @@ var wind_height_ft = func(self) {
         }
         g_ft = self.wind_gnd_ft;
     }
-#CLAUDE-    return self.alt_ft - g_ft - (self.perf["model_ground_offset_ft"] or 0.0);
     return self.alt_ft - g_ft - ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
 };
 
 #CLAUDE+ Wind velocity at the aircraft, { e, n } in m/s.
 #CLAUDE~ 0.12.4: with the altitude above sea level, for FlightGear's aloft layers
-#CLAUDE-var wind_here = func(self) { return wind_at_height(wind_height_ft(self), self.alt_ft - (self.perf["model_ground_offset_ft"] or 0.0)); };
 var wind_here = func(self) { return wind_at_height(wind_height_ft(self), self.alt_ft - ref_off_ft(self)); };   #CLAUDE~ 0.34.0: ref_off_ft
 
 #CLAUDE+ 0.13.0 ########################## turbulence ###########################
@@ -2246,7 +2242,6 @@ var turb_step = func(self, dt, hdg_deg, v) {
     self.turb_p_dps = 0.0;
     if (self.on_ground or v < 5.0) { TURB.u = 0.0;  TURB.v = 0.0;  TURB.w = 0.0;  TURB.p = 0.0;  TURB.last = { e: 0.0, n: 0.0, u: 0.0 };  return TURB.last; }
     var h = wind_height_ft(self);
-#CLAUDE-    var alt = self.alt_ft - (self.perf["model_ground_offset_ft"] or 0.0);
     var alt = self.alt_ft - ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
     var m = turb_magnitude(h, alt);
     self.turb_m = m;
@@ -2553,7 +2548,6 @@ var update_force_physics = func(self, dt) {
     #CLAUDE+ 0.32.14: the load the water would carry, while the hull is at or below the surface: the contact alone, on and off as the floor moves
     #CLAUDE+ with the draft, let the draft decay between steps and settled the hull at a third of its depth
     if (self["surface"] == "water" and self["ground_ft"] != nil)
-#CLAUDE-        hull_draft_update(self, (self.alt_ft <= self.ground_ft + (self.perf["model_ground_offset_ft"] or 0.0) + 1.0) ? math.max(-az0 * m, 0.0) : 0.0, dt);
         hull_draft_update(self, (self.alt_ft <= self.ground_ft + ref_off_ft(self) + 1.0) ? math.max(-az0 * m, 0.0) : 0.0, dt);   #CLAUDE~ 0.34.0: ref_off_ft
     if (gnd and az <= 0.0) {
         var Nf = -az * m;
@@ -10071,7 +10065,6 @@ var start_water_takeoff = func(self, opts) {
     #CLAUDE+ afloat at its draft from the start: placed at the level, the hull fell into its draft and the fall read as a hard touchdown
     var A_ = self.perf["hull_waterplane_m2"];
     self.hull_draft_m = (A_ != nil and A_ > 0.0) ? math.min(mass_now() / (RHO_WATER * A_), self.perf["hull_draft_max_m"] or 2.0) : 0.0;
-#CLAUDE-    self.alt_ft = rec.elev_ft + (self.perf["model_ground_offset_ft"] or 0.0) - self.hull_draft_m / 0.3048;
     self.alt_ft = rec.elev_ft + ref_off_ft(self, rec) - self.hull_draft_m / 0.3048;   #CLAUDE~ 0.34.0: ref_off_ft
     self.on_ground = 1;  self.v_up = 0.0;
     self.flaps = f;  self.flaps_cmd = f;
@@ -12419,7 +12412,6 @@ var runway_follow_ground = func(self, rec) {
 #CLAUDE-    var gf = runway_ground_ft(rec, runway_along(self, rec));
     var al = runway_along(self, rec);                                 #CLAUDE+ 0.27.4
     var gf = runway_ground_ft(rec, al);                               #CLAUDE~ 0.27.4: al
-#CLAUDE-    if (self.on_ground) self.alt_ft = gf + (self.perf["model_ground_offset_ft"] or 0.0);
     if (self.on_ground) self.alt_ft = gf + ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
     self.ground_ft = gf;
     #CLAUDE+ 0.8.2.8: the speed along the runway times its slope, so the touchdown sink is measured onto the runway, not through the air
@@ -12489,7 +12481,6 @@ var runway_best_for_landing = func(self, apt) {
 var place_on_runway = func(self, rec, offset_m = 0.0, height_ft = 0.0, speed_mps = 0.0) {
     var h  = rec.heading * D2R;
     var ll = lat_lon_at(rec.lat, rec.lon, offset_m * math.sin(h), offset_m * math.cos(h));
-#CLAUDE-    var fl = runway_ground_ft(rec, offset_m) + (self.perf["model_ground_offset_ft"] or 0.0);   #CLAUDE~ 0.8.1: ground at the offset, was rec.elev_ft
     var fl = runway_ground_ft(rec, offset_m) + ref_off_ft(self, rec);   #CLAUDE~ 0.8.1: ground at the offset, was rec.elev_ft   #CLAUDE~ 0.34.0: ref_off_ft
     var st = series_reset_state({ auto_throttle: 0 }, { lat: ll.lat, lon: ll.lon, alt_ft: fl + height_ft, hdg: rec.heading,
                                                         speed_kt: speed_mps / kts_to_mps, throttle: 0.0 });
@@ -13245,7 +13236,6 @@ var update_takeoff = func(self, dt) {
     if (m.phase == "taxi_plan") { taxi_plan_update(self, m, dt);  return; }   #CLAUDE+ 0.40.29
     var along = runway_along(self, rec);
     if (self.ground_ft != nil) runway_follow_ground(self, rec);
-#CLAUDE-    var agl = self.alt_ft - (self.ground_ft or rec.elev_ft) - (self.perf["model_ground_offset_ft"] or 0.0);
     var agl = self.alt_ft - (self.ground_ft or rec.elev_ft) - ref_off_ft(self, rec);   #CLAUDE~ 0.34.0: ref_off_ft
     if (m.t_all > TAKEOFF_TIMEOUT_S and m.phase != "rejected") {
         if (self.on_ground) takeoff_reject(self, m, "timeout on the ground");
@@ -13338,7 +13328,6 @@ var update_takeoff = func(self, dt) {
         return;
     }
 
-#CLAUDE-    var gnd = (self.ground_ft or rec.elev_ft) + (self.perf["model_ground_offset_ft"] or 0.0);
     var gnd = (self.ground_ft or rec.elev_ft) + ref_off_ft(self, rec);   #CLAUDE~ 0.34.0: ref_off_ft
     if (m.phase == "climb_out") {
         self.throttle = 1.0;
@@ -13503,7 +13492,6 @@ var start_carrier_takeoff = func(self, opts) {
     #CLAUDE+ placed on the deck, moving with the ship, brakes on
     var h  = rec.heading * D2R;
     var ll = lat_lon_at(rec.lat, rec.lon, along0 * math.sin(h) + xt0 * math.cos(h), along0 * math.cos(h) - xt0 * math.sin(h));
-#CLAUDE-    var fl = rec.elev_ft + (self.perf["model_ground_offset_ft"] or 0.0);
     var fl = rec.elev_ft + ref_off_ft(self, rec);   #CLAUDE~ 0.34.0: ref_off_ft
     var st = series_reset_state({ auto_throttle: 0 }, { lat: ll.lat, lon: ll.lon, alt_ft: fl, hdg: rec.heading, speed_kt: rec.ship_kt, throttle: 0.0 });
     st.v_east = rec.vE;  st.v_north = rec.vN;  st.v_up = 0.0;   # over the ground: the ship's velocity
@@ -13537,7 +13525,6 @@ var carrier_lof_pitch = func(self, v) {
 #CLAUDE+ The deck phases of update_takeoff; returns 1 when it has handled this tick.
 var carrier_takeoff_update = func(self, m, dt, v, along) {
     var rec = m.rec;
-#CLAUDE-    var off = self.perf["model_ground_offset_ft"] or 0.0;
     var off = ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
     #CLAUDE+ off the deck: the lowest point below the deck and above the sea, and a ditching
     if (!rec["on_deck"] and m.phase != "cat_hold") {
@@ -14326,7 +14313,7 @@ var update_lineup_reference = func(self, dt) {   #CLAUDE~ 0.7.4.1: renamed from 
 #CLAUDE+   approach speed, default Vref; flaps, default FLAPS_LANDING; on_abort for the line-up, default goaround; speed_after_kt, the speed hold after
 #CLAUDE+   a go-around, default cruise_speed_mps or 0.6 x max speed; force; preview. start_land takes rec, the runway record, or icao and runway, and
 #CLAUDE+   aim_m, glide_deg, speed_mps, flaps, speed_after_kt, force, preview; 0.8.2.6: timeout_s, default LAND_TIMEOUT_S.
-#CLAUDE+ Heights are of the model origin, so the reference height is the ground at the aim point plus perf model_ground_offset_ft.
+#CLAUDE+ Heights are of the model origin, so the reference height is the ground at the aim point plus perf cl_above_wheels_m.
 #CLAUDE+ Console: fSim.landing({ icao: "LFML", runway: "31R" }); test code fSim.test_landing(opts) places the aircraft on the approach first.
 var LAND_FLARE_TAU_S    = 3.0;     # s    flare time constant: commanded sink rate = height of the wheels / this
 var LAND_FLARE_MAX_FT   = 60.0;    # ft   the flare starts no higher than this above the runway
@@ -14352,7 +14339,6 @@ var LAND_LOG_DT         = 5.0;     # s    spacing of the final-approach log line
 var land_aim_spec = func(self, rec, aim_along) {
     var h  = rec.heading * D2R;
     var ll = lat_lon_at(rec.lat, rec.lon, aim_along * math.sin(h), aim_along * math.cos(h));
-#CLAUDE-    return { lat: ll.lat, lon: ll.lon, alt_ft: runway_ground_ft(rec, aim_along) + (self.perf["model_ground_offset_ft"] or 0.0),
     return { lat: ll.lat, lon: ll.lon, alt_ft: runway_ground_ft(rec, aim_along) + ref_off_ft(self, rec),   #CLAUDE~ 0.34.0: ref_off_ft
              hdg: rec.heading, spd_kt: 0.0 };
 };
@@ -14760,7 +14746,6 @@ var update_land = func(self, dt) {
     var rec = m.rec;
     m.t += dt;  m.t_all += dt;
     var v   = self.speed * kts_to_mps;
-#CLAUDE-    var off = self.perf["model_ground_offset_ft"] or 0.0;
     var off = ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
     runway_follow_ground(self, rec);
 #CLAUDE-    m.ref.alt_ft = runway_ground_ft(rec, m.glide_along) + off;          # follows the terrain heights once the scenery has loaded
@@ -15547,7 +15532,6 @@ var carrier_ref = func(self, rec, along) {
     var r  = {};
     foreach (var k; keys(rec.ship)) r[k] = rec.ship[k];
     r.off = { fwd_m: cs.aim_fwd_m + a * math.cos(an), right_m: cs.aim_right_m - a * math.sin(an),
-#CLAUDE-              up_ft: cs.deck_m * 3.28084 + (self.perf["model_ground_offset_ft"] or 0.0) };
               up_ft: cs.deck_m * 3.28084 + ref_off_ft(self) };   #CLAUDE~ 0.34.0: ref_off_ft
     return r;
 };
@@ -15562,7 +15546,6 @@ var carrier_rel_speed = func(self) {
 #CLAUDE+ over the deck. Returns 1 over the deck.
 var carrier_follow_deck = func(self, rec) {
     carrier_deck_update(rec);
-#CLAUDE-    var off   = self.perf["model_ground_offset_ft"] or 0.0;
     var off   = ref_off_ft(self);   #CLAUDE~ 0.34.0: ref_off_ft
     var pos   = own_position(self);
     var en    = local_en(rec.lat, rec.lon, pos.lat, pos.lon);
@@ -16437,107 +16420,17 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/F35C";
+var modelName = "/ju87";
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
-
-###########################################################
-# F-15C Eagle Performance Profile (Clean, Full Internal Fuel)
-###########################################################
-
-if (modelName == "/F15") {
-#CLAUDE-    var modelPath = "/home/michael-wilkinson/.fgfs/fgdata_2024_1/AI/Aircraft/F-15/Models/F-15.xml";
-    var modelPath = "AI/Aircraft/F-15/Models/F-15.xml";   #CLAUDE~ 0.22.3: relative to FG_ROOT, if fgdata_2024_1 is your FG_ROOT
-    var perf_profile = {
-        climb_rate: 40000.0,            # ft per min
-        descent_rate: 30000.0,          # ft per min
-        max_bank_angle: 90.0,           # deg
-        max_roll_rate: 175.0,           # deg/sec
-        max_pitch_angle: 90.0,          # deg
-        max_pitch_rate: 20.0,           # deg/sec
-        
-        # Force-Vector Parameters
-        mass_kg: 18800.0,
-        wing_area_m2: 56.5,
-        max_thrust_N: 58000.0 * lbf_to_N, # 2x Upgraded -229/GE engines
-        max_speed_mps: 790.0 * kts_to_mps,
-        thrust_speed_exp: ,
-
-        max_pitch_rate_aero: 30.0, # 30 deg/s
-        max_roll_rate_aero:  90.0, # deg/s
-        n_max_pos: 6.0, # g factor
-        n_max_neg: 3.5, 
-        loop_entry_speed_mps: 220.0,   # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE~ 0.3.0: keeps the F-15 default it had before
-        loop_n_bottom: 4.0,            # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
-        loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
-        cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
-        flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
-        flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
-        flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
-        gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
-        gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
-        ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
-        aspect_ratio: ,               #      wing aspect ratio, span^2 / area (blank: K_IND 0.09)   #CLAUDE+ 0.11.2 new optional key
-        oswald_e: ,                   #      Oswald span efficiency, with aspect_ratio (blank: K_IND 0.09)   #CLAUDE+ 0.11.2 new optional key
-
-    };
-}
-
-#CLAUDE- ###########################################################
-#CLAUDE- # Supermarine Spitfire Mk IX Performance Profile (Clean, Full Internal Fuel)
-#CLAUDE- ###########################################################
-
-#CLAUDE- elsif (modelName == "/spitfire") {
-#CLAUDE-     var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
-#CLAUDE-     var perf_profile = {
-#CLAUDE-         climb_rate: 4000.0,            # ft per min (~66.7 ft/sec, ~4,000 ft/min combat climb)
-#CLAUDE-         descent_rate: 3000.0,          # ft per min (~500.0 ft/sec)
-#CLAUDE-         max_bank_angle: 90.0,          # deg (Fully aerobatic fighter agility)
-#CLAUDE-         max_roll_rate: 100.0,          # deg/sec (Brisk manual roll response)
-#CLAUDE-         max_pitch_angle: 90.0,         # deg (Vertical loop capability)
-#CLAUDE-         max_pitch_rate: 15.0,          # deg/sec
-        
-#CLAUDE-         # Force-Vector Parameters
-#CLAUDE-         mass_kg: 3450.0,               # kg (Empty ~2,600 kg + ~850 kg internal fuel/ammo)
-#CLAUDE-         wing_area_m2: 24.2,            # m^2 (Elliptical wing planform area)
-#CLAUDE-         #CLAUDE+ 0.8.3 research, Spitfire LF IX, Merlin 66: 336 mph, 150.2 m/s, at sea level at +18 lb on BS.543, and climb 4620 ft/min there; at +25 lb,
-#CLAUDE-         #CLAUDE+   JL.165 trial, 364 mph, 162.7 m/s, at 2,800 ft in MS gear, about 30 mph more than at +18 lb below full-throttle height.
-#CLAUDE-         #CLAUDE+   Power at +18 lb about 1,590 hp, 1,186 kW, rated; at +25 lb about 2,000 hp, 1,490 kW, an estimate. The 300 kts here is 345 mph.
-#CLAUDE-         #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
-#CLAUDE-         max_thrust_N: 2800.0 * lbf_to_N,         # Equivalent propeller thrust (~12,000 N at combat speed)
-#CLAUDE-         #CLAUDE- max_speed_mps: 300.0 * kts_to_mps, # Maximum low-altitude TAS (~300 kts at sea level / 500 ft ASL)
-#CLAUDE-         max_speed_mps: 162.7,          #CLAUDE~ 0.8.3.1: 364 mph at 2,800 ft, JL.165 at +25 lb in MS gear, A&AEE Boscombe Down 1 Feb 1944
-#CLAUDE-         thrust_speed_exp: ,
-#CLAUDE-         engine_power_kW: ,            # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key
-#CLAUDE-         static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
-#CLAUDE-         prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
-#CLAUDE-         max_speed_alt_ft: 2800,       # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.1: JL.165 trial height
-
-#CLAUDE-         max_pitch_rate_aero: 30.0, # 30 deg/s
-#CLAUDE-         max_roll_rate_aero:  90.0, # deg/s
-#CLAUDE-         n_max_pos: 6.0, # g factor
-#CLAUDE-         n_max_neg: 3.5,    
-#CLAUDE-         loop_entry_speed_mps: ,        # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE+ new optional key
-#CLAUDE-         loop_n_bottom: ,               # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
-#CLAUDE-         loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
-#CLAUDE-         cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
-#CLAUDE-         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
-#CLAUDE-         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
-#CLAUDE-         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-#CLAUDE-         model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
-#CLAUDE-         max_rpm: 3500,              # Merlin engine            
-
-#CLAUDE-     };
-#CLAUDE- }
 ###########################################################
 # Supermarine Spitfire Mk XVI Performance Profile (Clean, Full Internal Fuel)
 ###########################################################
 
-elsif (modelName == "/spitfireXVI") {
+if (modelName == "/spitfireXVI") {
 #CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
-    var modelPath = "../FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
+    var modelPath = "../FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 4745.0,            # ft per min (Max rate of climb at ~10,000 ft)
         descent_rate: 5000.0,          # ft per min (Standard steep tactical descent; max dive limit went much higher)
@@ -16575,8 +16468,8 @@ elsif (modelName == "/spitfireXVI") {
 #CLAUDE-         flap_cd0_mult: 2.5,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: 3.8,            #CLAUDE~ 0.11.0: flaps only, the gear is now gear_cd0. Rob's data: gear down 0.040-0.041, gear and 85 deg flaps 0.095-0.105,
                                        #CLAUDE+ so the flaps add about 0.060 to the clean 0.021: 1 + 0.060 / 0.021 = 3.8
-        flap_max_speed_mps: 72,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: 5.0,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        flap_max_speed_mps: 72,       # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: 1.966,     # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: 0.019,              #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key: Rob's data +0.018-0.019
         gear_max_speed_mps: 71.5,     # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key: 160 mph
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -16595,9 +16488,7 @@ elsif (modelName == "/spitfireXVI") {
 #CLAUDE+ keep the Spitfire XVI value: thrust_speed_exp, rates, load limits, flap lift, flap limit speed, ground offset. The 3D model is the Spitfire's
 #CLAUDE+ until a Seafire model is chosen.
 elsif (modelName == "/seafireIII") {
-#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire_model.xml";
-#CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.18.3: the Seafire III's model, Rob
-    var modelPath = "../FGData/AI/Aircraft/seafireIII/Models/spitfire_model.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
+    var modelPath = "../FGData/AI/Aircraft/seafireIII/Models/spitfire.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 3250.0,            # ft per min   Rob's data, about 3,250
         descent_rate: 5000.0,          # ft per min   as the Spitfire XVI
@@ -16636,12 +16527,104 @@ elsif (modelName == "/seafireIII") {
         flap_cl_mult: 1.24,            #      as the Spitfire XVI
         flap_cd0_mult: 3.8,            #      flaps only: (0.103 - 0.041) / 0.022 + 1 from Rob's data
         flap_max_speed_mps: 72,        # m/s  as the Spitfire XVI
-        model_ground_offset_ft: 5.0,   # ft   as the Spitfire XVI
+        cl_above_wheels_m: 1.966,      # m   as the Spitfire XVI
         gear_cd0: 0.019,               #      Rob: about +0.019 for both variants; his data gives +0.017-0.018 for the Seafire
         gear_max_speed_mps: 71.5,      # m/s  160 mph
         max_rpm: 3000,                 #      Merlin 55M
     };
 }
+
+
+#CLAUDE- ###########################################################
+#CLAUDE- # Supermarine Spitfire Mk IX Performance Profile (Clean, Full Internal Fuel)
+#CLAUDE- ###########################################################
+
+#CLAUDE- elsif (modelName == "/spitfire") {
+#CLAUDE-     var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/spitfireIIa-Bombable/Models/spitfire.xml";
+#CLAUDE-     var perf_profile = {
+#CLAUDE-         climb_rate: 4000.0,            # ft per min (~66.7 ft/sec, ~4,000 ft/min combat climb)
+#CLAUDE-         descent_rate: 3000.0,          # ft per min (~500.0 ft/sec)
+#CLAUDE-         max_bank_angle: 90.0,          # deg (Fully aerobatic fighter agility)
+#CLAUDE-         max_roll_rate: 100.0,          # deg/sec (Brisk manual roll response)
+#CLAUDE-         max_pitch_angle: 90.0,         # deg (Vertical loop capability)
+#CLAUDE-         max_pitch_rate: 15.0,          # deg/sec
+        
+#CLAUDE-         # Force-Vector Parameters
+#CLAUDE-         mass_kg: 3450.0,               # kg (Empty ~2,600 kg + ~850 kg internal fuel/ammo)
+#CLAUDE-         wing_area_m2: 24.2,            # m^2 (Elliptical wing planform area)
+#CLAUDE-         #CLAUDE+ 0.8.3 research, Spitfire LF IX, Merlin 66: 336 mph, 150.2 m/s, at sea level at +18 lb on BS.543, and climb 4620 ft/min there; at +25 lb,
+#CLAUDE-         #CLAUDE+   JL.165 trial, 364 mph, 162.7 m/s, at 2,800 ft in MS gear, about 30 mph more than at +18 lb below full-throttle height.
+#CLAUDE-         #CLAUDE+   Power at +18 lb about 1,590 hp, 1,186 kW, rated; at +25 lb about 2,000 hp, 1,490 kW, an estimate. The 300 kts here is 345 mph.
+#CLAUDE-         #CLAUDE+ 0.8.3: max_thrust_N is the thrust at max_speed_mps, where thrust = drag, not the static thrust; the model's static thrust is max_thrust_N x 2.5^p
+#CLAUDE-         max_thrust_N: 2800.0 * lbf_to_N,         # Equivalent propeller thrust (~12,000 N at combat speed)
+#CLAUDE-         #CLAUDE- max_speed_mps: 300.0 * kts_to_mps, # Maximum low-altitude TAS (~300 kts at sea level / 500 ft ASL)
+#CLAUDE-         max_speed_mps: 162.7,          #CLAUDE~ 0.8.3.1: 364 mph at 2,800 ft, JL.165 at +25 lb in MS gear, A&AEE Boscombe Down 1 Feb 1944
+#CLAUDE-         thrust_speed_exp: ,
+#CLAUDE-         engine_power_kW: ,            # kW   take-off power; max_thrust_N is derived from it (blank = use static_thrust_N or max_thrust_N)   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         static_thrust_N: ,            # N    published static thrust, used when engine_power_kW is blank   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         prop_eta: ,                   #      propeller efficiency at top speed, with engine_power_kW (blank = 0.8)   #CLAUDE+ 0.8.3 new optional key
+#CLAUDE-         max_speed_alt_ft: 2800,       # ft   height max_speed_mps belongs to; converted to sea level at load (blank = 0)   #CLAUDE+ 0.8.3 new optional key   #CLAUDE~ 0.8.3.1: JL.165 trial height
+
+#CLAUDE-         max_pitch_rate_aero: 30.0, # 30 deg/s
+#CLAUDE-         max_roll_rate_aero:  90.0, # deg/s
+#CLAUDE-         n_max_pos: 6.0, # g factor
+#CLAUDE-         n_max_neg: 3.5,    
+#CLAUDE-         loop_entry_speed_mps: ,        # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE+ new optional key
+#CLAUDE-         loop_n_bottom: ,               # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
+#CLAUDE-         loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
+#CLAUDE-         cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
+#CLAUDE-         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         cl_above_wheels_m: ,          # m   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+#CLAUDE-         max_rpm: 3500,              # Merlin engine            
+
+#CLAUDE-     };
+#CLAUDE- }
+
+###########################################################
+# F-15C Eagle Performance Profile (Clean, Full Internal Fuel)
+###########################################################
+
+elsif (modelName == "/F15") {
+#CLAUDE-    var modelPath = "/home/michael-wilkinson/.fgfs/fgdata_2024_1/AI/Aircraft/F-15/Models/F-15.xml";
+    var modelPath = "AI/Aircraft/F-15/Models/F-15.xml";   #CLAUDE~ 0.22.3: relative to FG_ROOT, if fgdata_2024_1 is your FG_ROOT
+    var perf_profile = {
+        climb_rate: 40000.0,            # ft per min
+        descent_rate: 30000.0,          # ft per min
+        max_bank_angle: 90.0,           # deg
+        max_roll_rate: 175.0,           # deg/sec
+        max_pitch_angle: 90.0,          # deg
+        max_pitch_rate: 20.0,           # deg/sec
+        
+        # Force-Vector Parameters
+        mass_kg: 18800.0,
+        wing_area_m2: 56.5,
+        max_thrust_N: 58000.0 * lbf_to_N, # 2x Upgraded -229/GE engines
+        max_speed_mps: 790.0 * kts_to_mps,
+        thrust_speed_exp: ,
+
+        max_pitch_rate_aero: 30.0, # 30 deg/s
+        max_roll_rate_aero:  90.0, # deg/s
+        n_max_pos: 6.0, # g factor
+        n_max_neg: 3.5, 
+        loop_entry_speed_mps: 220.0,   # m/s  entry speed for a loop (blank = 0.97 x max_speed_mps)   #CLAUDE~ 0.3.0: keeps the F-15 default it had before
+        loop_n_bottom: 4.0,            # g    design load factor at the bottom of a loop (blank = min(5, 0.9 x n_max_pos))
+        loop_min_top_ratio: ,         #      predicted loop top speed / 1 g stall speed below which a loop is refused (blank = 0.7)   #CLAUDE+ new optional key
+        cruise_speed_mps: ,           # m/s  published cruise speed; default line-up speed (blank = the speed flown at the start)   #CLAUDE+ 0.7.4.2 new optional key
+        flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
+        flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
+        flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: 2.0,       # m   estimate - height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
+        gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
+        ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
+        aspect_ratio: ,               #      wing aspect ratio, span^2 / area (blank: K_IND 0.09)   #CLAUDE+ 0.11.2 new optional key
+        oswald_e: ,                   #      Oswald span efficiency, with aspect_ratio (blank: K_IND 0.09)   #CLAUDE+ 0.11.2 new optional key
+
+    };
+}
+
 
 elsif (modelName == "/fkdr1") {
 #CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/fkdr1-Bombable/Models/dr1.xml";
@@ -16682,7 +16665,7 @@ elsif (modelName == "/fkdr1") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: ,          # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -16740,7 +16723,7 @@ elsif (modelName == "/a6m5") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: ,     # m   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -16755,7 +16738,6 @@ elsif (modelName == "/ju87") {
 #CLAUDE-    var modelPath = "/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/ju87.xml";
     var modelPath = "../FGData/AI/Aircraft/Ju87/Models/ju87.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
-        cl_above_wheels_m: 2.1968,     # m       the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m 1.511, y-m 0, z-m -0.242   #CLAUDE+ 0.40.6: Rob's
         climb_rate: 1450.0,           # ft/min (Max initial rate of climb near sea level; ~7.4 m/s)
         descent_rate: 5500.0,         # ft/min (Steep dive operational descent; terminal dive velocity ~550-600 km/h with dive brakes)
         max_bank_angle: 180.0,        # deg (Fully aerobatic within structural and fuel feed limits)
@@ -16790,8 +16772,7 @@ elsif (modelName == "/ju87") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-#CLAUDE-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: 2.0 * 3.3,   #CLAUDE~ 0.11.3: ft, Rob: 2.0 m, the model origin above the wheels, from the Clemenceau landing
+        cl_above_wheels_m: 2.168,     # from Blender with CoL at 0.242 m
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -16841,7 +16822,7 @@ elsif (modelName == "/bf109g14") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        model_ground_offset_ft: ,     # ft   height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: ,          # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -16868,7 +16849,6 @@ elsif (modelName == "/mosquitoFBVI") {
 #CLAUDE-    var modelPath = "../FGData/AI/Aircraft/Mosquito/Models/mosquito.xml";   #CLAUDE+ placeholder: no Mosquito model chosen yet
     var modelPath = "../FGData/AI/Aircraft/MosquitoFB6/Models/Mosquito-FB6-fSim.xml";   #CLAUDE~ 0.28.5: Rob's Mosquito FB.VI model
     var perf_profile = {
-        cl_above_wheels_m: 2.469,      # m     the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m -3.251, y-m 0, z-m -0.099   #CLAUDE+ 0.40.6: Rob's
         climb_rate: 1870.0,            # ft/min  initial climb, +9 lb 2,850 rpm, FB VI
         descent_rate: 4000.0,          # ft/min  estimate
         max_bank_angle: 180.0,         # deg     aerobatics allowed by the Pilot's Notes
@@ -16899,7 +16879,7 @@ elsif (modelName == "/mosquitoFBVI") {
         flap_cl_mult: ,                #         blank = 1.35
         flap_cd0_mult: ,               #         blank = 2.0
         flap_max_speed_mps: ,          # m/s     not found: blank = 0.6 x max_speed_mps
-        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        cl_above_wheels_m: 2.469,      # m     the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m -3.251, y-m 0, z-m -0.099   #CLAUDE+ 0.40.6: Rob's
         gear_cd0: 0.015,               #         estimate, retractable gear, below the Spitfire's 0.019 for its larger wing
         gear_max_speed_mps: 80.5,      # m/s     raise the gear below 180 mph
         ejector_thrust_N: ,
@@ -16958,7 +16938,7 @@ elsif (modelName == "/edge540") {
         flap_cl_mult: 1.0,             #         no flaps
         flap_cd0_mult: 1.0,            #         no flaps
         flap_max_speed_mps: ,
-        model_ground_offset_ft: ,      # ft      set when the model is chosen
+        cl_above_wheels_m: ,           # m       set when the model is chosen
         gear_cd0: ,                    #         fixed gear, in C_D0
         gear_max_speed_mps: ,
         ejector_thrust_N: ,
@@ -17011,9 +16991,7 @@ elsif (modelName == "/F35C") {
         flap_cl_mult: 1.13,            #         Vref about 138 kt at the 20,865 kg trap weight
         flap_cd0_mult: 1.5,            #         estimate
         flap_max_speed_mps: 125.0,     # m/s     about 245 kt: estimate
-#CLAUDE-        model_ground_offset_ft: ,      # ft      set when the model is chosen, or cl_above_wheels_m
-#CLAUDE-        model_ground_offset_ft: 2.0,   # ft      set when the model is chosen, or cl_above_wheels_m   #CLAUDE~ 0.40.18: Rob's, for the F-35B model, its origin at the centre of lift
-        model_ground_offset_ft: 6.6,   # ft      set when the model is chosen, or cl_above_wheels_m   #CLAUDE~ 0.40.19: Rob's 2.0 m, not ft: the F-35B model's origin, the centre of lift
+        cl_above_wheels_m: 1.97411,    # m       the F-35B model's origin is at the centre of lift
         lef_alpha0_deg: 3.0,           # deg     #CLAUDE+ 0.40.18: the leading-edge flaps start down at this angle of attack: estimate
         lef_alpha1_deg: 15.0,          # deg     #CLAUDE+ 0.40.18: and are fully down at this one: estimate
         lef_flaps: 0.5,                #         #CLAUDE+ 0.40.18: with the flaps down, at least this share of full: estimate
@@ -17074,10 +17052,6 @@ elsif (modelName == "/CL415") {
         flap_cl_mult: 1.37,            #         68 kt stall, landing configuration, 16,800 kg
         flap_cd0_mult: 1.8,            #         estimate
         flap_max_speed_mps: 64.3,      # m/s     125 kt: estimate
-        model_ground_offset_ft: ,      # ft      set when the model is chosen
-#CLAUDE-        cl_above_wheels_m: 4.45,       # m       0.34.0: the centre of lift above the wheels' bottom, gear down: Rob's 4.0 m and 0.45 m more for the gear
-#CLAUDE-        cl_above_keel_m: 4.0,          # m       0.34.0: the centre of lift above the hull's bottom, gear up: Rob's measure from the model origin
-#CLAUDE-        cl_above_wheels_m: 4.0,        # m       0.34.1: the centre of lift above the wheels' bottom, gear down; the centre of lift 1.5 m forward of the model's origin and 0.44 m below it, <offsets> x-m +1.5, z-m +0.44   #CLAUDE~ 0.34.1
         cl_above_wheels_m: 4.0,        # m       0.34.1: the centre of lift above the wheels' bottom, gear down; the model file's <offsets> x-m -1.5, y-m 0, z-m +0.44   #CLAUDE~ 0.34.2: Rob's offsets, z +0.44 as corrected
         cl_above_keel_m: 3.56,         # m       0.34.1: the centre of lift above the hull's bottom, gear up   #CLAUDE~ 0.34.1
         engines: 2,                    #         0.34.1: two PW123AF; the rpm written to both engine nodes
@@ -17426,7 +17400,7 @@ var DIVE_BRAKE_TIME = 1.0;     # s  brakes take this long to extend and to retra
 #CLAUDE+ and driven up above the flap limit speed. They multiply the lift coefficient at every angle of attack by 1 + flaps x (flap_cl_mult - 1),
 #CLAUDE+ so the stall angle is unchanged and CL_MAX grows by the same factor, and the zero-lift drag by 1 + flaps x (flap_cd0_mult - 1).
 #CLAUDE+ Ground: self.ground_ft is the ground height under the aircraft, set by the runway code; nil means no ground, the behaviour before 0.8.0.
-#CLAUDE+ The wheels touch when alt_ft is within GROUND_CONTACT_FT of ground_ft + perf model_ground_offset_ft. On the ground a downward net force is
+#CLAUDE+ The wheels touch when alt_ft is within GROUND_CONTACT_FT of ground_ft + perf cl_above_wheels_m. On the ground a downward net force is
 #CLAUDE+ taken by the wheels, the normal force, and rolling and braking friction act against the horizontal velocity. Ignored: propwash, ground effect,
 #CLAUDE+ the change in pitch of tail-draggers, so the ground attitude is pitch 0, and wind.
 var FLAP_CL_MULT       = 1.35;   #      lift multiplier with landing flap, fraction 1; profile key flap_cl_mult overrides
@@ -17462,11 +17436,10 @@ var cl_mult_now    = func(self) { return 1.0 + (self["flaps"] or 0.0) * (flap_cl
 # Height of the aircraft reference point when the wheels touch, ft MSL; nil when no ground is set.
 #CLAUDE+ 0.34.0: the height of the reference point, the centre of lift, above the aircraft's lowest point, ft. With the gear down the wheels'
 #CLAUDE+ bottom, cl_above_wheels_m; with it up, or on water, the bottom of the hull or the floats, cl_above_keel_m, or the wheels' where that is
-#CLAUDE+ not given. rec, a runway record, gives the landing's: the keel for a lane on water, the wheels otherwise. model_ground_offset_ft, in
-#CLAUDE+ feet, is read where cl_above_wheels_m is not given
+#CLAUDE+ not given. rec, a runway record, gives the landing surface: the keel for a lane on water, the wheels otherwise. 
 var ref_off_ft = func(self, rec = nil) {
     var p = self.perf;
-    var w = (p["cl_above_wheels_m"] != nil) ? p["cl_above_wheels_m"] / 0.3048 : (p["model_ground_offset_ft"] or 0.0);
+    var w = (p["cl_above_wheels_m"] != nil) ? p["cl_above_wheels_m"] / 0.3048 : 0.0;
     var k = (p["cl_above_keel_m"] != nil) ? p["cl_above_keel_m"] / 0.3048 : w;
     if (rec != nil) return rec["water"] ? k : w;
     return (self["surface"] == "water" or (self["gear"] != nil and self["gear"] < 0.5)) ? k : w;
@@ -17474,10 +17447,8 @@ var ref_off_ft = func(self, rec = nil) {
 
 var ground_floor_ft = func(self) {
     var gf = self["ground_ft"];
-#CLAUDE-    return (gf == nil) ? nil : gf + (self.perf["model_ground_offset_ft"] or 0.0);
     if (gf == nil) return nil;   #CLAUDE~ 0.32.14
     var d = (self["surface"] == "water") ? (self["hull_draft_m"] or 0.0) / 0.3048 : 0.0;   #CLAUDE+ 0.32.14: on water the hull sits its draft below the surface
-#CLAUDE-    return gf + (self.perf["model_ground_offset_ft"] or 0.0) - d;
     return gf + ref_off_ft(self) - d;   #CLAUDE~ 0.34.0: ref_off_ft
 };
 # 1 g stall speed in m/s with flap fraction f at altitude alt_ft, default the present altitude.
@@ -17598,25 +17569,20 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
 var airport_id = "LFML"; 
 var apt = airportinfo(airport_id);
 
-
-
 var init_back_m = 20000.0;
 var init_lat = 37.8 - init_back_m / m_per_deg_lat; # Fallback latitude south of carrier illustrious
 var init_lon = -122.6; # Fallback longitude
-#CLAUDE- var init_agl_ft = 2000.0;
-var init_agl_ft = 1000.0;   #CLAUDE~ 0.40.17
+var init_agl_ft = 1000.0;  
 var init_runway = "31R";
 var init_approach_kt = 100.0;
-#CLAUDE- var init_hdg = 12;
-var init_hdg = 192;   #CLAUDE~ 0.40.17
-#CLAUDE- var init_speed = 300.0; # knots
-var init_speed = 200.0; # knots   #CLAUDE~ 0.40.17
+var init_hdg = 192;  
+var init_speed = 200.0; # knots  
 var init_throttle = 0.2;
 
 var init_alt_ft = init_agl_ft;
 #CLAUDE+ 0.40.14: init_from_airport 0 starts at init_lat, init_lon, init_hdg and init_agl_ft above, near the carrier; 1 init_back_m short of
 #CLAUDE+ airport_id's runway. With LFML found, the airport always won, so the F-35C began at Marseille with the Nimitz off San Francisco
-var init_from_airport = 0;
+var init_from_airport = 1;
 #CLAUDE- if (apt != nil and size(apt.runways) > 0) {
 if (init_from_airport and apt != nil and size(apt.runways) > 0) {   #CLAUDE~ 0.40.14: init_from_airport
     var runways_list = values(apt.runways);
@@ -19094,7 +19060,6 @@ var test_landing = func(opts = nil) {
     var hdg  = wrap360(rec.heading + ((opts["hdg_off_deg"] != nil) ? opts.hdg_off_deg : (opts["clean"] ? TEST_CLEAN_HDG_DEG : 0.0)));   #CLAUDE~ 0.40.4
 #CLAUDE-    var spd  = opts["speed_kt"] or ((st.perf["cruise_speed_mps"] or 0.6 * st.perf.max_speed_mps) / kts_to_mps);
     var spd  = opts["speed_kt"] or (LAND_MAX_ENTRY_VREF * flight_speeds(st, rec.elev_ft).vref / kts_to_mps);   #CLAUDE~ 0.11.1: circuit speed, the phase 0 maximum
-#CLAUDE-    var alt  = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + agl;
     var alt  = rec.elev_ft + ref_off_ft(st, rec) + agl;   #CLAUDE~ 0.34.0: ref_off_ft
     st = series_reset_state({ auto_throttle: 1 }, { lat: ll.lat, lon: ll.lon, alt_ft: alt, hdg: hdg, speed_kt: spd, throttle: 0.5 });
     if (opts["clean"]) { st.gear = 0.0;  st.gear_cmd = 0.0;  st.flaps = 0.0;  st.flaps_cmd = 0.0; }   #CLAUDE+ 0.40.4: up, as in cruise
@@ -19195,7 +19160,6 @@ var test_carrier_landing = func(opts = nil) {
     var hdg  = wrap360(rec.heading + (opts["hdg_off_deg"] or 0.0));
 #CLAUDE-    var spd  = opts["speed_kt"] or ((st.perf["cruise_speed_mps"] or 0.6 * st.perf.max_speed_mps) / kts_to_mps);
     var spd  = opts["speed_kt"] or (LAND_MAX_ENTRY_VREF * flight_speeds(st, rec.elev_ft).vref / kts_to_mps);   #CLAUDE~ 0.11.1: circuit speed, the phase 0 maximum
-#CLAUDE-    var alt  = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + agl;
     var alt  = rec.elev_ft + ref_off_ft(st, rec) + agl;   #CLAUDE~ 0.34.0: ref_off_ft
     st = series_reset_state({ auto_throttle: 1 }, { lat: ll.lat, lon: ll.lon, alt_ft: alt, hdg: hdg, speed_kt: spd, throttle: 0.5 });
     st.tgt_heading = hdg;  st.tgt_altitude_ft = alt;  st.tgt_speed = spd;
@@ -19230,7 +19194,6 @@ var test_curved_carrier_landing = func(opts = nil) {
     var ll   = lat_lon_at(rec.lat, rec.lon, a * math.sin(h) + x * math.cos(h), a * math.cos(h) - x * math.sin(h));
     var hdg  = wrap360(rec.heading + 180.0);
     var spd  = opts["speed_kt"] or (1.1 * v / kts_to_mps);
-#CLAUDE-    var alt  = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + (S * nav_tan(CARRIER_GLIDE_DEG) + (s_arc - S) * nav_tan(CURVE_GLIDE_DEG)) * 3.28084;
     var alt  = rec.elev_ft + ref_off_ft(st, rec) + (S * nav_tan(CARRIER_GLIDE_DEG) + (s_arc - S) * nav_tan(CURVE_GLIDE_DEG)) * 3.28084;   #CLAUDE~ 0.34.0: ref_off_ft
     #CLAUDE+ 0.17.2: opts.astern_m places the aircraft that far astern of the aim point instead, side_m to starboard, agl_ft above the deck, default
     #CLAUDE+ 1200, on heading hdg, default the landing course, at speed_kt, default the run-in speed: the start of Rob's FlightGear test from LFML
@@ -19239,7 +19202,6 @@ var test_curved_carrier_landing = func(opts = nil) {
         a = rec.cs.aim_along_m - opts.astern_m;  x = opts["side_m"] or 0.0;
         ll = lat_lon_at(rec.lat, rec.lon, a * math.sin(h) + x * math.cos(h), a * math.cos(h) - x * math.sin(h));
         hdg = (opts["hdg"] != nil) ? opts.hdg : rec.heading;
-#CLAUDE-        alt = rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + (opts["agl_ft"] or 1200.0);
         alt = rec.elev_ft + ref_off_ft(st, rec) + (opts["agl_ft"] or 1200.0);   #CLAUDE~ 0.34.0: ref_off_ft
         spd = opts["speed_kt"] or (CURVE_RUNIN_SPEED * v / kts_to_mps);
         where = sprintf("%.0f m astern", opts.astern_m);
@@ -19310,7 +19272,6 @@ var test_landing_aborts_run = { cases: [] };
 var landing_test_start = func(st, rec, along_m, agl_ft, xt_m, hdg_off, spd_mps) {
     var h  = rec.heading * D2R;
     var ll = lat_lon_at(rec.lat, rec.lon, along_m * math.sin(h) + xt_m * math.cos(h), along_m * math.cos(h) - xt_m * math.sin(h));
-#CLAUDE-    return { lat: ll.lat, lon: ll.lon, alt_ft: rec.elev_ft + (st.perf["model_ground_offset_ft"] or 0.0) + agl_ft,
     return { lat: ll.lat, lon: ll.lon, alt_ft: rec.elev_ft + ref_off_ft(st, rec) + agl_ft,   #CLAUDE~ 0.34.0: ref_off_ft
              hdg: wrap360(rec.heading + hdg_off), speed_kt: spd_mps / kts_to_mps, throttle: 0.5 };
 };
@@ -19644,14 +19605,12 @@ var switch_aircraft = func(name, opts = nil) {
     setprop("/fsim/switch/model-name", name);
     setprop("/fsim/switch/from", modelName);
     setprop("/fsim/switch/lat", latNode.getValue());  setprop("/fsim/switch/lon", lonNode.getValue());
-#CLAUDE-    setprop("/fsim/switch/alt-ft", st.alt_ft - (st.perf["model_ground_offset_ft"] or 0.0));
     setprop("/fsim/switch/alt-ft", st.alt_ft - ref_off_ft(st));   #CLAUDE~ 0.34.0: ref_off_ft
     setprop("/fsim/switch/hdg", st.hdg);
     setprop("/fsim/switch/speed-kt", st.on_ground ? 0.0 : st.speed);
     setprop("/fsim/switch/on-ground", st.on_ground ? 1 : 0);
     setprop("/fsim/switch/deck", deck);
     setprop("/fsim/switch/ground-ft", st["ground_ft"] or 0.0);
-#CLAUDE-    setprop("/fsim/switch/tgt-altitude-ft", st.tgt_altitude_ft - (st.perf["model_ground_offset_ft"] or 0.0));
     setprop("/fsim/switch/tgt-altitude-ft", st.tgt_altitude_ft - ref_off_ft(st));   #CLAUDE~ 0.34.0: ref_off_ft
     print(sprintf("fSim: switching from %s to %s at %.0f ft, heading %.0f, %s", modelName, name, st.alt_ft, st.hdg, st.on_ground ? "on the ground" : "in the air"));
     fSim_shutdown();
@@ -19670,7 +19629,6 @@ var reload = func { return switch_aircraft(modelName); };
 #CLAUDE+ its stall speed and 0.9 of its top speed. On the ground: stopped, on the deck or the ground the old aircraft stood on.
 if (FSIM_SWITCHING) {
     var st = fS.state;
-#CLAUDE-    var off = st.perf["model_ground_offset_ft"] or 0.0;
     var off = ref_off_ft(st);   #CLAUDE~ 0.34.0: ref_off_ft
     st.alt_ft = (getprop("/fsim/switch/alt-ft") or st.alt_ft) + off;
     if (getprop("/fsim/switch/on-ground")) {
