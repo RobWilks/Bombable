@@ -38,36 +38,54 @@ $Id$
 		</offsets>
 	</model> -->
 
-	<!-- ***** Canopy ***** -->
+
+	<!-- Wings, fuselage and Tail -->
 	<effect>
-		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior-glass-reflection</inherits-from>
-		<object-name>Canopy-F-Port</object-name>
-		<object-name>Canopy-F-Stbd</object-name>
-		<object-name>Canopy-FP</object-name>
-		<object-name>Canopy-Main</object-name>
-		<object-name>Armour-Panel</object-name>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior/dirt-wing</inherits-from>
+		<object-name>Stub-Wing-T</object-name>
+		<object-name>Wheel-Blister-Port</object-name>
+		<object-name>Aileron-T</object-name>
+		<object-name>Wing-T</object-name>
+		<object-name>Wing-Tip-T</object-name>
+		<object-name>Stub-Wing-T.001</object-name>
+		<object-name>Aileron-T.001</object-name>
+		<object-name>Wing-T.001</object-name>
+		<object-name>Wheel-Blister-Stbd</object-name>
+		<object-name>Wing-Tip-T.001</object-name>
+		<object-name>Fairing</object-name>
+		<object-name>Duct.001</object-name>
+		<object-name>Door-OS.001</object-name>
+		<object-name>Door-OS</object-name>
 	</effect>
 
-	<!-- <effect>
-		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/dirt-fuselage</inherits-from>
-		<object-name>Fuselage</object-name>
-		<object-name>Elevator-L</object-name>
-		<object-name>Elevator-R</object-name>
-		<object-name>Filet</object-name>
-		<object-name>Tailplane-T.001</object-name>
+	<effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior/dirt-fuselage</inherits-from>
+		<object-name>Pipe.001</object-name>
+		<object-name>Pipe.002</object-name>
+		<object-name>Pipe.003</object-name>
+		<object-name>Pipe.004</object-name>
+		<object-name>Pipe.005</object-name>
+		<object-name>Cover-Engine-Side-R</object-name>
+		<object-name>Hull.001</object-name>
+		<object-name>Cover-Lower-F</object-name>
+		<object-name>Cover-Lower-M</object-name>
+		<object-name>Cover-Upper-Tank</object-name>
+		<object-name>Cover-Engine-T</object-name>
+		<object-name>Spinner</object-name>
+		<object-name>Hull-Aft.001</object-name>
+	</effect>
+
+	<effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior/dirt-tail</inherits-from>
+		<object-name>Tail-Wheel-Assembly</object-name>
+		<object-name>Elevator-B</object-name>
+		<object-name>Elevator-B.001</object-name>
+		<object-name>Tailplane-B</object-name>
 		<object-name>Tailplane-B.001</object-name>
-		<object-name>Fillet</object-name>
-		<object-name>Tailplane-T.mesh</object-name>
-		<object-name>Tailplane-B.mesh</object-name>
-		<object-name>Tail.001</object-name>
 		<object-name>Rudder-O</object-name>
 		<object-name>Hull-Aft.001</object-name>
-		<object-name>Stub-Wing-L</object-name>
-		<object-name>Stub-Wing-R</object-name>
-		<object-name>Wing-L</object-name>
-		<object-name>Wing-R</object-name>
-		<object-name>Aileron-R</object-name>
-	</effect> -->
+		<object-name>Tail.001</object-name>
+	</effect>
 
 
 	<!-- Specularity fix -->
@@ -107,6 +125,21 @@ $Id$
 		</ambient>
 	</animation>
 
+	<!-- ***** Canopy ***** -->
+	<effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/exterior/exterior-glass-reflection</inherits-from>
+		<object-name>Canopy-F-Port</object-name>
+		<object-name>Canopy-F-Stbd</object-name>
+		<object-name>Canopy-FP</object-name>
+		<object-name>Canopy-Main</object-name>
+		<object-name>Armour-Panel</object-name>
+	</effect>
+
+	<!-- ***** Propblur ***** -->
+	<effect>
+		<inherits-from>AI/Aircraft/spitfireIIa-Bombable/Models/Effects/model-transparent</inherits-from>
+		<object-name>PropellerDisk</object-name>
+	</effect>	
 	<!-- ***************** Flight Surfaces ************** -->
 	<!-- flaps -->
 	<animation>
