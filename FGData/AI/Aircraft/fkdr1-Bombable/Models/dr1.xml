@@ -6,12 +6,12 @@
  <description>Fokker Dr.1</description>
  <author>Erik Hofman (3D model)</author>
 
- <path>dr1.ac</path> 
- <texture-path>../../../../Aircraft/fkdr1-Bombable/Models</texture-path>
+ <path>fkdr1_v2.ac</path> 
+ <!-- <texture-path>../../../../Aircraft/fkdr1-Bombable/Models</texture-path> -->
 
- <offsets>
+ <!-- <offsets>
   <z-m>0.5</z-m>
- </offsets>
+ </offsets> -->
  
  
  <animation>
@@ -30,7 +30,8 @@
   </axis>
  </animation>
 
- <model>
+<!-- machine guns omitted - too detailed - transparent barrel! -->
+ <!-- <model>
   <name>leftMGgun</name>
   <path>Aircraft/fkdr1-Bombable/Models/MG-ver6.ac</path>
   <offsets>
@@ -48,6 +49,6 @@
    <y-m>0.15</y-m>
    <z-m>0.149</z-m>
   </offsets>
- </model>
+ </model> -->
 
 </PropertyList>

@@ -2,7 +2,7 @@
 <!-- de Havilland Mosquito by Detlef Faber -->
 <PropertyList>
   
-  <path>mosquitofb6_prop.ac</path>
+  <path>mosquitofb6_v2.ac</path>
 
   <!-- <nasal>
     <load><![CDATA[
@@ -66,52 +66,122 @@
   </model> -->
   
 
+  <!-- exterior effects -->
+  <!-- Normal shader effect. Separate effects required for each normal map and dirt texture -->
   <effect>
-    <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior-glass-reflection</inherits-from>
-    <object-name>canopyglass</object-name>
-    <object-name>fbcanopyglass</object-name>
-    <object-name>topdoorglass</object-name>
+      <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/dirt-wing</inherits-from>
+      <object-name>aileron.L</object-name>
+      <object-name>aileron.R</object-name>
+      <object-name>cooler.L</object-name>
+      <object-name>fbengine.L</object-name>
+      <object-name>flap.L</object-name>
+      <object-name>flap.R</object-name>
+      <object-name>leftgeardoor.L</object-name>
+      <object-name>leftgeardoor.R</object-name>
+      <object-name>rightgeardoor.L</object-name>
+      <object-name>rightgeardoor.R</object-name>
+      <object-name>wing.R</object-name>
+      <object-name>wing.L</object-name>
   </effect>
+
+  <effect>
+      <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/dirt-fuselage</inherits-from>
+      <object-name>door.outside</object-name>
+      <object-name>fbbaydoor.L</object-name>
+      <object-name>fbbaydoor.R</object-name>
+      <object-name>fbprophub.L</object-name>
+      <object-name>fbprophub.R</object-name>
+      <object-name>flamedamper.L</object-name>
+      <object-name>flamedamper.R</object-name>
+      <object-name>front-fb</object-name>
+      <object-name>fuselage</object-name>
+      <object-name>aerial</object-name>
+      <object-name>tailwheel</object-name>
+      <object-name>wheel.L</object-name>
+      <object-name>wheel.R</object-name>
+      <object-name>wheelcover.L</object-name>
+      <object-name>wheelcover.R</object-name>
+      <object-name>Propeller1</object-name>
+      <object-name>Propeller1.001</object-name>
+      <object-name>Propeller2</object-name>
+      <object-name>Propeller2.001</object-name>
+      <object-name>Propeller3</object-name>
+      <object-name>Propeller3.001</object-name>
+      <object-name>gunbarrels</object-name>
+  </effect>
+
+  <effect>
+      <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/dirt-tail</inherits-from>
+      <object-name>elevator.L</object-name>
+      <object-name>elevator.R</object-name>
+      <object-name>horstab</object-name>
+      <object-name>rudder</object-name>
+      <object-name>stab.L</object-name>
+      <object-name>stab.R</object-name>
+  </effect>
+
+
+  <effect>
+      <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/model-transparent</inherits-from>
+      <object-name>PropellerDiskL</object-name>
+      <object-name>PropellerDiskR</object-name>
+  </effect>
+
+  <effect>
+      <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/exterior-glass-reflection</inherits-from>
+      <object-name>canopyglass</object-name>
+      <object-name>fbcanopyglass</object-name>
+      <object-name>topdoorglass</object-name>
+  </effect>
+
 
   	<!-- Specularity fix -->
 	<animation>
 		<type>material</type>
-    <object-name>fuselage</object-name>
-    <object-name>front-fb</object-name>
-    <object-name>wing.L</object-name>
-    <object-name>wing.R</object-name>
-    <object-name>aileron.L</object-name>
-    <object-name>aileron.R</object-name>
-    <object-name>flap.L</object-name>
-    <object-name>flap.R</object-name>
-    <object-name>fbengine.L</object-name>
-    <object-name>fbengine.R</object-name>
-    <object-name>fbprophub.L</object-name>
-    <object-name>fbprophub.R</object-name>
-    <object-name>fbbaydoor.L</object-name>
-    <object-name>fbbaydoor.R</object-name>
-    <object-name>door.outside</object-name>
-    <object-name>horstab</object-name>
-    <object-name>stab.L</object-name>
-    <object-name>stab.R</object-name>
-    <object-name>elevator.L</object-name>
-    <object-name>elevator.R</object-name>
-    <object-name>rudder</object-name>
-    <object-name>wheel.R</object-name>
-    <object-name>wheel.L</object-name>
-    <object-name>leftgeardoor.L</object-name>
-    <object-name>rightgeardoor.L</object-name>
-    <object-name>leftgeardoor.R</object-name>
-    <object-name>rightgeardoor.R</object-name>
-    <object-name>bombbaydoor.L</object-name>
-    <object-name>bombbaydoor.R</object-name>
-    <object-name>fbcanopyframe</object-name>
-    <object-name>cooler.L</object-name>
-    <object-name>cooler.R</object-name>
-    <object-name>dinghi</object-name>
-    <object-name>radioeq</object-name>
-    <object-name>coolflap.L</object-name>
-    <object-name>coolflap.R</object-name>
+      <object-name>aileron.L</object-name>
+      <object-name>aileron.R</object-name>
+      <object-name>cooler.L</object-name>
+      <object-name>fbengine.L</object-name>
+      <object-name>flap.L</object-name>
+      <object-name>flap.R</object-name>
+      <object-name>leftgeardoor.L</object-name>
+      <object-name>leftgeardoor.R</object-name>
+      <object-name>rightgeardoor.L</object-name>
+      <object-name>rightgeardoor.R</object-name>
+      <object-name>wing.R</object-name>
+      <object-name>wing.L</object-name>
+      <object-name>aerial</object-name>
+      <object-name>door.outside</object-name>
+      <object-name>fbbaydoor.L</object-name>
+      <object-name>fbbaydoor.R</object-name>
+      <object-name>fbprophub.L</object-name>
+      <object-name>fbprophub.R</object-name>
+      <object-name>flamedamper.L</object-name>
+      <object-name>flamedamper.R</object-name>
+      <object-name>front-fb</object-name>
+      <object-name>fuselage</object-name>
+      <object-name>gear.L</object-name>
+      <object-name>gear.R</object-name>
+      <object-name>pitot</object-name>
+      <object-name>tailgear1</object-name>
+      <object-name>tailwheel</object-name>
+      <object-name>wheel.L</object-name>
+      <object-name>wheel.R</object-name>
+      <object-name>wheelcover.L</object-name>
+      <object-name>wheelcover.R</object-name>
+      <object-name>Propeller1</object-name>
+      <object-name>Propeller1.001</object-name>
+      <object-name>Propeller2</object-name>
+      <object-name>Propeller2.001</object-name>
+      <object-name>Propeller3</object-name>
+      <object-name>Propeller3.001</object-name>
+      <object-name>gunbarrels</object-name>
+      <object-name>elevator.L</object-name>
+      <object-name>elevator.R</object-name>
+      <object-name>horstab</object-name>
+      <object-name>rudder</object-name>
+      <object-name>stab.L</object-name>
+      <object-name>stab.R</object-name>
 		<shininess>116</shininess>
 		<specular>
 			<r>1</r>
@@ -124,47 +194,6 @@
 			<b>1</b>
 		</ambient>
 	</animation>
-
-
-  <!-- <effect>
-    <inherits-from>Aircraft/MosquitoFB6/Models/Effects/bumpspec</inherits-from>
-    <object-name>fuselage</object-name>
-    <object-name>front-fb</object-name>
-    <object-name>wing.L</object-name>
-    <object-name>wing.R</object-name>
-    <object-name>aileron.L</object-name>
-    <object-name>aileron.R</object-name>
-    <object-name>flap.L</object-name>
-    <object-name>flap.R</object-name>
-    <object-name>fbengine.L</object-name>
-    <object-name>fbengine.R</object-name>
-    <object-name>fbprophub.L</object-name>
-    <object-name>fbprophub.R</object-name>
-    <object-name>fbbaydoor.L</object-name>
-    <object-name>fbbaydoor.R</object-name>
-    <object-name>door.outside</object-name>
-    <object-name>horstab</object-name>
-    <object-name>stab.L</object-name>
-    <object-name>stab.R</object-name>
-    <object-name>elevator.L</object-name>
-    <object-name>elevator.R</object-name>
-    <object-name>rudder</object-name>
-    <object-name>wheel.R</object-name>
-    <object-name>wheel.L</object-name>
-    <object-name>leftgeardoor.L</object-name>
-    <object-name>rightgeardoor.L</object-name>
-    <object-name>leftgeardoor.R</object-name>
-    <object-name>rightgeardoor.R</object-name>
-    <object-name>bombbaydoor.L</object-name>
-    <object-name>bombbaydoor.R</object-name>
-    <object-name>fbcanopyframe</object-name>
-    <object-name>cooler.L</object-name>
-    <object-name>cooler.R</object-name>
-    <object-name>dinghi</object-name>
-    <object-name>radioeq</object-name>
-    <object-name>coolflap.L</object-name>
-    <object-name>coolflap.R</object-name>
-  </effect> -->
 
   <!-- <model>
     <name>cockpit</name>

@@ -1,0 +1,18 @@
+# Index created on 2025-10-30T16:48:56+00:00
+version:1
+path:Aircraft/c172p/Models/Effects/exterior
+f:bumpspec-fuselage.eff:0f5c38b64a71806f3a0bbbd31ee472250b7a1e2f:1385
+f:bumpspec-pontoon.eff:ba1f1cf16d758983711e7e833c45bef3c1776539:1962
+f:bumpspec-tail.eff:31ea03b0645da45505071630508d7698f44fd0c1:1373
+f:bumpspec-wing.eff:bce13ce5dbdd90e16238f277c1e0b713b216ee30:1373
+f:bumpspec.eff:5f42078f2071d608163f7c522ae1391353bc7161:2953
+f:dirt-fuselage.eff:47921410cccd031abea6a6131a0606b84ba41fff:781
+f:dirt-leading-edge.eff:ff2fd512b84891074846827babdfa8b79558415a:777
+f:dirt-tail.eff:a8e0c8d537b30ff2b7e8d3c9aae43d6857887094:769
+f:dirt-wing.eff:6831f3f8543ad4c010b945c93789541b4fb99a09:769
+f:dirt.png:c2ce710efd2cb382839d57c9fb01ed6ae4bcf5c8:819280
+f:exterior-glass-reflection.eff:224d3b0246d0bd0a12ea6d64607041db2849817b:1606
+f:floats-ice.png:29ad63fe63b0cfd1d9ba5213b284b3c322032e6d:98830
+f:fuselage-ice.png:81d10cf5487d5d8293a2d9bc8e6901013f3e29d1:795943
+f:tail-ice.png:2efc862fee8d7acbf65f70886535c9e72ff735b4:713185
+f:wing-ice.png:8a49e7946d26b6e69951c6e8cb01112b4868d8fc:1050116

@@ -16420,7 +16420,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/ju87";
+var modelName = "/mosquitoFBVI";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
@@ -16488,7 +16488,7 @@ if (modelName == "/spitfireXVI") {
 #CLAUDE+ keep the Spitfire XVI value: thrust_speed_exp, rates, load limits, flap lift, flap limit speed, ground offset. The 3D model is the Spitfire's
 #CLAUDE+ until a Seafire model is chosen.
 elsif (modelName == "/seafireIII") {
-    var modelPath = "../FGData/AI/Aircraft/seafireIII/Models/spitfire.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
+    var modelPath = "../FGData/AI/Aircraft/seafireIII/Models/seafireIIIc.xml";   #CLAUDE~ 0.22.3: relative to fSim.nas in Bombable/Nasal
     var perf_profile = {
         climb_rate: 3250.0,            # ft per min   Rob's data, about 3,250
         descent_rate: 5000.0,          # ft per min   as the Spitfire XVI
@@ -16665,7 +16665,7 @@ elsif (modelName == "/fkdr1") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        cl_above_wheels_m: ,          # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: 1.9479,    # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
