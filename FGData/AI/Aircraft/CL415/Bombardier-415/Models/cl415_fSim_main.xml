@@ -2,7 +2,7 @@
 
 <PropertyList>
 
-  <path>cl415_fSim.ac</path>
+  <path>CL415_fSim.ac</path>
 
   <!-- <nasal>
     <load>
@@ -90,6 +90,64 @@
     <object-name>propblurD</object-name>
   </animation>
 
+
+  <!-- Wing effects -->
+  <effect>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415//Models/Effects/exterior/dirt-wing</inherits-from>
+    <object-name>aileronD</object-name>
+    <object-name>aileronG</object-name>
+    <object-name>ailes</object-name>
+    <object-name>moteurs</object-name>
+    <object-name>voletD</object-name>
+    <object-name>voletG</object-name>
+    <object-name>bolD</object-name>
+    <object-name>bolG</object-name>
+    <object-name>flotteurG</object-name>
+    <object-name>flotteurD</object-name>
+
+  </effect>
+
+  <!-- Fuselage effects -->
+  <effect>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415//Models/Effects/exterior/dirt-fuselage</inherits-from>
+    <object-name>fuselage</object-name>
+    <object-name>porteA</object-name>
+    <object-name>porteB</object-name>
+    <object-name>porteC</object-name>
+  </effect>
+
+  <!-- Tail effects -->
+  <effect>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415//Models/Effects/exterior/dirt-tail</inherits-from>
+    <object-name>derive</object-name>
+    <object-name>derive2</object-name>
+    <object-name>direction</object-name>
+    <object-name>profondeur</object-name>
+  </effect>
+
+  <effect>
+    <inherits-from>Effects/model-transparent</inherits-from>
+    <object-name>vitres</object-name>
+    <object-name>vitreporteA</object-name>
+    <object-name>vitreporteB</object-name>
+    <object-name>vitreporteC</object-name>
+    <object-name>propdiscG</object-name>
+    <object-name>propblurG</object-name>
+    <object-name>propdiscD</object-name>
+    <object-name>propblurD</object-name>
+  </effect>
+  
+  <!-- Canopy -->
+  <effect>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415//Models/Effects/exterior/exterior-glass-reflection</inherits-from>
+    <object-name>vitres</object-name>
+    <object-name>vitreporteA</object-name>
+    <object-name>vitreporteB</object-name>
+    <object-name>vitreporteC</object-name>
+  </effect>
+
+
+  	<!-- Specularity fix -->
   <animation>
     <type>material</type>
     <object-name>fuselage</object-name>
@@ -146,67 +204,19 @@
     <property-base>sim/model/livery</property-base>
     <texture-prop>texture</texture-prop>
     <texture>texture.png</texture>
-    <specular>
-      <red-prop>specular/red</red-prop>
-      <green-prop>specular/green</green-prop>
-      <blue-prop>specular/blue</blue-prop>
-    </specular>
+		<shininess>116</shininess>
+		<specular>
+			<r>1</r>
+			<g>1</g>
+			<b>1</b>
+		</specular>
+		<ambient>
+			<r>1</r>
+			<g>1</g>
+			<b>1</b>
+		</ambient>
   </animation>
 
-  <effect>
-    <inherits-from>Aircraft/Generic/Effects/Fuselagereflect</inherits-from>
-    <object-name>fuselage</object-name>
-    <object-name>ailes</object-name>
-    <object-name>derive</object-name>
-    <object-name>moteurs</object-name>
-    <object-name>derive2</object-name>
-    <object-name>bolG</object-name>
-    <object-name>bolD</object-name>
-    <object-name>aileronG</object-name>
-    <object-name>aileronD</object-name>
-    <object-name>voletG</object-name>
-    <object-name>voletD</object-name>
-    <object-name>profondeur</object-name>
-    <object-name>direction</object-name>
-    <object-name>heliceG</object-name>
-    <object-name>heliceD</object-name>
-    <object-name>flotteurG</object-name>
-    <object-name>flotteurD</object-name>
-    <object-name>surailes</object-name>
-    <object-name>porteG</object-name>
-    <object-name>porteD</object-name>
-    <object-name>trappeG</object-name>
-    <object-name>trappeD</object-name>
-    <object-name>trappeGE</object-name>
-    <object-name>trappeGI</object-name>
-    <object-name>trappeDI</object-name>
-    <object-name>trappeDE</object-name>
-    <object-name>ecopes</object-name>
-    <object-name>porteA</object-name>
-    <object-name>porteB</object-name>
-    <object-name>porteC</object-name>
-  </effect>
-
-  <!-- working for Rembrandt -->
-  <effect>
-    <inherits-from>Aircraft/CL415/Bombardier-415/Models/Effects/Glass/glass</inherits-from>
-    <object-name>vitres</object-name>
-    <object-name>vitreporteA</object-name>
-    <object-name>vitreporteB</object-name>
-    <object-name>vitreporteC</object-name>
-  </effect>
-  
-  <effect>
-    <inherits-from>Effects/model-transparent</inherits-from>
-    <object-name>vitres</object-name>
-    <object-name>vitreporteA</object-name>
-    <object-name>vitreporteB</object-name>
-    <object-name>vitreporteC</object-name>
-    <object-name>propdiscG</object-name>
-    <object-name>propblurG</object-name>
-    <object-name>propdiscD</object-name>
-    <object-name>propblurD</object-name>
-  </effect>
   
   <!-- Une ombre pour OSG -->
   <!-- <model>

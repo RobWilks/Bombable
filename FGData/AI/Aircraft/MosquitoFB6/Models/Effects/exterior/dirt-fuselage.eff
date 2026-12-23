@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <PropertyList>
-    <name>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/dirt-fuselage</name>
-    <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/bumpspec-fuselage</inherits-from>
+    <name>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/dirt-fuselage</name>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/bumpspec-fuselage</inherits-from>
     <parameters>
         <grain-texture-enabled type="int">1</grain-texture-enabled>
         <grain-magnification type="float"><use>/environment/aircraft-effects/dirt-fuselage</use></grain-magnification>
         <texture n="7">
-            <image>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/dirt.png</image>
+            <image>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/dirt.png</image>
             <type>2d</type>
             <filter>linear-mipmap-linear</filter>
             <wrap-s>repeat</wrap-s>

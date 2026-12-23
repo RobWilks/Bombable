@@ -12,15 +12,15 @@
     <fuel-fraction>1.0</fuel-fraction>
   
     <startup>
-      <splash-texture>Aircraft/Bombardier-415/cl415-splash.png</splash-texture>
+      <splash-texture>Aircraft/CL415/Bombardier-415//cl415-splash.png</splash-texture>
     </startup>
 
     <sound>
-      <path>Aircraft/Bombardier-415/Sounds/cl415-sound.xml</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/cl415-sound.xml</path>
     </sound>
 
     <model>
-      <path>Aircraft/Bombardier-415/Models/cl415.xml</path>
+      <path>Aircraft/CL415/Bombardier-415//Models/cl415.xml</path>
       <livery>
         <file type="string">default</file>
       </livery>
@@ -79,14 +79,14 @@
   
   <nasal>
     <doors>
-      <file>Aircraft/Bombardier-415/Nasal/doors.nas</file>
+      <file>Aircraft/CL415/Bombardier-415//Nasal/doors.nas</file>
     </doors>
     <cl415>
-      <file>Aircraft/Bombardier-415/Nasal/liveries.nas</file>
-      <file>Aircraft/Bombardier-415/Nasal/light.nas</file>
+      <file>Aircraft/CL415/Bombardier-415//Nasal/liveries.nas</file>
+      <file>Aircraft/CL415/Bombardier-415//Nasal/light.nas</file>
     </cl415>
     <water>
-      <file>Aircraft/Bombardier-415/Nasal/water.nas</file>
+      <file>Aircraft/CL415/Bombardier-415//Nasal/water.nas</file>
     </water>
   </nasal>
 

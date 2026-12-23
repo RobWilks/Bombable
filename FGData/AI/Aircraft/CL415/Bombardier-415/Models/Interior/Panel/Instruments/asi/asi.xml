@@ -14,7 +14,7 @@
 
   <!-- working for Rembrandt -->
   <effect>
-    <inherits-from>Aircraft/Bombardier-415/Models/Effects/Glass/glass</inherits-from>
+    <inherits-from>Aircraft/CL415/Bombardier-415//Models/Effects/Glass/glass</inherits-from>
     <object-name>vitre</object-name>
   </effect>
   

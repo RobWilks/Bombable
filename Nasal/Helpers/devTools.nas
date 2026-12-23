@@ -1614,7 +1614,7 @@ fSim.release_projectile(fSim.fS.state, nil, fSim.make_target("ai/models/ship[0]"
 
 # Setup: fly over the sea or flat ground and use ground_ft. Set the options from the Nasal console with fS.state.manoeuvre_opts = {pullout_agl_ft: 4000, ground_ft: 0};, then trigger with setprop("/ju87/controls/manoeuvres/dive", 1);.
 # Step 1, refusals: try a dive that should be refused, such as pullout_agl_ft: 1000. You should get a "Dive prediction … REFUSED" line and no dive.
-# Step 2, high pull-out: dive from 10,000 ft AGL with the pull-out at 4,000 ft. The expected figures are in dive_v0.6.txt: 148–150 m/s at pull-out, a 6.3 g peak and a base near 3,000 ft.
+# Step 2, high pull-out: dive from 10,000 ft AGL with the pull-out at 4,000 ft. The expected figures are in dive_v0.6.txt: 148150 m/s at pull-out, a 6.3 g peak and a base near 3,000 ft.
 # Step 3, default dive: repeat with the default 2,000 ft pull-out. A base within about 100 ft of the bench's 915 ft is a pass; a larger difference points at timing or animation.
 # Step 4, tick length: divetest_v0.6_dt016.nas repeats the tests with 0.16 s ticks. That run gives a base of 979 ft and 6.4 g.
 # Step 5, the log: use the monitor log to check phase changes, the brake value 0 to 1 and back over 1 s, and the load. The brake value is state.brake, but nothing animates the brakes on the model yet.
@@ -2453,6 +2453,7 @@ fSim.ff_scoop_run(name, { technique: "rough" , water: 0 });
 # fSim.test_water_landing({ xt_m: 400, hdg_off_deg: 20 });
 
 =======================================
+BASH
 # to parse log file for fSim messages, use this command in a terminal:
 awk 'match($0, /\[INFO\]:nasal[[:space:]]+\/builds\/flightgear\/fgmeta\/flightgear\/src\/Scripting\/NasalSys\.cxx:568:[[:space:]]*/) { print substr($0, RSTART + RLENGTH) }' /home/michael-wilkinson/.fgfs/fgfs.log > /home/michael-wilkinson/.fgfs/fgfs_fSim.log
 =======================================
@@ -2765,4 +2766,37 @@ fSim.takeoff({ icao: "CYWH", runway: "25W", alt_ft: 1000, taxi: 1 });
 # Use a short Blender Python snippet that reads bpy.context.selected_objects and writes the names to your clipboard (or a text/XML file) 
 # so you can paste them straight into your FlightGear animation XML
 bpy.context.window_manager.clipboard = "\n".join(obj.name for obj in bpy.context.selected_objects)
+
+
+
+fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 3000 });
+fSim.takeoff({ place: 0 });                       # again, from where a landing stopped
+fSim.takeoff({ icao: "LFML", runway: "31R", preview: 0, flaps: 0.8, speed_kt: 270, alt_ft: 3000, hdg: 220 });
+
+icao		nearest airport
+runway		end best aligned with hdg or the present heading
+place		1
+flaps	01	0.5
+alt_ft	ft MSL	runway + 1500
+hdg	deg	runway heading
+speed_kt	kt	cruise_speed_mps, else 0.6 x max speed
+schedule		"max_rate"
+force, preview, monitor_rows		
+
+
+var opts = {
+    icao: "LFML", 
+    runway:"13R", 
+    dist_m: 7000.0, 
+    agl_ft: 1500, 
+    xt_m: 100.0, 
+    hdg_off_deg: 5.0, 
+    speed_kt: 200.0,
+};
+var which = [1,2,4,5,6];
+# opts={};
+
+# fSim.test_landing(opts);
+fSim.test_landing_aborts(which, opts);
+
 

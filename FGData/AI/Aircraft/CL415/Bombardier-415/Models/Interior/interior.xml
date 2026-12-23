@@ -24,7 +24,7 @@
 
   <!-- working for Rembrandt -->
   <effect>
-    <inherits-from>Aircraft/Bombardier-415/Models/Effects/Glass/glass</inherits-from>
+    <inherits-from>Aircraft/CL415/Bombardier-415//Models/Effects/Glass/glass</inherits-from>
     <object-name>intvitres</object-name>
     <object-name>intvitreporteA</object-name>
     <object-name>intvitreporteB</object-name>
@@ -41,7 +41,7 @@
   
   <!-- Pilote -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Pilot/pilot.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Pilot/pilot.xml</path>
     <offsets>
       <x-m> -7.35 </x-m>
       <y-m> -0.53 </y-m>
@@ -51,7 +51,7 @@
 
   <!-- Planche de bord -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/panel.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/panel.xml</path>
     <offsets>
       <x-m> -8.210 </x-m>
       <y-m>  0.000 </y-m>

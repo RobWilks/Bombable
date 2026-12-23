@@ -7,7 +7,7 @@
     <!-- Moteur 1 -->
     <crank>
       <name>engstart</name>
-      <path>Aircraft/Bombardier-415/Sounds/starter.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/starter.wav</path>
       <property>/engines/engine[0]/cranking</property>
       <volume> 
         <property>/orientation/alpha-deg</property>
@@ -26,7 +26,7 @@
     <engine>
       <name>engine</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/running.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/running.wav</path>
       <property>/engines/engine[0]/running</property>
       <volume> 
         <property>/orientation/alpha-deg</property>
@@ -45,7 +45,7 @@
     <engine>
       <name>enginerun</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/running.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/running.wav</path>
       <condition> 
         <property>/engines/engine[0]/running</property>
         <less-than> 
@@ -82,7 +82,7 @@
     <!-- Moteur 2 -->
     <crank>
       <name>engstart</name>
-      <path>Aircraft/Bombardier-415/Sounds/starter.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/starter.wav</path>
       <property>/engines/engine[1]/cranking</property>
       <volume> 
         <property>/orientation/alpha-deg</property>
@@ -101,7 +101,7 @@
     <engine>
       <name>engine</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/running.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/running.wav</path>
       <property>/engines/engine[1]/running</property>
       <volume> 
         <property>/orientation/alpha-deg</property>
@@ -120,7 +120,7 @@
     <engine>
       <name>enginerun</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/running.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/running.wav</path>
       <condition> 
         <property>/engines/engine[1]/running</property>
         <less-than> 
@@ -178,7 +178,7 @@
     <gear>
       <name>gear</name>
       <mode>in-transit</mode>
-      <path>Aircraft/Bombardier-415/Sounds/gear-up.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/gear-up.wav</path>
       <property>/gear/gear[0]/position-norm</property>
       <reference-dist>100</reference-dist>
       <max-dist>1000</max-dist>
@@ -235,7 +235,7 @@
     <flap>
       <name>flaps</name>
       <mode>in-transit</mode>
-      <path>Aircraft/Bombardier-415/Sounds/flaps.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/flaps.wav</path>
       <property>/surface-positions/flap-pos-norm</property>
       <volume>
         <factor>0.2</factor>
@@ -247,7 +247,7 @@
     <wind>
       <name>wind</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/wind.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/wind.wav</path>
       <property>/velocities/airspeed-kt</property>
       <volume>
         <property>/velocities/airspeed-kt</property>
@@ -313,7 +313,7 @@
     <rain>
       <name>rain</name>
       <mode>looped</mode>
-      <path>Aircraft/Bombardier-415/Sounds/rain_canopy.wav</path>
+      <path>Aircraft/CL415/Bombardier-415//Sounds/rain_canopy.wav</path>
       <condition>
         <greater-than>
           <property>/environment/metar/rain-norm</property>

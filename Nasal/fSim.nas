@@ -16420,7 +16420,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/ju87";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
+var modelName = "/F35C";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 

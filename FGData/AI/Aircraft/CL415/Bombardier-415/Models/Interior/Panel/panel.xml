@@ -33,7 +33,7 @@
 
   <!-- ai -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/ai/ai.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/ai/ai.xml</path>
     <offsets>
       <x-m>  0.079 </x-m>
       <y-m> -0.551 </y-m>
@@ -43,7 +43,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/ai/ai.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/ai/ai.xml</path>
     <offsets>
       <x-m> 0.079 </x-m>
       <y-m> 0.551 </y-m>
@@ -54,7 +54,7 @@
 
   <!-- adf -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/adf/adf.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/adf/adf.xml</path>
     <offsets>
       <x-m>  0.105 </x-m>
       <y-m> -0.551 </y-m>
@@ -64,7 +64,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/adf/adf.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/adf/adf.xml</path>
     <offsets>
       <x-m>  0.105 </x-m>
       <y-m>  0.551 </y-m>
@@ -75,7 +75,7 @@
 
   <!-- asi -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/asi/asi.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/asi/asi.xml</path>
     <offsets>
       <x-m>  0.079 </x-m>
       <y-m> -0.665 </y-m>
@@ -85,7 +85,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/asi/asi.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/asi/asi.xml</path>
     <offsets>
       <x-m> 0.079 </x-m>
       <y-m> 0.435 </y-m>
@@ -96,7 +96,7 @@
 
   <!-- alt -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/alt/alt.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/alt/alt.xml</path>
     <offsets>
       <x-m>  0.079 </x-m>
       <y-m> -0.435 </y-m>
@@ -106,7 +106,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/alt/alt.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/alt/alt.xml</path>
     <offsets>
       <x-m> 0.079 </x-m>
       <y-m> 0.665 </y-m>
@@ -117,7 +117,7 @@
 
   <!-- vsi -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/vsi/vsi.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/vsi/vsi.xml</path>
     <offsets>
       <x-m>  0.100 </x-m>
       <y-m> -0.435 </y-m>
@@ -127,7 +127,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/vsi/vsi.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/vsi/vsi.xml</path>
     <offsets>
       <x-m>  0.100 </x-m>
       <y-m>  0.665 </y-m>
@@ -138,7 +138,7 @@
 
   <!-- tmp -->
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
     <offsets>
       <x-m>  0.058 </x-m>
       <y-m> -0.180 </y-m>
@@ -147,7 +147,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
     <offsets>
       <x-m>  0.058 </x-m>
       <y-m>  0.000 </y-m>
@@ -156,7 +156,7 @@
   </model>
 
   <model>
-    <path>Aircraft/Bombardier-415/Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
+    <path>Aircraft/CL415/Bombardier-415//Models/Interior/Panel/Instruments/tmp/tmp.xml</path>
     <offsets>
       <x-m> 0.058 </x-m>
       <y-m> 0.180 </y-m>

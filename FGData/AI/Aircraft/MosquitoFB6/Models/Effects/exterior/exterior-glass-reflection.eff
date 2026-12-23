@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PropertyList>
-    <name>AI/Aircraft/MosquitoFB6/Models/Effects/exterior-glass-reflection</name>
+    <name>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior-glass-reflection</name>
     <inherits-from>Effects/model-combined-transparent</inherits-from>
     <parameters>
         <reflection-enabled type="int">1</reflection-enabled>

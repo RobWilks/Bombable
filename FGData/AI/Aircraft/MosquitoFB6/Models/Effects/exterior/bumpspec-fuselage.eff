@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bump and specular effect -->
 <PropertyList>
-    <name>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/bumpspec-fuselage</name>
-    <inherits-from>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/bumpspec</inherits-from>
+    <name>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/bumpspec-fuselage</name>
+    <inherits-from>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/bumpspec</inherits-from>
     <parameters>
         <texture n="2">
             <image>Aircraft/c172p/Models/fuselage-normal.png</image>
@@ -12,7 +12,7 @@
             <internal-format>normalized</internal-format>
         </texture>
         <texture n="4">
-            <image>AI/Aircraft/MosquitoFB6/Models/Effects/exterior/fuselage-ice.png</image>
+            <image>AI/Aircraft/CL415/Bombardier-415/Models/Effects/exterior/fuselage-ice.png</image>
             <filter>linear-mipmap-linear</filter>
             <wrap-s>clamp</wrap-s>
             <wrap-t>clamp</wrap-t>
