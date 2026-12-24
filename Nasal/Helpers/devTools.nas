@@ -2773,15 +2773,7 @@ fSim.takeoff({ icao: "LFML", runway: "31R", alt_ft: 3000 });
 fSim.takeoff({ place: 0 });                       # again, from where a landing stopped
 fSim.takeoff({ icao: "LFML", runway: "31R", preview: 0, flaps: 0.8, speed_kt: 270, alt_ft: 3000, hdg: 220 });
 
-icao		nearest airport
-runway		end best aligned with hdg or the present heading
-place		1
-flaps	01	0.5
-alt_ft	ft MSL	runway + 1500
-hdg	deg	runway heading
-speed_kt	kt	cruise_speed_mps, else 0.6 x max speed
-schedule		"max_rate"
-force, preview, monitor_rows		
+
 
 
 var opts = {
@@ -2798,5 +2790,83 @@ var which = [1,2,4,5,6];
 
 # fSim.test_landing(opts);
 fSim.test_landing_aborts(which, opts);
+# RESULT:  Many of the tests 1-5 fail
+=======================================
+# accelerates on a runway at full throttle to v_stop, then brakes to a stop, 
+# and compares time and distance with an independent integration. 
+# opts: icao, runway, flaps 0.5, v_stop Vr.
+var opts = {
+    icao: "LFML", 
+    runway:"13R", 
+    flaps: 0.5, 
+    v_stop: 40, 
+};
+
+fSim.test_accel_stop(opts);
+=======================================
+
+fSim.fS.state.monitor = nil;
+var opts = {
+    icao:"EGOD",  # nearest airport
+    runway:"17",  # end best aligned with hdg or the present heading
+    place: 1,  # 1
+    flaps:0,  # 0 1  0.5
+    alt_ft: 3300,  # ft MSL runway + 1500
+    hdg: 350,  # deg runway heading
+    speed_kt:  ,  #kt cruise_speed_mps, else 0.6 x max speed
+    schedule: "max_rate" ,  #"max_angle"
+    force:  0,  #
+    preview:  0,  #
+    monitor_rows: 500,  #
+};
+fSim.takeoff( opts );
+# fSim.fS.state.monitor = 1;
+# fSim.monitorValues(0, 10, 1);
+
+# RESULTS:  accelerating to raise flaps when no flaps are set
+# could give time reached target altitude
 
 
+=======================================
+
+# fSim.series_cases(key, values, base_opts, base_start, where) 
+# builds a one-parameter sweep of an option, or of a start value with where = "start". 
+fSim.run_series("takeoff", fSim.series_cases("flaps", [0, 0.5, 1.0]));
+fSim.run_series("landing", fSim.series_cases("aim_m", [500, 200]));
+fSim.run_series("landing", fSim.series_cases("aim_m", [500, 200],  {glide_deg: 5.0}, {speed_kt: 140, alt_ft: 1333}));
+fSim.run_series("landing", fSim.series_cases("aim_m", [500, 200],  {icao: "LFML", glide_deg: 3.0}, {speed_kt: 120, alt_ft: 1333}), {max_s: 500});
+
+=======================================
+# rotation axes for control surfaces - blender python
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+obj = bpy.context.edit_object
+if obj is None or obj.type != 'MESH':
+    raise RuntimeError("Select a mesh object in Edit Mode.")
+
+bm = bmesh.from_edit_mesh(obj.data)
+verts = [v for v in bm.verts if v.select]
+
+if len(verts) != 2:
+    raise RuntimeError(f"Expected exactly 2 selected vertices, got {len(verts)}.")
+
+mw = obj.matrix_world
+pts = [mw @ v.co for v in verts]
+mapped = [Vector((p.x, p.y, p.z)) for p in pts]
+
+(x1, y1, z1), (x2, y2, z2) = mapped
+
+text = "\n".join([
+    f"\t\t\t<x1-m>{x1:.3f}</x1-m>",
+    f"\t\t\t<y1-m>{y1:.3f}</y1-m>",
+    f"\t\t\t<z1-m>{z1:.3f}</z1-m>",
+    f"\t\t\t<x2-m>{x2:.3f}</x2-m>",
+    f"\t\t\t<y2-m>{y2:.3f}</y2-m>",
+    f"\t\t\t<z2-m>{z2:.3f}</z2-m>",
+])
+
+bpy.context.window_manager.clipboard = text
+print(text)

@@ -27,7 +27,13 @@
 #  6. Keep physics_update_interval at 0.1 s or less: a 175 deg/s roll moves 17 degrees per tick.
 
 
-#CLAUDE+ Change log (newest first):
+# Change log (newest first):
+
+# 0.40.31 added node for dive brake as used by Ju87.  Also called speedbrake and brake in code
+#   dive brake node added to animation manager and set using value of self.brake in the airplane state object
+#   added left and right wing dive brakes to the Ju87 Blender model and a brake rotation animation block in the model config file
+#   both brakes use the same node
+#   added a flap animation block to the model config file; both flaps use the same node
 #CLAUDE+   0.40.30 A water take-off or landing whose water's scenery is not loaded no longer refuses and leaves the UFO behind: the UFO is
 #CLAUDE+          moved over the water aerodrome and the manoeuvre asked for again once the water answers (wa_scenery_wait, ufo_bring);
 #CLAUDE+          likewise for a water taxi when the lane is known from before but the scenery round it is not loaded. A seaplane standing
@@ -776,7 +782,7 @@
 #CLAUDE- var FSIM_VERSION = "0.40.20";   #CLAUDE~ 0.40.20
 #CLAUDE- var FSIM_VERSION = "0.40.21";   #CLAUDE~ 0.40.21
 #CLAUDE- var FSIM_VERSION = "0.40.22";   #CLAUDE~ 0.40.22
-var FSIM_VERSION = "0.40.30";   #CLAUDE~ 0.40.30
+var FSIM_VERSION = "0.40.31";   #rjw
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
@@ -12555,9 +12561,10 @@ var TAKEOFF_ROTATE_MAX_S   = 15.0;    # s      still on the ground this long aft
 var TAKEOFF_ACCEL_AGL_FT   = 400.0;   # ft     height above the runway where the climb at V2 ends and the clean-up starts
 #CLAUDE+ 0.40.2: the nodes under each aircraft's branch that its model's animations read, 0 up to 1 down; set by Rob
 var FSIM_FLAP_NODE  = "surface-positions/flap-pos-norm";
+var FSIM_DIVE_BRAKE_NODE  = "surface-positions/brake-pos-norm";
 #CLAUDE+ 0.40.4: 1, the lead in a scenario slot also writes rpm, flaps and gear under modelName, for models still with absolute paths; 0 once
 #CLAUDE+ every model reads relative paths
-var FSIM_MIRROR_LEAD = 1;
+var FSIM_MIRROR_LEAD = 0;
 #CLAUDE- var FSIM_GEAR_NODES = ["gear/gear[0]/position-norm", "gear/gear[1]/position-norm"];
 var FSIM_GEAR_NODES = ["gear/gear[0]/position-norm", "gear/gear[1]/position-norm", "gear/gear[2]/position-norm"];   #CLAUDE~ 0.40.18: gear[2], the F-35's second main leg
 var FSIM_SLAT_NODE  = "surface-positions/slat-pos-norm";   #CLAUDE+ 0.40.18: leading-edge flaps or slats, 0 up to 1 down, for a profile with lef_alpha0_deg
@@ -16188,8 +16195,9 @@ var run_flight_physics = func(mName) {
         foreach (var en_; anim["engineNodes"] or []) en_.setDoubleValue(state.rpm_f);   #CLAUDE+ 0.34.1: the other engines alike
         #CLAUDE+ 0.40.2: the flaps and the gear for the model's animations, 0 up to 1 down: written only when they move, the model's listeners
         #CLAUDE+ firing on each write. A fixed gear is down
-        var fl_ = state["flaps"] or 0.0;  var gr_ = (state["gear"] != nil) ? state.gear : 1.0;
+        var fl_ = state["flaps"] or 0.0;  var gr_ = (state["gear"] != nil) ? state.gear : 1.0; var br_ = state["brake"] or 0.0;
         if (anim["flapNode"] != nil and math.abs(fl_ - (anim["flap_w"] or -1.0)) > 0.001) { anim.flapNode.setDoubleValue(fl_);  anim.flap_w = fl_; }
+        if (anim["diveBrakeNode"] != nil and math.abs(br_ - (anim["brake_w"] or -1.0)) > 0.001) { anim.diveBrakeNode.setDoubleValue(br_);  anim.brake_w = br_; }
         if (anim["gearNodes"] != nil and math.abs(gr_ - (anim["gear_w"] or -1.0)) > 0.001) { foreach (var gn_; anim.gearNodes) gn_.setDoubleValue(gr_);  anim.gear_w = gr_; }
         #CLAUDE+ 0.40.18: leading-edge flaps, for a profile that has them: down with the angle of attack, and at least lef_flaps of full with the flaps
         if (anim["slatNode"] != nil and state.perf["lef_alpha0_deg"] != nil) {
@@ -16204,6 +16212,7 @@ var run_flight_physics = func(mName) {
             mr_.engineNode.setDoubleValue(state.rpm_f);
             foreach (var en_; mr_.engineNodes) en_.setDoubleValue(state.rpm_f);
             if (math.abs(fl_ - (mr_["flap_w"] or -1.0)) > 0.001) { mr_.flapNode.setDoubleValue(fl_);  mr_.flap_w = fl_; }
+            if (math.abs(br_ - (mr_["brake_w"] or -1.0)) > 0.001) { mr_.diveBrakeNode.setDoubleValue(br_);  mr_.brake_w = br_; }
             if (math.abs(gr_ - (mr_["gear_w"] or -1.0)) > 0.001) { foreach (var gn_; mr_.gearNodes) gn_.setDoubleValue(gr_);  mr_.gear_w = gr_; }
         }
 #CLAUDE-        anim.tLast = now;                           # re-base the animation clock: frames integrate from this tick
@@ -16292,6 +16301,7 @@ var animationManager = {
             #CLAUDE+ 0.40.2: the flaps, left and right together, and the left and right gear legs, Rob's nodes for the models' animations
             flapNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_FLAP_NODE, 1),
             slatNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_SLAT_NODE, 1),   #CLAUDE+ 0.40.18
+            diveBrakeNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_DIVE_BRAKE_NODE, 1),   #CLAUDE+ 0.40.18
             gearNodes: (func { var o_ = [];  foreach (var p_; FSIM_GEAR_NODES) append(o_, props.globals.getNode(myNodeName ~ "/" ~ p_, 1));  return o_; })(),
             #CLAUDE+ 0.40.4: the lead in a slot also writes its animation nodes under modelName, where a model not yet moved to relative paths
             #CLAUDE+ (/seafireIII/engines/engine[0]/rpm) reads them, so it still animates when flown alone (FSIM_MIRROR_LEAD)
@@ -16420,7 +16430,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/F35C";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
+var modelName = "/ju87";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
@@ -17569,14 +17579,14 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
 var airport_id = "LFML"; 
 var apt = airportinfo(airport_id);
 
-var init_back_m = 20000.0;
+var init_back_m = 10000.0;
 var init_lat = 37.8 - init_back_m / m_per_deg_lat; # Fallback latitude south of carrier illustrious
 var init_lon = -122.6; # Fallback longitude
-var init_agl_ft = 1000.0;  
+var init_agl_ft = 5000.0;  
 var init_runway = "31R";
 var init_approach_kt = 100.0;
 var init_hdg = 192;  
-var init_speed = 200.0; # knots  
+var init_speed = 120.0; # knots  
 var init_throttle = 0.2;
 
 var init_alt_ft = init_agl_ft;
@@ -18329,14 +18339,19 @@ var paths = [
 
 foreach (var path; paths) {
     # Fetch the Property Node object for the given path
-    var node = props.globals.getNode(modelName ~ path);
+    var node = props.globals.getNode("ai/models/static[1]" ~ path);
     
     if (node != nil) {
         # Opens a new property browser dialog focused on the specified node
         gui.property_browser(node);
         }
     }
+
+# monitor sim time
+gui.property_browser(props.globals.getNode("sim/time"));
+
 }, 10);
+
 
 ########################## register_manoeuvre_listeners ###########################
 # Example listener registration (adapt the node path to your controls node):

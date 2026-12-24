@@ -1,6 +1,6 @@
 <PropertyList>
 
-<path>/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/JU87 no cockpit v3.ac</path>
+<path>/home/michael-wilkinson/Desktop/Bombable 5.0/Bombable/FGData/AI/Aircraft/Ju87/Models/JU87 no cockpit v4.ac</path>
 
 
 <!-- Wings, fuselage and Tail -->
@@ -164,5 +164,66 @@
     <z>0.0</z>
   </axis>
 </animation>
+
+	<!-- ***************** Flight Surfaces ************** -->
+	<!-- flaps -->
+	<animation>
+		<type>rotate</type>
+		<object-name>voletG1_voletG1.mesh</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>40</factor>
+		<axis>
+			<x1-m>-0.114</x1-m>
+			<y1-m>-1.546</y1-m>
+			<z1-m>-0.436</z1-m>
+			<x2-m>0.175</x2-m>
+			<y2-m>-0.635</y2-m>
+			<z2-m>-0.217</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>voletD1_voletD1.mesh</object-name>
+		<property>surface-positions/flap-pos-norm</property>y
+		<factor>-40</factor>
+		<axis>
+			<x1-m>-0.114</x1-m>
+			<y1-m>1.546</y1-m>
+			<z1-m>-0.436</z1-m>
+			<x2-m>0.175</x2-m>
+			<y2-m>0.635</y2-m>
+			<z2-m>-0.217</z2-m>
+		</axis>
+	</animation>
+
+  <!-- air brakes -->
+	<animation>
+		<type>rotate</type>
+		<object-name>freinG_freinG.mesh</object-name>
+		<property>surface-positions/brake-pos-norm</property>
+		<factor>-86</factor>
+		<axis>
+			<x1-m>-2.019</x1-m>
+			<y1-m>-2.026</y1-m>
+			<z1-m>-0.487</z1-m>
+			<x2-m>-2.019</x2-m>
+			<y2-m>-3.552</y2-m>
+			<z2-m>-0.218</z2-m>
+		</axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>freinD_freinD.mesh</object-name>
+		<property>surface-positions/brake-pos-norm</property>y
+		<factor>86</factor>
+		<axis>
+			<x1-m>-2.019</x1-m>
+			<y1-m>2.026</y1-m>
+			<z1-m>-0.487</z1-m>
+			<x2-m>-2.019</x2-m>
+			<y2-m>3.552</y2-m>
+			<z2-m>-0.218</z2-m>
+		</axis>
+	</animation>
 
 </PropertyList>
