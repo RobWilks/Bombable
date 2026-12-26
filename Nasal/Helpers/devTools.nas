@@ -2870,3 +2870,137 @@ text = "\n".join([
 
 bpy.context.window_manager.clipboard = text
 print(text)
+
+=======================================
+# the dive log provides alt, speed, elapsed time for ecah phase
+# 
+fSim.run_series("dive", fSim.series_cases("clearance_ft", [50, 300, 1000], { pullout_agl_ft: 2000 , preview: 1,}));
+fSim.run_series("dive", fSim.series_cases("alt_ft", [6000, 6500, 7500], { pullout_agl_ft: 2000, preview: 0} , {}, "start"));
+fSim.run_series("dive", fSim.series_cases("speed_kt", [180, 200, 240], { pullout_agl_ft: 2000, preview: 0} , {}, "start"));
+
+fSim.fS.state.manoeuvre = nil;
+fSim.run_series("dive", fSim.series_cases("alt_ft", [7000], { pullout_agl_ft: 2000, preview: 0} , {}, "start"));
+fSim.fS.state.monitor = 1;
+fSim.monitorValues(0, 200, 0.5);
+
+=======================================
+
+# Option	Unit	Default	Meaning
+# ref	–	required	Reference: a hash { lat, lon, alt_ft, hdg, spd_kt }, moved by dead reckoning if spd_kt > 0, or an AI property path such as "/ai/models/carrier[0]".
+# course_deg	deg	bearing to the reference	Direction of flight along the line.
+# course_rel	–	0	1 = course_deg is measured from the reference's heading: 0 = same direction, from astern; 180 = head-on.
+# glide_deg	deg	0	Glide angle; positive descends towards the reference.
+# gate_m	m	0	Distance before the reference where the line-up ends.
+# gate_dh_ft or gate_alt_ft	ft	glide path height, or present height for a level line	Gate height above the reference, or MSL.
+# speed_mps / speed_kt	m/s, kt	cruise_speed_mps, else the speed flown	Line-up speed, never below 1.25 × Vs.
+# flaps	0–1	unchanged	Flap fraction commanded at the start; the flaps stay up above VFE.
+# then, then_opts	–	none	Manoeuvre started at the gate, and its options.
+# on_abort	–	"goaround"	See above.
+# ga_margin_ft	ft	goaround_margin_ft, else 1000	Go-around climb above the abort height.
+# gate_xt_m, gate_dh_tol_ft, gate_hdg_deg	m, ft, deg	see Gate	Override the gate tolerances.
+# force, preview, monitor_rows	–	–	As in section 1.
+
+# straight in to a fixed point, level, gate 2 km before it
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: { lat: 43.316, lon: 5.135, alt_ft: 74, hdg: 200, spd_kt: 0 }, course_deg: 200, gate_m: 2000, gate_dh_ft: 2000 });
+
+# from astern of a moving AI object, 3 degree glide, reposition allowed
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: "/ai/models/carrier[0]", course_rel: 1, course_deg: 0, glide_deg: 3, gate_m: 1500, on_abort: "reposition" });
+
+fSim.takeoff({ icao: "LFML", runway: "13L", alt_ft: 1000 });
+
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: { lat: 43.2, lon: 5.18, alt_ft: 74, hdg: 170, spd_kt: 10 }, course_deg: 0, gate_m: 2000, gate_dh_ft: 200 });
+# ERROR persistence of onscreen messages REFUSED lineup
+# airplane heading 166.7 deg; ship heading 170 deg
+# a magnetic compass points about 2.8° to 2.85° east (roughly 2° 51′ E) of true north at Marseille
+# but the models report true heading so the compass correction is not the cause
+# likely the easterly cross wind of 16 fps or 10 knots:  the plane is turned 5 degrees into the wind
+
+# turn-off wind
+# attempt to lineup on gate ahead of the ship flying in a counter direction so the gate is ahead of its bow
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: "/ai/models/carrier[0]", course_rel: 0, course_deg: -5, glide_deg: 1.5, gate_alt_ft: 122, gate_m: 500, on_abort: "reposition" });
+# automatically deployed flaps
+# ERROR:  took heading 355 when ship at 170; course deg -5 used as an absolute bearing because course_rel = 0
+# is the funnel size a half-height -width?
+
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: "/ai/models/carrier[0]", course_rel: 0, course_deg: 0, speed_kt: 175, gate_hdg_deg: 0.1, gate_m: 2000, gate_dh_ft: 200 });
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+    { ref: "/ai/models/carrier[0]", course_rel: 0, course_deg: 188, glide_deg: 5, gate_m: 2000, gate_dh_ft: 200 });
+
+=======================================
+
+fSim.takeoff({ icao: "LFML", runway: "13R", alt_ft: 500 });
+
+var after_takeoff = func() {
+    if(fSim.fS.state.manoeuvre != nil) 
+    {
+        settimer (func{after_takeoff();}, 1.0);
+    }
+    else
+    {
+        var airport_id = "LFMQ"; 
+        var apt = airportinfo(airport_id);
+        var init_back_m = 12000.0;
+        var init_runway = "12";
+        var init_from_airport = 1;
+        #CLAUDE- if (apt != nil and size(apt.runways) > 0) {
+        if (init_from_airport and apt != nil and size(apt.runways) > 0) {   #CLAUDE~ 0.40.14: init_from_airport
+            var runways_list = values(apt.runways);
+            var first_rwy = contains(apt.runways, init_runway) ? apt.runways[init_runway] : runways_list[0];
+            fSim.update_m_per_deg_at(first_rwy.lat);                              #CLAUDE+ 0.27.3: the scales at the runway, not at FlightGear's main aircraft
+            var back_rad = (first_rwy.heading + 180.0) * D2R;
+            var init_lat = first_rwy.lat + init_back_m * math.cos(back_rad) / fSim.m_per_deg_lat;
+            var init_lon = first_rwy.lon + init_back_m * math.sin(back_rad) / fSim.m_per_deg_lon;
+            var init_hdg = first_rwy.heading;    
+
+            var apt_elev_ft = apt.elevation * 3.28084 or 0.0;
+            init_alt_ft = apt_elev_ft;
+            print("fSim.nas: Lineup to " ~ airport_id ~ " Landing gate at Lat: " ~ init_lat ~ ", Lon: " ~ init_lon ~ ", Alt: " ~ init_alt_ft ~ ", rwyId: " ~ first_rwy.id ~ ", init_hdg " ~ init_hdg);
+            fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "lineup",
+                { ref: { lat: init_lat, lon: init_lon, alt_ft: apt_elev_ft }, 
+                # course_deg: init_hdg,
+                course_rel: 0, 
+                gate_m: 1000, 
+                speed_kt: 170,                 
+                gate_dh_ft: 1500,
+                glide_deg: 3,
+                then: "landing",
+                then_opts: {icao: airport_id, runway: first_rwy.id }, 
+                on_abort: "reposition",
+                });
+        }
+    }
+}
+
+after_takeoff();
+=======================================
+var after_course = func() {
+    if(fSim.fS.state.manoeuvre != nil) 
+    {
+        settimer (func{after_course();}, 1.0);
+    }
+    else
+    {
+        fSim.landing({ icao: "LFMQ", runway: "13" });
+    }
+}
+
+var after_takeoff = func() {
+    if(fSim.fS.state.manoeuvre != nil) 
+    {
+        settimer (func{after_takeoff();}, 1.0);
+    }
+    else
+    {
+        fSim.fly_course("LFML_LFMQ", { tf: { } });
+        after_course();
+    }
+}
+
+fSim.course_load("courses/LFML_LFMQ.gpx", { alt_ft: 1000, speed_kt: 170 });
+fSim.takeoff({ icao: "LFML", runway: "13R", alt_ft: 500 });
+after_takeoff();

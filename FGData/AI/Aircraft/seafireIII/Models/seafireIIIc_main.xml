@@ -167,34 +167,6 @@ $Id$
 			<z2-m>-0.80</z2-m>
 		</axis>
 	</animation>
-	<animation>
-		<type>rotate</type>
-		<object-name>Flap-Outer-L</object-name>
-		<property>surface-positions/flap-pos-norm</property>
-		<factor>-86</factor>
-		<axis>
-			<x1-m>4.0</x1-m>
-			<y1-m>-0.77</y1-m>
-			<z1-m>-0.80</z1-m>
-			<x2-m>3.89</x2-m>
-			<y2-m>-1.85</y2-m>
-			<z2-m>-0.71</z2-m>
-		</axis>
-	</animation>
-	<animation>
-		<type>rotate</type>
-		<object-name>Flap-Outer-R</object-name>
-		<property>surface-positions/flap-pos-norm</property>
-		<factor>86</factor>
-		<axis>
-			<x1-m>4.0</x1-m>
-			<y1-m>0.77</y1-m>
-			<z1-m>-0.80</z1-m>
-			<x2-m>3.89</x2-m>
-			<y2-m>1.85</y2-m>
-			<z2-m>-0.71</z2-m>
-		</axis>
-	</animation>
 
 	<!-- ***** Propeller ***** -->
 	<animation>

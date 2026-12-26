@@ -29,11 +29,11 @@
 
 # Change log (newest first):
 
-# 0.40.31 added node for dive brake as used by Ju87.  Also called speedbrake and brake in code
-#   dive brake node added to animation manager and set using value of self.brake in the airplane state object
-#   added left and right wing dive brakes to the Ju87 Blender model and a brake rotation animation block in the model config file
-#   both brakes use the same node
-#   added a flap animation block to the model config file; both flaps use the same node
+# 0.40.31 added node for dive brake as used by Ju87.  Also called brake in code and distinct from the F-35 speedbrake. 
+#   Dive brake node added to animation manager and set using value of self.brake in the airplane state object.
+#   Added left and right wing dive brakes to the Ju87 Blender model and a brake rotation animation block in the model config file
+#   Both brakes use the same node.
+#   Added a flap animation block to the Ju87 model config file; both flaps use the same node.
 #CLAUDE+   0.40.30 A water take-off or landing whose water's scenery is not loaded no longer refuses and leaves the UFO behind: the UFO is
 #CLAUDE+          moved over the water aerodrome and the manoeuvre asked for again once the water answers (wa_scenery_wait, ufo_bring);
 #CLAUDE+          likewise for a water taxi when the lane is known from before but the scenery round it is not loaded. A seaplane standing
@@ -16430,7 +16430,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/ju87";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
+var modelName = "/seafireIII";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
