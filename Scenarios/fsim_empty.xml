@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <scenario>
+    <name>fSim empty</name>
+    <description>Static for scenario slot[0]</description>
+    <entry>
+      <type>static</type>
+      <name>marker</name>
+      <model>Models/Maritime/Misc/MarkerBuoy.xml</model>
+      <latitude>0</latitude>
+      <longitude>0</longitude>
+      <altitude>0</altitude>
+      <heading>0</heading>
+    </entry>
+  </scenario>
+</PropertyList>

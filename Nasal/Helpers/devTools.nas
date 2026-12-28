@@ -3004,3 +3004,43 @@ var after_takeoff = func() {
 fSim.course_load("courses/LFML_LFMQ.gpx", { alt_ft: 1000, speed_kt: 170 });
 fSim.takeoff({ icao: "LFML", runway: "13R", alt_ft: 500 });
 after_takeoff();
+=======================================
+var after_takeoff = func() {
+    if(fSim.fS.state.manoeuvre != nil) 
+    {
+        settimer (func{after_takeoff();}, 1.0);
+    }
+    else
+    {
+        fSim.landing({ carrier: "clemenceau" });     # the scenario carrier;
+    }
+}
+fSim.takeoff({ icao: "LFMN", runway: "22R", alt_ft: 500 });
+after_takeoff();
+
+=======================================
+
+
+var after_takeoff = func() {
+    if(fSim.fS.state.manoeuvre != nil) 
+    {
+        settimer (func{after_takeoff();}, 1.0);
+    }
+    else
+    {
+        fSim.landing({ carrier: "illustrious" });     # the scenario carrier;
+    }
+}
+fSim.takeoff({ icao: "LMML", runway: "14", alt_ft: 500 });
+after_takeoff();
+fSim.takeoff({ carrier: "illustrious", catapult: 0, alt_ft: 500 });
+# error:  the sea height at carrier position off Malta is -23ft!
+
+fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
+# error - curve should be an option for fSim.landing
+# check how the modern F-35 is called 
+
+# error:  NIMITZ_TO_MEASURE is redundant now all parameters have been measured
+# error: CARRIERS = {} initially declared nil then assigned
+# CARRIERS[carrierName] = carrier_profile;
+# should just use carrier_profile?

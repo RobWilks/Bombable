@@ -17128,7 +17128,7 @@ else {
 #CLAUDE~ 0.40.13: measured by Rob but for these
 #CLAUDE- var NIMITZ_TO_MEASURE = ["rot_fwd_m: the centre the model's roll and pitch animations turn about, if not the centre of mass"];
 var NIMITZ_TO_MEASURE = [];   #CLAUDE~ 0.40.16: the roll and pitch centre confirmed, 55 m aft of the origin at the waterline
-var carrierName = "nimitz";
+var carrierName = "illustrious";
 
 if (carrierName == "clemenceau") {
     #CLAUDE+ moved from CARRIERS, unchanged: the 0.11.3, 0.14.0 and 0.14.1 notes there still apply
@@ -17175,7 +17175,7 @@ elsif (carrierName == "illustrious") {
     #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The runway markings end 135.66 m forward of the stern end, at x -38.5.   #CLAUDE~ 0.18.0: the landing area is now the whole deck
     var carrier_profile = {
         name:          "Illustrious",   # the scenario carrier's name, as in carrierIllustrious.xml
-        deck_m:        13.4343,  # m    flight deck above the model origin, = z
+        deck_m:        13.551,  # m    flight deck above the model origin, = z
         angle_deg:     0.0,      # deg  axial deck: the landing course is the ship's heading
         #CLAUDE- aim_fwd_m:     -31.7185, # m    aim point ahead of the origin, = -x: x 31.7185, aft
         aim_fwd_m:     -31.7481, # m    aim point ahead of the origin, = -x: x 31.7481, on the middle wire, so aft   #CLAUDE~ 0.17.2: was -31.7185
