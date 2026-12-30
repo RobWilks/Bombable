@@ -14653,7 +14653,7 @@ var start_land = func(self, opts = nil) {
     self.ground_ft = runway_ground_ft(rec, runway_along(self, rec));
     if (rec["water"]) water_surface_on(self, rec);   #CLAUDE+ 0.33.0
     self.brake_cmd = 0;
-    self.hook_cmd = HOOK_ANGLE;
+    if (rec["icao"] == "CV") self.hook_cmd = HOOK_ANGLE; # check for carrier landing
     self.arrest_mps2 = 0.0;   #CLAUDE+ 0.9.0
     self.last_landing = nil;
     self.manoeuvre = m;
