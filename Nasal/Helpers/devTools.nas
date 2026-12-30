@@ -3044,3 +3044,6 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 # error: CARRIERS = {} initially declared nil then assigned
 # CARRIERS[carrierName] = carrier_profile;
 # should just use carrier_profile?
+
+=======================================
+fSim.landing({ carrier: "illustrious", pattern: "curve" });

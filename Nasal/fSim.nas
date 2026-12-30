@@ -2422,7 +2422,12 @@ var update_force_physics = func(self, dt) {
     else if (self.speed * kts_to_mps <= gear_max_speed(self) or (self.gear_cmd or 0.0) < (self.gear or 0.0)) {
         var dg = dt / GEAR_TIME_S;
         self.gear = math.clamp(self.gear_cmd or 0.0, (self.gear or 0.0) - dg, (self.gear or 0.0) + dg);
+        var dhk = dt / HOOK_TIME_S;
+        self.hook = math.clamp(self.hook_cmd or 0.0, (self.hook or 0.0) - dhk, (self.hook or 0.0) + dhk);
     }
+
+
+
 
     var ve = self.v_east;  var vn = self.v_north;  var vu = self.v_up;
 #CLAUDE-    var v_h   = math.sqrt(ve*ve + vn*vn);
@@ -12562,6 +12567,7 @@ var TAKEOFF_ACCEL_AGL_FT   = 400.0;   # ft     height above the runway where the
 #CLAUDE+ 0.40.2: the nodes under each aircraft's branch that its model's animations read, 0 up to 1 down; set by Rob
 var FSIM_FLAP_NODE  = "surface-positions/flap-pos-norm";
 var FSIM_DIVE_BRAKE_NODE  = "surface-positions/brake-pos-norm";
+var FSIM_HOOK_NODE  = "gear/tailhook/position-norm";
 #CLAUDE+ 0.40.4: 1, the lead in a scenario slot also writes rpm, flaps and gear under modelName, for models still with absolute paths; 0 once
 #CLAUDE+ every model reads relative paths
 var FSIM_MIRROR_LEAD = 0;
@@ -12599,6 +12605,7 @@ var airborne_handback = func(self, hdg, alt_ft, spd_kt, sched, dt) {
     self.launch_mps2 = 0.0;  self.launch_hold = 0;   #CLAUDE+ 0.18.0
     self.flaps_cmd = 0.0;  self.wheel_brake = 0.0;
     self.gear_cmd = 0.0;   #CLAUDE+ 0.11.0
+    self.hook_cmd = 0.0;   #rjw+ 0.40.31
     self.tgt_heading = hdg;  self.tgt_altitude_ft = alt_ft;
     self.tgt_speed = spd_kt;  self.auto_throttle = 1;
     self.pre_manoeuvre = nil;
@@ -13503,7 +13510,7 @@ var start_carrier_takeoff = func(self, opts) {
     var st = series_reset_state({ auto_throttle: 0 }, { lat: ll.lat, lon: ll.lon, alt_ft: fl, hdg: rec.heading, speed_kt: rec.ship_kt, throttle: 0.0 });
     st.v_east = rec.vE;  st.v_north = rec.vN;  st.v_up = 0.0;   # over the ground: the ship's velocity
     st.ground_ft = rec.elev_ft;  st.runway = rec;  st.on_ground = 1;  st.wheel_brake = 1.0;
-    st.gear = 1.0;  st.gear_cmd = 1.0;  st.flaps = f;  st.flaps_cmd = f;  st.launch_mps2 = 0.0;
+    st.gear = 1.0;  st.gear_cmd = 1.0; st.hook = 0.0;  st.hook_cmd = 0.0;  st.flaps = f;  st.flaps_cmd = f;  st.launch_mps2 = 0.0;
     st.surface_vE = rec.vE;  st.surface_vN = rec.vN;
     st.tgt_altitude_ft = fl;
     print(sprintf("fSim: spotted on %s, %.0f m aft of the bow, %.1f m to starboard of the centre line, %.0f ft above the sea", cs.name, avail, xt0, fl));
@@ -14450,6 +14457,7 @@ var landing_slow_first = func(self, opts, vref) {
 
 var start_landing = func(self, opts = nil) {
     opts = opts or {};
+    if (opts["carrier"] != nil and opts["pattern"] == "curve") return start_curve_carrier(self, opts);   #rjw+ 0.40.31
     if (opts["carrier"] != nil and opts["pattern"] == "overhead") return start_overhead_carrier(self, opts);   #CLAUDE+ 0.40.15
     if (opts["carrier"] != nil) return start_landing_carrier(self, opts);   #CLAUDE+ 0.9.0
 #CLAUDE-    var apt = airport_of(self, opts["icao"]);
@@ -14645,6 +14653,7 @@ var start_land = func(self, opts = nil) {
     self.ground_ft = runway_ground_ft(rec, runway_along(self, rec));
     if (rec["water"]) water_surface_on(self, rec);   #CLAUDE+ 0.33.0
     self.brake_cmd = 0;
+    self.hook_cmd = HOOK_ANGLE;
     self.arrest_mps2 = 0.0;   #CLAUDE+ 0.9.0
     self.last_landing = nil;
     self.manoeuvre = m;
@@ -16056,10 +16065,12 @@ var update_curve = func(self, dt) {
     if (m.phase != "follow") {
         h_path = curve_height_ft(m, m.s_arc);  h_cmd = h_path;
         #CLAUDE~ 0.17.3: on the way to the downwind leg it slows CURVE_SLOW_M before the leg's start
-        if ((m.phase == "runin" and a > a0 - CURVE_SLOW_M) or (m.phase == "downwind" and a < a0 + CURVE_SLOW_M)) { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; }
+        if ((m.phase == "runin" and a > a0 - CURVE_SLOW_M) or (m.phase == "downwind" and a < a0 + CURVE_SLOW_M)) 
+            { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; } 
         else { v_cmd = CURVE_RUNIN_SPEED * m.v_app;  self.flaps_cmd = 0.0;  self.gear_cmd = 0.0; }
     }
-    else { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; }
+         
+    else { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; self.hook_cmd = HOOK_ANGLE;} #rjw+ 0.40.31 added arrester hook
     #CLAUDE+ 0.40.15: the overhead pattern: the initial clean and fast at its own height; in the break idle and the air brake, the gear and flaps down
     #CLAUDE+ once below v_dirty; then dirty at the approach speed. The break and the initial may bank to BRK_BREAK_BANK_DEG.
     var max_bank = CURVE_MAX_BANK_DEG;
@@ -16195,9 +16206,10 @@ var run_flight_physics = func(mName) {
         foreach (var en_; anim["engineNodes"] or []) en_.setDoubleValue(state.rpm_f);   #CLAUDE+ 0.34.1: the other engines alike
         #CLAUDE+ 0.40.2: the flaps and the gear for the model's animations, 0 up to 1 down: written only when they move, the model's listeners
         #CLAUDE+ firing on each write. A fixed gear is down
-        var fl_ = state["flaps"] or 0.0;  var gr_ = (state["gear"] != nil) ? state.gear : 1.0; var br_ = state["brake"] or 0.0;
+        var fl_ = state["flaps"] or 0.0;  var gr_ = (state["gear"] != nil) ? state.gear : 1.0; var br_ = state["brake"] or 0.0; var hk_ = state["hook"] or 0.0;
         if (anim["flapNode"] != nil and math.abs(fl_ - (anim["flap_w"] or -1.0)) > 0.001) { anim.flapNode.setDoubleValue(fl_);  anim.flap_w = fl_; }
         if (anim["diveBrakeNode"] != nil and math.abs(br_ - (anim["brake_w"] or -1.0)) > 0.001) { anim.diveBrakeNode.setDoubleValue(br_);  anim.brake_w = br_; }
+        if (anim["hookNode"] != nil and math.abs(br_ - (anim["hook_w"] or -1.0)) > 0.001) { anim.hookNode.setDoubleValue(hk_);  anim.hook_w = hk_; }
         if (anim["gearNodes"] != nil and math.abs(gr_ - (anim["gear_w"] or -1.0)) > 0.001) { foreach (var gn_; anim.gearNodes) gn_.setDoubleValue(gr_);  anim.gear_w = gr_; }
         #CLAUDE+ 0.40.18: leading-edge flaps, for a profile that has them: down with the angle of attack, and at least lef_flaps of full with the flaps
         if (anim["slatNode"] != nil and state.perf["lef_alpha0_deg"] != nil) {
@@ -16207,14 +16219,16 @@ var run_flight_physics = func(mName) {
             state.lef = (state["lef"] == nil) ? lt_ : state.lef + (1.0 - math.exp(-dt_real / LEF_TAU_S)) * (lt_ - state.lef);
             if (math.abs(state.lef - (anim["slat_w"] or -1.0)) > 0.002) { anim.slatNode.setDoubleValue(state.lef);  anim.slat_w = state.lef; }
         }
-        var mr_ = anim["mirror"];   #CLAUDE+ 0.40.4: the same under modelName, for a model with absolute paths
-        if (mr_ != nil) {
-            mr_.engineNode.setDoubleValue(state.rpm_f);
-            foreach (var en_; mr_.engineNodes) en_.setDoubleValue(state.rpm_f);
-            if (math.abs(fl_ - (mr_["flap_w"] or -1.0)) > 0.001) { mr_.flapNode.setDoubleValue(fl_);  mr_.flap_w = fl_; }
-            if (math.abs(br_ - (mr_["brake_w"] or -1.0)) > 0.001) { mr_.diveBrakeNode.setDoubleValue(br_);  mr_.brake_w = br_; }
-            if (math.abs(gr_ - (mr_["gear_w"] or -1.0)) > 0.001) { foreach (var gn_; mr_.gearNodes) gn_.setDoubleValue(gr_);  mr_.gear_w = gr_; }
-        }
+        #rjw- 0.40.31 deleted mirror.  All fSim aircraft models are defined as FG AI models of type static
+        # var mr_ = anim["mirror"];   #CLAUDE+ 0.40.4: the same under modelName, for a model with absolute paths 
+        # if (mr_ != nil) {
+        #     mr_.engineNode.setDoubleValue(state.rpm_f);
+        #     foreach (var en_; mr_.engineNodes) en_.setDoubleValue(state.rpm_f);
+        #     if (math.abs(fl_ - (mr_["flap_w"] or -1.0)) > 0.001) { mr_.flapNode.setDoubleValue(fl_);  mr_.flap_w = fl_; }
+        #     if (math.abs(br_ - (mr_["brake_w"] or -1.0)) > 0.001) { mr_.diveBrakeNode.setDoubleValue(br_);  mr_.brake_w = br_; }
+        #     if (math.abs(hk_ - (mr_["hook_w"] or -1.0)) > 0.001) { mr_.hookNode.setDoubleValue(hk_);  mr_.hook_w = hk_; }
+        #     if (math.abs(gr_ - (mr_["gear_w"] or -1.0)) > 0.001) { foreach (var gn_; mr_.gearNodes) gn_.setDoubleValue(gr_);  mr_.gear_w = gr_; }
+        # }
 #CLAUDE-        anim.tLast = now;                           # re-base the animation clock: frames integrate from this tick
         #CLAUDE~ 0.39.5: re-based to the smoothed clock, where it runs: its last value, so the frame still to come in this tick's frame moves the
         #CLAUDE~ model by its own step. Re-based to the sim clock, a tick that ran before the frame's update left that update nothing to do
@@ -16302,14 +16316,15 @@ var animationManager = {
             flapNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_FLAP_NODE, 1),
             slatNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_SLAT_NODE, 1),   #CLAUDE+ 0.40.18
             diveBrakeNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_DIVE_BRAKE_NODE, 1),   #CLAUDE+ 0.40.18
+            hookNode: props.globals.getNode(myNodeName ~ "/" ~ FSIM_HOOK_NODE, 1),   #rjw+ 0.40.31
             gearNodes: (func { var o_ = [];  foreach (var p_; FSIM_GEAR_NODES) append(o_, props.globals.getNode(myNodeName ~ "/" ~ p_, 1));  return o_; })(),
-            #CLAUDE+ 0.40.4: the lead in a slot also writes its animation nodes under modelName, where a model not yet moved to relative paths
-            #CLAUDE+ (/seafireIII/engines/engine[0]/rpm) reads them, so it still animates when flown alone (FSIM_MIRROR_LEAD)
-            mirror: (FSIM_MIRROR_LEAD and myNodeName != modelName and myNodeName == fsim_root0) ? {
-                engineNode: props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1),
-                engineNodes: (func { var o_ = [];  for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(o_, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));  return o_; })(),
-                flapNode: props.globals.getNode(modelName ~ "/" ~ FSIM_FLAP_NODE, 1),
-                gearNodes: (func { var o_ = [];  foreach (var p_; FSIM_GEAR_NODES) append(o_, props.globals.getNode(modelName ~ "/" ~ p_, 1));  return o_; })() } : nil,
+
+            #rjw- 0.40.31 deleted mirror.  All fSim aircraft models are defined as FG AI models of type static
+            # mirror: (FSIM_MIRROR_LEAD and myNodeName != modelName and myNodeName == fsim_root0) ? {
+            #     engineNode: props.globals.getNode(modelName ~ "/engines/engine[0]/rpm", 1),
+            #     engineNodes: (func { var o_ = [];  for (var i = 1; i < (perf_profile["engines"] or 1); i += 1) append(o_, props.globals.getNode(modelName ~ "/engines/engine[" ~ i ~ "]/rpm", 1));  return o_; })(),
+            #     flapNode: props.globals.getNode(modelName ~ "/" ~ FSIM_FLAP_NODE, 1),
+            #     gearNodes: (func { var o_ = [];  foreach (var p_; FSIM_GEAR_NODES) append(o_, props.globals.getNode(modelName ~ "/" ~ p_, 1));  return o_; })() } : nil,
 
             tNode: props.globals.getNode("/sim/time/delta-sec", 1),         # this frame only
             clockNode: props.globals.getNode("/sim/time/elapsed-sec", 1),   # running sim time
@@ -17419,6 +17434,8 @@ var FLAP_CD0_MULT      = 2.0;    #      zero-lift drag multiplier with landing f
 #CLAUDE+ gear is fixed or not modelled, the behaviour before 0.11.0, and then flap_cd0_mult includes the gear. With gear_cd0 set, flap_cd0_mult covers the
 #CLAUDE+ flaps only. The gear moves only below gear_max_speed_mps, blank = the flap limit speed, and is locked down on the ground.
 var GEAR_TIME_S        = 6.0;    # s    full gear travel
+var HOOK_TIME_S        = 6.0;    # s    arrester hook, e.g. SeafireIII
+var HOOK_ANGLE         = 0.6;    #      hook angle for carrier landing as fraction of 60 degrees
 var FLAPS_TAKEOFF      = 0.5;    #      take-off flap fraction
 var FLAPS_LANDING      = 1.0;    #      landing flap fraction
 var FLAP_TIME_S        = 6.0;    # s    full flap travel
@@ -17541,6 +17558,8 @@ var create_aircraft_state = func(callsign, initial_lat, initial_lon, initial_alt
         flaps_cmd: 0.0,    #CLAUDE+ 0.8.0: commanded flap fraction: 0, FLAPS_TAKEOFF or FLAPS_LANDING
         gear: 0.0,         #CLAUDE+ 0.11.0: gear position 0 up .. 1 down; drag only with profile key gear_cd0
         gear_cmd: 0.0,     #CLAUDE+ 0.11.0: commanded gear position, 0 or 1
+        hook: 0.0,         #rjw+ 0.40.31: hook position 0 up .. 1 down
+        hook_cmd: 0.0,     #rjw+ 0.40.31: commanded hook position, 0 or 1
         wind_e: 0.0, wind_n: 0.0,   #CLAUDE+ 0.12.0: wind at the aircraft, m/s east and north, the direction the air moves
         gs_mps: 0.0, track_deg: 0.0,   #CLAUDE+ 0.12.0: ground speed and track; state.speed is the airspeed
         wheel_brake: 0.0,  #CLAUDE+ 0.8.0: wheel brakes 0..1, acting only on the ground
@@ -19648,7 +19667,7 @@ if (FSIM_SWITCHING) {
     st.alt_ft = (getprop("/fsim/switch/alt-ft") or st.alt_ft) + off;
     if (getprop("/fsim/switch/on-ground")) {
         st.on_ground = 1;  st.v_east = 0.0;  st.v_north = 0.0;  st.v_up = 0.0;  st.speed = 0.0;
-        st.throttle = 0.0;  st.gear = 1.0;  st.gear_cmd = 1.0;  st.pitch = 0.0;  st.roll = 0.0;
+        st.throttle = 0.0;  st.gear = 1.0;  st.gear_cmd = 1.0; st.hook = 0.0;  st.hook_cmd = 0.0;  st.pitch = 0.0;  st.roll = 0.0;
         st.ground_ft = getprop("/fsim/switch/ground-ft");
         if (getprop("/fsim/switch/deck")) {
             var rec = carrier_deck(st, { carrier: carrierName });
@@ -19659,7 +19678,7 @@ if (FSIM_SWITCHING) {
         var v = math.clamp((getprop("/fsim/switch/speed-kt") or 0.0) * kts_to_mps, 1.3 * v_stall_1g(st), 0.9 * perf_derived.vmax0);
         st.speed = v / kts_to_mps;
         st.v_east = v * math.sin(st.hdg * D2R);  st.v_north = v * math.cos(st.hdg * D2R);  st.v_up = 0.0;
-        st.gear = 0.0;  st.gear_cmd = 0.0;  st.flaps = 0.0;  st.flaps_cmd = 0.0;
+        st.gear = 0.0;  st.gear_cmd = 0.0;  st.flaps = 0.0;  st.flaps_cmd = 0.0; st.hook = 0.0;  st.hook_cmd = 0.0;
         st.tgt_heading = st.hdg;  st.tgt_altitude_ft = (getprop("/fsim/switch/tgt-altitude-ft") or st.alt_ft) + off;  st.tgt_speed = st.speed;
     }
     latNode.setDoubleValue(init_lat);  lonNode.setDoubleValue(init_lon);  altNode.setDoubleValue(st.alt_ft);

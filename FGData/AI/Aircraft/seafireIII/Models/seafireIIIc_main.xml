@@ -330,8 +330,15 @@ $Id$
 	<!--   ======================== Arrester Hook stuff ================= -->
 	<!-- added from seafire_model.xml -->
 	<animation>
+		<name>Arrester-Hook-Group</name>
+		<object-name>A-Frame</object-name>
+		<object-name>Fairing</object-name>
+		<object-name>Hook</object-name>
+	</animation>
+
+	<animation>
 		<type>rotate</type>
-		<object-name>Arrester-Hook</object-name>
+		<object-name>Arrester-Hook-Group</object-name>
 		<property>gear/tailhook/position-norm</property>
 		<interpolation>
 			<entry>
@@ -357,7 +364,7 @@ $Id$
 
 	<animation>
 		<type>rotate</type>
-		<object-name>Arrester-Hook</object-name>
+		<object-name>Arrester-Hook-Group</object-name>
 		<property>gear/gear[4]/compression-norm</property>
 		<interpolation>
 			<entry>
