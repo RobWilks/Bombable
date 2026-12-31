@@ -6,8 +6,7 @@
     <entry>
       <search-order>PREFER_AI</search-order>
       <type>carrier</type>
-      <callsign>Illustrious</callsign>
-      <name>Illustrious</name>
+      <name>HMS Illustrious</name>
       <model type="string">Carriers/hms_illustrious_87/Models/hms_illustrious.xml</model>
       <latitude type="double">35.793413</latitude>
       <longitude type="double">14.652132</longitude>

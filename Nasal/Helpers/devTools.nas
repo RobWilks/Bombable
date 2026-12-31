@@ -3061,6 +3061,10 @@ var records = fSim.fsim_scenario_hint();
 debug.dump(records);
 fgcommand("unload-scenario", props.Node.new({ "name": "carrierIllustrious" }));
 
-var a = "str";
-print(typeof(a));
-print(typeof(a) == "string");
+var cn = "clemenceau";
+fSim.carrierName = cn;
+fSim.load_carrier(cn);
+
+var cn = "nimitz";
+fSim.carrierName = cn;
+fSim.load_carrier(cn);

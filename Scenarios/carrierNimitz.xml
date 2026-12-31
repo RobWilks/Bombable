@@ -27,7 +27,7 @@
 			<search-order>PREFER_AI</search-order>
 			<type>carrier</type>
 			<description>USS Nimitz fSim</description>
-			<name>Nimitz</name>
+			<name>USS Nimitz</name>
 			<pennant-number>CVN-68</pennant-number>
 			<TACAN-channel-ID>029Y</TACAN-channel-ID>
 			<model type="string">Carriers/uss_nimitz/Models/nimitz.xml</model>

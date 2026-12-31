@@ -782,7 +782,7 @@
 #CLAUDE- var FSIM_VERSION = "0.40.20";   #CLAUDE~ 0.40.20
 #CLAUDE- var FSIM_VERSION = "0.40.21";   #CLAUDE~ 0.40.21
 #CLAUDE- var FSIM_VERSION = "0.40.22";   #CLAUDE~ 0.40.22
-var FSIM_VERSION = "0.40.32";   #rjw
+var FSIM_VERSION = "0.40.33";   #rjw
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
@@ -14911,43 +14911,8 @@ var CARRIER_TOUCHDOWN_HARD_MPS = 4.5;   #CLAUDE+ 0.40.15: m/s  a touchdown on a 
 #CLAUDE+ Clemenceau: deck_m 14.7 from the FLOLS and deck tractor offsets in Models/Geometry/Clemenceau/Clemenceau.xml; the FLOLS is at x 25.9 m aft,
 #CLAUDE+ y 29.5 m to port, turned 8 deg, so angle_deg 8 and aim_fwd_m -25.9. aim_right_m, aim_along_m, length_m, half_width_m and wires_m are
 #CLAUDE+ estimates, to be measured in Blender: the real angled deck is about 165 m long with 4 wires.
-var CARRIERS = {
-#CLAUDE-    clemenceau: { name: "Clemenceau", deck_m: 14.7, angle_deg: 8.0, aim_fwd_m: -25.9, aim_right_m: -17.0, aim_along_m: 95.0,
-#CLAUDE-                  length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0] },
-    #CLAUDE~ 0.11.3: from the scenario file clemenceau_demo.xml. Its parking positions put the deck surface at z 14.27 m; 14.7 is the lens height.
-    #CLAUDE+ Its position named wires, x 59.91 m aft, y -3.13 m, heading -8, is taken as the middle of the wires and so the aim point: the old aim abeam
-    #CLAUDE+ the lens was 34 m forward of it, and 17 m to port where an 8 deg centreline through the wires is at 7.9 m. In FlightGear the Ju 87 stopped
-    #CLAUDE+ near the end of the deck with a wheel off its left edge, as these errors predict. aim_along_m 60.7 keeps the start of the landing area 120 m
-    #CLAUDE+ aft of the origin; length, half width and wire spacing are still estimates. Harness, Ju 87 at 10 kt: stop 39 m before the end instead of 4.
-#CLAUDE-    clemenceau: { name: "Clemenceau", deck_m: 14.27, angle_deg: 8.0, aim_fwd_m: -59.91, aim_right_m: -3.13, aim_along_m: 60.7,
-#CLAUDE-                  length_m: 165.0, half_width_m: 12.0, wires_m: [-18.0, -6.0, 6.0, 18.0],
-#CLAUDE-                  wl_length_m: 238.0, wl_beam_m: 31.7, roll_period_s: 14.0, roll_zeta: 0.1, rot_fwd_m: 9.62, rot_right_m: -0.22 },
-#CLAUDE-    #CLAUDE~ 0.14.1: one key to a line; the deck ends added. Model x is aft and y to starboard in Clemenceau_ship.xml, so fwd_m = -x and right_m = y.
-#CLAUDE-    clemenceau: {
-#CLAUDE-        name:          "Clemenceau",   # the scenario carrier's name, to find its AI node
-#CLAUDE-        deck_m:        14.27,    # m    flight deck above the model origin: the parking positions in clemenceau_demo.xml
-#CLAUDE-        angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
-#CLAUDE-        aim_fwd_m:     -59.91,   # m    aim point ahead of the origin: the wires position in clemenceau_demo.xml, x 59.91 aft
-#CLAUDE-        aim_right_m:   -3.13,    # m    aim point to starboard of the origin, y -3.13
-#CLAUDE-        aim_along_m:   60.7,     # m    from the start of the landing area to the aim point along the landing course
-#CLAUDE-        length_m:      165.0,    # m    landing area length along the landing course; estimate
-#CLAUDE-        half_width_m:  12.0,     # m    landing area half width; estimate
-#CLAUDE-        wires_m:       [-18.0, -6.0, 6.0, 18.0],   # m  arrester wires along the landing course from the aim point; estimates
-#CLAUDE-        #CLAUDE+ 0.14.1: the whole flight deck, where an aircraft stands on the deck. Estimates until measured in Blender: the deck ends from the origin
-#CLAUDE-        deck_fwd_m:    130.0,    # m    bow end of the flight deck ahead of the origin
-#CLAUDE-        deck_aft_m:    -125.0,   # m    stern end, negative aft of the origin
-#CLAUDE-        deck_half_width_m: 15.0, # m    half width of the axial deck
-#CLAUDE-        deck_right_m:  0.0,      # m    centre line of the axial deck to starboard of the origin
-#CLAUDE-        #CLAUDE+ 0.14.0 for the sea: estimates for a 32,000 t carrier 265 m overall
-#CLAUDE-        wl_length_m:   238.0,    # m    waterline length
-#CLAUDE-        wl_beam_m:     31.7,     # m    waterline beam
-#CLAUDE-        roll_period_s: 14.0,     # s    natural roll period
-#CLAUDE-        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
-#CLAUDE-        rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, x -9.62 in Clemenceau_ship.xml
-#CLAUDE-        rot_right_m:   -0.22,    # m    and to starboard, y -0.22
-#CLAUDE-    },
-    #CLAUDE+ 0.16.0: the carrier profile entries moved to follow the aircraft profiles; carrierName picks one and it is entered here under that name
-};
+var CARRIERS = {};
+#CLAUDE+ 0.16.0: the carrier profile entries moved to follow the aircraft profiles; carrierName picks one and it is entered here under that name
 
 #CLAUDE+ 0.14.0 ########################## sea ###########################
 #CLAUDE+ A fully developed wind sea: the Pierson-Moskowitz spectrum for the wind U at 19.5 m over the sea, S(w) = 0.0081 g^2 / w^5 x exp(-0.74 (g / (U w))^4),
@@ -17141,175 +17106,185 @@ else {
 #CLAUDE+ Every position below is an ESTIMATE for the shape of the ship, to be replaced by Rob's measurements in Blender on FlightGear's model,
 #CLAUDE+ as for the Illustrious; Model axes as for the others: x aft,
 #CLAUDE+ y to starboard, z up, so fwd_m = -x, right_m = y, deck_m = z.
+var unload_carrier = func() {
+    fgcommand("unload-scenario", props.Node.new({ "name": carrier_profile.fg_scenario }));
+    SEA_ANIM = { keys: [], t_find: -1e9, t_check: -1e9, m: {}, zeroed: {}, missing: 0 };
+    CARRIERS = {};
+}
+
+var load_carrier = func(cName) {
+
+    # rjw+ 0.40.32 when loading a new carrier need to reset the sea state and reload the animation nodes 
+    if (carrier_profile["fg_scenario"] != nil) unload_carrier();
+
+    if (cName == "clemenceau") {
+        #CLAUDE+ moved from CARRIERS, unchanged: the 0.11.3, 0.14.0 and 0.14.1 notes there still apply
+        carrier_profile = {
+            name:          "Clemenceau",      # the exact name of the carrier in the scenario config file
+            fg_scenario:   "clemenceau_demo", # the name of the config file without the suffix
+            deck_m:        14.27,    # m    flight deck above the model origin, = z: the parking positions in clemenceau_demo.xml
+            angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
+            aim_fwd_m:     -59.91,   # m    aim point ahead of the origin, = -x: the wires position in clemenceau_demo.xml, x 59.91 aft
+            aim_right_m:   -3.13,    # m    aim point to starboard of the origin, = y: y -3.13, so 3.13 m to port
+            aim_along_m:   60.7,     # m    from the start of the landing area at the stern to the aim point, along the landing course
+            length_m:      165.0,    # m    landing area length along the landing course; estimate
+            half_width_m:  12.0,     # m    landing area half width; estimate
+            wires_m:       [-18.0, -6.0, 6.0, 18.0],   # m  arrester wires along the landing course from the aim point, forward positive; estimates
+            #CLAUDE+ 0.14.1: the whole flight deck, where an aircraft stands on the deck. Estimates until measured in Blender: the deck ends from the origin
+            deck_fwd_m:    130.0,    # m    bow end of the flight deck ahead of the origin, = -x
+            deck_aft_m:    -125.0,   # m    stern end of the flight deck, aft of the origin, so negative: = -x   #CLAUDE~ 0.17.2: comment only
+            deck_half_width_m: 15.0, # m    half width of the axial deck
+            deck_right_m:  0.0,      # m    centre line of the axial deck to starboard of the origin, = y
+            #CLAUDE+ 0.14.0 for the sea: estimates for a 32,000 t carrier 265 m overall
+            wl_length_m:   238.0,    # m    waterline length
+            wl_beam_m:     31.7,     # m    waterline beam
+            roll_period_s: 14.0,     # s    natural roll period
+            roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
+            rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, = -x: x -9.62 in Clemenceau_ship.xml
+            rot_right_m:   -0.22,    # m    and to starboard, = y: y -0.22
+            #CLAUDE+ 0.18.0: the bow catapult, one of two Mitchell-Brown BS 5 steam catapults; estimates until measured in Blender
+            cat_fwd_m:     73.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x
+            cat_right_m:   0.0,      # m    to starboard of the origin, = y
+            cat_stroke_m:  52.0,     # m    stroke
+            cat_speed_kt:  110.0,    # kt   end speed over the deck
+            cat_max_kg:    15000.0,  # kg   heaviest aircraft for that end speed
+        };
+    }
+    elsif (cName == "illustrious") {
+        #CLAUDE+ HMS Illustrious, 1940: armoured carrier, axial deck. Published: 740 ft (225.6 m) overall, 710 ft (216.4 m) at the waterline, beam 95 ft 9 in
+        #CLAUDE+ (29.2 m) at the waterline, deep draught 28 ft 10 in (8.8 m), 23,000 long tons standard; flight deck 95 ft (29 m) wide, usable length
+        #CLAUDE+ 620 ft (189 m) as built, 670 ft after the 1941 repair, 740 ft (225.6 m) after the 1943 refit.
+        #CLAUDE~ 0.17.0: measured by Rob in Blender on Carriers/hms_illustrious_87/Models/hms_illustrious.xml, 1 December 2026: 225 m overall, 212 m at the
+        #CLAUDE+ waterline, top deck 30 m wide, the landing runway marked 15.7 m wide, six wires on the deck texture, no barrier. Model x is aft, so the
+        #CLAUDE+ fwd_m keys are -x: the bow end of the deck at x -103.937, the stern end at x 97.1354, a deck of 201 m, near the 670 ft of the 1941 repair.
+        #CLAUDE-    #CLAUDE+ The aim point at x 31.7185, y -0.3436, beside the third wire; the wires at x 22.7256, 26.1337, 31.7481, 35.4335, 39.1789, 42.9242,
+        #CLAUDE-    #CLAUDE+ so along the course from the aim point -11.21, -7.46, -3.72, -0.03, +5.58, +8.99 m.
+        #CLAUDE~ 0.17.2: the aim point on the middle wire, the third from the bow, x 31.7481, y -0.3436; the wires at x 22.7256, 26.1337, 31.7481, 35.4335,
+        #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The runway markings end 135.66 m forward of the stern end, at x -38.5.   #CLAUDE~ 0.18.0: the landing area is now the whole deck
+        carrier_profile = {
+            name:          "HMS Illustrious",    # the exact name of the carrier in the scenario config file, for example in carrierIllustrious.xml
+            fg_scenario:   "carrierIllustrious", # the name of the config file without the suffix
+            deck_m:        13.551,  # m    flight deck above the model origin, = z
+            angle_deg:     0.0,      # deg  axial deck: the landing course is the ship's heading
+            aim_fwd_m:     -31.7481, # m    aim point ahead of the origin, = -x: x 31.7481, on the middle wire, so aft   #CLAUDE~ 0.17.2: was -31.7185
+            aim_right_m:   -0.3436,  # m    aim point to starboard of the origin, = y: y -0.343618
+            aim_along_m:   65.39,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7481   #CLAUDE~ 0.17.2: was 65.42
+            length_m:      201.07,   # m    landing area from the stern end of the deck along the course: the whole flight deck, 97.1354 + 103.937   #CLAUDE~ 0.17.4: was 135.66, the end of the runway markings
+            half_width_m:  9.0,      # m    half the landing area: main wheels anywhere on the deck, the Seafire's 11.2 m span still over it; the 15.7 m runway has 1.4 m more deck to starboard, 1.8 m to port   #CLAUDE~ 0.17.4: was 7.85
+            wires_m:       [-11.18, -7.43, -3.69, 0.0, 5.61, 9.02],   # m  the six wires from the aim point, forward positive, sternmost first: 31.7481 - x   #CLAUDE~ 0.17.2
+            deck_fwd_m:    103.937,  # m    bow end of the flight deck ahead of the origin, = -x: x -103.937
+            deck_aft_m:    -97.1354, # m    stern end of the flight deck, aft of the origin, so negative: = -x, x 97.1354   #CLAUDE~ 0.17.2: comment only
+            deck_half_width_m: 15.0, # m    half the 30 m top deck
+            deck_right_m:  -0.3436,  # m    centre line of the deck to starboard of the origin, = y
+            wl_length_m:   212.0,    # m    waterline length of the model; 216.4 m published
+            wl_beam_m:     29.2,     # m    waterline beam, published
+            roll_period_s: 15.0,     # s    natural roll period; estimate: 2 pi x 0.4 B / sqrt(g GM) with GM about 2 m
+            roll_zeta:     0.1,      #      roll damping ratio, with bilge keels; estimate
+            rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; the model origin, Rob 0.18.1   #CLAUDE~ 0.18.1: comment
+            rot_right_m:   0.0,      # m    and to starboard, = y
+            #CLAUDE+ 0.18.0: the BH III hydraulic accelerator, forward on the port side: 14,000 lb at 66 kt, tail-down, published.
+            #CLAUDE~ 0.18.1: its track from Rob's Blender measurements, x -53.0 at the stern end to x -105.8 at the bow end, y -5.37
+            cat_fwd_m:     53.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: x -53.0
+            cat_right_m:   -5.37,    # m    to starboard of the origin, = y: y -5.37, so 5.37 m to port
+            cat_stroke_m:  50.94,    # m    stroke to the bow end of the level deck, x -103.937: the model's slot runs on to x -105.8 down the sloped bow   #CLAUDE~ 0.18.2: was 52.8
+            cat_speed_kt:  66.0,     # kt   end speed over the deck
+            cat_max_kg:    6350.0,   # kg   heaviest aircraft for that end speed, 14,000 lb
+        };
+    }
+    elsif (cName == "nimitz") {
+        #CLAUDE~ 0.40.13: measured by Rob in Blender on FlightGear's Nimitz model, 16 December 2026; the origin on the centre line at the waterline,
+        #CLAUDE+ x aft, y to starboard, z up. The angled runway from x 220.131, y 6.07604 at its stern end to x -18.8637, y -29.5695 at its bow end,
+        #CLAUDE+ 241.64 m, 25.2 m wide, at 8.48 deg to port of the ship's heading; the four wires on its centre line, within 0.04 m, at x 163.243,
+        #CLAUDE+ 151.84, 139.901, 128.067. The flight deck 20 m above the waterline from x 220.998 at the stern to x -112.2 at the bow, irregular:
+        #CLAUDE+ about three rectangles, 330 x 21.5 m on the centre line, 200 x 22 m to starboard and 200 x 25 m to port. The bow catapults' tracks
+        #CLAUDE+ from x -3.65864, y 15.2822 to x -105.4, y 8.16095 (starboard, 1) and from x 1.60799, y -4.61232 to x -100.377, y -6.39414 (port, 2),
+        #CLAUDE+ 102 m each. The centre of mass about x 55, y 0, z 11.
+        carrier_profile = {
+            name:          "USS Nimitz",        # the exact name of the carrier in the scenario config file
+            fg_scenario:   "carrierNimitz", # the name of the config file without the suffix       
+            deck_m:        20.0,     # m    flight deck above the model origin, the waterline, = z, measured
+            angle_deg:     8.48,     # deg  the landing course is the ship's heading minus this: the runway's ends, measured; 9 published for the class
+            #CLAUDE+ the aim point midway between wires 2 and 3, x 145.870, y -5.026: the hook, CARRIER_HOOK_AFT_M behind the main wheels, then comes
+            #CLAUDE+ down short of wire 3, the target, and catches it. Aimed at wire 3 itself, the F-35C touched down 5 m beyond it, its hook 1 m past
+            #CLAUDE+ it, and caught wire 4, the last, on every pass in the harness
+            aim_fwd_m:     -145.870, # m    aim point ahead of the origin, = -x, from the measured wires
+            aim_right_m:   -5.026,   # m    and to starboard, = y
+            aim_along_m:   75.09,    # m    from the runway's stern end, x 220.131 y 6.07604, to the aim point along the landing course
+            length_m:      241.64,   # m    the angled runway, measured
+            half_width_m:  12.6,     # m    half the 25.2 m runway, measured
+            wires_m:       [-17.57, -6.04, 6.03, 17.99],   # m  the four wires from the aim point along the course, forward positive, sternmost first
+            deck_fwd_m:    112.2,    # m    bow end of the flight deck ahead of the origin, = -x, measured on the centre line
+            deck_aft_m:    -220.998, # m    stern end, aft of the origin, so negative, = -x, measured on the centre line
+            deck_half_width_m: 10.75, # m   half the centre rectangle, the run of a free take-off along the axis
+            deck_right_m:  0.0,      # m    its centre line, the ship's
+            #CLAUDE+ the flight deck as three rectangles (deck_rects_hold), Rob's approximation and their centres: the centre one at x 54, y 0, its ends
+            #CLAUDE+ the deck's measured ends; the starboard one at x 71.91, y 22.66 and the port one at x 71.91, y -24.08, each 200 m long, x -28.09 to 171.91
+            deck_rects: [
+                { fwd_m: 112.2,  aft_m: -220.998, right_m: 0.0,    half_width_m: 10.75 },   # centre, 330 x 21.5 m
+                { fwd_m: 28.09,  aft_m: -171.91,  right_m: 22.66,  half_width_m: 11.0 },    # starboard, 200 x 22 m, the island's side
+                { fwd_m: 28.09,  aft_m: -171.91,  right_m: -24.08, half_width_m: 12.5 },    # port, 200 x 25 m, under the angled runway
+            ],
+            wl_length_m:   317.0,    # m    waterline length, published
+            wl_beam_m:     40.8,     # m    waterline beam, published
+            roll_period_s: 19.0,     # s    natural roll period: ESTIMATE, 2 pi x 0.4 B / sqrt(g GM) with GM about 3 m
+            roll_zeta:     0.1,      #      roll damping ratio, with bilge keels: ESTIMATE
+            rot_fwd_m:     -55.0,    # m    centre of the ship's roll and pitch ahead of the origin, = -x: Rob's centre of mass, x 55, so aft
+            rot_up_m:      0.0,      #CLAUDE+ 0.40.16: m  that centre's height above the origin, the waterline: Rob's z 0, was 11
+            rot_right_m:   0.0,      # m    and to starboard, = y
+            #CLAUDE+ 0.40.26: the model keeps its Blender origin, and its roll and pitch animations turn about the centre above, x 55, y 0, z 0, given
+            #CLAUDE+ in the model's XML as each rotate animation's <center>. rot_fwd_m, rot_up_m and rot_right_m are that centre
+            #CLAUDE+ the bow catapults, C-13-1: stroke 94.4 m, rated 80,000 lb (36.3 t) at 140 kt, published; their tracks measured, the start of
+            #CLAUDE+ the stroke taken as the track's aft end. cat_ keys for catapult 1, as before; catapult: 2 in the take-off's options for the other
+            cats: [
+                { name: "starboard bow", fwd_m: 3.65864,  right_m: 15.2822, end_fwd_m: 105.4,   end_right_m: 8.16095,  stroke_m: 94.4, speed_kt: 140.0, max_kg: 36300.0 },
+                { name: "port bow",      fwd_m: -1.60799, right_m: -4.61232, end_fwd_m: 100.377, end_right_m: -6.39414, stroke_m: 94.4, speed_kt: 140.0, max_kg: 36300.0 },
+            ],
+            cat_fwd_m:     3.65864,  # m    catapult 1's start of stroke ahead of the origin, = -x, measured
+            cat_right_m:   15.2822,  # m    and to starboard, = y, measured
+            cat_stroke_m:  94.4,     # m    stroke, published: 309 ft 8.75 in
+            cat_speed_kt:  140.0,    # kt   end speed over the deck at the rated weight, published
+            cat_max_kg:    36300.0,  # kg   heaviest aircraft for that end speed, 80,000 lb, published
+        };
+    }
+    else {
+        print("fSim: no carrier profile for carrierName " ~ cName);
+        return;
+    }
+    #CLAUDE+ 0.40.24: a profile measured from one origin, its model's origin moved in FlightGear by origin_fwd_m: every key ending _fwd_m or _aft_m,
+    #CLAUDE+ at the top and in deck_rects and cats, becomes an offset from the new origin. origin_fwd_m is then set to 0 so it is applied only once
+    #CLAUDE-var carrier_shift_origin = func(cp) {
+    #CLAUDE-    var d = cp["origin_fwd_m"] or 0.0;
+    #CLAUDE-    if (d == 0.0) return;
+    #CLAUDE-    var shift = func(h) {
+    #CLAUDE-        foreach (var k; keys(h)) {
+    #CLAUDE-            var n = size(k);
+    #CLAUDE-            var fa = (k == "fwd_m" or k == "aft_m" or (n > 6 and (substr(k, n - 6) == "_fwd_m" or substr(k, n - 6) == "_aft_m")));
+    #CLAUDE-            if (fa and typeof(h[k]) == "scalar") h[k] -= d;
+    #CLAUDE-        }
+    #CLAUDE-    };
+    #CLAUDE-    shift(cp);
+    #CLAUDE-    foreach (var lst; [cp["deck_rects"], cp["cats"]]) if (lst != nil) foreach (var h; lst) shift(h);
+    #CLAUDE-    cp.origin_fwd_m = 0.0;
+    #CLAUDE-    print(sprintf("fSim carrier profile: offsets moved %.1f m %s, to the FlightGear model's origin", math.abs(d), (d < 0.0) ? "forward" : "aft"));
+    #CLAUDE-};
+    #CLAUDE-carrier_shift_origin(carrier_profile);
+
+    # rjw+ 0.40.32 a carrier profile is associated with a specific FG scenario
+    if (carrier_profile["fg_scenario"] == nil) {
+        print("fSim: no carrier scenario for carrierName " ~ cName);
+        return;
+    }
+    CARRIERS[cName] = carrier_profile; 
+    #rjw~ 0.40.32 earlier versions had several active carriers at which the sea state was calculated
+    #rjw~ 0.40.32 from this version only one carrier so the CARRIERS hash is redundant
+    #rjw~ 0.40.32 load_carrier can switch the carrier at runtime need to check how the sea state calculation is affected
+    fgcommand("load-scenario", props.Node.new({ "name": carrier_profile.fg_scenario }));
+    print("fSim carrier profile: " ~ cName ~ ", " ~ carrier_profile.name ~ ", FG carrier scenario: " ~ carrier_profile.fg_scenario);
+}
 var carrierName = "illustrious";
-
-if (carrierName == "clemenceau") {
-    #CLAUDE+ moved from CARRIERS, unchanged: the 0.11.3, 0.14.0 and 0.14.1 notes there still apply
-    var carrier_profile = {
-        name:          "Clemenceau",   # the scenario carrier's name, to find its AI node
-        fg_scenario:   "clemenceau_demo",
-        deck_m:        14.27,    # m    flight deck above the model origin, = z: the parking positions in clemenceau_demo.xml
-        angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
-        aim_fwd_m:     -59.91,   # m    aim point ahead of the origin, = -x: the wires position in clemenceau_demo.xml, x 59.91 aft
-        aim_right_m:   -3.13,    # m    aim point to starboard of the origin, = y: y -3.13, so 3.13 m to port
-        aim_along_m:   60.7,     # m    from the start of the landing area at the stern to the aim point, along the landing course
-        length_m:      165.0,    # m    landing area length along the landing course; estimate
-        half_width_m:  12.0,     # m    landing area half width; estimate
-        wires_m:       [-18.0, -6.0, 6.0, 18.0],   # m  arrester wires along the landing course from the aim point, forward positive; estimates
-        #CLAUDE+ 0.14.1: the whole flight deck, where an aircraft stands on the deck. Estimates until measured in Blender: the deck ends from the origin
-        deck_fwd_m:    130.0,    # m    bow end of the flight deck ahead of the origin, = -x
-        deck_aft_m:    -125.0,   # m    stern end of the flight deck, aft of the origin, so negative: = -x   #CLAUDE~ 0.17.2: comment only
-        deck_half_width_m: 15.0, # m    half width of the axial deck
-        deck_right_m:  0.0,      # m    centre line of the axial deck to starboard of the origin, = y
-        #CLAUDE+ 0.14.0 for the sea: estimates for a 32,000 t carrier 265 m overall
-        wl_length_m:   238.0,    # m    waterline length
-        wl_beam_m:     31.7,     # m    waterline beam
-        roll_period_s: 14.0,     # s    natural roll period
-        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels
-        rot_fwd_m:     9.62,     # m    centre of the model's roll and pitch animations ahead of the origin, = -x: x -9.62 in Clemenceau_ship.xml
-        rot_right_m:   -0.22,    # m    and to starboard, = y: y -0.22
-        #CLAUDE+ 0.18.0: the bow catapult, one of two Mitchell-Brown BS 5 steam catapults; estimates until measured in Blender
-        cat_fwd_m:     73.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x
-        cat_right_m:   0.0,      # m    to starboard of the origin, = y
-        cat_stroke_m:  52.0,     # m    stroke
-        cat_speed_kt:  110.0,    # kt   end speed over the deck
-        cat_max_kg:    15000.0,  # kg   heaviest aircraft for that end speed
-    };
-}
-elsif (carrierName == "illustrious") {
-    #CLAUDE+ HMS Illustrious, 1940: armoured carrier, axial deck. Published: 740 ft (225.6 m) overall, 710 ft (216.4 m) at the waterline, beam 95 ft 9 in
-    #CLAUDE+ (29.2 m) at the waterline, deep draught 28 ft 10 in (8.8 m), 23,000 long tons standard; flight deck 95 ft (29 m) wide, usable length
-    #CLAUDE+ 620 ft (189 m) as built, 670 ft after the 1941 repair, 740 ft (225.6 m) after the 1943 refit.
-    #CLAUDE~ 0.17.0: measured by Rob in Blender on Carriers/hms_illustrious_87/Models/hms_illustrious.xml, 1 December 2026: 225 m overall, 212 m at the
-    #CLAUDE+ waterline, top deck 30 m wide, the landing runway marked 15.7 m wide, six wires on the deck texture, no barrier. Model x is aft, so the
-    #CLAUDE+ fwd_m keys are -x: the bow end of the deck at x -103.937, the stern end at x 97.1354, a deck of 201 m, near the 670 ft of the 1941 repair.
-#CLAUDE-    #CLAUDE+ The aim point at x 31.7185, y -0.3436, beside the third wire; the wires at x 22.7256, 26.1337, 31.7481, 35.4335, 39.1789, 42.9242,
-#CLAUDE-    #CLAUDE+ so along the course from the aim point -11.21, -7.46, -3.72, -0.03, +5.58, +8.99 m.
-    #CLAUDE~ 0.17.2: the aim point on the middle wire, the third from the bow, x 31.7481, y -0.3436; the wires at x 22.7256, 26.1337, 31.7481, 35.4335,
-    #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The runway markings end 135.66 m forward of the stern end, at x -38.5.   #CLAUDE~ 0.18.0: the landing area is now the whole deck
-    var carrier_profile = {
-        name:          "Illustrious",   # the scenario carrier's name, as in carrierIllustrious.xml
-        fg_scenario:   "carrierIllustrious",
-        deck_m:        13.551,  # m    flight deck above the model origin, = z
-        angle_deg:     0.0,      # deg  axial deck: the landing course is the ship's heading
-        #CLAUDE- aim_fwd_m:     -31.7185, # m    aim point ahead of the origin, = -x: x 31.7185, aft
-        aim_fwd_m:     -31.7481, # m    aim point ahead of the origin, = -x: x 31.7481, on the middle wire, so aft   #CLAUDE~ 0.17.2: was -31.7185
-        aim_right_m:   -0.3436,  # m    aim point to starboard of the origin, = y: y -0.343618
-        #CLAUDE- aim_along_m:   65.42,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7185
-        aim_along_m:   65.39,    # m    from the stern end of the deck, x 97.1354, to the aim point, along the course: 97.1354 - 31.7481   #CLAUDE~ 0.17.2: was 65.42
-#CLAUDE-        length_m:      135.66,   # m    landing area from the stern end of the deck along the course
-#CLAUDE-        half_width_m:  7.85,     # m    half the 15.7 m landing runway
-        length_m:      201.07,   # m    landing area from the stern end of the deck along the course: the whole flight deck, 97.1354 + 103.937   #CLAUDE~ 0.17.4: was 135.66, the end of the runway markings
-        half_width_m:  9.0,      # m    half the landing area: main wheels anywhere on the deck, the Seafire's 11.2 m span still over it; the 15.7 m runway has 1.4 m more deck to starboard, 1.8 m to port   #CLAUDE~ 0.17.4: was 7.85
-        #CLAUDE- wires_m:       [-11.21, -7.46, -3.72, -0.03, 5.58, 8.99],   # m  the six wires along the deck from the aim point, forward positive: 31.7185 - x
-        wires_m:       [-11.18, -7.43, -3.69, 0.0, 5.61, 9.02],   # m  the six wires from the aim point, forward positive, sternmost first: 31.7481 - x   #CLAUDE~ 0.17.2
-        deck_fwd_m:    103.937,  # m    bow end of the flight deck ahead of the origin, = -x: x -103.937
-        deck_aft_m:    -97.1354, # m    stern end of the flight deck, aft of the origin, so negative: = -x, x 97.1354   #CLAUDE~ 0.17.2: comment only
-        deck_half_width_m: 15.0, # m    half the 30 m top deck
-        deck_right_m:  -0.3436,  # m    centre line of the deck to starboard of the origin, = y
-        wl_length_m:   212.0,    # m    waterline length of the model; 216.4 m published
-        wl_beam_m:     29.2,     # m    waterline beam, published
-        roll_period_s: 15.0,     # s    natural roll period; estimate: 2 pi x 0.4 B / sqrt(g GM) with GM about 2 m
-        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels; estimate
-        rot_fwd_m:     0.0,      # m    centre of the model's roll and pitch animations ahead of the origin, = -x; the model origin, Rob 0.18.1   #CLAUDE~ 0.18.1: comment
-        rot_right_m:   0.0,      # m    and to starboard, = y
-        #CLAUDE+ 0.18.0: the BH III hydraulic accelerator, forward on the port side: 14,000 lb at 66 kt, tail-down, published.
-        #CLAUDE~ 0.18.1: its track from Rob's Blender measurements, x -53.0 at the stern end to x -105.8 at the bow end, y -5.37
-#CLAUDE-        cat_fwd_m:     65.9,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: 103.937 - 8 - 30
-#CLAUDE-        cat_right_m:   -6.0,     # m    to starboard of the origin, = y, so 6 m to port; estimate
-#CLAUDE-        cat_stroke_m:  30.0,     # m    stroke; estimate
-        cat_fwd_m:     53.0,     # m    start of the stroke, the main wheels, ahead of the origin, = -x: x -53.0
-        cat_right_m:   -5.37,    # m    to starboard of the origin, = y: y -5.37, so 5.37 m to port
-#CLAUDE-        cat_stroke_m:  52.8,     # m    stroke, the track's length: 105.8 - 53.0
-        cat_stroke_m:  50.94,    # m    stroke to the bow end of the level deck, x -103.937: the model's slot runs on to x -105.8 down the sloped bow   #CLAUDE~ 0.18.2: was 52.8
-        cat_speed_kt:  66.0,     # kt   end speed over the deck
-        cat_max_kg:    6350.0,   # kg   heaviest aircraft for that end speed, 14,000 lb
-    };
-}
-elsif (carrierName == "nimitz") {
-    #CLAUDE~ 0.40.13: measured by Rob in Blender on FlightGear's Nimitz model, 16 December 2026; the origin on the centre line at the waterline,
-    #CLAUDE+ x aft, y to starboard, z up. The angled runway from x 220.131, y 6.07604 at its stern end to x -18.8637, y -29.5695 at its bow end,
-    #CLAUDE+ 241.64 m, 25.2 m wide, at 8.48 deg to port of the ship's heading; the four wires on its centre line, within 0.04 m, at x 163.243,
-    #CLAUDE+ 151.84, 139.901, 128.067. The flight deck 20 m above the waterline from x 220.998 at the stern to x -112.2 at the bow, irregular:
-    #CLAUDE+ about three rectangles, 330 x 21.5 m on the centre line, 200 x 22 m to starboard and 200 x 25 m to port. The bow catapults' tracks
-    #CLAUDE+ from x -3.65864, y 15.2822 to x -105.4, y 8.16095 (starboard, 1) and from x 1.60799, y -4.61232 to x -100.377, y -6.39414 (port, 2),
-    #CLAUDE+ 102 m each. The centre of mass about x 55, y 0, z 11.
-    var carrier_profile = {
-        name:          "Nimitz",   # the scenario carrier's name, as FlightGear loads it ("Model load Nimitz /ai/models/carrier")
-        fg_scenario:   "carrierNimitz",        
-        deck_m:        20.0,     # m    flight deck above the model origin, the waterline, = z, measured
-        angle_deg:     8.48,     # deg  the landing course is the ship's heading minus this: the runway's ends, measured; 9 published for the class
-        #CLAUDE+ the aim point midway between wires 2 and 3, x 145.870, y -5.026: the hook, CARRIER_HOOK_AFT_M behind the main wheels, then comes
-        #CLAUDE+ down short of wire 3, the target, and catches it. Aimed at wire 3 itself, the F-35C touched down 5 m beyond it, its hook 1 m past
-        #CLAUDE+ it, and caught wire 4, the last, on every pass in the harness
-        aim_fwd_m:     -145.870, # m    aim point ahead of the origin, = -x, from the measured wires
-        aim_right_m:   -5.026,   # m    and to starboard, = y
-        aim_along_m:   75.09,    # m    from the runway's stern end, x 220.131 y 6.07604, to the aim point along the landing course
-        length_m:      241.64,   # m    the angled runway, measured
-        half_width_m:  12.6,     # m    half the 25.2 m runway, measured
-        wires_m:       [-17.57, -6.04, 6.03, 17.99],   # m  the four wires from the aim point along the course, forward positive, sternmost first
-        deck_fwd_m:    112.2,    # m    bow end of the flight deck ahead of the origin, = -x, measured on the centre line
-        deck_aft_m:    -220.998, # m    stern end, aft of the origin, so negative, = -x, measured on the centre line
-        deck_half_width_m: 10.75, # m   half the centre rectangle, the run of a free take-off along the axis
-        deck_right_m:  0.0,      # m    its centre line, the ship's
-        #CLAUDE+ the flight deck as three rectangles (deck_rects_hold), Rob's approximation and their centres: the centre one at x 54, y 0, its ends
-        #CLAUDE+ the deck's measured ends; the starboard one at x 71.91, y 22.66 and the port one at x 71.91, y -24.08, each 200 m long, x -28.09 to 171.91
-        deck_rects: [
-            { fwd_m: 112.2,  aft_m: -220.998, right_m: 0.0,    half_width_m: 10.75 },   # centre, 330 x 21.5 m
-            { fwd_m: 28.09,  aft_m: -171.91,  right_m: 22.66,  half_width_m: 11.0 },    # starboard, 200 x 22 m, the island's side
-            { fwd_m: 28.09,  aft_m: -171.91,  right_m: -24.08, half_width_m: 12.5 },    # port, 200 x 25 m, under the angled runway
-        ],
-        wl_length_m:   317.0,    # m    waterline length, published
-        wl_beam_m:     40.8,     # m    waterline beam, published
-        roll_period_s: 19.0,     # s    natural roll period: ESTIMATE, 2 pi x 0.4 B / sqrt(g GM) with GM about 3 m
-        roll_zeta:     0.1,      #      roll damping ratio, with bilge keels: ESTIMATE
-        rot_fwd_m:     -55.0,    # m    centre of the ship's roll and pitch ahead of the origin, = -x: Rob's centre of mass, x 55, so aft
-        rot_up_m:      0.0,      #CLAUDE+ 0.40.16: m  that centre's height above the origin, the waterline: Rob's z 0, was 11
-        rot_right_m:   0.0,      # m    and to starboard, = y
-#CLAUDE-        origin_fwd_m:  -55.0,    #CLAUDE+ 0.40.24: m
-        #CLAUDE+ 0.40.26: origin_fwd_m withdrawn: the model keeps its Blender origin, and its roll and pitch animations turn about the centre
-        #CLAUDE+ above, x 55, y 0, z 0, given in the model's XML as each rotate animation's <center>. rot_fwd_m, rot_up_m and rot_right_m are that centre
-        #CLAUDE+ the bow catapults, C-13-1: stroke 94.4 m, rated 80,000 lb (36.3 t) at 140 kt, published; their tracks measured, the start of
-        #CLAUDE+ the stroke taken as the track's aft end. cat_ keys for catapult 1, as before; catapult: 2 in the take-off's options for the other
-        cats: [
-            { name: "starboard bow", fwd_m: 3.65864,  right_m: 15.2822, end_fwd_m: 105.4,   end_right_m: 8.16095,  stroke_m: 94.4, speed_kt: 140.0, max_kg: 36300.0 },
-            { name: "port bow",      fwd_m: -1.60799, right_m: -4.61232, end_fwd_m: 100.377, end_right_m: -6.39414, stroke_m: 94.4, speed_kt: 140.0, max_kg: 36300.0 },
-        ],
-        cat_fwd_m:     3.65864,  # m    catapult 1's start of stroke ahead of the origin, = -x, measured
-        cat_right_m:   15.2822,  # m    and to starboard, = y, measured
-        cat_stroke_m:  94.4,     # m    stroke, published: 309 ft 8.75 in
-        cat_speed_kt:  140.0,    # kt   end speed over the deck at the rated weight, published
-        cat_max_kg:    36300.0,  # kg   heaviest aircraft for that end speed, 80,000 lb, published
-    };
-}
-else {
-    die("fSim: no carrier profile for carrierName " ~ carrierName);
-}
-#CLAUDE+ 0.40.24: a profile measured from one origin, its model's origin moved in FlightGear by origin_fwd_m: every key ending _fwd_m or _aft_m,
-#CLAUDE+ at the top and in deck_rects and cats, becomes an offset from the new origin. origin_fwd_m is then set to 0 so it is applied only once
-#CLAUDE-var carrier_shift_origin = func(cp) {
-#CLAUDE-    var d = cp["origin_fwd_m"] or 0.0;
-#CLAUDE-    if (d == 0.0) return;
-#CLAUDE-    var shift = func(h) {
-#CLAUDE-        foreach (var k; keys(h)) {
-#CLAUDE-            var n = size(k);
-#CLAUDE-            var fa = (k == "fwd_m" or k == "aft_m" or (n > 6 and (substr(k, n - 6) == "_fwd_m" or substr(k, n - 6) == "_aft_m")));
-#CLAUDE-            if (fa and typeof(h[k]) == "scalar") h[k] -= d;
-#CLAUDE-        }
-#CLAUDE-    };
-#CLAUDE-    shift(cp);
-#CLAUDE-    foreach (var lst; [cp["deck_rects"], cp["cats"]]) if (lst != nil) foreach (var h; lst) shift(h);
-#CLAUDE-    cp.origin_fwd_m = 0.0;
-#CLAUDE-    print(sprintf("fSim carrier profile: offsets moved %.1f m %s, to the FlightGear model's origin", math.abs(d), (d < 0.0) ? "forward" : "aft"));
-#CLAUDE-};
-#CLAUDE-carrier_shift_origin(carrier_profile);
-
-# rjw+ 0.40.32:  a carrier profile is associated with a specific FG scenario
-if (carrier_profile["fg_scenario"] == nil) die("fSim: no carrier scenario for carrierName " ~ carrierName);
-
-fgcommand("load-scenario", props.Node.new({ "name": carrier_profile.fg_scenario }));
-CARRIERS[carrierName] = carrier_profile;
-print("fSim carrier profile: " ~ carrierName ~ ", " ~ carrier_profile.name ~ ", FG carrier scenario: " ~ carrier_profile.fg_scenario);
+var carrier_profile = {};
+load_carrier(carrierName); #rjw 0.40.32 can be called from console to switch carrier
+if (!size(carrier_profile)) die("Carrier load for " ~ carrierName ~ " failed");
 
 print(modelName ~ " initialised");
 print("fSim version " ~ FSIM_VERSION ~ " loaded");
@@ -19652,6 +19627,7 @@ var switch_aircraft = func(name, opts = nil) {
     setprop("/fsim/switch/tgt-altitude-ft", st.tgt_altitude_ft - ref_off_ft(st));   #CLAUDE~ 0.34.0: ref_off_ft
     print(sprintf("fSim: switching from %s to %s at %.0f ft, heading %.0f, %s", modelName, name, st.alt_ft, st.hdg, st.on_ground ? "on the ground" : "in the air"));
     fSim_shutdown();
+    unload_carrier(); #rjw 0.40.32 aim to keep only one carrier scenario active 
     #CLAUDE+ the reload runs on the next frame, outside any timer or listener of the namespace it replaces
     settimer(func {
         fsim_reload_file();
