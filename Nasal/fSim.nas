@@ -85,7 +85,7 @@
 #CLAUDE+   0.40.16 An aircraft on a turning ship's deck turns with it: its heading by the ship's change of heading, and the deck under it moves at the ship's
 #CLAUDE+          velocity plus the turn rate times its distance from the ship's origin, about which FlightGear yaws the model. Before, a jet parked on
 #CLAUDE+          the AI Nimitz kept its heading and moved with the origin only, so it slid across the deck as the ship turned. The Nimitz's roll and
-#CLAUDE+          pitch centre at the waterline, rot_up_m 0 (Rob: x 55 aft, z 0); sea_deck_at counts the deck's height above it. NIMITZ_TO_MEASURE empty.
+#CLAUDE+          pitch centre at the waterline, rot_up_m 0 (Rob: x 55 aft, z 0); sea_deck_at counts the deck's height above it.
 #CLAUDE+   0.40.15 The modern carrier pattern, "overhead": the initial at 800 ft astern on the landing course, a level break to port past the bow,
 #CLAUDE+          the downwind at 600 ft, the descending 180 and a short final (the groove) of BRK_GROOVE_S, where the land manoeuvre takes over.
 #CLAUDE+          The path is fixed to the deck, so it turns with the ship; landing({ carrier, pattern: "overhead" }) or fSim.overhead(). A deck's
@@ -98,7 +98,7 @@
 #CLAUDE+          tracks. An irregular flight deck as rectangles (deck_rects, deck_rects_hold), and catapults along their own toed-in tracks from
 #CLAUDE+          the profile's cats list, catapult: 1 or 2 in the take-off's options.
 #CLAUDE+   0.40.12 A carrier profile for USS Nimitz (carrierName "nimitz"), for the F-35C: the published dimensions, catapult and wires, and estimates
-#CLAUDE+          for every position on FlightGear's model, listed in NIMITZ_TO_MEASURE and printed at load until measured in Blender.
+#CLAUDE+          for every position on FlightGear's model, from measurements in Blender.
 #CLAUDE+   0.40.11 A stub for the hull's wake (hull_wake_stub): hull contact, wake active, speed through the water, depth and the floats' contact,
 #CLAUDE+          written under FSIM_WAKE_NODE and printed as they change; the wake's animation itself postponed. The water take-off's refusals
 #CLAUDE+          on the REFUSED line too, missed in 0.40.8.
@@ -782,7 +782,7 @@
 #CLAUDE- var FSIM_VERSION = "0.40.20";   #CLAUDE~ 0.40.20
 #CLAUDE- var FSIM_VERSION = "0.40.21";   #CLAUDE~ 0.40.21
 #CLAUDE- var FSIM_VERSION = "0.40.22";   #CLAUDE~ 0.40.22
-var FSIM_VERSION = "0.40.31";   #rjw
+var FSIM_VERSION = "0.40.32";   #rjw
 #CLAUDE+ 0.35.1: s with each "a" changed to "b"; lprint(rec, s) prints s, "the runway" read as "the water lane" on a water aerodrome
 var str_sub = func(s, a, b) {
     var out = "";  var k = find(a, s);
@@ -13503,7 +13503,7 @@ var start_carrier_takeoff = func(self, opts) {
         print(sprintf("Takeoff phase 0: WARNING: %.0f kt of wind across the deck from %s, more than %.0f kt; a carrier launches into the wind",
                       math.abs(wod.across / kts_to_mps), (wod.across >= 0.0) ? "starboard" : "port", CARRIER_XWIND_WARN_KT));
     if (opts["preview"]) return nil;
-    #CLAUDE+ placed on the deck, moving with the ship, brakes on
+    #CLAUDE+ placed on the deck, moving with the ship, wheel brakes on, hook retracted
     var h  = rec.heading * D2R;
     var ll = lat_lon_at(rec.lat, rec.lon, along0 * math.sin(h) + xt0 * math.cos(h), along0 * math.cos(h) - xt0 * math.sin(h));
     var fl = rec.elev_ft + ref_off_ft(self, rec);   #CLAUDE~ 0.34.0: ref_off_ft
@@ -16070,7 +16070,7 @@ var update_curve = func(self, dt) {
         else { v_cmd = CURVE_RUNIN_SPEED * m.v_app;  self.flaps_cmd = 0.0;  self.gear_cmd = 0.0; }
     }
          
-    else { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; self.hook_cmd = HOOK_ANGLE;} #rjw+ 0.40.31 added arrester hook
+    else { self.flaps_cmd = m.f;  self.gear_cmd = 1.0; } 
     #CLAUDE+ 0.40.15: the overhead pattern: the initial clean and fast at its own height; in the break idle and the air brake, the gear and flaps down
     #CLAUDE+ once below v_dirty; then dirty at the approach speed. The break and the initial may bank to BRK_BREAK_BANK_DEG.
     var max_bank = CURVE_MAX_BANK_DEG;
@@ -16103,6 +16103,9 @@ var update_curve = func(self, dt) {
         print(sprintf(lab ~ " %s %s: %.0f m to the aim point, %.0f m off the path, height %+.0f ft from it, heading %.0f for %.0f, bank %.0f, %.1f m/s",   #CLAUDE~ 0.40.15: lab
                       m.phase, lo.seg, lo.s, lo.err, self.alt_ft - tl.alt_ft - h_path, self.hdg, psi, self.roll, self.speed * kts_to_mps));
     }
+    if (m.phase == "follow" and lo.seg == "arc" and self.hook_cmd < 0.001)  self.hook_cmd = HOOK_ANGLE; #rjw+ 0.40.32 added arrester hook deployed after downwind section
+
+
     #CLAUDE+ at the start of the straight final the land manoeuvre takes over, for the glide into the deck, the touchdown and the wires
     if (m.phase == "follow" and lo.seg == "final" and lo.s <= m.S) {
         self.turn_rate_max_dps = nil;
@@ -17136,19 +17139,15 @@ else {
 #CLAUDE+ of 309 ft 8.75 in (94.4 m) on a track of 324 ft 10 in (99.0 m), rated 80,000 lb (36.3 t) at 140 kt; four arresting wires, Mk 7 Mod 3,
 #CLAUDE+ the target the third from the stern. Eisenhower (CVN-69) is her sister ship, and FlightGear's two carriers of those names share a model.
 #CLAUDE+ Every position below is an ESTIMATE for the shape of the ship, to be replaced by Rob's measurements in Blender on FlightGear's model,
-#CLAUDE+ as for the Illustrious; NIMITZ_TO_MEASURE lists them and is printed at load until it is empty. Model axes as for the others: x aft,
+#CLAUDE+ as for the Illustrious; Model axes as for the others: x aft,
 #CLAUDE+ y to starboard, z up, so fwd_m = -x, right_m = y, deck_m = z.
-#CLAUDE- var NIMITZ_TO_MEASURE = ["deck_m", "deck_fwd_m", "deck_aft_m", "angle_deg", "wires_m", "aim_fwd_m", "aim_right_m", "aim_along_m",
-#CLAUDE-                          "length_m", "half_width_m", "deck_half_width_m", "deck_right_m", "rot_fwd_m", "rot_right_m", "cat_fwd_m", "cat_right_m"];
-#CLAUDE~ 0.40.13: measured by Rob but for these
-#CLAUDE- var NIMITZ_TO_MEASURE = ["rot_fwd_m: the centre the model's roll and pitch animations turn about, if not the centre of mass"];
-var NIMITZ_TO_MEASURE = [];   #CLAUDE~ 0.40.16: the roll and pitch centre confirmed, 55 m aft of the origin at the waterline
 var carrierName = "illustrious";
 
 if (carrierName == "clemenceau") {
     #CLAUDE+ moved from CARRIERS, unchanged: the 0.11.3, 0.14.0 and 0.14.1 notes there still apply
     var carrier_profile = {
         name:          "Clemenceau",   # the scenario carrier's name, to find its AI node
+        fg_scenario:   "clemenceau_demo",
         deck_m:        14.27,    # m    flight deck above the model origin, = z: the parking positions in clemenceau_demo.xml
         angle_deg:     8.0,      # deg  the landing course is the ship heading minus this, the angled deck to port
         aim_fwd_m:     -59.91,   # m    aim point ahead of the origin, = -x: the wires position in clemenceau_demo.xml, x 59.91 aft
@@ -17190,6 +17189,7 @@ elsif (carrierName == "illustrious") {
     #CLAUDE+ 39.1789, 42.9242, so along the course from the aim point, 31.7481 - x: +9.02, +5.61, 0, -3.69, -7.43, -11.18 m, entered sternmost first. The runway markings end 135.66 m forward of the stern end, at x -38.5.   #CLAUDE~ 0.18.0: the landing area is now the whole deck
     var carrier_profile = {
         name:          "Illustrious",   # the scenario carrier's name, as in carrierIllustrious.xml
+        fg_scenario:   "carrierIllustrious",
         deck_m:        13.551,  # m    flight deck above the model origin, = z
         angle_deg:     0.0,      # deg  axial deck: the landing course is the ship's heading
         #CLAUDE- aim_fwd_m:     -31.7185, # m    aim point ahead of the origin, = -x: x 31.7185, aft
@@ -17236,6 +17236,7 @@ elsif (carrierName == "nimitz") {
     #CLAUDE+ 102 m each. The centre of mass about x 55, y 0, z 11.
     var carrier_profile = {
         name:          "Nimitz",   # the scenario carrier's name, as FlightGear loads it ("Model load Nimitz /ai/models/carrier")
+        fg_scenario:   "carrierNimitz",        
         deck_m:        20.0,     # m    flight deck above the model origin, the waterline, = z, measured
         angle_deg:     8.48,     # deg  the landing course is the ship's heading minus this: the runway's ends, measured; 9 published for the class
         #CLAUDE+ the aim point midway between wires 2 and 3, x 145.870, y -5.026: the hook, CARRIER_HOOK_AFT_M behind the main wheels, then comes
@@ -17280,8 +17281,6 @@ elsif (carrierName == "nimitz") {
         cat_speed_kt:  140.0,    # kt   end speed over the deck at the rated weight, published
         cat_max_kg:    36300.0,  # kg   heaviest aircraft for that end speed, 80,000 lb, published
     };
-    if (size(NIMITZ_TO_MEASURE))
-        print("fSim carrier profile: nimitz: still to measure in Blender on FlightGear's model: " ~ string.join("; ", NIMITZ_TO_MEASURE));
 }
 else {
     die("fSim: no carrier profile for carrierName " ~ carrierName);
@@ -17304,8 +17303,13 @@ else {
 #CLAUDE-    print(sprintf("fSim carrier profile: offsets moved %.1f m %s, to the FlightGear model's origin", math.abs(d), (d < 0.0) ? "forward" : "aft"));
 #CLAUDE-};
 #CLAUDE-carrier_shift_origin(carrier_profile);
+
+# rjw+ 0.40.32:  a carrier profile is associated with a specific FG scenario
+if (carrier_profile["fg_scenario"] == nil) die("fSim: no carrier scenario for carrierName " ~ carrierName);
+
+fgcommand("load-scenario", props.Node.new({ "name": carrier_profile.fg_scenario }));
 CARRIERS[carrierName] = carrier_profile;
-print("fSim carrier profile: " ~ carrierName ~ ", " ~ carrier_profile.name);
+print("fSim carrier profile: " ~ carrierName ~ ", " ~ carrier_profile.name ~ ", FG carrier scenario: " ~ carrier_profile.fg_scenario);
 
 print(modelName ~ " initialised");
 print("fSim version " ~ FSIM_VERSION ~ " loaded");

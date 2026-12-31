@@ -3047,3 +3047,20 @@ fSim.start_manoeuvre(fSim.modelName, fSim.fS.state, "curve", {});
 
 =======================================
 fSim.landing({ carrier: "illustrious", pattern: "curve" });
+
+fSim.takeoff({ carrier: "nimitz", catapult: 1, alt_ft: 2000 });
+# error cannot switch carrier profile at runtime
+
+# error aircraft switch fails if attemptto switch shortly after fSim starts in cruise above LFML
+=======================================
+# explore scenario load / unload
+debug.dump(fSim.FSIM_SLOT_LOADED);
+print(fSim.fsim_slot_entry("seafireIII"));
+print(fSim.FSIM_SCENARIO());
+var records = fSim.fsim_scenario_hint();
+debug.dump(records);
+fgcommand("unload-scenario", props.Node.new({ "name": "carrierIllustrious" }));
+
+var a = "str";
+print(typeof(a));
+print(typeof(a) == "string");
