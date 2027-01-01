@@ -3068,3 +3068,20 @@ fSim.load_carrier(cn);
 var cn = "nimitz";
 fSim.carrierName = cn;
 fSim.load_carrier(cn);
+
+=======================================
+# fSim.switch_aircraft("/seafireIII");
+# fSim.switch_aircraft("/ju87");
+# fSim.switch_aircraft("/F15");
+# fSim.switch_aircraft("/spitfireXVI");
+# fSim.switch_aircraft("/fkdr1");
+# fSim.switch_aircraft("/edge540");
+# fSim.switch_aircraft("/mosquitoFBVI");
+# fSim.switch_aircraft("/CL415");
+# fSim.switch_aircraft("/F35C");
+# fSim.switch_aircraft("/bf109g14");
+
+
+var cn = "clemenceau";
+fSim.carrierName = cn;
+fSim.unload_carrier(cn);

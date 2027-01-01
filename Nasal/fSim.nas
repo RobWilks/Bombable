@@ -16413,7 +16413,7 @@ var animationManager = {
 
 
 # 1. Performance Profile & Force Coefficients
-var modelName = "/seafireIII";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
+var modelName = "/bf109g14";   #CLAUDE~ 0.17.0: default, for the first aircraft loaded; switch_aircraft sets it to the next aircraft before it reloads fSim.nas
 #CLAUDE+ 0.17.0: switch_aircraft names the next aircraft here before it reloads fSim.nas
 if (getprop("/fsim/switch/model-name") != nil) modelName = getprop("/fsim/switch/model-name");
 
@@ -16815,7 +16815,7 @@ elsif (modelName == "/bf109g14") {
         flap_cl_mult: ,               #      lift multiplier with landing flap (blank = FLAP_CL_MULT, 1.35)   #CLAUDE+ 0.8.0 new optional key
         flap_cd0_mult: ,              #      zero-lift drag multiplier with landing flap and gear (blank = FLAP_CD0_MULT, 2.0)   #CLAUDE+ 0.8.0 new optional key
         flap_max_speed_mps: ,         # m/s  published flap limit speed (blank = 0.6 x max_speed_mps)   #CLAUDE+ 0.8.0 new optional key
-        cl_above_wheels_m: ,          # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
+        cl_above_wheels_m: 1.56,      # m    height of the 3D model origin above the wheels (blank = 0)   #CLAUDE+ 0.8.0 new optional key
         gear_cd0: ,                   #      zero-lift drag added with the gear down (blank = fixed or not modelled, in flap_cd0_mult)   #CLAUDE+ 0.11.0 new optional key
         gear_max_speed_mps: ,         # m/s  gear limit speed, extend and retract (blank = the flap limit speed)   #CLAUDE+ 0.11.0 new optional key
         ejector_thrust_N: ,           # N    exhaust ejector thrust at top speed, added with engine_power_kW (blank = 0)   #CLAUDE+ 0.11.1 new optional key
@@ -17113,7 +17113,7 @@ var unload_carrier = func() {
 }
 
 var load_carrier = func(cName) {
-
+    carrierName = cName;
     # rjw+ 0.40.32 when loading a new carrier need to reset the sea state and reload the animation nodes 
     if (carrier_profile["fg_scenario"] != nil) unload_carrier();
 
@@ -17281,9 +17281,9 @@ var load_carrier = func(cName) {
     fgcommand("load-scenario", props.Node.new({ "name": carrier_profile.fg_scenario }));
     print("fSim carrier profile: " ~ cName ~ ", " ~ carrier_profile.name ~ ", FG carrier scenario: " ~ carrier_profile.fg_scenario);
 }
-var carrierName = "illustrious";
+var carrierName = "";
 var carrier_profile = {};
-load_carrier(carrierName); #rjw 0.40.32 can be called from console to switch carrier
+load_carrier("clemenceau"); #rjw 0.40.32 can be called from console to switch carrier
 if (!size(carrier_profile)) die("Carrier load for " ~ carrierName ~ " failed");
 
 print(modelName ~ " initialised");
@@ -18329,10 +18329,10 @@ if (!FSIM_SWITCHING) settimer(func {   #CLAUDE~ 0.17.0: not again after a switch
 
 # Open multiple property browsers at specific paths
 var paths = [
-    "/position",
-    "/orientation",
-    "/velocities",
-    "/controls/manoeuvres",
+    # "/position",
+    # "/orientation",
+    # "/velocities",
+    # "/controls/manoeuvres",
 ];
 
 foreach (var path; paths) {
@@ -18346,7 +18346,7 @@ foreach (var path; paths) {
     }
 
 # monitor sim time
-gui.property_browser(props.globals.getNode("sim/time"));
+# gui.property_browser(props.globals.getNode("sim/time"));
 
 }, 10);
 
@@ -19612,6 +19612,7 @@ var switch_aircraft = func(name, opts = nil) {
             return 0;
         }
     }
+    unload_carrier(); #rjw 0.40.32 aim to keep only one carrier scenario active 
     var rw = st["runway"];
     var deck = (st.on_ground and rw != nil and rw["deck"]) ? 1 : 0;
     setprop("/fsim/switch/active", 1);
@@ -19627,7 +19628,6 @@ var switch_aircraft = func(name, opts = nil) {
     setprop("/fsim/switch/tgt-altitude-ft", st.tgt_altitude_ft - ref_off_ft(st));   #CLAUDE~ 0.34.0: ref_off_ft
     print(sprintf("fSim: switching from %s to %s at %.0f ft, heading %.0f, %s", modelName, name, st.alt_ft, st.hdg, st.on_ground ? "on the ground" : "in the air"));
     fSim_shutdown();
-    unload_carrier(); #rjw 0.40.32 aim to keep only one carrier scenario active 
     #CLAUDE+ the reload runs on the next frame, outside any timer or listener of the namespace it replaces
     settimer(func {
         fsim_reload_file();
